@@ -23,7 +23,7 @@ import {
   ChartTooltipBox,
   chartSvgStyles,
   chartHit,
-  chartHover,
+  chartPointerHit,
   chartNode,
   itemPart,
   usePlotArea,
@@ -218,7 +218,7 @@ export const DonutChart = _component(
       });
     });
 
-    const onPointermove = (event: PointerEvent) => (hovered = chartHover(event, ['index']));
+    const onPointermove = (event: PointerEvent) => (hovered = chartPointerHit(event, ['index']));
 
     function onClick(event: MouseEvent) {
       const hit = chartHit(event, ['index']);

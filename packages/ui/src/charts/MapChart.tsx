@@ -56,7 +56,7 @@ import {
   ChartTooltipBox,
   chartSvgStyles,
   chartHit,
-  chartHover,
+  chartPointerHit,
   usePlotArea,
   type ChartTip,
   type ChartTooltipParts,
@@ -689,7 +689,7 @@ export const MapChart = _component(
     });
 
     const onPointermove = (event: PointerEvent) =>
-      (hovered = chartHover(event, ['point', 'feature'], viewport.value));
+      (hovered = chartPointerHit(event, ['point', 'feature'], viewport.value));
 
     function onClick(event: MouseEvent) {
       const hit = chartHit(event, ['point', 'feature']);

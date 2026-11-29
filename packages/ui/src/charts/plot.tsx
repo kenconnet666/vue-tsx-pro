@@ -143,7 +143,7 @@ export function chartHit<K extends string>(event: Event, kinds: readonly K[]): C
 }
 
 /** 悬停：事件落在的数据元素，加上指针在 box（默认事件绑定的元素）里的坐标，给提示框定位 */
-export function chartHover<K extends string>(
+export function chartPointerHit<K extends string>(
   event: PointerEvent,
   kinds: readonly K[],
   box?: Element | null,

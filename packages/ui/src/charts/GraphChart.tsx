@@ -28,7 +28,7 @@ import {
   ChartTooltipBox,
   chartSvgStyles,
   chartHit,
-  chartHover,
+  chartPointerHit,
   usePlotArea,
   type ChartTip,
   type ChartTooltipParts,
@@ -811,7 +811,7 @@ export const GraphChart = _component(
     }
 
     const onPointermove = (event: PointerEvent) =>
-      (hovered = chartHover(event, ['node', 'link'], viewport.value));
+      (hovered = chartPointerHit(event, ['node', 'link'], viewport.value));
 
     function onClick(event: MouseEvent) {
       const hit = chartHit(event, ['node']);

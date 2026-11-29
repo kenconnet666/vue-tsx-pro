@@ -31,7 +31,7 @@ import {
   ChartTooltipBox,
   chartAxis,
   chartSvgStyles,
-  chartHover,
+  chartPointerHit,
   usePlotArea,
   type ChartAxisParts,
   type ChartTip,
@@ -241,7 +241,7 @@ export const TimelineChart = _component(
     const area = usePlotArea();
     let hovered = _state.raw<{ index: number; x: number; y: number } | null>(null);
 
-    const onPointermove = (event: PointerEvent) => (hovered = chartHover(event, ['segment']));
+    const onPointermove = (event: PointerEvent) => (hovered = chartPointerHit(event, ['segment']));
 
     function renderPlot(shown: readonly Segment[]) {
       const { width } = area;

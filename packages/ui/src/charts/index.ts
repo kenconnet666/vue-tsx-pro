@@ -155,7 +155,7 @@ export {
   chartAxis,
   ChartTooltipBox,
   chartHit,
-  chartHover,
+  chartPointerHit,
   pointerIn,
   usePlotArea,
   usePlotSeen,

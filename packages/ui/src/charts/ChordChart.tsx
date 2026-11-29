@@ -29,7 +29,7 @@ import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } fro
 import {
   ChartTooltipBox,
   chartSvgStyles,
-  chartHover,
+  chartPointerHit,
   chartNode,
   itemPart,
   usePlotArea,
@@ -265,7 +265,8 @@ export const ChordChart = _component(
       return { nodes: data.nodes, flows: data.links, groups, chords };
     });
 
-    const onPointermove = (event: PointerEvent) => (hovered = chartHover(event, ['node', 'link']));
+    const onPointermove = (event: PointerEvent) =>
+      (hovered = chartPointerHit(event, ['node', 'link']));
 
     /** 弦与悬停的弧相连（悬停弦时只有它自己）：true 突出、false 变淡、undefined 没有悬停 */
     const chordState = (index: number) => {
