@@ -88,6 +88,16 @@ export interface PropertyGridOptions<X extends PropertyKind = never> {
   getDescription?: (field: PropertyField<X>) => string | undefined;
   /** 数的显示格式，默认不分千位、小数最多六位（坐标、强度这类值不是金额） */
   numberFormat?: NumericFormat;
+  /** 一个字段（名字与编辑器）那一行的部件属性，可以按字段给 */
+  propsRow?: PartProps<'div'> | ((field: PropertyField<X>) => PartProps<'div'>);
+  /** 字段名的部件属性，可以按字段给 */
+  propsLabel?: PartProps<'span'> | ((field: PropertyField<X>) => PartProps<'span'>);
+  /** 编辑器那一格的部件属性，可以按字段给 */
+  propsValue?: PartProps<'span'> | ((field: PropertyField<X>) => PartProps<'span'>);
+  /** 复合值（对象、列表）展开的那一块的部件属性 */
+  propsNested?: PartProps<'div'>;
+  /** 列表里一项的部件属性 */
+  propsItem?: PartProps<'div'>;
 }
 
 /** 未声明的属性落到外层 div 上 */
@@ -162,6 +172,12 @@ interface Context<X extends PropertyKind> {
   readonly options: PropertyGridOptions<X>;
   readonly lang: Lang;
 }
+
+/** 按字段取部件属性 */
+const forField = <X extends PropertyKind, P>(
+  part: P | ((field: PropertyField<X>) => P) | undefined,
+  field: PropertyField<X>,
+) => (typeof part === 'function' ? (part as (field: PropertyField<X>) => P)(field) : part);
 
 const labelOf = <X extends PropertyKind>(context: Context<X>, field: PropertyField<X>) =>
   context.options.getLabel?.(field) ?? field.label ?? field.name;
@@ -264,26 +280,39 @@ function renderRow<X extends PropertyKind>(
   return (
     <div
       key={field.name}
-      {...css.attrs(compound ? propertyGridStyles.stacked : propertyGridStyles.row)}
-      {...propertyPart('row')}
+      {...mergeAttrs<'div'>(
+        {
+          sx: compound ? propertyGridStyles.stacked : propertyGridStyles.row,
+          ...propertyPart('row'),
+        },
+        forField(context.options.propsRow, field),
+      )}
     >
       <span
-        {...css.attrs(
-          propertyGridStyles.label,
-          missing && propertyGridStyles.unset,
-          unsetRequired && propertyGridStyles.required,
+        {...mergeAttrs<'span'>(
+          {
+            sx: [
+              propertyGridStyles.label,
+              missing && propertyGridStyles.unset,
+              unsetRequired && propertyGridStyles.required,
+            ],
+            ...propertyPart('label'),
+            title: unsetRequired
+              ? lang.propertyRequired(label)
+              : (context.options.getDescription?.(field) ?? field.description),
+          },
+          forField(context.options.propsLabel, field),
         )}
-        {...propertyPart('label')}
-        title={
-          unsetRequired
-            ? lang.propertyRequired(label)
-            : (context.options.getDescription?.(field) ?? field.description)
-        }
       >
         {label}
         {unsetRequired ? ' *' : ''}
       </span>
-      <span {...css.attrs(propertyGridStyles.value)} {...propertyPart('value')}>
+      <span
+        {...mergeAttrs<'span'>(
+          { sx: propertyGridStyles.value, ...propertyPart('value') },
+          forField(context.options.propsValue, field),
+        )}
+      >
         <span {...css.attrs(propertyGridStyles.grow)}>{editor()}</span>
       </span>
     </div>
@@ -342,7 +371,12 @@ function renderValue<X extends PropertyKind>(
     />
   );
   const nested = (children: VNodeChild) => (
-    <div {...css.attrs(propertyGridStyles.nested)} {...propertyPart('nested')}>
+    <div
+      {...mergeAttrs<'div'>(
+        { sx: propertyGridStyles.nested, ...propertyPart('nested') },
+        context.options.propsNested,
+      )}
+    >
       {children}
     </div>
   );
@@ -469,7 +503,13 @@ function renderValue<X extends PropertyKind>(
       const items = Array.isArray(value) ? (value as unknown[]) : [];
       return nested([
         ...items.map((item, i) => (
-          <div key={i} {...css.attrs(propertyGridStyles.item)} {...propertyPart('item')}>
+          <div
+            key={i}
+            {...mergeAttrs<'div'>(
+              { sx: propertyGridStyles.item, ...propertyPart('item') },
+              context.options.propsItem,
+            )}
+          >
             <span {...css.attrs(propertyGridStyles.index)}>{i}</span>
             <span {...css.attrs(propertyGridStyles.grow)}>
               {item === null && list.nullableItems ? (
@@ -566,6 +606,11 @@ export const PropertyGrid = _component(
     getLabel,
     getDescription,
     numberFormat,
+    propsRow,
+    propsLabel,
+    propsValue,
+    propsNested,
+    propsItem,
     ...rest
   }: PropertyGridProps<X>) => {
     const lang = useLang();
@@ -587,6 +632,21 @@ export const PropertyGrid = _component(
         },
         get numberFormat() {
           return numberFormat;
+        },
+        get propsRow() {
+          return propsRow;
+        },
+        get propsLabel() {
+          return propsLabel;
+        },
+        get propsValue() {
+          return propsValue;
+        },
+        get propsNested() {
+          return propsNested;
+        },
+        get propsItem() {
+          return propsItem;
         },
       } as PropertyGridOptions<X>,
     };
@@ -619,6 +679,11 @@ export const PropertyEditor = _component(
     getLabel,
     getDescription,
     numberFormat,
+    propsRow,
+    propsLabel,
+    propsValue,
+    propsNested,
+    propsItem,
   }: PropertyEditorProps<X>) => {
     const lang = useLang();
     const context: Context<X> = {
@@ -638,6 +703,21 @@ export const PropertyEditor = _component(
         },
         get numberFormat() {
           return numberFormat;
+        },
+        get propsRow() {
+          return propsRow;
+        },
+        get propsLabel() {
+          return propsLabel;
+        },
+        get propsValue() {
+          return propsValue;
+        },
+        get propsNested() {
+          return propsNested;
+        },
+        get propsItem() {
+          return propsItem;
         },
       } as PropertyGridOptions<X>,
     };
