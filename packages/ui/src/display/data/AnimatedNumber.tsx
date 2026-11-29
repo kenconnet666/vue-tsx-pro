@@ -15,18 +15,22 @@ import { VisuallyHidden, type VisuallyHiddenProps } from '../../base/VisuallyHid
 import { useFormat, type NumericFormat } from '../../config/lang/format';
 import { compareNumeric, numericText, toNumber, type NumericValue } from '../../utils/data/numeric';
 import { useTween, type TweenOptions } from '../../utils/motion/tween';
-import {
-  dataAttrs,
-  hasContent,
-  mergeAttrs,
-  mergePartProps,
-  type PartProps,
-} from '../../utils/props';
+import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { toneStyles, type TextTone } from '../../utils/style/typography';
-import { partAttrs } from '../../config/styles';
+import { variantOf } from '../../utils/style/styles';
+import { useComponent } from '../../config/components';
+
+/** AnimatedNumber 的选项：可以在 createUi / Provider 的 components.AnimatedNumber.defaults 里统一设置 */
+export interface AnimatedNumberOptions {
+  /**
+   * 过渡的时长档位
+   * @default 'lg'
+   */
+  duration?: TweenOptions['duration'];
+}
 
 /** 未声明的属性落到外层 span 上；原生的 prefix 属性（RDFa）让给前缀内容 */
-export interface AnimatedNumberProps extends PartProps<'span', 'prefix'> {
+export interface AnimatedNumberProps extends PartProps<'span', 'prefix'>, AnimatedNumberOptions {
   /** 数值：number、bigint 或 Decimal */
   value: NumericValue;
   /**
@@ -34,8 +38,6 @@ export interface AnimatedNumberProps extends PartProps<'span', 'prefix'> {
    * 以万为单位 `{ scale: 10_000, maximumFractionDigits: 2 }`
    */
   format?: NumericFormat;
-  /** 过渡的时长档位，默认 lg */
-  duration?: TweenOptions['duration'];
   /** 挂载时从这个值滚到 value；不给时直接显示 value */
   from?: NumericValue;
   /** 按正负着色：正数成功色、负数危险色（涨跌）；data-trend 写 up / down / flat */
@@ -56,14 +58,26 @@ export interface AnimatedNumberProps extends PartProps<'span', 'prefix'> {
   propsLabel?: Partial<VisuallyHiddenProps>;
 }
 
-/** 部件的标记（data-scope="animated-number"） */
-const animatedNumberPart = (part: string) => partAttrs({ name: 'AnimatedNumber' }, part);
-
-/** AnimatedNumber 的样式：root */
-const animatedNumberStyles = css.create({
-  // 等宽数字：滚动时宽度不跳
-  root: { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+/**
+ * 会滚动的数字的配方：部件 root、prefix、value（滚动中的数字）、suffix；档位：文字色调（trend 时按正负取）
+ */
+export const animatedNumberRecipe = css.recipe({
+  name: 'AnimatedNumber',
+  parts: ['root', 'prefix', 'value', 'suffix'],
+  base: {
+    // 等宽数字：滚动时宽度不跳
+    root: { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+    prefix: {},
+    value: {},
+    suffix: {},
+  },
+  variants: {
+    tone: variantOf(toneStyles, 'root'),
+  },
 });
+
+/** 会滚动的数字的部件（createUi / Provider 的 components.AnimatedNumber.styles 按它定制） */
+export type AnimatedNumberPart = (typeof animatedNumberRecipe.parts)[number];
 
 /** 终值的小数位数：滚动中的值按它取整，整数不会滚出一串小数 */
 function decimals(value: NumericValue) {
@@ -75,7 +89,7 @@ export const AnimatedNumber = _component(
   ({
     value,
     format,
-    duration = 'lg',
+    duration,
     from,
     trend = false,
     tone,
@@ -88,11 +102,12 @@ export const AnimatedNumber = _component(
     ...rest
   }: AnimatedNumberProps) => {
     const formatter = useFormat();
+    const ui = useComponent(animatedNumberRecipe, () => ({ duration }), { duration: 'lg' });
     let root: HTMLElement | null = null;
     // 时长按自己所在的主题范围读（子树里可能覆盖了主题）
     const start = _untrack(from);
     const tween = useTween(() => toNumber(value), {
-      duration: _untrack(duration),
+      duration: _untrack(ui().options.duration),
       from: start == null ? undefined : toNumber(start),
       scope: () => root,
     });
@@ -119,25 +134,19 @@ export const AnimatedNumber = _component(
       const color = trend
         ? ({ up: 'success', down: 'danger', flat: tone } as const)[direction]
         : tone;
+      const s = ui({ tone: color }).parts;
       return (
         <span
-          {...mergeAttrs<'span'>(
-            {
-              sx: [animatedNumberStyles.root, color && toneStyles[color]],
-              ...animatedNumberPart('root'),
-            },
-            rest,
-            { ref: (element: unknown) => (root = element as HTMLElement | null) },
-          )}
+          {...mergeAttrs<'span'>(s.root, rest, {
+            ref: (element: unknown) => (root = element as HTMLElement | null),
+          })}
           data-trend={trend ? direction : undefined}
         >
           {hasContent(prefix) && (
-            <span {...mergeAttrs<'span'>(dataAttrs(animatedNumberPart('prefix')), propsPrefix)}>
-              {prefix}
-            </span>
+            <span {...mergeAttrs<'span'>(s.prefix, propsPrefix)}>{prefix}</span>
           )}
           <span
-            {...mergeAttrs<'span'>(dataAttrs(animatedNumberPart('value')), propsValue, {
+            {...mergeAttrs<'span'>(s.value, propsValue, {
               'aria-hidden': true,
               ref: _toRef(valueElement),
             })}
@@ -148,9 +157,7 @@ export const AnimatedNumber = _component(
             {text(value)}
           </VisuallyHidden>
           {hasContent(suffix) && (
-            <span {...mergeAttrs<'span'>(dataAttrs(animatedNumberPart('suffix')), propsSuffix)}>
-              {suffix}
-            </span>
+            <span {...mergeAttrs<'span'>(s.suffix, propsSuffix)}>{suffix}</span>
           )}
         </span>
       );

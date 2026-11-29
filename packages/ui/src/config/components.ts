@@ -62,6 +62,9 @@ import type { ValueChangePart } from '../display/data/ValueChange';
 import type { FigureOptions, FigurePart } from '../display/media/Figure';
 import type { EmbedOptions, EmbedPart } from '../display/media/Embed';
 import type { CollapsePart } from '../display/disclosure/Collapse';
+import type { AccordionOptions, AccordionPart } from '../display/disclosure/Accordion';
+import type { EllipsisOptions, EllipsisPart } from '../display/disclosure/Ellipsis';
+import type { AnimatedNumberOptions, AnimatedNumberPart } from '../display/data/AnimatedNumber';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -231,6 +234,12 @@ export interface UiComponents {
   Embed: ComponentConfig<EmbedPart, EmbedOptions>;
   /** Collapse（可折叠区块、手风琴的内容区也是它） */
   Collapse: ComponentConfig<CollapsePart, Record<never, never>>;
+  /** Accordion 与其中的 AccordionItem */
+  Accordion: ComponentConfig<AccordionPart, AccordionOptions>;
+  /** Ellipsis */
+  Ellipsis: ComponentConfig<EllipsisPart, EllipsisOptions>;
+  /** AnimatedNumber */
+  AnimatedNumber: ComponentConfig<AnimatedNumberPart, AnimatedNumberOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

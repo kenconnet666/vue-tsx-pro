@@ -252,7 +252,13 @@ export {
 } from './display/UserButton';
 
 // 展示：数据与数值（描述列表、对比、统计、仪表、小图、JSON）
-export { AnimatedNumber, type AnimatedNumberProps } from './display/data/AnimatedNumber';
+export {
+  AnimatedNumber,
+  animatedNumberRecipe,
+  type AnimatedNumberOptions,
+  type AnimatedNumberPart,
+  type AnimatedNumberProps,
+} from './display/data/AnimatedNumber';
 export {
   Descriptions,
   type DescriptionItem,
@@ -400,7 +406,10 @@ export {
   Accordion,
   AccordionContext,
   AccordionItem,
+  accordionRecipe,
   type AccordionItemProps,
+  type AccordionOptions,
+  type AccordionPart,
   type AccordionProps,
   type AccordionState,
 } from './display/disclosure/Accordion';
@@ -411,7 +420,13 @@ export {
   type CollapseProps,
 } from './display/disclosure/Collapse';
 export { Collapsible, type CollapsibleProps } from './display/disclosure/Collapsible';
-export { Ellipsis, type EllipsisProps } from './display/disclosure/Ellipsis';
+export {
+  Ellipsis,
+  ellipsisRecipe,
+  type EllipsisOptions,
+  type EllipsisPart,
+  type EllipsisProps,
+} from './display/disclosure/Ellipsis';
 
 // 反馈：进度、骨架、提示条、通知、空状态、结果
 export {

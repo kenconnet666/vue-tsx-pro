@@ -20,14 +20,21 @@ import { batchLayout } from '../../utils/dom/layout-batch';
 import { mergeAttrs, type PartProps } from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
 import { lineClampStyles, textStyles } from '../../utils/style/typography';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 
-/** 未声明的属性落到外层 span 上 */
-export interface EllipsisProps extends PartProps<'span'> {
-  /** 最多几行，默认 1 */
+/** Ellipsis 的选项：可以在 createUi / Provider 的 components.Ellipsis.defaults 里统一设置 */
+export interface EllipsisOptions {
+  /**
+   * 最多几行
+   * @default 1
+   */
   lines?: number;
   /** 截断时后面放“展开”按钮，展开后显示全部 */
   expandable?: boolean;
+}
+
+/** 未声明的属性落到外层 span 上 */
+export interface EllipsisProps extends PartProps<'span'>, EllipsisOptions {
   /** 是否展开：父级可以写 _expanded={x} */
   _expanded?: boolean;
   /** 截断时悬停、聚焦显示的提示，默认是 children；false 不提示（expandable 时默认不提示） */
@@ -40,36 +47,47 @@ export interface EllipsisProps extends PartProps<'span'> {
   children?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="ellipsis"） */
-const ellipsisPart = (part: string) => partAttrs({ name: 'Ellipsis' }, part);
-
-/** Ellipsis 的样式：root、multiline、text、toggle */
-const ellipsisStyles = css.create({
-  root: {
-    display: 'inline-flex',
-    alignItems: 'baseline',
-    gap: '_xs',
-    minWidth: 0,
-    maxWidth: '100%',
+/**
+ * 截断文字的配方：部件 root、text（截断的那段文字）、toggle（展开按钮）；档位：多行。
+ * 截断（单行省略号、多行限行）跟着展开状态，叠在后面
+ */
+export const ellipsisRecipe = css.recipe({
+  name: 'Ellipsis',
+  parts: ['root', 'text', 'toggle'],
+  base: {
+    root: {
+      display: 'inline-flex',
+      alignItems: 'baseline',
+      gap: '_xs',
+      minWidth: 0,
+      maxWidth: '100%',
+    },
+    text: { minWidth: 0, borderRadius: '_xs' },
+    // 展开按钮：链接样式，不换行；去掉按钮外观、继承字体的部分在 buttonBaseStyles（排在前面）
+    toggle: [
+      buttonBaseStyles.root,
+      {
+        flexShrink: 0,
+        color: '_accentText',
+        whiteSpace: 'nowrap',
+        textDecorationLine: { default: 'none', _hover: 'underline' },
+      },
+    ],
   },
-  // 多行时块级：段落里的描述
-  multiline: { display: 'flex', alignItems: 'flex-end' },
-  text: { minWidth: 0, borderRadius: '_xs' },
-  // 展开按钮：链接样式，不换行
-  // 去掉按钮外观、继承字体的部分在 buttonBaseStyles（排在前面）
-  toggle: {
-    flexShrink: 0,
-    color: '_accentText',
-    whiteSpace: 'nowrap',
-    textDecorationLine: { default: 'none', _hover: 'underline' },
+  variants: {
+    // 多行时块级：段落里的描述
+    multiline: { true: { root: { display: 'flex', alignItems: 'flex-end' } } },
   },
 });
+
+/** 截断文字的部件（createUi / Provider 的 components.Ellipsis.styles 按它定制） */
+export type EllipsisPart = (typeof ellipsisRecipe.parts)[number];
 
 /** 截断的文字：真的截断了才有提示或展开按钮 */
 export const Ellipsis = _component(
   ({
-    lines = 1,
-    expandable = false,
+    lines: ownLines,
+    expandable: ownExpandable,
     _expanded: expanded = _bindable(false),
     tooltip,
     propsText,
@@ -78,6 +96,11 @@ export const Ellipsis = _component(
     ...rest
   }: EllipsisProps) => {
     const lang = useLang();
+    const ui = useComponent(
+      ellipsisRecipe,
+      () => ({ lines: ownLines, expandable: ownExpandable }),
+      { lines: 1, expandable: false },
+    );
     let text = _state.raw<HTMLElement | null>(null);
     let truncated = _state(false);
 
@@ -87,7 +110,7 @@ export const Ellipsis = _component(
         if (!element || expanded) return;
         // 多行比高度、单行比宽度；差 1px 以内是小数取整
         const over =
-          lines > 1
+          ui().options.lines > 1
             ? element.scrollHeight > element.clientHeight + 1
             : element.scrollWidth > element.clientWidth + 1;
         return () => (truncated = over);
@@ -100,6 +123,10 @@ export const Ellipsis = _component(
     onUpdated(measure);
 
     return () => {
+      const {
+        options: { lines, expandable },
+        parts: s,
+      } = ui({ multiline: ui().options.lines > 1 });
       const clamped = !expanded;
       const showTooltip =
         truncated && clamped && tooltip !== false && (tooltip !== undefined || !expandable);
@@ -107,15 +134,15 @@ export const Ellipsis = _component(
         <span
           {...mergeAttrs<'span'>(
             {
+              ...s.text,
               sx: [
-                ellipsisStyles.text,
+                s.text.sx,
                 clamped &&
                   (lines > 1
                     ? [textStyles.clamp, lineClampStyles.lines(lines)]
                     : textStyles.truncate),
                 showTooltip && focusRingStyles.visible,
               ],
-              ...ellipsisPart('text'),
             },
             propsText,
             {
@@ -131,13 +158,7 @@ export const Ellipsis = _component(
       );
       return (
         <span
-          {...mergeAttrs<'span'>(
-            {
-              sx: [ellipsisStyles.root, lines > 1 && ellipsisStyles.multiline],
-              ...ellipsisPart('root'),
-            },
-            rest,
-          )}
+          {...mergeAttrs<'span'>(s.root, rest)}
           data-truncated={truncated || undefined}
           data-expanded={expanded || undefined}
         >
@@ -150,15 +171,11 @@ export const Ellipsis = _component(
           )}
           {expandable && (truncated || expanded) && (
             <button
-              {...mergeAttrs<'button'>(
-                { sx: [buttonBaseStyles.root, ellipsisStyles.toggle], ...ellipsisPart('toggle') },
-                propsToggle,
-                {
-                  type: 'button',
-                  'aria-expanded': expanded,
-                  onClick: () => (expanded = !expanded),
-                },
-              )}
+              {...mergeAttrs<'button'>(s.toggle, propsToggle, {
+                type: 'button',
+                'aria-expanded': expanded,
+                onClick: () => (expanded = !expanded),
+              })}
             >
               {expanded ? lang.ellipsisCollapse : lang.ellipsisExpand}
             </button>

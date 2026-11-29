@@ -9,7 +9,8 @@
  *   </Accordion>
  *   <Accordion selectionMode="multiple" _value={openList}>…</Accordion>
  *
- * 展开收起的动画同 Collapsible（Collapse 的 CSS 过渡）。部件见 AccordionItemProps。
+ * 展开收起的动画同 Collapsible（Collapse 的 CSS 过渡）。部件见 accordionRecipe（createUi / Provider 的
+ * components.Accordion 按它定制，组与每一项共用）。
  */
 import { ChevronDown } from '@lucide/icons';
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -19,7 +20,8 @@ import { ButtonBase, type ButtonBaseProps } from '../../base/ButtonBase';
 import { Icon, type IconProps } from '../../base/Icon';
 import { selectedValues, toggleSelection, type SelectionProps } from '../../utils/data/selection';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
-import { focusRingStyles } from '../../utils/style/styles';
+import { focusRingStyles, variantOf } from '../../utils/style/styles';
+import { useComponent } from '../../config/components';
 import { disclosureStyles } from '../../utils/style/transitions';
 import { fontSizeStyles, type TextSize } from '../../utils/style/typography';
 import { Collapse, type CollapseProps } from './Collapse';
@@ -39,16 +41,26 @@ export interface AccordionState {
 /** Accordion 的上下文：自定义的项可以 inject 它接入组 */
 export const AccordionContext = createContext<AccordionState>('Accordion');
 
-/** 两种方式共有的属性；未声明的属性落到外层 div 上 */
-interface AccordionBaseProps extends PartProps<'div'> {
-  /** 单开时允许把唯一展开的那项也收起，默认 true */
+/** Accordion 的选项：可以在 createUi / Provider 的 components.Accordion.defaults 里统一设置 */
+export interface AccordionOptions {
+  /**
+   * 单开时允许把唯一展开的那项也收起
+   * @default true
+   */
   collapsible?: boolean;
-  /** 标题的层级，按所在页面的大纲选，默认 3 */
+  /**
+   * 标题的层级，按所在页面的大纲选
+   * @default 3
+   */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-  /** 整组不可用 */
-  disabled?: boolean;
   /** 字号档位；不写时继承 */
   size?: TextSize;
+}
+
+/** 两种方式共有的属性；未声明的属性落到外层 div 上 */
+interface AccordionBaseProps extends PartProps<'div'>, AccordionOptions {
+  /** 整组不可用 */
+  disabled?: boolean;
   /** AccordionItem */
   children?: VNodeChild;
 }
@@ -56,49 +68,66 @@ interface AccordionBaseProps extends PartProps<'div'> {
 /** 单开（selectionMode="single"，value 是展开项的值）或多开（value 是数组） */
 export type AccordionProps = AccordionBaseProps & SelectionProps;
 
-/** Accordion 的样式：root、item、heading、trigger、chevron、content */
-const accordionStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column' },
-  item: {
-    borderBottomWidth: '_xs',
-    borderBottomStyle: 'solid',
-    borderBottomColor: '_borderMuted',
+/**
+ * 手风琴的配方：部件 root、item、heading（h2–h6）、trigger（标题按钮）、chevron（展开箭头）、content（内容区）。
+ * 档位：字号（组）、不可用（项）。展开时箭头翻转是状态，叠在后面
+ */
+export const accordionRecipe = css.recipe({
+  name: 'Accordion',
+  parts: ['root', 'item', 'heading', 'trigger', 'chevron', 'content'],
+  base: {
+    root: { display: 'flex', flexDirection: 'column' },
+    item: {
+      borderBottomWidth: '_xs',
+      borderBottomStyle: 'solid',
+      borderBottomColor: '_borderMuted',
+    },
+    heading: { margin: 0, fontSize: 'inherit', fontWeight: 'inherit' },
+    // 去掉按钮默认外观、波纹、颜色过渡由 ButtonBase 给出；焦点环画在里面（整行宽，放进不留内边距的卡片时会被裁掉）
+    trigger: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '_md',
+      width: '_full',
+      minHeight: '_minTarget',
+      paddingBlock: '_md',
+      paddingInline: '_sm',
+      borderRadius: '_sm',
+      backgroundColor: { default: 'transparent', _hover: '_fill' },
+      color: '_text',
+      fontWeight: '_medium',
+      textAlign: 'start',
+    },
+    chevron: [disclosureStyles.icon, { flexShrink: 0, color: '_textMuted' }],
+    content: { paddingInline: '_sm', paddingBlockEnd: '_md', color: '_text' },
   },
-  heading: { margin: 0, fontSize: 'inherit', fontWeight: 'inherit' },
-  // 去掉按钮默认外观、波纹、颜色过渡由 ButtonBase 给出；焦点环画在里面（整行宽，放进不留内边距的卡片时会被裁掉）
-  trigger: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '_md',
-    width: '_full',
-    minHeight: '_minTarget',
-    paddingBlock: '_md',
-    paddingInline: '_sm',
-    borderRadius: '_sm',
-    backgroundColor: { default: 'transparent', _hover: '_fill' },
-    color: '_text',
-    fontWeight: '_medium',
-    textAlign: 'start',
+  variants: {
+    size: variantOf(fontSizeStyles, 'root'),
+    disabled: { true: { trigger: { opacity: '_disabled' } } },
   },
-  triggerDisabled: { opacity: '_disabled' },
-  chevron: { flexShrink: 0, color: '_textMuted' },
-  content: { paddingInline: '_sm', paddingBlockEnd: '_md', color: '_text' },
 });
+
+/** 手风琴的部件（createUi / Provider 的 components.Accordion.styles 按它定制） */
+export type AccordionPart = (typeof accordionRecipe.parts)[number];
 
 /** 手风琴：一组可展开收起的项，单开或多开 */
 export const Accordion = _component(
   ({
     selectionMode = 'single',
     _value: value = _bindable<string | string[] | null>(null),
-    collapsible = true,
-    headingLevel = 3,
+    collapsible,
+    headingLevel,
     disabled = false,
     size,
     children,
     ...rest
   }: AccordionProps) => {
     let root = _state.raw<HTMLElement | null>(null);
+    const ui = useComponent(accordionRecipe, () => ({ collapsible, headingLevel, size }), {
+      collapsible: true,
+      headingLevel: 3,
+    });
     const expanded = _derived(selectedValues(value));
 
     AccordionContext.provide({
@@ -106,7 +135,7 @@ export const Accordion = _component(
         return expanded;
       },
       get headingLevel() {
-        return headingLevel;
+        return ui().options.headingLevel;
       },
       get disabled() {
         return disabled;
@@ -114,7 +143,7 @@ export const Accordion = _component(
       toggle(item) {
         const next = toggleSelection(expanded, item, {
           mode: selectionMode,
-          required: !collapsible,
+          required: !ui().options.collapsible,
         });
         if (next === expanded) return;
         value = selectionMode === 'multiple' ? [...next] : (next[0] ?? null);
@@ -142,7 +171,7 @@ export const Accordion = _component(
 
     return () => (
       <div
-        {...mergeAttrs<'div'>({ sx: [accordionStyles.root, size && fontSizeStyles[size]] }, rest, {
+        {...mergeAttrs<'div'>(ui().parts.root, rest, {
           ref: _toRef(root),
           onKeydown,
         })}
@@ -189,6 +218,7 @@ export const AccordionItem = _component(
     ...rest
   }: AccordionItemProps) => {
     const accordion = AccordionContext.inject();
+    const ui = useComponent(accordionRecipe, () => ({}));
     const id = useId();
     const triggerId = `${id}-trigger`;
     const contentId = `${id}-content`;
@@ -206,16 +236,11 @@ export const AccordionItem = _component(
       const open = model.open;
       const off = disabled || accordion.disabled;
       const state = open ? 'open' : 'closed';
+      const s = ui({ disabled: off }).parts;
       const trigger = (
         <ButtonBase
           {...mergePartProps<ButtonBaseProps>(
-            {
-              sx: [
-                accordionStyles.trigger,
-                focusRingStyles.inset,
-                off && accordionStyles.triggerDisabled,
-              ],
-            },
+            { ...s.trigger, sx: [s.trigger.sx, focusRingStyles.inset] },
             propsTrigger,
             {
               id: triggerId,
@@ -232,8 +257,9 @@ export const AccordionItem = _component(
           <Icon
             {...mergePartProps<IconProps>(
               {
+                ...s.chevron,
                 icon: ChevronDown,
-                sx: [accordionStyles.chevron, disclosureStyles.icon, open && disclosureStyles.flip],
+                sx: [s.chevron.sx, open && disclosureStyles.flip],
               },
               propsChevron,
             )}
@@ -242,19 +268,15 @@ export const AccordionItem = _component(
       );
       return (
         <div
-          {...mergeAttrs<'div'>({ sx: accordionStyles.item }, rest)}
+          {...mergeAttrs<'div'>(s.item, rest)}
           data-state={state}
           data-disabled={off || undefined}
         >
           {/* 标签名随 headingLevel，用 h() 渲染 */}
-          {h(
-            `h${accordion.headingLevel}`,
-            mergeAttrs<'h3'>({ sx: accordionStyles.heading }, propsHeading),
-            [trigger],
-          )}
+          {h(`h${accordion.headingLevel}`, mergeAttrs<'h3'>(s.heading, propsHeading), [trigger])}
           <Collapse
             {...mergePartProps<CollapseProps>(
-              { propsContent: { sx: accordionStyles.content } },
+              { propsContent: s.content as PartProps<'div'> },
               propsContent,
               { id: contentId, role: 'region', 'aria-labelledby': triggerId },
             )}
