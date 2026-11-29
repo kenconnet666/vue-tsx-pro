@@ -71,6 +71,12 @@ export type QueryTableManaged =
 
 /** 未声明的属性落到外层 div 上 */
 export interface QueryTableProps<T, Filters extends object> extends PartProps<'div'> {
+  /** 工具按钮（刷新、密度、列、全屏）那一组的部件属性 */
+  propsTools?: PartProps<'div'>;
+  /** 标题的部件属性 */
+  propsTitle?: PartProps<'div'>;
+  /** 没有查询栏（或全屏）时表格上方标题与工具那一行的部件属性 */
+  propsToolbarRow?: PartProps<'div'>;
   /** 列表状态：useTableQuery 的返回值 */
   query: TableQueryState<TablePage<T>, Filters>;
   /** 列定义 */
@@ -190,6 +196,9 @@ export const QueryTable = _component(
     propsError,
     propsToolbarButton,
     propsRetry,
+    propsTools,
+    propsTitle,
+    propsToolbarRow,
     ...rest
   }: QueryTableProps<T, Filters>) => {
     const messages = useMessages('patterns', patternsMessages);
@@ -240,7 +249,12 @@ export const QueryTable = _component(
 
     function renderTools() {
       return (
-        <div {...css.attrs(queryTableStyles.tools)} {...queryTablePart('tools')}>
+        <div
+          {...mergeAttrs<'div'>(
+            { sx: queryTableStyles.tools, ...queryTablePart('tools') },
+            propsTools,
+          )}
+        >
           <IconButton
             {...toolButton({
               icon: RefreshCw,
@@ -330,7 +344,12 @@ export const QueryTable = _component(
                   more: moreFilters?.(draft),
                   // 全屏的只有表格那一块（查询栏不在里面）：那时工具栏回到表格上方
                   start: fullscreen.active ? undefined : (
-                    <div {...css.attrs(queryTableStyles.title)} {...queryTablePart('title')}>
+                    <div
+                      {...mergeAttrs<'div'>(
+                        { sx: queryTableStyles.title, ...queryTablePart('title') },
+                        propsTitle,
+                      )}
+                    >
                       {title}
                     </div>
                   ),
@@ -356,8 +375,18 @@ export const QueryTable = _component(
             )}
           >
             {(!filters || fullscreen.active) && (
-              <div {...css.attrs(queryTableStyles.toolbarRow)} {...queryTablePart('toolbarRow')}>
-                <div {...css.attrs(queryTableStyles.title)} {...queryTablePart('title')}>
+              <div
+                {...mergeAttrs<'div'>(
+                  { sx: queryTableStyles.toolbarRow, ...queryTablePart('toolbarRow') },
+                  propsToolbarRow,
+                )}
+              >
+                <div
+                  {...mergeAttrs<'div'>(
+                    { sx: queryTableStyles.title, ...queryTablePart('title') },
+                    propsTitle,
+                  )}
+                >
                   {title}
                 </div>
                 {renderToolbar()}

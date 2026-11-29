@@ -133,6 +133,7 @@ describe('CommentThread', () => {
         'body',
         'header',
         'author',
+        'time',
         'meta',
         'content',
         'attachments',

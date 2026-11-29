@@ -29,7 +29,7 @@ import { Button, type ButtonProps } from '../base/Button';
 import { useFormat } from '../config/lang/format';
 import { useMessages } from '../config/lang/messages';
 import { partAttrs } from '../config/styles';
-import { RelativeTime } from '../date/RelativeTime';
+import { RelativeTime, type RelativeTimeProps } from '../date/RelativeTime';
 import { Avatar, initials, type AvatarProps } from '../display/Avatar';
 import { Empty, type EmptyProps } from '../feedback/Empty';
 import {
@@ -100,6 +100,10 @@ export interface CommentAuthor {
 
 /** 未声明的属性落到外层 div 上 */
 export interface CommentComposerProps extends PartProps<'div'> {
+  /** 底栏两端的两组按钮（附件与提示、取消与发送）的部件属性 */
+  propsTools?: PartProps<'div'>;
+  /** “按哪个键发送”提示的部件属性 */
+  propsHint?: PartProps<'span'>;
   /** 发送：返回 Promise 时等它完成，成功后清空；失败（reject）时保留内容并提示 */
   onSend: (draft: Omit<CommentDraft, 'replyTo'>) => unknown;
   /** 取消（回复时）：有它时显示取消按钮，按 Esc 也是取消 */
@@ -236,6 +240,8 @@ export const CommentComposer = _component(
     propsAttach,
     propsCancel,
     propsSend,
+    propsTools,
+    propsHint,
     ...rest
   }: CommentComposerProps) => {
     const messages = useMessages('patterns', patternsMessages);
@@ -347,7 +353,12 @@ export const CommentComposer = _component(
               propsFooter,
             )}
           >
-            <div {...css.attrs(commentStyles.composerTools)} {...composerPart('tools')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: commentStyles.composerTools, ...composerPart('tools') },
+                propsTools,
+              )}
+            >
               {upload && (
                 <Button
                   {...mergePartProps<ButtonProps>(
@@ -361,11 +372,21 @@ export const CommentComposer = _component(
                     : messages.commentAttach}
                 </Button>
               )}
-              <span {...css.attrs(commentStyles.hint)} {...composerPart('hint')}>
+              <span
+                {...mergeAttrs<'span'>(
+                  { sx: commentStyles.hint, ...composerPart('hint') },
+                  propsHint,
+                )}
+              >
                 {messages.commentSendHint}
               </span>
             </div>
-            <div {...css.attrs(commentStyles.composerTools)} {...composerPart('tools')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: commentStyles.composerTools, ...composerPart('tools') },
+                propsTools,
+              )}
+            >
               {onCancel && (
                 <Button
                   {...mergePartProps<ButtonProps>(
@@ -396,6 +417,10 @@ export const CommentComposer = _component(
 
 /** 未声明的属性落到外层 div 上 */
 export interface CommentThreadProps extends PartProps<'div'> {
+  /** 留言旁的小字（“已编辑”、附件大小）的部件属性 */
+  propsMeta?: PartProps<'span'>;
+  /** 留言时间的部件属性 */
+  propsTime?: Partial<Omit<RelativeTimeProps, 'value' | 'now'>>;
   /** 留言，旧的在前；回复在各自的 replies 里 */
   comments: readonly CommentItem[];
   /** 可以 @ 的人：输入框的候选，也是留言里“@名字”高亮的依据 */
@@ -467,6 +492,8 @@ export const CommentThread = _component(
     propsReplies,
     propsEmpty,
     propsComposer,
+    propsMeta,
+    propsTime,
     ...rest
   }: CommentThreadProps) => {
     const messages = useMessages('patterns', patternsMessages);
@@ -506,13 +533,19 @@ export const CommentThread = _component(
               </span>
               {comment.role}
               <RelativeTime
-                value={comment.time}
-                now={now}
-                sx={commentStyles.meta}
-                {...threadPart('meta')}
+                {...mergePartProps<RelativeTimeProps>(
+                  { sx: commentStyles.meta, ...threadPart('time'), value: comment.time },
+                  propsTime,
+                  { now },
+                )}
               />
               {comment.edited && (
-                <span {...css.attrs(commentStyles.meta)} {...threadPart('meta')}>
+                <span
+                  {...mergeAttrs<'span'>(
+                    { sx: commentStyles.meta, ...threadPart('meta') },
+                    propsMeta,
+                  )}
+                >
                   {messages.commentEdited}
                 </span>
               )}
@@ -556,7 +589,12 @@ export const CommentThread = _component(
                       file.name
                     )}
                     {file.size != null && (
-                      <span {...css.attrs(commentStyles.meta)} {...threadPart('meta')}>
+                      <span
+                        {...mergeAttrs<'span'>(
+                          { sx: commentStyles.meta, ...threadPart('meta') },
+                          propsMeta,
+                        )}
+                      >
                         {format.fileSize(file.size)}
                       </span>
                     )}

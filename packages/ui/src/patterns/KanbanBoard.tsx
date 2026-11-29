@@ -65,6 +65,12 @@ export interface KanbanCardState {
 
 /** 未声明的属性落到外层 div 上；aria-label 是看板的名称 */
 export interface KanbanBoardProps<T> extends PartProps<'div'> {
+  /** 拖动时标出放在哪里的占位的部件属性 */
+  propsIndicator?: PartProps<'li'>;
+  /** 列标题文字的部件属性 */
+  propsTitle?: PartProps<'span', 'id'>;
+  /** 拖动时跟着指针走的卡片影子的部件属性 */
+  propsGhost?: PartProps<'div'>;
   /** 各列：从起始边排 */
   columns: readonly KanbanColumn[];
   /** 全部卡片的数据 */
@@ -240,6 +246,9 @@ export const KanbanBoard = _component(
     propsEmpty,
     propsCard,
     propsHandle,
+    propsIndicator,
+    propsTitle,
+    propsGhost,
     ...rest
   }: KanbanBoardProps<T>) => {
     const lang = useLang();
@@ -307,11 +316,16 @@ export const KanbanBoard = _component(
                   <li
                     key="drop-indicator"
                     aria-hidden="true"
-                    {...css.attrs(
-                      kanbanBoardStyles.indicator,
-                      reason != null && kanbanBoardStyles.indicatorDenied,
+                    {...mergeAttrs<'li'>(
+                      {
+                        sx: [
+                          kanbanBoardStyles.indicator,
+                          reason != null && kanbanBoardStyles.indicatorDenied,
+                        ],
+                        ...kanbanPart('indicator'),
+                      },
+                      propsIndicator,
                     )}
-                    {...kanbanPart('indicator')}
                   />
                 );
                 return (
@@ -336,7 +350,10 @@ export const KanbanBoard = _component(
                         propsHeader,
                       )}
                     >
-                      <span id={headingId} {...kanbanPart('title')}>
+                      <span
+                        {...mergeAttrs<'span'>({}, propsTitle, { id: headingId })}
+                        {...kanbanPart('title')}
+                      >
                         {column.label}
                       </span>
                       <Badge
@@ -432,12 +449,17 @@ export const KanbanBoard = _component(
           {ghost && ghostItem !== undefined && (
             <div
               aria-hidden="true"
-              {...css.attrs(
-                kanbanBoardStyles.card,
-                kanbanBoardStyles.ghost,
-                kanbanBoardDynamicStyles.ghost(ghost.left, ghost.top, ghost.width),
+              {...mergeAttrs<'div'>(
+                {
+                  sx: [
+                    kanbanBoardStyles.card,
+                    kanbanBoardStyles.ghost,
+                    kanbanBoardDynamicStyles.ghost(ghost.left, ghost.top, ghost.width),
+                  ],
+                  ...kanbanPart('ghost'),
+                },
+                propsGhost,
               )}
-              {...kanbanPart('ghost')}
             >
               <div>{children(ghostItem, { dragging: true })}</div>
             </div>

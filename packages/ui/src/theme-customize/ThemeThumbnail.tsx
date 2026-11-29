@@ -20,6 +20,12 @@ export interface ThemeThumbnailProps extends PartProps<'span', 'aria-hidden'> {
   theme: Theme;
   /** 卡片的部件属性 */
   propsCard?: PartProps<'span'>;
+  /** 卡片里标题条的部件属性 */
+  propsTitle?: PartProps<'span'>;
+  /** 卡片里正文线的部件属性 */
+  propsLine?: PartProps<'span'>;
+  /** 卡片里按钮块的部件属性 */
+  propsButton?: PartProps<'span'>;
 }
 
 /** 部件的标记（data-scope="theme-thumbnail"） */
@@ -67,24 +73,46 @@ const themeThumbnailStyles = css.create({
 });
 
 /** 主题缩略图：缩小的页面一角，颜色取自这套主题 */
-export const ThemeThumbnail = _component(({ theme, propsCard, ...rest }: ThemeThumbnailProps) => {
-  return () => {
-    const { class: themeClass, style, 'data-theme': name } = themeAttrs(theme);
-    return (
-      <span
-        {...mergeAttrs<'span'>(
-          { sx: [themeThumbnailStyles.root, swatchStyles.ring], class: themeClass, style },
-          rest,
-          { 'aria-hidden': true },
-        )}
-        data-theme={name}
-      >
-        <span {...mergeAttrs<'span'>({ sx: themeThumbnailStyles.card }, propsCard)}>
-          <span {...css.attrs(themeThumbnailStyles.title)} {...themeThumbnailPart('title')} />
-          <span {...css.attrs(themeThumbnailStyles.line)} {...themeThumbnailPart('line')} />
-          <span {...css.attrs(themeThumbnailStyles.button)} {...themeThumbnailPart('button')} />
+export const ThemeThumbnail = _component(
+  ({ theme, propsCard, propsTitle, propsLine, propsButton, ...rest }: ThemeThumbnailProps) => {
+    return () => {
+      const { class: themeClass, style, 'data-theme': name } = themeAttrs(theme);
+      return (
+        <span
+          {...mergeAttrs<'span'>(
+            { sx: [themeThumbnailStyles.root, swatchStyles.ring], class: themeClass, style },
+            rest,
+            { 'aria-hidden': true },
+          )}
+          data-theme={name}
+        >
+          <span
+            {...mergeAttrs<'span'>(
+              { sx: themeThumbnailStyles.card, ...themeThumbnailPart('card') },
+              propsCard,
+            )}
+          >
+            <span
+              {...mergeAttrs<'span'>(
+                { sx: themeThumbnailStyles.title, ...themeThumbnailPart('title') },
+                propsTitle,
+              )}
+            />
+            <span
+              {...mergeAttrs<'span'>(
+                { sx: themeThumbnailStyles.line, ...themeThumbnailPart('line') },
+                propsLine,
+              )}
+            />
+            <span
+              {...mergeAttrs<'span'>(
+                { sx: themeThumbnailStyles.button, ...themeThumbnailPart('button') },
+                propsButton,
+              )}
+            />
+          </span>
         </span>
-      </span>
-    );
-  };
-});
+      );
+    };
+  },
+);

@@ -67,6 +67,10 @@ export interface ItemListProps extends PartProps<'ul'> {
 
 /** 未声明的属性落到 li 上；原生的 title 属性让给标题，onSelect 是点了这一条（不是原生的选中文字事件） */
 export interface ItemListItemProps extends PartProps<'li', 'title' | 'onSelect'> {
+  /** 中间那一栏（标题、说明）的部件属性 */
+  propsBody?: PartProps<'span'>;
+  /** 结束边（操作、数值、时间）的部件属性 */
+  propsEnd?: PartProps<'span'>;
   /** 起始边：图标、色点、头像、状态 */
   start?: VNodeChild;
   /** 标题：一句话，常是链接 */
@@ -204,6 +208,8 @@ export const ItemListItem = _component(
     propsTitle,
     propsDescription,
     children,
+    propsBody,
+    propsEnd,
     ...rest
   }: ItemListItemProps) => {
     /** 标题：整条可点时包成伸展的链接或按钮 */
@@ -269,7 +275,9 @@ export const ItemListItem = _component(
           {hasContent(start) && (
             <span {...css.attrs(align === 'start' && itemListStyles.startAligned)}>{start}</span>
           )}
-          <span {...css.attrs(itemListStyles.body)} {...itemListPart('body')}>
+          <span
+            {...mergeAttrs<'span'>({ sx: itemListStyles.body, ...itemListPart('body') }, propsBody)}
+          >
             {hasContent(title) && (
               <span
                 {...mergeAttrs<'span'>(
@@ -294,8 +302,13 @@ export const ItemListItem = _component(
           </span>
           {end != null ? (
             <span
-              {...css.attrs(itemListStyles.end, interactive && itemListStyles.raised)}
-              {...itemListPart('end')}
+              {...mergeAttrs<'span'>(
+                {
+                  sx: [itemListStyles.end, interactive && itemListStyles.raised],
+                  ...itemListPart('end'),
+                },
+                propsEnd,
+              )}
             >
               {end}
             </span>

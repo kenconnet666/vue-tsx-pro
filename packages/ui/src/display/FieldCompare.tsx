@@ -54,6 +54,12 @@ export interface FieldCompareRow<T> extends FieldDiff<Record<string, SortValue>,
 
 /** 未声明的属性落到外层 div 上 */
 export interface FieldCompareProps<T> extends PartProps<'div'> {
+  /** 变化量（增减、比例）的部件属性 */
+  propsChange?: PartProps<'span'>;
+  /** “没有”（空值）的部件属性 */
+  propsNone?: PartProps<'span'>;
+  /** 表格里原来的值的部件属性 */
+  propsUnchanged?: PartProps<'span'>;
   /** 对比哪些字段，按这个顺序 */
   fields: readonly CompareField<T>[];
   /** 原来的记录；没有（新建）时每个字段都当作空 */
@@ -120,6 +126,9 @@ export const FieldCompare = _component(
     propsItem,
     propsLabel,
     propsValue,
+    propsChange,
+    propsNone,
+    propsUnchanged,
     ...rest
   }: FieldCompareProps<T>) => {
     const lang = useLang();
@@ -187,7 +196,12 @@ export const FieldCompare = _component(
             ? toneStyles.success
             : toneStyles.danger;
       return (
-        <span {...css.attrs(fieldCompareStyles.change, tone)} {...fieldComparePart('change')}>
+        <span
+          {...mergeAttrs<'span'>(
+            { sx: [fieldCompareStyles.change, tone], ...fieldComparePart('change') },
+            propsChange,
+          )}
+        >
           {delta}
           {ratio && `（${ratio}）`}
         </span>
@@ -195,7 +209,12 @@ export const FieldCompare = _component(
     };
 
     const none = () => (
-      <span {...css.attrs(fieldCompareStyles.none)} {...fieldComparePart('none')}>
+      <span
+        {...mergeAttrs<'span'>(
+          { sx: fieldCompareStyles.none, ...fieldComparePart('none') },
+          propsNone,
+        )}
+      >
         {lang.fieldCompareNone}
       </span>
     );
@@ -210,7 +229,12 @@ export const FieldCompare = _component(
           align: 'start',
           header: from,
           cell: (row) => (
-            <span {...css.attrs(fieldCompareStyles.unchanged)} {...fieldComparePart('unchanged')}>
+            <span
+              {...mergeAttrs<'span'>(
+                { sx: fieldCompareStyles.unchanged, ...fieldComparePart('unchanged') },
+                propsUnchanged,
+              )}
+            >
               {shown(row, 0)}
             </span>
           ),
