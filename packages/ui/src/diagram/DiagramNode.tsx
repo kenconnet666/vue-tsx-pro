@@ -10,20 +10,34 @@
  * 形状默认取节点数据的 shape（Diagram 经上下文给），连线也按它接到轮廓上；选中、焦点的描边由 Diagram 画在节点框外，
  * 胶囊、圆的描边跟着形状，菱形的是节点框。
  *
- * 部件（data-scope="diagram-node"）：Root（div）、Shape（菱形的 svg）、Start、Body、Title、Description、End。
+ * 部件见 diagramNodeRecipe（createUi / Provider 的 components.DiagramNode 按它定制）。
  */
 import { _component, createContext } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { t } from '../config/theme/tokens';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 import { dataAttrs, hasContent, mergeAttrs, type PartProps } from '../utils/props';
 import type { StatusTone } from '../utils/style/tone-styles';
 import type { DiagramNodeShape } from './geometry';
 import { relativeFontSizes } from '../utils/style/typography';
 
+/** DiagramNode 的选项：可以在 createUi / Provider 的 components.DiagramNode.defaults 里统一设置 */
+export interface DiagramNodeOptions {
+  /**
+   * 色调：底色、边框与起始边的颜色。neutral 是普通的卡片，别的色调用来区分类型或标出状态（正在处理、走过的、出错）
+   * @default 'neutral'
+   */
+  tone?: StatusTone;
+  /**
+   * 内容的对齐：center 居中（流程步骤），start 靠起始边（名片式：头像、图标在前）
+   * @default 'center'
+   */
+  align?: 'center' | 'start';
+}
+
 /** 未声明的属性落到外层 div 上；原生的 title 属性让给标题 */
-export interface DiagramNodeProps extends PartProps<'div', 'title'> {
+export interface DiagramNodeProps extends PartProps<'div', 'title'>, DiagramNodeOptions {
   /** 菱形节点画形状的 svg 的部件属性 */
   propsShape?: PartProps<'svg'>;
   /** 标题：节点的名字 */
@@ -34,22 +48,12 @@ export interface DiagramNodeProps extends PartProps<'div', 'title'> {
   start?: VNodeChild;
   /** 结束边：标记、数字 */
   end?: VNodeChild;
-  /**
-   * 色调：底色、边框与起始边的颜色。neutral 是普通的卡片，别的色调用来区分类型或标出状态（正在处理、走过的、出错）
-   * @default 'neutral'
-   */
-  tone?: StatusTone;
   /** 形状：默认取节点数据的 shape（在 Diagram 里），都没有时是 rect */
   shape?: DiagramNodeShape;
   /** 正在进行：边框加粗、外面一圈色调的光晕（流程的当前步骤） */
   active?: boolean;
   /** 虚线边框：草稿、停用、还没走到的 */
   dashed?: boolean;
-  /**
-   * 内容的对齐：center 居中（流程步骤），start 靠起始边（名片式：头像、图标在前）
-   * @default 'center'
-   */
-  align?: 'center' | 'start';
   /** 说明下面的更多内容 */
   children?: VNodeChild;
   /** 起始边那一格的部件属性 */
@@ -64,33 +68,13 @@ export interface DiagramNodeProps extends PartProps<'div', 'title'> {
   propsEnd?: PartProps<'span'>;
 }
 
-/** 部件的标记（data-scope="diagram-node"） */
-const nodePart = (part: string) => partAttrs({ name: 'DiagramNode' }, part);
-
 /** Diagram 的节点框给里面的 DiagramNode 的：节点数据的形状 @internal */
 export const DiagramNodeFrameContext = createContext<{ readonly shape?: DiagramNodeShape }>(
   'DiagramNodeFrame',
 );
 
-/** DiagramNode 的样式：root、pill、circle、diamond、dashed、alignStart、body、title、description、start、end（测试要用，不进入口） @internal */
+/** 形状与虚线：配方的组合档位里放在色调、正在进行之后（测试要用，不进入口） @internal */
 export const diagramNodeStyles = css.create({
-  root: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '_space.sm',
-    minWidth: 0,
-    boxSizing: 'border-box',
-    paddingInline: '_space.sm',
-    overflow: 'hidden',
-    lineHeight: '_tight',
-    color: '_text',
-    borderWidth: '_sm',
-    borderStyle: 'solid',
-    borderRadius: '_md',
-    boxShadow: '_xs',
-  },
   pill: { borderRadius: '_full', paddingInline: '_space.md' },
   circle: { borderRadius: '50%', paddingInline: '_space.xs' },
   // 菱形由底下的 SVG 画（边框、底色），节点框本身透明；内容只占中间一半宽
@@ -102,38 +86,7 @@ export const diagramNodeStyles = css.create({
     boxShadow: 'none',
   },
   dashed: { borderStyle: 'dashed', boxShadow: 'none' },
-  active: { borderWidth: '_sm' },
-  alignStart: { justifyContent: 'flex-start' },
-  body: {
-    position: 'relative',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_xxs',
-    minWidth: 0,
-    textAlign: 'center',
-  },
-  bodyStart: { textAlign: 'start' },
-  title: { fontWeight: '_medium', overflowWrap: 'anywhere' },
-  description: { fontSize: relativeFontSizes.xs, color: '_textMuted', overflowWrap: 'anywhere' },
-  start: { position: 'relative', display: 'flex', flexShrink: 0 },
-  end: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-    flexShrink: 0,
-    marginInlineStart: 'auto',
-  },
-  diamondShape: {
-    position: 'absolute',
-    inset: 0,
-    width: '100%',
-    height: '100%',
-    overflow: 'visible',
-    strokeWidth: 1,
-    pointerEvents: 'none',
-  },
   diamondDashed: { strokeDasharray: '5 4' },
-  diamondActive: { strokeWidth: 2 },
 });
 
 /** 色调：节点的底色与边框（DiagramPortNode 也用） @internal */
@@ -144,16 +97,6 @@ export const diagramNodeToneStyles = css.create({
   success: { backgroundColor: '_successSoft', borderColor: '_successBorder' },
   warning: { backgroundColor: '_warningSoft', borderColor: '_warningBorder' },
   danger: { backgroundColor: '_dangerSoft', borderColor: '_dangerBorder' },
-});
-
-/** 色调：菱形（SVG）的底色与边框，同上 */
-const diamondToneStyles = css.create({
-  neutral: { fill: '_surfaceRaised', stroke: '_borderStrong' },
-  accent: { fill: '_accentSoft', stroke: '_accentBorder' },
-  info: { fill: '_infoSoft', stroke: '_infoBorder' },
-  success: { fill: '_successSoft', stroke: '_successBorder' },
-  warning: { fill: '_warningSoft', stroke: '_warningBorder' },
-  danger: { fill: '_dangerSoft', stroke: '_dangerBorder' },
 });
 
 /** 正在进行时边框用色调的实色，外面一圈半透明的光晕 */
@@ -186,15 +129,124 @@ const diamondActiveTones = css.create({
   danger: { stroke: ACTIVE_COLORS.danger, filter: glow(ACTIVE_COLORS.danger) },
 });
 
-/** 色调：起始边（图标）的颜色 */
-const startTones = css.create({
-  neutral: { color: '_textMuted' },
-  accent: { color: '_accentText' },
-  info: { color: '_infoText' },
-  success: { color: '_successText' },
-  warning: { color: '_warningText' },
-  danger: { color: '_dangerText' },
+const TONES = Object.keys(ACTIVE_COLORS) as StatusTone[];
+
+/**
+ * 画布标准节点的配方：部件 root、shape（菱形的 svg）、start、body、title、description、end。
+ * 档位：tone（色调）、align（内容对齐）、active（正在进行）、dashed（虚线）、shape（形状）。
+ * 正在进行 × 色调的边框与光晕、虚线、形状在组合档位里依次叠上：菱形最后，把节点框的边框、阴影都去掉
+ */
+export const diagramNodeRecipe = css.recipe({
+  name: 'DiagramNode',
+  parts: ['root', 'shape', 'start', 'body', 'title', 'description', 'end'],
+  base: {
+    root: {
+      position: 'relative',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '_space.sm',
+      minWidth: 0,
+      boxSizing: 'border-box',
+      paddingInline: '_space.sm',
+      overflow: 'hidden',
+      lineHeight: '_tight',
+      color: '_text',
+      borderWidth: '_sm',
+      borderStyle: 'solid',
+      borderRadius: '_md',
+      boxShadow: '_xs',
+    },
+    shape: {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      overflow: 'visible',
+      strokeWidth: 1,
+      pointerEvents: 'none',
+    },
+    start: { position: 'relative', display: 'flex', flexShrink: 0 },
+    body: {
+      position: 'relative',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_xxs',
+      minWidth: 0,
+      textAlign: 'center',
+    },
+    title: { fontWeight: '_medium', overflowWrap: 'anywhere' },
+    description: { fontSize: relativeFontSizes.xs, color: '_textMuted', overflowWrap: 'anywhere' },
+    end: {
+      position: 'relative',
+      display: 'flex',
+      alignItems: 'center',
+      flexShrink: 0,
+      marginInlineStart: 'auto',
+    },
+  },
+  variants: {
+    // 底色与边框（菱形画在 svg 上）、起始边图标的颜色
+    tone: {
+      neutral: {
+        root: { backgroundColor: '_surfaceRaised', borderColor: '_borderStrong' },
+        shape: { fill: '_surfaceRaised', stroke: '_borderStrong' },
+        start: { color: '_textMuted' },
+      },
+      accent: {
+        root: { backgroundColor: '_accentSoft', borderColor: '_accentBorder' },
+        shape: { fill: '_accentSoft', stroke: '_accentBorder' },
+        start: { color: '_accentText' },
+      },
+      info: {
+        root: { backgroundColor: '_infoSoft', borderColor: '_infoBorder' },
+        shape: { fill: '_infoSoft', stroke: '_infoBorder' },
+        start: { color: '_infoText' },
+      },
+      success: {
+        root: { backgroundColor: '_successSoft', borderColor: '_successBorder' },
+        shape: { fill: '_successSoft', stroke: '_successBorder' },
+        start: { color: '_successText' },
+      },
+      warning: {
+        root: { backgroundColor: '_warningSoft', borderColor: '_warningBorder' },
+        shape: { fill: '_warningSoft', stroke: '_warningBorder' },
+        start: { color: '_warningText' },
+      },
+      danger: {
+        root: { backgroundColor: '_dangerSoft', borderColor: '_dangerBorder' },
+        shape: { fill: '_dangerSoft', stroke: '_dangerBorder' },
+        start: { color: '_dangerText' },
+      },
+    },
+    align: {
+      center: {},
+      start: { root: { justifyContent: 'flex-start' }, body: { textAlign: 'start' } },
+    },
+    active: { true: { root: { borderWidth: '_sm' }, shape: { strokeWidth: 2 } }, false: {} },
+    dashed: { true: {}, false: {} },
+    shape: { rect: {}, pill: {}, circle: {}, diamond: {} },
+  },
+  compound: [
+    // 正在进行：边框用色调的实色，外面一圈光晕（菱形用跟着轮廓的 drop-shadow）
+    ...TONES.map((tone) => ({
+      match: { active: true, tone },
+      root: [activeTones[tone]],
+      shape: [diamondActiveTones[tone]],
+    })),
+    {
+      match: { dashed: true },
+      root: [diagramNodeStyles.dashed],
+      shape: [diagramNodeStyles.diamondDashed],
+    },
+    { match: { shape: 'pill' }, root: [diagramNodeStyles.pill] },
+    { match: { shape: 'circle' }, root: [diagramNodeStyles.circle] },
+    { match: { shape: 'diamond' }, root: [diagramNodeStyles.diamond] },
+  ],
 });
+
+/** 画布标准节点的部件（createUi / Provider 的 components.DiagramNode.styles 按它定制） */
+export type DiagramNodePart = (typeof diagramNodeRecipe.parts)[number];
 
 /** 画布的标准节点 */
 export const DiagramNode = _component(
@@ -203,11 +255,11 @@ export const DiagramNode = _component(
     description,
     start,
     end,
-    tone = 'neutral',
+    tone,
     shape,
     active = false,
     dashed = false,
-    align = 'center',
+    align,
     children,
     propsStart,
     propsBody,
@@ -218,25 +270,18 @@ export const DiagramNode = _component(
     ...rest
   }: DiagramNodeProps) => {
     const frame = DiagramNodeFrameContext.inject(null);
+    const ui = useComponent(diagramNodeRecipe, () => ({ tone, align }), {
+      tone: 'neutral',
+      align: 'center',
+    });
     return () => {
       const form = shape ?? frame?.shape ?? 'rect';
       const diamond = form === 'diamond';
+      const s = ui({ shape: form, active, dashed }).parts;
       return (
         <div
           {...mergeAttrs<'div'>(
-            {
-              sx: [
-                diagramNodeStyles.root,
-                diagramNodeToneStyles[tone],
-                dashed && diagramNodeStyles.dashed,
-                active && diagramNodeStyles.active,
-                active && activeTones[tone],
-                // 放在色调、正在进行之后：菱形要把节点框的边框、阴影都去掉
-                form !== 'rect' && diagramNodeStyles[form],
-                align === 'start' && diagramNodeStyles.alignStart,
-              ],
-              ...nodePart('root'),
-            },
+            s.root,
             rest,
             // Diagram 按它把选中、焦点的描边画成同样的形状
             dataAttrs({ 'data-diagram-shape': form, 'data-active': active || undefined }),
@@ -247,72 +292,21 @@ export const DiagramNode = _component(
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               aria-hidden="true"
-              {...mergeAttrs<'svg'>(
-                {
-                  sx: [
-                    diagramNodeStyles.diamondShape,
-                    diamondToneStyles[tone],
-                    dashed && diagramNodeStyles.diamondDashed,
-                    active && diagramNodeStyles.diamondActive,
-                    active && diamondActiveTones[tone],
-                  ],
-                  ...nodePart('shape'),
-                },
-                propsShape,
-              )}
+              {...mergeAttrs<'svg'>(s.shape, propsShape)}
             >
               <polygon points="50,0 100,50 50,100 0,50" vector-effect="non-scaling-stroke" />
             </svg>
           )}
-          {hasContent(start) && (
-            <span
-              {...mergeAttrs<'span'>(
-                { sx: [diagramNodeStyles.start, startTones[tone]], ...nodePart('start') },
-                propsStart,
-              )}
-            >
-              {start}
-            </span>
-          )}
+          {hasContent(start) && <span {...mergeAttrs<'span'>(s.start, propsStart)}>{start}</span>}
           {/* 标题、说明是块级元素：读屏与无障碍检查从内容取文字时两段之间有停顿，不会连成一串 */}
-          <div
-            {...mergeAttrs<'div'>(
-              {
-                sx: [diagramNodeStyles.body, align === 'start' && diagramNodeStyles.bodyStart],
-                ...nodePart('body'),
-              },
-              propsBody,
-            )}
-          >
-            {hasContent(title) && (
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: diagramNodeStyles.title, ...nodePart('title') },
-                  propsTitle,
-                )}
-              >
-                {title}
-              </div>
-            )}
+          <div {...mergeAttrs<'div'>(s.body, propsBody)}>
+            {hasContent(title) && <div {...mergeAttrs<'div'>(s.title, propsTitle)}>{title}</div>}
             {hasContent(description) && (
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: diagramNodeStyles.description, ...nodePart('description') },
-                  propsDescription,
-                )}
-              >
-                {description}
-              </div>
+              <div {...mergeAttrs<'div'>(s.description, propsDescription)}>{description}</div>
             )}
             {children}
           </div>
-          {hasContent(end) && (
-            <span
-              {...mergeAttrs<'span'>({ sx: diagramNodeStyles.end, ...nodePart('end') }, propsEnd)}
-            >
-              {end}
-            </span>
-          )}
+          {hasContent(end) && <span {...mergeAttrs<'span'>(s.end, propsEnd)}>{end}</span>}
         </div>
       );
     };

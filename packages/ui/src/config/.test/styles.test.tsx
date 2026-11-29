@@ -112,6 +112,12 @@ import { mapChartRecipe } from '../../charts/MapChart';
 import { xyChartRecipe } from '../../charts/XYChart';
 import { scatterChartRecipe } from '../../charts/ScatterChart';
 import { waterfallChartRecipe } from '../../charts/WaterfallChart';
+import { diagramControlsRecipe } from '../../diagram/DiagramControls';
+import { diagramLanesRecipe } from '../../diagram/DiagramLanes';
+import { diagramMinimapRecipe } from '../../diagram/DiagramMinimap';
+import { diagramNodeRecipe } from '../../diagram/DiagramNode';
+import { diagramPortNodeRecipe } from '../../diagram/DiagramPortNode';
+import { diagramRecipe } from '../../diagram/Diagram';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -279,6 +285,12 @@ describe('components', () => {
       XYChart: xyChartRecipe,
       ScatterChart: scatterChartRecipe,
       WaterfallChart: waterfallChartRecipe,
+      DiagramControls: diagramControlsRecipe,
+      DiagramLanes: diagramLanesRecipe,
+      DiagramMinimap: diagramMinimapRecipe,
+      DiagramNode: diagramNodeRecipe,
+      DiagramPortNode: diagramPortNodeRecipe,
+      Diagram: diagramRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

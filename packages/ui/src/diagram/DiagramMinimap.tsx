@@ -4,7 +4,7 @@
  *   <Diagram overlay={<><DiagramControls /><DiagramMinimap /></>} … />
  *
  * 只是指针用户的便利：键盘用户用视口的方向键平移，读屏不念它（aria-hidden）。
- * 部件：Root（div）、Node（每个节点的方块）、Viewport（视口的框）。
+ * 部件见 diagramMinimapRecipe（createUi / Provider 的 components.DiagramMinimap 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -13,7 +13,7 @@ import { mergeAttrs, type PartProps } from '../utils/props';
 import { diagramInternals } from './controller';
 import { DiagramContext } from './Diagram';
 import { boundsOf } from './geometry';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 小地图放在画布的哪个角 */
 export interface DiagramMinimapPlacements {
@@ -27,12 +27,19 @@ export interface DiagramMinimapPlacements {
   'top-start': unknown;
 }
 
+/** DiagramMinimap 的选项：可以在 createUi / Provider 的 components.DiagramMinimap.defaults 里统一设置 */
+export interface DiagramMinimapOptions {
+  /**
+   * 放在画布的哪个角
+   * @default 'bottom-end'
+   */
+  placement?: keyof DiagramMinimapPlacements;
+}
+
 /** 未声明的属性落到外层 div 上 */
-export interface DiagramMinimapProps extends PartProps<'div'> {
+export interface DiagramMinimapProps extends PartProps<'div'>, DiagramMinimapOptions {
   /** 画缩略图的 svg 的部件属性 */
   propsSvg?: PartProps<'svg'>;
-  /** 放在画布的哪个角，默认 bottom-end */
-  placement?: keyof DiagramMinimapPlacements;
   /** 宽（px），默认 168 */
   width?: number;
   /** 高（px），默认 112 */
@@ -43,42 +50,50 @@ export interface DiagramMinimapProps extends PartProps<'div'> {
   propsViewport?: PartProps<'rect'>;
 }
 
-/** 部件的标记（data-scope="diagram-minimap"） */
-const diagramMinimapPart = (part: string) => partAttrs({ name: 'DiagramMinimap' }, part);
-
-/** DiagramMinimap 的样式 */
-const diagramMinimapStyles = css.create({
-  root: {
-    position: 'absolute',
-    pointerEvents: 'auto',
-    overflow: 'hidden',
-    backgroundColor: '_surface',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_border',
-    borderRadius: '_md',
-    boxShadow: '_sm',
-    cursor: 'pointer',
-    touchAction: 'none',
+/** 小地图的配方：部件 root、svg、node（节点的方块）、viewport（视口的框）；档位 placement（放在哪个角） */
+export const diagramMinimapRecipe = css.recipe({
+  name: 'DiagramMinimap',
+  parts: ['root', 'svg', 'node', 'viewport'],
+  base: {
+    root: {
+      position: 'absolute',
+      pointerEvents: 'auto',
+      overflow: 'hidden',
+      backgroundColor: '_surface',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_border',
+      borderRadius: '_md',
+      boxShadow: '_sm',
+      cursor: 'pointer',
+      touchAction: 'none',
+    },
+    svg: { display: 'block' },
+    node: { fill: '_borderStrong' },
+    viewport: {
+      fill: `color-mix(in srgb, currentColor 6%, transparent)`,
+      stroke: '_accent',
+      strokeWidth: 1.5,
+      color: '_accent',
+    },
   },
-  'bottom-end': { insetBlockEnd: '_space.sm', insetInlineEnd: '_space.sm' },
-  'bottom-start': { insetBlockEnd: '_space.sm', insetInlineStart: '_space.sm' },
-  'top-end': { insetBlockStart: '_space.sm', insetInlineEnd: '_space.sm' },
-  'top-start': { insetBlockStart: '_space.sm', insetInlineStart: '_space.sm' },
-  svg: { display: 'block' },
-  node: { fill: '_borderStrong' },
-  viewport: {
-    fill: `color-mix(in srgb, currentColor 6%, transparent)`,
-    stroke: '_accent',
-    strokeWidth: 1.5,
-    color: '_accent',
+  variants: {
+    placement: {
+      'bottom-end': { root: { insetBlockEnd: '_space.sm', insetInlineEnd: '_space.sm' } },
+      'bottom-start': { root: { insetBlockEnd: '_space.sm', insetInlineStart: '_space.sm' } },
+      'top-end': { root: { insetBlockStart: '_space.sm', insetInlineEnd: '_space.sm' } },
+      'top-start': { root: { insetBlockStart: '_space.sm', insetInlineStart: '_space.sm' } },
+    },
   },
 });
+
+/** 小地图的部件（createUi / Provider 的 components.DiagramMinimap.styles 按它定制） */
+export type DiagramMinimapPart = (typeof diagramMinimapRecipe.parts)[number];
 
 /** 小地图 */
 export const DiagramMinimap = _component(
   ({
-    placement = 'bottom-end',
+    placement,
     width = 168,
     height = 112,
     propsNode,
@@ -88,6 +103,9 @@ export const DiagramMinimap = _component(
   }: DiagramMinimapProps) => {
     const diagram = DiagramContext.inject();
     const internal = diagramInternals(diagram);
+    const ui = useComponent(diagramMinimapRecipe, () => ({ placement }), {
+      placement: 'bottom-end',
+    });
     let svg: SVGSVGElement | null = null;
 
     /** 视口在画布坐标里的范围 */
@@ -126,23 +144,12 @@ export const DiagramMinimap = _component(
       // 视口也算进范围：拖到很远时框也一直看得见
       const frame = boundsOf([...nodes, view]) ?? { x: 0, y: 0, width: 1, height: 1 };
       const pad = Math.max(frame.width, frame.height) * 0.04;
+      const s = ui().parts;
       return (
-        <div
-          {...mergeAttrs<'div'>(
-            {
-              sx: [diagramMinimapStyles.root, diagramMinimapStyles[placement]],
-              ...diagramMinimapPart('root'),
-            },
-            rest,
-            { 'aria-hidden': 'true', onPointerdown },
-          )}
-        >
+        <div {...mergeAttrs<'div'>(s.root, rest, { 'aria-hidden': 'true', onPointerdown })}>
           <svg
             ref={(element: unknown) => (svg = element as SVGSVGElement | null)}
-            {...mergeAttrs<'svg'>(
-              { sx: diagramMinimapStyles.svg, ...diagramMinimapPart('svg') },
-              propsSvg,
-            )}
+            {...mergeAttrs<'svg'>(s.svg, propsSvg)}
             width={width}
             height={height}
             viewBox={`${frame.x - pad} ${frame.y - pad} ${frame.width + pad * 2} ${frame.height + pad * 2}`}
@@ -151,34 +158,26 @@ export const DiagramMinimap = _component(
             {nodes.map((node, index) => (
               <rect
                 key={index}
-                {...mergeAttrs<'rect'>(
-                  { sx: diagramMinimapStyles.node, ...diagramMinimapPart('node') },
-                  propsNode,
-                  {
-                    x: node.x,
-                    y: node.y,
-                    width: node.width,
-                    height: node.height,
-                    rx:
-                      Math.min(node.width, node.height) *
-                      (node.shape === 'pill' || node.shape === 'circle' ? 0.5 : 0.12),
-                  },
-                )}
+                {...mergeAttrs<'rect'>(s.node, propsNode, {
+                  x: node.x,
+                  y: node.y,
+                  width: node.width,
+                  height: node.height,
+                  rx:
+                    Math.min(node.width, node.height) *
+                    (node.shape === 'pill' || node.shape === 'circle' ? 0.5 : 0.12),
+                })}
               />
             ))}
             <rect
-              {...mergeAttrs<'rect'>(
-                { sx: diagramMinimapStyles.viewport, ...diagramMinimapPart('viewport') },
-                propsViewport,
-                {
-                  x: view.x,
-                  y: view.y,
-                  width: view.width,
-                  height: view.height,
-                  // 小地图按比例缩得很小，描边不跟着缩
-                  'vector-effect': 'non-scaling-stroke',
-                },
-              )}
+              {...mergeAttrs<'rect'>(s.viewport, propsViewport, {
+                x: view.x,
+                y: view.y,
+                width: view.width,
+                height: view.height,
+                // 小地图按比例缩得很小，描边不跟着缩
+                'vector-effect': 'non-scaling-stroke',
+              })}
             />
           </svg>
         </div>

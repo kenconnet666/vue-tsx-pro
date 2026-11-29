@@ -63,7 +63,8 @@ import {
   type DiagramRect,
 } from './geometry';
 import { diagramMessages } from './messages';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
+import type { PartLayer } from '../config/styles';
 import { nearestSide, routeEdges, sidePoint, straightRoute, type DiagramSide } from './route';
 import {
   bezierMidpoint,
@@ -313,9 +314,6 @@ export interface DiagramProps<
   propsOverlay?: PartProps<'div'>;
 }
 
-/** 部件的标记（data-scope="diagram"） */
-const diagramPart = (part: string) => partAttrs({ name: 'Diagram' }, part);
-
 /** 画布里的部件（DiagramControls、DiagramMinimap）取控制器 */
 export const DiagramContext = createContext<DiagramController>('Diagram');
 
@@ -332,161 +330,9 @@ const NUDGE = 8;
 const NO_SELECTION: DiagramSelection = { nodes: [], edges: [] };
 const SIDES: readonly DiagramSide[] = ['top', 'right', 'bottom', 'left'];
 
-/** Diagram 的样式（测试要用，不进入口） @internal */
+/** 虚线的连线：配方的组合档位里用（测试要用，不进入口） @internal */
 export const diagramStyles = css.create({
-  root: {
-    position: 'relative',
-    overflow: 'hidden',
-    backgroundColor: '_surface',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_border',
-    borderRadius: '_md',
-    fontSize: '_sm',
-    color: '_text',
-    // 画布上点选、框选、按着 Shift 加选时不选中文字（节点里要能选中复制的内容自己写 userSelect: 'text'）
-    userSelect: 'none',
-    cursor: { default: 'grab', _active: 'grabbing' },
-  },
-  rootSelect: { cursor: 'default' },
-  world: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: 0,
-    height: 0,
-    transformOrigin: '0 0',
-    // 画布坐标与方向无关：从右到左的页面里节点的位置不镜像，节点里的文字照常跟随页面
-    direction: 'ltr',
-  },
-  edges: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    zIndex: 1,
-    overflow: 'visible',
-    pointerEvents: 'none',
-  },
-  // 对齐线、拖出来的连线、改接把手：画在节点上面，除了把手都不挡指针
-  above: { zIndex: 3 },
-  edge: {
-    color: { default: '_borderStrong', _pressed: '_accent', _focusVisible: '_accent' },
-    strokeWidth: { default: 1.5, _pressed: 2.5, _focusVisible: 2.5 },
-    outlineStyle: 'none',
-  },
-  edgeSelectable: {
-    cursor: 'pointer',
-    // :hover 的优先级高过 aria-pressed：悬停在选中的线上时还要是强调色
-    color: {
-      default: '_borderStrong',
-      _hover: { default: '_textMuted', _pressed: '_accent' },
-      _pressed: '_accent',
-      _focusVisible: '_accent',
-    },
-  },
   edgeDashed: { strokeDasharray: '6 4' },
-  edgeLine: {
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeLinecap: 'round',
-    strokeLinejoin: 'round',
-  },
-  edgeArrow: { fill: 'currentColor', stroke: 'none' },
-  // 加粗的透明命中区域：细线也好点中
-  edgeHit: { fill: 'none', stroke: 'transparent', strokeWidth: 14, pointerEvents: 'stroke' },
-  edgeEnd: {
-    fill: '_surface',
-    stroke: '_accent',
-    strokeWidth: 2,
-    cursor: 'crosshair',
-    pointerEvents: 'all',
-  },
-  preview: {
-    color: '_accent',
-    strokeWidth: 2,
-    strokeDasharray: '6 4',
-  },
-  guide: { stroke: '_accent', strokeWidth: 1, strokeDasharray: '4 3' },
-  edgeText: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    zIndex: 1,
-    paddingInline: '_xs',
-    borderRadius: '_sm',
-    fontSize: relativeFontSizes.xs,
-    lineHeight: '_tight',
-    whiteSpace: 'nowrap',
-    color: '_textMuted',
-    backgroundColor: '_surface',
-    pointerEvents: 'none',
-  },
-  node: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    zIndex: 2,
-    display: 'grid',
-    boxSizing: 'border-box',
-    // 选中、焦点的描边跟着节点的形状走（DiagramNode 的 shape）；菱形的描边是节点框
-    borderRadius: {
-      default: '_md',
-      ':has(> [data-diagram-shape="pill"])': '_full',
-      ':has(> [data-diagram-shape="circle"])': '50%',
-    },
-    outlineStyle: {
-      default: 'none',
-      _pressed: 'solid',
-      _focusVisible: 'solid',
-      '[data-link-target]': 'dashed',
-    },
-    outlineWidth: '_sm',
-    outlineColor: { default: '_accent', _focusVisible: '_focusRing' },
-    outlineOffset: '_md',
-  },
-  nodeSelectable: { cursor: 'pointer' },
-  nodeDraggable: { cursor: { default: 'grab', _active: 'grabbing' } },
-  nodeDragging: { cursor: 'grabbing', opacity: 0.9 },
-  port: {
-    position: 'absolute',
-    width: '10px',
-    height: '10px',
-    boxSizing: 'border-box',
-    borderRadius: '_full',
-    borderWidth: '_sm',
-    borderStyle: 'solid',
-    borderColor: '_accent',
-    backgroundColor: '_surface',
-    cursor: 'crosshair',
-    transform: { default: 'translate(-50%, -50%)', _hover: 'translate(-50%, -50%) scale(1.3)' },
-    transition: `transform ${t.durations.sm} ${t.easings.standard}`,
-  },
-  // 有名字的端口：一直显示，位置由 at 给；能拖出连线的（输出端口）是十字光标
-  namedPort: {
-    left: 0,
-    top: 0,
-    cursor: 'default',
-    backgroundColor: 'var(--diagram-port-color, var(--vtp-colors-accent, currentColor))',
-    borderColor: '_surface',
-  },
-  namedPortLinkable: { cursor: 'crosshair' },
-  portTop: { left: '50%', top: 0 },
-  portRight: { left: '100%', top: '50%' },
-  portBottom: { left: '50%', top: '100%' },
-  portLeft: { left: 0, top: '50%' },
-  marquee: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    zIndex: 3,
-    pointerEvents: 'none',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_accent',
-    borderRadius: '_xs',
-    backgroundColor: `color-mix(in srgb, ${t.colors.accent} 10%, transparent)`,
-  },
-  overlay: { position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' },
 });
 
 /** 有色调的连线：选中、焦点时照样是强调色 */
@@ -494,32 +340,239 @@ const toned = (color: string) => ({
   color: { default: color, _pressed: '_accent', _focusVisible: '_accent' },
 });
 
-/** 连线的色调（neutral 用默认的灰） */
-const edgeToneStyles = css.create({
-  neutral: {},
-  accent: toned('_accent'),
-  info: toned('_infoText'),
-  success: toned('_successText'),
-  warning: toned('_warningText'),
-  danger: toned('_dangerText'),
+/**
+ * 画布的配方：部件 root（视口）、world（平移缩放的一层）、node（节点框）、port（端口点）、edges（连线的 svg）、
+ * edge / edgeHit / edgeLine / edgeArrow（一条连线）、edgeText（连线上的文字）、guide（对齐线）、edgeEnd（改接的把手）、
+ * preview（拉线的预览）、marquee（框选）、overlay（浮在最上面的一层）。
+ * 档位：select（拖动是框选）、selectable、draggable、dragging（节点、连线的交互）、named / linkable / portSide（端口）、
+ * above（画在节点上面的那层连线）、tone（连线与文字的色调）、dashed（虚线）
+ */
+export const diagramRecipe = css.recipe({
+  name: 'Diagram',
+  parts: [
+    'root',
+    'world',
+    'node',
+    'port',
+    'edges',
+    'edge',
+    'edgeHit',
+    'edgeLine',
+    'edgeArrow',
+    'edgeText',
+    'guide',
+    'edgeEnd',
+    'preview',
+    'marquee',
+    'overlay',
+  ],
+  base: {
+    root: [
+      {
+        position: 'relative',
+        overflow: 'hidden',
+        backgroundColor: '_surface',
+        borderWidth: '_xs',
+        borderStyle: 'solid',
+        borderColor: '_border',
+        borderRadius: '_md',
+        fontSize: '_sm',
+        color: '_text',
+        // 画布上点选、框选、按着 Shift 加选时不选中文字（节点里要能选中复制的内容自己写 userSelect: 'text'）
+        userSelect: 'none',
+        cursor: { default: 'grab', _active: 'grabbing' },
+      },
+      focusRingStyles.tight,
+    ],
+    world: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      width: 0,
+      height: 0,
+      transformOrigin: '0 0',
+      // 画布坐标与方向无关：从右到左的页面里节点的位置不镜像，节点里的文字照常跟随页面
+      direction: 'ltr',
+    },
+    edges: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      zIndex: 1,
+      overflow: 'visible',
+      pointerEvents: 'none',
+    },
+    edge: {
+      color: { default: '_borderStrong', _pressed: '_accent', _focusVisible: '_accent' },
+      strokeWidth: { default: 1.5, _pressed: 2.5, _focusVisible: 2.5 },
+      outlineStyle: 'none',
+    },
+    edgeLine: {
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+    },
+    edgeArrow: { fill: 'currentColor', stroke: 'none' },
+    // 加粗的透明命中区域：细线也好点中
+    edgeHit: { fill: 'none', stroke: 'transparent', strokeWidth: 14, pointerEvents: 'stroke' },
+    edgeEnd: {
+      fill: '_surface',
+      stroke: '_accent',
+      strokeWidth: 2,
+      cursor: 'crosshair',
+      pointerEvents: 'all',
+    },
+    preview: {
+      color: '_accent',
+      strokeWidth: 2,
+      strokeDasharray: '6 4',
+    },
+    guide: { stroke: '_accent', strokeWidth: 1, strokeDasharray: '4 3' },
+    edgeText: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      zIndex: 1,
+      paddingInline: '_xs',
+      borderRadius: '_sm',
+      fontSize: relativeFontSizes.xs,
+      lineHeight: '_tight',
+      whiteSpace: 'nowrap',
+      color: '_textMuted',
+      backgroundColor: '_surface',
+      pointerEvents: 'none',
+    },
+    node: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      zIndex: 2,
+      display: 'grid',
+      boxSizing: 'border-box',
+      // 选中、焦点的描边跟着节点的形状走（DiagramNode 的 shape）；菱形的描边是节点框
+      borderRadius: {
+        default: '_md',
+        ':has(> [data-diagram-shape="pill"])': '_full',
+        ':has(> [data-diagram-shape="circle"])': '50%',
+      },
+      outlineStyle: {
+        default: 'none',
+        _pressed: 'solid',
+        _focusVisible: 'solid',
+        '[data-link-target]': 'dashed',
+      },
+      outlineWidth: '_sm',
+      outlineColor: { default: '_accent', _focusVisible: '_focusRing' },
+      outlineOffset: '_md',
+    },
+    port: {
+      position: 'absolute',
+      width: '10px',
+      height: '10px',
+      boxSizing: 'border-box',
+      borderRadius: '_full',
+      borderWidth: '_sm',
+      borderStyle: 'solid',
+      borderColor: '_accent',
+      backgroundColor: '_surface',
+      cursor: 'crosshair',
+      transform: { default: 'translate(-50%, -50%)', _hover: 'translate(-50%, -50%) scale(1.3)' },
+      transition: `transform ${t.durations.sm} ${t.easings.standard}`,
+    },
+    marquee: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      zIndex: 3,
+      pointerEvents: 'none',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_accent',
+      borderRadius: '_xs',
+      backgroundColor: `color-mix(in srgb, ${t.colors.accent} 10%, transparent)`,
+    },
+    overlay: { position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' },
+  },
+  variants: {
+    select: { true: { root: { cursor: 'default' } }, false: {} },
+    selectable: {
+      true: {
+        node: { cursor: 'pointer' },
+        edge: {
+          cursor: 'pointer',
+          // :hover 的优先级高过 aria-pressed：悬停在选中的线上时还要是强调色
+          color: {
+            default: '_borderStrong',
+            _hover: { default: '_textMuted', _pressed: '_accent' },
+            _pressed: '_accent',
+            _focusVisible: '_accent',
+          },
+        },
+      },
+      false: {},
+    },
+    draggable: { true: { node: { cursor: { default: 'grab', _active: 'grabbing' } } }, false: {} },
+    dragging: { true: { node: { cursor: 'grabbing', opacity: 0.9 } }, false: {} },
+    // 有名字的端口：一直显示，位置由 at 给；能拖出连线的（输出端口）是十字光标
+    named: {
+      true: {
+        port: {
+          left: 0,
+          top: 0,
+          cursor: 'default',
+          backgroundColor: 'var(--diagram-port-color, var(--vtp-colors-accent, currentColor))',
+          borderColor: '_surface',
+        },
+      },
+      false: {},
+    },
+    linkable: { true: { port: { cursor: 'crosshair' } }, false: {} },
+    portSide: {
+      none: {},
+      top: { port: { left: '50%', top: 0 } },
+      right: { port: { left: '100%', top: '50%' } },
+      bottom: { port: { left: '50%', top: '100%' } },
+      left: { port: { left: 0, top: '50%' } },
+    },
+    // 对齐线、拖出来的连线、改接把手：画在节点上面，除了把手都不挡指针
+    above: { true: { edges: { zIndex: 3 } }, false: {} },
+    // 连线的色调（neutral 用默认的灰）与连线文字的颜色
+    tone: {
+      neutral: {},
+      accent: { edge: toned('_accent'), edgeText: { color: '_accentText' } },
+      info: { edge: toned('_infoText'), edgeText: { color: '_infoText' } },
+      success: { edge: toned('_successText'), edgeText: { color: '_successText' } },
+      warning: { edge: toned('_warningText'), edgeText: { color: '_warningText' } },
+      danger: { edge: toned('_dangerText'), edgeText: { color: '_dangerText' } },
+    },
+    dashed: { true: {}, false: {} },
+  },
+  compound: [
+    { match: { selectable: true }, node: [interactionTransitions.colors] },
+    { match: { dashed: true }, edge: [diagramStyles.edgeDashed] },
+  ],
 });
 
-/** 连线文字的色调 */
-const edgeTextToneStyles = css.create({
-  neutral: {},
-  accent: { color: '_accentText' },
-  info: { color: '_infoText' },
-  success: { color: '_successText' },
-  warning: { color: '_warningText' },
-  danger: { color: '_dangerText' },
-});
+/** 画布的部件（createUi / Provider 的 components.Diagram.styles 按它定制） */
+export type DiagramPart = (typeof diagramRecipe.parts)[number];
 
-const portStyles: Record<DiagramSide, typeof diagramStyles.portTop> = {
-  top: diagramStyles.portTop,
-  right: diagramStyles.portRight,
-  bottom: diagramStyles.portBottom,
-  left: diagramStyles.portLeft,
+/** 取部件层时可以给的档位 */
+type DiagramLayerState = {
+  select?: boolean;
+  selectable?: boolean;
+  draggable?: boolean;
+  dragging?: boolean;
+  named?: boolean;
+  linkable?: boolean;
+  portSide?: DiagramSide | 'none';
+  above?: boolean;
+  tone?: StatusTone;
+  dashed?: boolean;
 };
+
+/** 一次渲染里各部件的层：Diagram 取一次配方，节点、连线的视图按自己的档位取 */
+type DiagramLayers = (state?: DiagramLayerState) => Readonly<Record<DiagramPart, PartLayer>>;
 
 /** 网格的图案：点阵、线格 */
 const gridImages: Record<keyof DiagramGrids, string> = {
@@ -630,6 +683,7 @@ interface NodeViewProps {
   part?: PartProps<'div'> | ((node: never, state: DiagramItemState) => PartProps<'div'>);
   portPart?: PartProps<'span', 'title'>;
   actions: ItemActions;
+  layers: DiagramLayers;
 }
 
 /** 一个节点：节点框（定位、选中、焦点、拖动）、使用方画的内容、端口 */
@@ -652,6 +706,7 @@ const NodeView = _component(
     part,
     portPart,
     actions,
+    layers,
   }: NodeViewProps) => {
     // 里面的 DiagramNode 没写 shape 时用节点数据的
     DiagramNodeFrameContext.provide({
@@ -662,19 +717,13 @@ const NodeView = _component(
     return () => {
       const state: DiagramItemState = { selected };
       const id = item.id;
+      const node = layers({ selectable, draggable: movable, dragging }).node;
       return (
         <div
           {...mergeAttrs<'div'>(
             {
-              sx: [
-                diagramStyles.node,
-                selectable && diagramStyles.nodeSelectable,
-                selectable && interactionTransitions.colors,
-                movable && diagramStyles.nodeDraggable,
-                dragging && diagramStyles.nodeDragging,
-                diagramDynamicStyles.box(x, y, item.width, item.height),
-              ],
-              ...diagramPart('node'),
+              ...node,
+              sx: [node.sx, diagramDynamicStyles.box(x, y, item.width, item.height)],
             },
             partOf(part, item as never, state),
             {
@@ -708,19 +757,21 @@ const NodeView = _component(
           {item.ports?.map((port) => {
             const side = portSide(port);
             const point = portPoint({ ...item, x: 0, y: 0 }, port);
+            const dot = layers({
+              named: true,
+              linkable: connectable && port.direction === 'out',
+            }).port;
             return (
               <span
                 key={`port:${port.id}`}
                 {...mergeAttrs<'span'>(
                   {
+                    ...dot,
                     sx: [
-                      diagramStyles.port,
-                      diagramStyles.namedPort,
-                      connectable && port.direction === 'out' && diagramStyles.namedPortLinkable,
+                      dot.sx,
                       diagramDynamicStyles.at(point.x, point.y),
                       port.color !== undefined && diagramDynamicStyles.portColor(port.color),
                     ],
-                    ...diagramPart('port'),
                   },
                   portPart,
                   {
@@ -745,15 +796,11 @@ const NodeView = _component(
             SIDES.map((side) => (
               <span
                 key={side}
-                {...mergeAttrs<'span'>(
-                  { sx: [diagramStyles.port, portStyles[side]], ...diagramPart('port') },
-                  portPart,
-                  {
-                    ...dataAttrs({ 'data-diagram-port': side }),
-                    'aria-hidden': 'true',
-                    onPointerdown: (event: PointerEvent) => actions.portDown(id, side, event),
-                  },
-                )}
+                {...mergeAttrs<'span'>(layers({ portSide: side }).port, portPart, {
+                  ...dataAttrs({ 'data-diagram-port': side }),
+                  'aria-hidden': 'true',
+                  onPointerdown: (event: PointerEvent) => actions.portDown(id, side, event),
+                })}
               />
             ))}
         </div>
@@ -778,6 +825,7 @@ interface EdgeViewProps {
   linePart?: PartProps<'path', 'd'>;
   arrowPart?: PartProps<'polygon', 'points'>;
   actions: ItemActions;
+  layers: DiagramLayers;
 }
 
 /** 一条连线：加粗的透明命中区域、线、箭头（改接的把手画在节点上面那层，见 Diagram） */
@@ -796,63 +844,36 @@ const EdgeView = _component(
     linePart,
     arrowPart,
     actions,
+    layers,
   }: EdgeViewProps) =>
     () => {
       const state: DiagramItemState = { selected };
       const path = curve ? bezierPath(points) : polylinePath(trimEnd(points, ARROW * 0.7), radius);
+      const s = layers({ selectable, tone: item.tone ?? 'neutral', dashed: !!item.dashed });
       return (
         <g
-          {...mergeAttrs<'g'>(
-            {
-              sx: [
-                diagramStyles.edge,
-                selectable && diagramStyles.edgeSelectable,
-                item.tone && edgeToneStyles[item.tone],
-                item.dashed && diagramStyles.edgeDashed,
-              ],
-              ...diagramPart('edge'),
-            },
-            partOf(part, item as never, state),
-            {
-              ...dataAttrs({ 'data-diagram-item': 'edge', 'data-edge': item.id }),
-              ...(selectable
-                ? {
-                    role: 'button',
-                    tabindex: 0,
-                    'aria-roledescription': roleDescription,
-                    'aria-label': label,
-                    'aria-pressed': selected,
-                    onClick: (event: MouseEvent) => actions.edgeClick(item.id, event),
-                    onKeydown: (event: KeyboardEvent) => actions.edgeKey(item.id, event),
-                    onFocus: (event: FocusEvent) => actions.focus(boundsOf([], points)!, event),
-                  }
-                : {}),
-            },
-          )}
+          {...mergeAttrs<'g'>(s.edge, partOf(part, item as never, state), {
+            ...dataAttrs({ 'data-diagram-item': 'edge', 'data-edge': item.id }),
+            ...(selectable
+              ? {
+                  role: 'button',
+                  tabindex: 0,
+                  'aria-roledescription': roleDescription,
+                  'aria-label': label,
+                  'aria-pressed': selected,
+                  onClick: (event: MouseEvent) => actions.edgeClick(item.id, event),
+                  onKeydown: (event: KeyboardEvent) => actions.edgeKey(item.id, event),
+                  onFocus: (event: FocusEvent) => actions.focus(boundsOf([], points)!, event),
+                }
+              : {}),
+          })}
         >
-          {selectable && (
-            <path
-              d={path}
-              {...mergeAttrs<'path'>(
-                { sx: diagramStyles.edgeHit, ...diagramPart('edgeHit') },
-                hitPart,
-              )}
-            />
-          )}
-          <path
-            d={path}
-            {...mergeAttrs<'path'>(
-              { sx: diagramStyles.edgeLine, ...diagramPart('edgeLine') },
-              linePart,
-            )}
-          />
+          {selectable && <path d={path} {...mergeAttrs<'path'>(s.edgeHit, hitPart)} />}
+          <path d={path} {...mergeAttrs<'path'>(s.edgeLine, linePart)} />
           {!curve && (
             <polygon
               points={arrowHead(points, ARROW)}
-              {...mergeAttrs<'polygon'>(
-                { sx: diagramStyles.edgeArrow, ...diagramPart('edgeArrow') },
-                arrowPart,
-              )}
+              {...mergeAttrs<'polygon'>(s.edgeArrow, arrowPart)}
             />
           )}
         </g>
@@ -868,26 +889,21 @@ interface EdgeTextViewProps {
   selected: boolean;
   render: (edge: never, state: DiagramItemState) => VNodeChild;
   part?: PartProps<'div'> | ((edge: never, state: DiagramItemState) => PartProps<'div'>);
+  layers: DiagramLayers;
 }
 
 /** 连线上的文字（HTML，画在连线上面）；渲染函数返回空时不画 */
 const EdgeTextView = _component(
-  ({ item, x, y, selected, render, part }: EdgeTextViewProps) =>
+  ({ item, x, y, selected, render, part, layers }: EdgeTextViewProps) =>
     () => {
       const state: DiagramItemState = { selected };
       const text = render(item as never, state);
       if (text == null || text === false || text === '') return null;
+      const label = layers({ tone: item.tone ?? 'neutral' }).edgeText;
       return (
         <div
           {...mergeAttrs<'div'>(
-            {
-              sx: [
-                diagramStyles.edgeText,
-                item.tone && edgeTextToneStyles[item.tone],
-                diagramDynamicStyles.at(x, y),
-              ],
-              ...diagramPart('edgeText'),
-            },
+            { ...label, sx: [label.sx, diagramDynamicStyles.at(x, y)] },
             partOf(part, item as never, state),
             { 'aria-hidden': 'true' },
           )}
@@ -947,6 +963,8 @@ export const Diagram = _component(
     ...rest
   }: DiagramProps<N, E>) => {
     const messages = useMessages('diagram', diagramMessages);
+    const ui = useComponent(diagramRecipe, () => ({}));
+    const layers: DiagramLayers = (state) => ui(state).parts;
     // 控制器只在创建时取：换控制器要换一个画布
     // 能用小手拖动平移时滚轮只缩放；拖动空白处是框选时平移交给滚轮
     const diagram =
@@ -1542,18 +1560,17 @@ export const Diagram = _component(
                 edge.toPort === undefined,
             )
           : [];
+      const s = ui({ select: dragMode === 'select' }).parts;
       return (
         <div
           {...mergeAttrs<'div'>(
             {
+              ...s.root,
               sx: [
-                diagramStyles.root,
-                focusRingStyles.tight,
+                s.root.sx,
                 diagramDynamicStyles.height(height),
-                dragMode === 'select' && diagramStyles.rootSelect,
                 diagramDynamicStyles.grid(grid, diagram.x, diagram.y, diagram.scale, gridSize),
               ],
-              ...diagramPart('root'),
             },
             rest,
             {
@@ -1589,11 +1606,8 @@ export const Diagram = _component(
           <div
             {...mergeAttrs<'div'>(
               {
-                sx: [
-                  diagramStyles.world,
-                  diagramDynamicStyles.world(diagram.x, diagram.y, diagram.scale),
-                ],
-                ...diagramPart('world'),
+                ...s.world,
+                sx: [s.world.sx, diagramDynamicStyles.world(diagram.x, diagram.y, diagram.scale)],
               },
               propsWorld,
               dataAttrs({ 'data-diagram-world': true }),
@@ -1627,14 +1641,12 @@ export const Diagram = _component(
                   part={propsNode as NodeViewProps['part']}
                   portPart={propsPort}
                   actions={actions}
+                  layers={layers}
                 />
               );
             })}
             <svg
-              {...mergeAttrs<'svg'>(
-                { sx: diagramStyles.edges, ...diagramPart('edges') },
-                propsEdges,
-              )}
+              {...mergeAttrs<'svg'>(s.edges, propsEdges)}
               width="1"
               height="1"
               aria-hidden={selectable ? undefined : 'true'}
@@ -1665,6 +1677,7 @@ export const Diagram = _component(
                     linePart={propsEdgeLine}
                     arrowPart={propsEdgeArrow}
                     actions={actions}
+                    layers={layers}
                   />
                 );
               })}
@@ -1686,15 +1699,13 @@ export const Diagram = _component(
                     selected={selectedEdges.has(edge.id)}
                     render={edgeText as EdgeTextViewProps['render']}
                     part={propsEdgeText as EdgeTextViewProps['part']}
+                    layers={layers}
                   />
                 );
               })}
             {(!!drag?.guides.length || !!link || ends.length > 0) && (
               <svg
-                {...mergeAttrs<'svg'>(
-                  { sx: [diagramStyles.edges, diagramStyles.above], ...diagramPart('edges') },
-                  propsEdges,
-                )}
+                {...mergeAttrs<'svg'>(layers({ above: true }).edges, propsEdges)}
                 width="1"
                 height="1"
                 aria-hidden="true"
@@ -1703,16 +1714,12 @@ export const Diagram = _component(
                 {drag?.guides.map((guide, index) => (
                   <line
                     key={index}
-                    {...mergeAttrs<'line'>(
-                      { sx: diagramStyles.guide, ...diagramPart('guide') },
-                      propsGuide,
-                      {
-                        x1: guide.from.x,
-                        y1: guide.from.y,
-                        x2: guide.to.x,
-                        y2: guide.to.y,
-                      },
-                    )}
+                    {...mergeAttrs<'line'>(s.guide, propsGuide, {
+                      x1: guide.from.x,
+                      y1: guide.from.y,
+                      x2: guide.to.x,
+                      y2: guide.to.y,
+                    })}
                   />
                 ))}
                 {ends.flatMap(({ edge, points }) =>
@@ -1724,10 +1731,7 @@ export const Diagram = _component(
                         cx={at.x}
                         cy={at.y}
                         r={5}
-                        {...mergeAttrs<'circle'>(
-                          { sx: diagramStyles.edgeEnd, ...diagramPart('edgeEnd') },
-                          propsEdgeEnd,
-                        )}
+                        {...mergeAttrs<'circle'>(s.edgeEnd, propsEdgeEnd)}
                         data-diagram-end={end}
                         onPointerdown={(event: PointerEvent) =>
                           actions.endDown(edge.id, end, event)
@@ -1737,12 +1741,7 @@ export const Diagram = _component(
                   }),
                 )}
                 {link && (
-                  <g
-                    {...mergeAttrs<'g'>(
-                      { sx: diagramStyles.preview, ...diagramPart('preview') },
-                      propsPreview,
-                    )}
-                  >
+                  <g {...mergeAttrs<'g'>(s.preview, propsPreview)}>
                     <path
                       d={
                         link.curve
@@ -1756,18 +1755,12 @@ export const Diagram = _component(
                             )
                           : polylinePath(trimEnd([link.from, link.to], ARROW * 0.7))
                       }
-                      {...mergeAttrs<'path'>(
-                        { sx: diagramStyles.edgeLine, ...diagramPart('edgeLine') },
-                        propsEdgeLine,
-                      )}
+                      {...mergeAttrs<'path'>(s.edgeLine, propsEdgeLine)}
                     />
                     {!link.curve && (
                       <polygon
                         points={arrowHead([link.from, link.to], ARROW)}
-                        {...mergeAttrs<'polygon'>(
-                          { sx: diagramStyles.edgeArrow, ...diagramPart('edgeArrow') },
-                          propsEdgeArrow,
-                        )}
+                        {...mergeAttrs<'polygon'>(s.edgeArrow, propsEdgeArrow)}
                       />
                     )}
                   </g>
@@ -1779,24 +1772,18 @@ export const Diagram = _component(
             <div
               {...mergeAttrs<'div'>(
                 {
+                  ...s.marquee,
                   sx: [
-                    diagramStyles.marquee,
+                    s.marquee.sx,
                     diagramDynamicStyles.box(marquee.x, marquee.y, marquee.width, marquee.height),
                   ],
-                  ...diagramPart('marquee'),
                 },
                 propsMarquee,
               )}
             />
           )}
           {overlay != null && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: diagramStyles.overlay, ...diagramPart('overlay') },
-                propsOverlay,
-              )}
-              data-diagram-overlay=""
-            >
+            <div {...mergeAttrs<'div'>(s.overlay, propsOverlay)} data-diagram-overlay="">
               {overlay}
             </div>
           )}

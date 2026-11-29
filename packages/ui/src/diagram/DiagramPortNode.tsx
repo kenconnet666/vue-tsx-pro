@@ -10,12 +10,12 @@
  *   </Diagram>
  *
  * 选中、焦点的描边由 Diagram 画在节点框外。参数区里按下指针不拖节点（拖数值、选下拉框）。
- * 部件（data-scope="diagram-port-node"）：Root（div）、Header（标题栏）、Row（一行端口）、Body（参数区）。
+ * 部件见 diagramPortNodeRecipe（createUi / Provider 的 components.DiagramPortNode 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import type { StatusTone } from '../utils/style/tone-styles';
 import { diagramNodeToneStyles } from './DiagramNode';
@@ -89,8 +89,17 @@ export function portNodeLayout({
   };
 }
 
+/** DiagramPortNode 的选项：可以在 createUi / Provider 的 components.DiagramPortNode.defaults 里统一设置 */
+export interface DiagramPortNodeOptions {
+  /**
+   * 色调：底色与边框
+   * @default 'neutral'
+   */
+  tone?: StatusTone;
+}
+
 /** 未声明的属性落到外层 div 上；原生的 title 属性让给标题 */
-export interface DiagramPortNodeProps extends PartProps<'div', 'title'> {
+export interface DiagramPortNodeProps extends PartProps<'div', 'title'>, DiagramPortNodeOptions {
   /** 标题 */
   title?: VNodeChild;
   /** 输出端口（右边，一行一个） */
@@ -101,8 +110,6 @@ export interface DiagramPortNodeProps extends PartProps<'div', 'title'> {
   header?: number;
   /** 一行端口的高（px），默认 20；要和 portNodeLayout 的一致 */
   row?: number;
-  /** 色调：底色与边框，默认 neutral */
-  tone?: StatusTone;
   /** 标题栏的部件属性 */
   propsHeader?: PartProps<'div'>;
   /** 端口行的部件属性（每一行） */
@@ -113,59 +120,72 @@ export interface DiagramPortNodeProps extends PartProps<'div', 'title'> {
   children?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="diagram-port-node"） */
-const portNodePart = (part: string) => partAttrs({ name: 'DiagramPortNode' }, part);
+const TONES = Object.keys(diagramNodeToneStyles) as StatusTone[];
 
-/** DiagramPortNode 的样式：root、header、row、output、body */
-const diagramPortNodeStyles = css.create({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    width: '100%',
-    height: '100%',
-    boxSizing: 'border-box',
-    overflow: 'hidden',
-    color: '_text',
-    lineHeight: '_tight',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderRadius: '_md',
-    boxShadow: '_sm',
+/**
+ * 节点图节点的配方：部件 root、header（标题栏）、row（一行端口）、body（参数区）。
+ * 档位：tone（色调，同 DiagramNode 的底色与边框）、direction（输出的行名字靠右）
+ */
+export const diagramPortNodeRecipe = css.recipe({
+  name: 'DiagramPortNode',
+  parts: ['root', 'header', 'row', 'body'],
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      width: '100%',
+      height: '100%',
+      boxSizing: 'border-box',
+      overflow: 'hidden',
+      color: '_text',
+      lineHeight: '_tight',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderRadius: '_md',
+      boxShadow: '_sm',
+    },
+    header: {
+      flexShrink: 0,
+      boxSizing: 'border-box',
+      display: 'flex',
+      alignItems: 'center',
+      paddingInline: '_space.sm',
+      fontWeight: '_semibold',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      borderBlockEndWidth: '_xs',
+      borderBlockEndStyle: 'solid',
+      borderBlockEndColor: '_borderMuted',
+    },
+    row: {
+      flexShrink: 0,
+      display: 'flex',
+      alignItems: 'center',
+      paddingInline: '_space.sm',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+    },
+    body: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_space.xxs',
+      paddingBlock: '_space.xs',
+      paddingInline: '_space.xs',
+      minHeight: 0,
+    },
   },
-  header: {
-    flexShrink: 0,
-    boxSizing: 'border-box',
-    display: 'flex',
-    alignItems: 'center',
-    paddingInline: '_space.sm',
-    fontWeight: '_semibold',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    borderBlockEndWidth: '_xs',
-    borderBlockEndStyle: 'solid',
-    borderBlockEndColor: '_borderMuted',
+  variants: {
+    tone: { neutral: {}, accent: {}, info: {}, success: {}, warning: {}, danger: {} },
+    // 输出在右边：名字靠右，对着右边的端口点
+    direction: { in: {}, out: { row: { justifyContent: 'flex-end' } } },
   },
-  row: {
-    flexShrink: 0,
-    display: 'flex',
-    alignItems: 'center',
-    paddingInline: '_space.sm',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  // 输出在右边：名字靠右，对着右边的端口点
-  output: { justifyContent: 'flex-end' },
-  body: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_space.xxs',
-    paddingBlock: '_space.xs',
-    paddingInline: '_space.xs',
-    minHeight: 0,
-  },
+  compound: TONES.map((tone) => ({ match: { tone }, root: [diagramNodeToneStyles[tone]] })),
 });
+
+/** 节点图节点的部件（createUi / Provider 的 components.DiagramPortNode.styles 按它定制） */
+export type DiagramPortNodePart = (typeof diagramPortNodeRecipe.parts)[number];
 
 // 行高是 px 的任意值：单独一个 create，见 COMPONENTS.md §4
 /** DiagramPortNode 的样式：height */
@@ -181,70 +201,59 @@ export const DiagramPortNode = _component(
     inputs = [],
     header = HEADER,
     row = ROW,
-    tone = 'neutral',
+    tone,
     propsHeader,
     propsRow,
     propsBody,
     children,
     ...rest
   }: DiagramPortNodeProps) => {
-    const portRow = (port: PortNodePort, output: boolean) => (
-      <div
-        key={`${output ? 'out' : 'in'}:${port.id}`}
-        {...mergeAttrs<'div'>(
-          {
-            sx: [
-              diagramPortNodeStyles.row,
-              output && diagramPortNodeStyles.output,
-              diagramPortNodeSizeStyles.height(row),
-            ],
-            ...portNodePart('row'),
-          },
-          propsRow,
-        )}
-        data-direction={output ? 'out' : 'in'}
-        // 端口的名字由 Diagram 的端口点和节点名称读出：行只是给眼睛看的
-        aria-hidden="true"
-      >
-        {port.label}
-      </div>
-    );
-    return () => (
-      <div
-        {...mergeAttrs<'div'>(
-          {
-            sx: [diagramPortNodeStyles.root, diagramNodeToneStyles[tone]],
-            ...portNodePart('root'),
-          },
-          rest,
-        )}
-      >
+    const ui = useComponent(diagramPortNodeRecipe, () => ({ tone }), { tone: 'neutral' });
+    const portRow = (port: PortNodePort, output: boolean) => {
+      const layer = ui({ direction: output ? 'out' : 'in' }).parts.row;
+      return (
         <div
+          key={`${output ? 'out' : 'in'}:${port.id}`}
           {...mergeAttrs<'div'>(
-            {
-              sx: [diagramPortNodeStyles.header, diagramPortNodeSizeStyles.height(header)],
-              ...portNodePart('header'),
-            },
-            propsHeader,
+            { ...layer, sx: [layer.sx, diagramPortNodeSizeStyles.height(row)] },
+            propsRow,
           )}
+          data-direction={output ? 'out' : 'in'}
+          // 端口的名字由 Diagram 的端口点和节点名称读出：行只是给眼睛看的
+          aria-hidden="true"
         >
-          {title}
+          {port.label}
         </div>
-        {outputs.map((port) => portRow(port, true))}
-        {inputs.map((port) => portRow(port, false))}
-        {children != null && children !== false && (
+      );
+    };
+    return () => {
+      const s = ui().parts;
+      return (
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
           <div
             {...mergeAttrs<'div'>(
-              { sx: diagramPortNodeStyles.body, ...portNodePart('body') },
-              propsBody,
-              // 参数区里拖数值、选下拉框不是拖节点
-              { onPointerdown: (event: PointerEvent) => event.stopPropagation() },
+              { ...s.header, sx: [s.header.sx, diagramPortNodeSizeStyles.height(header)] },
+              propsHeader,
             )}
           >
-            {children}
+            {title}
           </div>
-        )}
-      </div>
-    );
+          {outputs.map((port) => portRow(port, true))}
+          {inputs.map((port) => portRow(port, false))}
+          {children != null && children !== false && (
+            <div
+              {...mergeAttrs<'div'>(
+                s.body,
+                propsBody,
+                // 参数区里拖数值、选下拉框不是拖节点
+                { onPointerdown: (event: PointerEvent) => event.stopPropagation() },
+              )}
+            >
+              {children}
+            </div>
+          )}
+        </div>
+      );
+    };
   },
 );

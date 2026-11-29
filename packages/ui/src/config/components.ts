@@ -31,6 +31,12 @@ import type { MapChartPart } from '../charts/MapChart';
 import type { XYChartPart } from '../charts/XYChart';
 import type { ScatterChartPart } from '../charts/ScatterChart';
 import type { WaterfallChartPart } from '../charts/WaterfallChart';
+import type { DiagramControlsOptions, DiagramControlsPart } from '../diagram/DiagramControls';
+import type { DiagramLanesPart } from '../diagram/DiagramLanes';
+import type { DiagramMinimapOptions, DiagramMinimapPart } from '../diagram/DiagramMinimap';
+import type { DiagramNodeOptions, DiagramNodePart } from '../diagram/DiagramNode';
+import type { DiagramPortNodeOptions, DiagramPortNodePart } from '../diagram/DiagramPortNode';
+import type { DiagramPart } from '../diagram/Diagram';
 import type { AppShellBrandPart, AppShellOptions, AppShellPart } from '../patterns/AppShell';
 import type { FilterBarOptions, FilterBarPart } from '../patterns/FilterBar';
 import type { NotificationCenterPart, NotificationListPart } from '../patterns/NotificationCenter';
@@ -436,6 +442,18 @@ export interface UiComponents {
   ScatterChart: ComponentConfig<ScatterChartPart, Record<never, never>>;
   /** WaterfallChart */
   WaterfallChart: ComponentConfig<WaterfallChartPart, Record<never, never>>;
+  /** DiagramControls */
+  DiagramControls: ComponentConfig<DiagramControlsPart, DiagramControlsOptions>;
+  /** DiagramLanes */
+  DiagramLanes: ComponentConfig<DiagramLanesPart, Record<never, never>>;
+  /** DiagramMinimap */
+  DiagramMinimap: ComponentConfig<DiagramMinimapPart, DiagramMinimapOptions>;
+  /** DiagramNode */
+  DiagramNode: ComponentConfig<DiagramNodePart, DiagramNodeOptions>;
+  /** DiagramPortNode */
+  DiagramPortNode: ComponentConfig<DiagramPortNodePart, DiagramPortNodeOptions>;
+  /** Diagram */
+  Diagram: ComponentConfig<DiagramPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

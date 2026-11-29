@@ -10,6 +10,7 @@
 export {
   Diagram,
   DiagramContext,
+  diagramRecipe,
   type DiagramConnection,
   type DiagramDragModes,
   type DiagramEdgeItem,
@@ -17,6 +18,7 @@ export {
   type DiagramItemState,
   type DiagramNodeItem,
   type DiagramNodeMove,
+  type DiagramPart,
   type DiagramProps,
   type DiagramReconnection,
   type DiagramRoutings,
@@ -25,25 +27,42 @@ export {
 } from './Diagram';
 export {
   DiagramControls,
+  diagramControlsRecipe,
+  type DiagramControlsOptions,
+  type DiagramControlsPart,
   type DiagramControlsPlacements,
   type DiagramControlsProps,
 } from './DiagramControls';
 export {
   DiagramLanes,
+  diagramLanesRecipe,
   lanesExtent,
   type DiagramLane,
   type DiagramLanesLayout,
+  type DiagramLanesPart,
   type DiagramLanesProps,
 } from './DiagramLanes';
 export {
   DiagramMinimap,
+  diagramMinimapRecipe,
+  type DiagramMinimapOptions,
+  type DiagramMinimapPart,
   type DiagramMinimapPlacements,
   type DiagramMinimapProps,
 } from './DiagramMinimap';
-export { DiagramNode, type DiagramNodeProps } from './DiagramNode';
+export {
+  DiagramNode,
+  diagramNodeRecipe,
+  type DiagramNodeOptions,
+  type DiagramNodePart,
+  type DiagramNodeProps,
+} from './DiagramNode';
 export {
   DiagramPortNode,
+  diagramPortNodeRecipe,
   portNodeLayout,
+  type DiagramPortNodeOptions,
+  type DiagramPortNodePart,
   type DiagramPortNodeProps,
   type PortNodeLayout,
   type PortNodeLayoutOptions,

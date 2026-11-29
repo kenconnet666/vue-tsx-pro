@@ -6,14 +6,14 @@
  *   <Diagram backdrop={<DiagramLanes lanes={lanes} width={860} />} extent={lanesExtent(lanes, { width: 860 })} … />
  *
  * 泳道从 (x, y) 开始往下排，每条的高是它的 size，没写时用 laneSize；节点的纵坐标落在哪条泳道的范围里由使用方排。
- * 部件：Root（div）、Lane（每条泳道）、Header（泳道名）。
+ * 部件见 diagramLanesRecipe（createUi / Provider 的 components.DiagramLanes 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import type { DiagramRect } from './geometry';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 一条泳道 */
 export interface DiagramLane {
@@ -56,44 +56,48 @@ export function lanesExtent(
   return { x, y, width, height };
 }
 
-/** 部件的标记（data-scope="diagram-lanes"） */
-const diagramLanesPart = (part: string) => partAttrs({ name: 'DiagramLanes' }, part);
-
-/** DiagramLanes 的样式：root、lane、header */
-const diagramLanesStyles = css.create({
-  // 虚线、不着底色：画布的点阵透过来，泳道只是分区，不像一张压在画布上的表
-  root: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    borderRadius: '_md',
-    // 外框用 outline 画：不占位置，泳道的坐标与 lanesExtent 一致
-    outlineWidth: '_xs',
-    outlineStyle: 'dashed',
-    outlineColor: '_borderStrong',
-  },
-  lane: {
-    display: 'flex',
-    boxSizing: 'border-box',
-    borderBlockEndWidth: { default: '_xs', ':last-child': 0 },
-    borderBlockEndStyle: 'dashed',
-    borderBlockEndColor: '_borderStrong',
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    boxSizing: 'border-box',
-    paddingInline: '_space.xs',
-    textAlign: 'center',
-    fontWeight: '_medium',
-    color: '_textMuted',
-    borderInlineEndWidth: '_xs',
-    borderInlineEndStyle: 'dashed',
-    borderInlineEndColor: '_borderStrong',
+/** 泳道的配方：部件 root、lane（每条泳道）、header（泳道名） */
+export const diagramLanesRecipe = css.recipe({
+  name: 'DiagramLanes',
+  parts: ['root', 'lane', 'header'],
+  base: {
+    // 虚线、不着底色：画布的点阵透过来，泳道只是分区，不像一张压在画布上的表
+    root: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      borderRadius: '_md',
+      // 外框用 outline 画：不占位置，泳道的坐标与 lanesExtent 一致
+      outlineWidth: '_xs',
+      outlineStyle: 'dashed',
+      outlineColor: '_borderStrong',
+    },
+    lane: {
+      display: 'flex',
+      boxSizing: 'border-box',
+      borderBlockEndWidth: { default: '_xs', ':last-child': 0 },
+      borderBlockEndStyle: 'dashed',
+      borderBlockEndColor: '_borderStrong',
+    },
+    header: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+      boxSizing: 'border-box',
+      paddingInline: '_space.xs',
+      textAlign: 'center',
+      fontWeight: '_medium',
+      color: '_textMuted',
+      borderInlineEndWidth: '_xs',
+      borderInlineEndStyle: 'dashed',
+      borderInlineEndColor: '_borderStrong',
+    },
   },
 });
+
+/** 泳道的部件（createUi / Provider 的 components.DiagramLanes.styles 按它定制） */
+export type DiagramLanesPart = (typeof diagramLanesRecipe.parts)[number];
 
 /** 随数据变的样式：位置与大小 */
 const diagramLanesDynamicStyles = css.create({
@@ -114,48 +118,47 @@ export const DiagramLanes = _component(
     propsLane,
     propsHeader,
     ...rest
-  }: DiagramLanesProps) =>
-    () => (
-      <div
-        {...mergeAttrs<'div'>(
-          {
-            sx: [
-              diagramLanesStyles.root,
-              diagramLanesDynamicStyles.at(x, y),
-              diagramLanesDynamicStyles.width(width),
-            ],
-            ...diagramLanesPart('root'),
-          },
-          rest,
-        )}
-      >
-        {lanes.map((lane, index) => (
-          <div
-            key={index}
-            {...mergeAttrs<'div'>(
-              {
-                sx: [
-                  diagramLanesStyles.lane,
-                  diagramLanesDynamicStyles.height(lane.size ?? laneSize),
-                ],
-                ...diagramLanesPart('lane'),
-              },
-              propsLane,
-            )}
-          >
+  }: DiagramLanesProps) => {
+    const ui = useComponent(diagramLanesRecipe, () => ({}));
+    return () => {
+      const s = ui().parts;
+      return (
+        <div
+          {...mergeAttrs<'div'>(
+            {
+              ...s.root,
+              sx: [
+                s.root.sx,
+                diagramLanesDynamicStyles.at(x, y),
+                diagramLanesDynamicStyles.width(width),
+              ],
+            },
+            rest,
+          )}
+        >
+          {lanes.map((lane, index) => (
             <div
+              key={index}
               {...mergeAttrs<'div'>(
                 {
-                  sx: [diagramLanesStyles.header, diagramLanesDynamicStyles.width(header)],
-                  ...diagramLanesPart('header'),
+                  ...s.lane,
+                  sx: [s.lane.sx, diagramLanesDynamicStyles.height(lane.size ?? laneSize)],
                 },
-                propsHeader,
+                propsLane,
               )}
             >
-              {lane.name}
+              <div
+                {...mergeAttrs<'div'>(
+                  { ...s.header, sx: [s.header.sx, diagramLanesDynamicStyles.width(header)] },
+                  propsHeader,
+                )}
+              >
+                {lane.name}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-    ),
+          ))}
+        </div>
+      );
+    };
+  },
 );

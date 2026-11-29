@@ -948,5 +948,35 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "WaterfallChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "Diagram": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "Diagram 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DiagramNode": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DiagramNode 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DiagramPortNode": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DiagramPortNode 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DiagramLanes": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DiagramLanes 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DiagramControls": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DiagramControls 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DiagramMinimap": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DiagramMinimap 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
   }
 }
