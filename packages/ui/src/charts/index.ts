@@ -83,6 +83,7 @@ export {
   TimelineChart,
   type TimelineChartItem,
   type TimelineChartMarker,
+  type TimelineChartParts,
   type TimelineChartProps,
   type TimelineChartSeries,
   type TimelineTime,

@@ -30,10 +30,13 @@ import { ChartFrame, chartTooltip, type ChartFrameParts } from './frame';
 import {
   ChartTooltipBox,
   chartAxis,
+  chartNode,
   chartSvgStyles,
   chartPointerHit,
+  itemPart,
   usePlotArea,
   type ChartAxisParts,
+  type ChartItemPart,
   type ChartTip,
   type ChartTooltipParts,
 } from './plot';
@@ -87,13 +90,29 @@ export interface TimelineChartMarker {
   color?: ChartColor;
 }
 
+/** 时间轴图自己的部件属性：盖在组件的样式上，几何（位置、长短）由组件算 */
+export interface TimelineChartParts extends Pick<ChartAxisParts, 'propsGrid' | 'propsTick'> {
+  /** 绘图的 svg */
+  propsSvg?: PartProps<'svg'>;
+  /** 隔行的底色条；可以按行名给 */
+  propsStripe?: ChartItemPart<'rect', string>;
+  /** 左边的行名；可以按行名给 */
+  propsRowLabel?: ChartItemPart<'text', string>;
+  /** 时间条；可以按条给（拿到 items 里的那一项） */
+  propsSegment?: ChartItemPart<'rect', TimelineChartItem>;
+  /** 里程碑、今天的竖线；可以按竖线给 */
+  propsMarkerLine?: ChartItemPart<'line', TimelineChartMarker>;
+  /** 竖线旁的文字 */
+  propsMarkerLabel?: ChartItemPart<'text', TimelineChartMarker>;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上；aria-label 是图表的名称 */
 export interface TimelineChartProps
   extends
     PartProps<'div', 'role' | 'aria-busy'>,
     ChartFrameParts,
     ChartTooltipParts,
-    Pick<ChartAxisParts, 'propsGrid' | 'propsTick'> {
+    TimelineChartParts {
   /** 各段时间条 */
   items: readonly TimelineChartItem[];
   /** 系列：颜色、图例与画法；不写时所有条同一个颜色 */
@@ -186,6 +205,12 @@ export const TimelineChart = _component(
     tooltip = true,
     propsGrid,
     propsTick,
+    propsSvg,
+    propsStripe,
+    propsRowLabel,
+    propsSegment,
+    propsMarkerLine,
+    propsMarkerLabel,
     ...rest
   }: TimelineChartProps) => {
     const lang = useLang();
@@ -273,23 +298,23 @@ export const TimelineChart = _component(
       const rowOf = (row: string) => rowOrder.indexOf(row);
       return (
         <svg
-          width={width}
-          height={area.height}
-          {...css.attrs(chartSvgStyles.svg)}
-          {...timelineChartPart('svg')}
-          onPointermove={onPointermove}
-          onPointerleave={() => (hovered = null)}
+          {...chartNode<'svg'>(timelineChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+            width,
+            height: area.height,
+            onPointermove,
+            onPointerleave: () => (hovered = null),
+          })}
         >
           {rowOrder.map((row, position) =>
             position % 2 === 0 ? (
               <rect
                 key={`stripe:${row}`}
-                x={0}
-                y={position * rowHeight}
-                width={width}
-                height={rowHeight}
-                {...css.attrs(timelineChartStyles.stripe)}
-                {...timelineChartPart('stripe')}
+                {...chartNode<'rect'>(
+                  timelineChartPart('stripe'),
+                  timelineChartStyles.stripe,
+                  itemPart(propsStripe, row),
+                  { x: 0, y: position * rowHeight, width, height: rowHeight },
+                )}
               />
             ) : null,
           )}
@@ -306,11 +331,16 @@ export const TimelineChart = _component(
           {rowOrder.map((row, position) => (
             <text
               key={`label:${row}`}
-              x={0}
-              y={svgNumber(position * rowHeight + rowHeight / 2)}
-              dominant-baseline="central"
-              {...css.attrs(chartSvgStyles.label)}
-              {...timelineChartPart('label')}
+              {...chartNode<'text'>(
+                timelineChartPart('label'),
+                chartSvgStyles.label,
+                itemPart(propsRowLabel, row),
+                {
+                  x: 0,
+                  y: svgNumber(position * rowHeight + rowHeight / 2),
+                  'dominant-baseline': 'central',
+                },
+              )}
             >
               {truncateText(row, labelWidth - 12)}
             </text>
@@ -324,18 +354,25 @@ export const TimelineChart = _component(
               return (
                 <rect
                   key={index}
-                  data-segment={index}
-                  x={svgNumber(x)}
-                  y={svgNumber(row * rowHeight + (rowHeight - segment.width) / 2)}
-                  width={svgNumber(length)}
-                  height={svgNumber(segment.width)}
-                  rx={svgNumber(segment.width / 2)}
-                  {...css.attrs(
-                    timelineChartStyles.segment,
-                    chartSvgStyles.fill(segment.track ? trackColor(segment.color) : segment.color),
-                    hovered?.index === index && timelineChartStyles.segmentActive,
+                  {...chartNode<'rect'>(
+                    timelineChartPart('segment'),
+                    [
+                      timelineChartStyles.segment,
+                      chartSvgStyles.fill(
+                        segment.track ? trackColor(segment.color) : segment.color,
+                      ),
+                      hovered?.index === index && timelineChartStyles.segmentActive,
+                    ],
+                    itemPart(propsSegment, segment.item),
+                    {
+                      'data-segment': index,
+                      x: svgNumber(x),
+                      y: svgNumber(row * rowHeight + (rowHeight - segment.width) / 2),
+                      width: svgNumber(length),
+                      height: svgNumber(segment.width),
+                      rx: svgNumber(segment.width / 2),
+                    },
                   )}
-                  {...timelineChartPart('segment')}
                 />
               );
             })}
@@ -346,23 +383,25 @@ export const TimelineChart = _component(
             return (
               <g key={`marker:${position}`} {...timelineChartPart('marker')}>
                 <line
-                  x1={x}
-                  x2={x}
-                  y1={0}
-                  y2={rowsHeight}
-                  {...css.attrs(xyChartStyles.eventLine, chartSvgStyles.stroke(color))}
+                  {...chartNode<'line'>(
+                    timelineChartPart('markerLine'),
+                    [xyChartStyles.eventLine, chartSvgStyles.stroke(color)],
+                    itemPart(propsMarkerLine, marker),
+                    { x1: x, x2: x, y1: 0, y2: rowsHeight },
+                  )}
                 />
                 <text
-                  x={x + 4}
-                  y={4}
-                  dominant-baseline="hanging"
-                  {...css.attrs(
-                    chartSvgStyles.labelMuted,
-                    chartSvgStyles.halo,
-                    xyChartStyles.textFill(color),
-                    chartSvgStyles.noPointer,
+                  {...chartNode<'text'>(
+                    timelineChartPart('markerLabel'),
+                    [
+                      chartSvgStyles.labelMuted,
+                      chartSvgStyles.halo,
+                      xyChartStyles.textFill(color),
+                      chartSvgStyles.noPointer,
+                    ],
+                    itemPart(propsMarkerLabel, marker),
+                    { x: x + 4, y: 4, 'dominant-baseline': 'hanging' },
                   )}
-                  {...timelineChartPart('label')}
                 >
                   {marker.label}
                 </text>
