@@ -22,6 +22,9 @@ import type { ChartPart } from '../charts/plot';
 import type { DonutChartPart } from '../charts/DonutChart';
 import type { RadarChartPart } from '../charts/RadarChart';
 import type { ChordChartPart } from '../charts/ChordChart';
+import type { SankeyChartPart } from '../charts/SankeyChart';
+import type { TreemapChartPart } from '../charts/TreemapChart';
+import type { FunnelChartPart } from '../charts/FunnelChart';
 import type { AppShellBrandPart, AppShellOptions, AppShellPart } from '../patterns/AppShell';
 import type { FilterBarOptions, FilterBarPart } from '../patterns/FilterBar';
 import type { NotificationCenterPart, NotificationListPart } from '../patterns/NotificationCenter';
@@ -409,6 +412,12 @@ export interface UiComponents {
   RadarChart: ComponentConfig<RadarChartPart, Record<never, never>>;
   /** ChordChart */
   ChordChart: ComponentConfig<ChordChartPart, Record<never, never>>;
+  /** SankeyChart */
+  SankeyChart: ComponentConfig<SankeyChartPart, Record<never, never>>;
+  /** TreemapChart */
+  TreemapChart: ComponentConfig<TreemapChartPart, Record<never, never>>;
+  /** FunnelChart */
+  FunnelChart: ComponentConfig<FunnelChartPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

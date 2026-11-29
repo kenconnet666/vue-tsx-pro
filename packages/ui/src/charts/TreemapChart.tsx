@@ -20,7 +20,7 @@ import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
 import { Skeleton } from '../feedback/Skeleton';
 import { toNumber } from '../utils/data/numeric';
-import type { PartProps } from '../utils/props';
+import { elementProps, type PartProps } from '../utils/props';
 import { colors, t } from '../config/theme/tokens';
 import { svgNumber } from '../utils/data/number';
 import { chartTooltip, ChartFrame, useChartValueText, type ChartFrameParts } from './frame';
@@ -37,7 +37,7 @@ import {
 } from './plot';
 import { resolveColor, seriesValue, type NumericKey } from './series';
 import { estimateTextWidth, truncateText } from './text-size';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 矩形树图自己的部件属性：盖在组件的样式上，几何（位置、尺寸）由组件算；按项给时拿到树上的那个节点 */
 export interface TreemapChartParts<T> {
@@ -89,24 +89,37 @@ export interface TreemapChartProps<T extends object>
   tooltip?: boolean;
 }
 
-/** 部件的标记（data-scope="treemap-chart"） */
-const treemapChartPart = (part: string) => partAttrs({ name: 'TreemapChart' }, part);
-
-/** TreemapChart 的样式 */
-const treemapChartStyles = css.create({
-  skeleton: { display: 'block', width: '100%', height: '100%' },
-  group: { stroke: 'none' },
-  tile: {
-    stroke: '_surface',
-    strokeWidth: 0,
-    transition: `stroke-width ${t.durations.sm} ${t.easings.standard}`,
+/**
+ * 矩形树图的配方：部件 svg、content（进场淡入的一层）、group（分组的底）、groupName、tile（叶子的块）、name、value、skeleton。
+ * 档位 active：悬停的块描一圈正文色。外层、图例、提示框这些共用的部分见 chartRecipe（components.Chart）
+ */
+export const treemapChartRecipe = css.recipe({
+  name: 'TreemapChart',
+  parts: ['svg', 'content', 'group', 'groupName', 'tile', 'name', 'value', 'skeleton'],
+  base: {
+    svg: [chartSvgStyles.svg],
+    content: [chartSvgStyles.fadeIn],
+    group: { stroke: 'none' },
+    groupName: [
+      chartSvgStyles.noPointer,
+      { fill: '_textMuted', fontSize: '_xs', fontWeight: '_medium' },
+    ],
+    tile: {
+      stroke: '_surface',
+      strokeWidth: 0,
+      transition: `stroke-width ${t.durations.sm} ${t.easings.standard}`,
+    },
+    name: [chartSvgStyles.noPointer, { fill: '_text', fontSize: '_xs', fontWeight: '_medium' }],
+    value: [chartSvgStyles.noPointer, { fill: '_text', fontSize: '_xs', opacity: 0.75 }],
+    skeleton: { display: 'block', width: '100%', height: '100%' },
   },
-  // 悬停的块描一圈正文色
-  tileActive: { stroke: '_text', strokeWidth: 1.5 },
-  name: { fill: '_text', fontSize: '_xs', fontWeight: '_medium' },
-  value: { fill: '_text', fontSize: '_xs', opacity: 0.75 },
-  groupName: { fill: '_textMuted', fontSize: '_xs', fontWeight: '_medium' },
+  variants: {
+    active: { true: { tile: { stroke: '_text', strokeWidth: 1.5 } }, false: {} },
+  },
 });
+
+/** 矩形树图的部件（createUi / Provider 的 components.TreemapChart.styles 按它定制） */
+export type TreemapChartPart = (typeof treemapChartRecipe.parts)[number];
 
 /** 块与块之间、分组四周的空（px）；写分组名时分组顶边留的空 */
 const PADDING = 3;
@@ -335,6 +348,7 @@ export const TreemapChart = _component(
   }: TreemapChartProps<T>) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(treemapChartRecipe, () => ({}));
     const area = usePlotArea();
     let hovered = _state.raw<TreemapHover | null>(null);
     const numberOf = (row: T) => {
@@ -415,16 +429,17 @@ export const TreemapChart = _component(
 
     function renderPlot() {
       const { branches, leaves } = layout;
+      const s = ui().parts;
       return (
         <svg
-          {...chartNode<'svg'>(treemapChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+          {...chartNode<'svg'>(s.svg, s.svg.sx, propsSvg, {
             width: area.width,
             height: area.height,
             onPointermove,
             onPointerleave: () => (hovered = null),
           })}
         >
-          <g {...css.attrs(chartSvgStyles.fadeIn)} {...treemapChartPart('content')}>
+          <g {...elementProps(s.content)}>
             {branches.map((node) => {
               const base = topColors.get(topOfNode(node).key) ?? resolveColor(undefined, 0);
               const width = node.x1 - node.x0;
@@ -432,9 +447,9 @@ export const TreemapChart = _component(
                 <g key={`group:${pathOf(node)}`}>
                   <rect
                     {...chartNode<'rect'>(
-                      treemapChartPart('group'),
+                      s.group,
                       [
-                        treemapChartStyles.group,
+                        s.group.sx,
                         chartSvgStyles.fill(`color-mix(in srgb, ${base} 14%, transparent)`),
                       ],
                       itemPart(propsGroup, node),
@@ -450,8 +465,8 @@ export const TreemapChart = _component(
                   {groupLabels && width > 40 && (
                     <text
                       {...chartNode<'text'>(
-                        treemapChartPart('groupName'),
-                        [treemapChartStyles.groupName, chartSvgStyles.noPointer],
+                        s.groupName,
+                        s.groupName.sx,
                         itemPart(propsGroupName, node),
                         {
                           x: svgNumber(node.x0 + INSET),
@@ -475,16 +490,13 @@ export const TreemapChart = _component(
               const amount = valueText(node.value);
               const showValue =
                 showName && height >= 40 && estimateTextWidth(amount) <= width - INSET * 2;
+              const tile = hovered?.index === index ? ui({ active: true }).parts.tile : s.tile;
               return (
                 <g key={`leaf:${pathOf(node)}:${index}`}>
                   <rect
                     {...chartNode<'rect'>(
-                      treemapChartPart('tile'),
-                      [
-                        treemapChartStyles.tile,
-                        chartSvgStyles.fill(leafColor(node)),
-                        hovered?.index === index && treemapChartStyles.tileActive,
-                      ],
+                      tile,
+                      [tile.sx, chartSvgStyles.fill(leafColor(node))],
                       itemPart(propsTile, node),
                       {
                         'data-leaf': index,
@@ -498,32 +510,22 @@ export const TreemapChart = _component(
                   />
                   {showName && (
                     <text
-                      {...chartNode<'text'>(
-                        treemapChartPart('name'),
-                        [treemapChartStyles.name, chartSvgStyles.noPointer],
-                        itemPart(propsName, node),
-                        {
-                          x: svgNumber(node.x0 + INSET),
-                          y: svgNumber(node.y0 + INSET + 7),
-                          'dominant-baseline': 'central',
-                        },
-                      )}
+                      {...chartNode<'text'>(s.name, s.name.sx, itemPart(propsName, node), {
+                        x: svgNumber(node.x0 + INSET),
+                        y: svgNumber(node.y0 + INSET + 7),
+                        'dominant-baseline': 'central',
+                      })}
                     >
                       {name}
                     </text>
                   )}
                   {showValue && (
                     <text
-                      {...chartNode<'text'>(
-                        treemapChartPart('value'),
-                        [treemapChartStyles.value, chartSvgStyles.noPointer],
-                        itemPart(propsValue, node),
-                        {
-                          x: svgNumber(node.x0 + INSET),
-                          y: svgNumber(node.y0 + INSET + 24),
-                          'dominant-baseline': 'central',
-                        },
-                      )}
+                      {...chartNode<'text'>(s.value, s.value.sx, itemPart(propsValue, node), {
+                        x: svgNumber(node.x0 + INSET),
+                        y: svgNumber(node.y0 + INSET + 24),
+                        'dominant-baseline': 'central',
+                      })}
                     >
                       {amount}
                     </text>
@@ -563,7 +565,7 @@ export const TreemapChart = _component(
         hiddenKeys={hiddenGroups}
         onLegendToggle={toggle}
         loading={loading}
-        skeleton={<Skeleton sx={treemapChartStyles.skeleton} />}
+        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
         isEmpty={data.length === 0}
         empty={empty}
         table={{

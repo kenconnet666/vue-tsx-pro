@@ -15,7 +15,7 @@ import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
 import { t } from '../config/theme/tokens';
 import { Skeleton } from '../feedback/Skeleton';
-import type { PartProps } from '../utils/props';
+import { elementProps, type PartProps } from '../utils/props';
 import {
   flowData,
   resolveFlowNodes,
@@ -38,7 +38,7 @@ import {
   type ChartTooltipParts,
 } from './plot';
 import { horizontalLinkPath } from './shape';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 节点怎样排：justify 两端对齐（默认），left、right 靠向一侧，center 居中 */
 export interface SankeyAligns {
@@ -105,23 +105,43 @@ export interface SankeyChartProps
   empty?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="sankey-chart"） */
-const sankeyChartPart = (part: string) => partAttrs({ name: 'SankeyChart' }, part);
-
-/** SankeyChart 的样式：节点、带子、名字、骨架 */
-const sankeyChartStyles = css.create({
-  skeleton: { display: 'block', width: '100%', height: '100%' },
-  node: { stroke: '_surface', strokeWidth: 1 },
-  link: {
-    fill: 'none',
-    strokeOpacity: 0.35,
-    transition: `stroke-opacity ${t.durations.sm} ${t.easings.standard}`,
+/**
+ * 桑基图的配方：部件 svg、content（进场淡入的一层）、links、link（带子）、node（节点）、name（节点名）、value（节点的量）、skeleton。
+ * 档位 emphasis：悬停时相关的带子加深（active）、其余的变淡（faded）。
+ * 外层、提示框这些共用的部分见 chartRecipe（components.Chart）
+ */
+export const sankeyChartRecipe = css.recipe({
+  name: 'SankeyChart',
+  parts: ['svg', 'content', 'links', 'link', 'node', 'name', 'value', 'skeleton'],
+  base: {
+    svg: [chartSvgStyles.svg],
+    content: [chartSvgStyles.fadeIn],
+    links: {},
+    link: {
+      fill: 'none',
+      strokeOpacity: 0.35,
+      transition: `stroke-opacity ${t.durations.sm} ${t.easings.standard}`,
+    },
+    node: { stroke: '_surface', strokeWidth: 1 },
+    name: [
+      chartSvgStyles.halo,
+      chartSvgStyles.noPointer,
+      { fill: '_text', fontSize: '_xs', fontWeight: '_medium' },
+    ],
+    value: [chartSvgStyles.halo, chartSvgStyles.noPointer, { fill: '_textMuted', fontSize: '_xs' }],
+    skeleton: { display: 'block', width: '100%', height: '100%' },
   },
-  linkActive: { strokeOpacity: 0.6 },
-  linkFaded: { strokeOpacity: 0.12 },
-  name: { fill: '_text', fontSize: '_xs', fontWeight: '_medium' },
-  value: { fill: '_textMuted', fontSize: '_xs' },
+  variants: {
+    emphasis: {
+      none: {},
+      active: { link: { strokeOpacity: 0.6 } },
+      faded: { link: { strokeOpacity: 0.12 } },
+    },
+  },
 });
+
+/** 桑基图的部件（createUi / Provider 的 components.SankeyChart.styles 按它定制） */
+export type SankeyChartPart = (typeof sankeyChartRecipe.parts)[number];
 
 /** 节点的宽、同一列里节点的间距、上下留的空（px） */
 const NODE_WIDTH = 12;
@@ -460,6 +480,7 @@ export const SankeyChart = _component(
   }: SankeyChartProps) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(sankeyChartRecipe, () => ({}));
     const resolved = _derived(resolveFlowNodes(nodes));
     const valueText = useChartValueText(() => ({ valueFormat, unit }));
     const labelOf = (id: string) => resolved.get(id)?.label ?? id;
@@ -501,34 +522,30 @@ export const SankeyChart = _component(
 
     function renderPlot() {
       const { width } = area;
+      // 三种强调各取一次部件层，不按条重算
+      const s = ui({ emphasis: 'none' }).parts;
+      const active = ui({ emphasis: 'active' }).parts;
+      const faded = ui({ emphasis: 'faded' }).parts;
       return (
         <svg
-          {...chartNode<'svg'>(sankeyChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+          {...chartNode<'svg'>(s.svg, s.svg.sx, propsSvg, {
             width,
             height: area.height,
             onPointermove,
             onPointerleave: () => (hovered = null),
           })}
         >
-          <g
-            transform={`translate(0,${MARGIN})`}
-            {...css.attrs(chartSvgStyles.fadeIn)}
-            {...sankeyChartPart('content')}
-          >
-            <g {...sankeyChartPart('links')}>
+          <g transform={`translate(0,${MARGIN})`} {...elementProps(s.content)}>
+            <g {...elementProps(s.links)}>
               {layout.links.map((link, index) => {
                 const state = linkState(index);
+                const band = (state === true ? active : state === false ? faded : s).link;
                 return (
                   <path
                     key={index}
                     {...chartNode<'path'>(
-                      sankeyChartPart('link'),
-                      [
-                        sankeyChartStyles.link,
-                        chartSvgStyles.stroke(resolved.get(link.source.id)!.color),
-                        state === true && sankeyChartStyles.linkActive,
-                        state === false && sankeyChartStyles.linkFaded,
-                      ],
+                      band,
+                      [band.sx, chartSvgStyles.stroke(resolved.get(link.source.id)!.color)],
                       itemPart(propsLink, layout.flows[index]!),
                       {
                         'data-link': index,
@@ -551,8 +568,8 @@ export const SankeyChart = _component(
                 <g key={node.id}>
                   <rect
                     {...chartNode<'rect'>(
-                      sankeyChartPart('node'),
-                      [sankeyChartStyles.node, chartSvgStyles.fill(info.color)],
+                      s.node,
+                      [s.node.sx, chartSvgStyles.fill(info.color)],
                       itemPart(propsNode, info),
                       {
                         'data-node': index,
@@ -565,32 +582,22 @@ export const SankeyChart = _component(
                     )}
                   />
                   <text
-                    {...chartNode<'text'>(
-                      sankeyChartPart('name'),
-                      [sankeyChartStyles.name, chartSvgStyles.halo, chartSvgStyles.noPointer],
-                      itemPart(propsName, info),
-                      {
-                        x,
-                        y: svgNumber(middle - 7),
-                        'text-anchor': anchor,
-                        'dominant-baseline': 'central',
-                      },
-                    )}
+                    {...chartNode<'text'>(s.name, s.name.sx, itemPart(propsName, info), {
+                      x,
+                      y: svgNumber(middle - 7),
+                      'text-anchor': anchor,
+                      'dominant-baseline': 'central',
+                    })}
                   >
                     {info.label}
                   </text>
                   <text
-                    {...chartNode<'text'>(
-                      sankeyChartPart('value'),
-                      [sankeyChartStyles.value, chartSvgStyles.halo, chartSvgStyles.noPointer],
-                      itemPart(propsValue, info),
-                      {
-                        x,
-                        y: svgNumber(middle + 8),
-                        'text-anchor': anchor,
-                        'dominant-baseline': 'central',
-                      },
-                    )}
+                    {...chartNode<'text'>(s.value, s.value.sx, itemPart(propsValue, info), {
+                      x,
+                      y: svgNumber(middle + 8),
+                      'text-anchor': anchor,
+                      'dominant-baseline': 'central',
+                    })}
                   >
                     {valueText(node.value)}
                   </text>
@@ -642,7 +649,7 @@ export const SankeyChart = _component(
         hiddenKeys={[]}
         onLegendToggle={() => {}}
         loading={loading}
-        skeleton={<Skeleton sx={sankeyChartStyles.skeleton} />}
+        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
         isEmpty={nodes.length === 0}
         empty={empty}
         table={{

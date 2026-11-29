@@ -30,6 +30,8 @@ export {
 } from './DonutChart';
 export {
   FunnelChart,
+  funnelChartRecipe,
+  type FunnelChartPart,
   type FunnelChartParts,
   type FunnelChartProps,
   type FunnelStage,
@@ -77,9 +79,11 @@ export {
 } from './RadarChart';
 export {
   SankeyChart,
+  sankeyChartRecipe,
   sankeyLayout,
   type SankeyAlign,
   type SankeyAligns,
+  type SankeyChartPart,
   type SankeyChartParts,
   type SankeyChartProps,
   type SankeyInputLink,
@@ -100,7 +104,9 @@ export {
 export {
   groupTree,
   TreemapChart,
+  treemapChartRecipe,
   treemapLayout,
+  type TreemapChartPart,
   type TreemapChartParts,
   type TreemapChartProps,
   type TreemapLayoutOptions,
