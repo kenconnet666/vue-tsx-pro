@@ -125,6 +125,14 @@ export interface ListboxViewProps<T> extends PartProps<'div', 'role'> {
   propsEmpty?: Partial<EmptyProps>;
   /** 加载中占位行的部件属性 */
   propsSkeleton?: SkeletonShapeProps;
+  /** 选项里名称与说明那一块的部件属性 */
+  propsContent?: PartProps<'span'>;
+  /** 虚拟滚动撑开高度的那一层的部件属性；高度由组件管理 */
+  propsSizer?: PartProps<'div', 'role'>;
+  /** 虚拟滚动里一行的部件属性；位置由组件管理 */
+  propsRow?: PartProps<'div', 'role'>;
+  /** 多列时一行里那一组格子的部件属性 */
+  propsCells?: PartProps<'div', 'role'>;
 }
 
 /** 一个选项和它的位置 */
@@ -227,6 +235,10 @@ export const ListboxView = _component(
     propsCheck,
     propsEmpty,
     propsSkeleton,
+    propsContent,
+    propsSizer,
+    propsRow,
+    propsCells,
     ...rest
   }: ListboxViewProps<T>) => {
     const lang = useLang();
@@ -433,7 +445,12 @@ export const ListboxView = _component(
           ) : (
             <>
               {option.icon && <Icon icon={option.icon} />}
-              <span {...css.attrs(listboxStyles.content)} {...listboxPart('content')}>
+              <span
+                {...mergeAttrs<'span'>(
+                  { sx: listboxStyles.content, ...listboxPart('content') },
+                  propsContent,
+                )}
+              >
                 <span {...css.attrs(itemStyles.label)}>{option.label}</span>
                 {option.description && (
                   <Text size="sm" sx={listboxStyles.description}>
@@ -495,30 +512,40 @@ export const ListboxView = _component(
       const options = (
         <div
           key="options"
-          ref={_toRef(sizer)}
-          role="presentation"
-          {...css.attrs(listboxStyles.sizer, listboxPositionStyles.height(virtual.total))}
-          {...listboxPart('sizer')}
+          {...mergeAttrs<'div'>(
+            {
+              sx: [listboxStyles.sizer, listboxPositionStyles.height(virtual.total)],
+              ...listboxPart('sizer'),
+            },
+            propsSizer,
+            { ref: _toRef(sizer), role: 'presentation' },
+          )}
         >
           {virtual.items.map((item) => {
             const row = rows[item.index]!;
             return (
               <div
                 key={item.key}
-                ref={virtual.measure}
+                {...mergeAttrs<'div'>(
+                  {
+                    sx: [listboxStyles.row, listboxPositionStyles.y(item.start)],
+                    ...listboxPart('row'),
+                  },
+                  propsRow,
+                  { ref: virtual.measure, role: 'presentation' },
+                )}
                 data-index={item.index}
-                role="presentation"
-                {...css.attrs(listboxStyles.row, listboxPositionStyles.y(item.start))}
-                {...listboxPart('row')}
               >
                 {row.kind === 'cells' ? (
                   <div
-                    role="presentation"
-                    {...css.attrs(
-                      listboxStyles.cells,
-                      listboxPositionStyles.columns(columnCount()),
+                    {...mergeAttrs<'div'>(
+                      {
+                        sx: [listboxStyles.cells, listboxPositionStyles.columns(columnCount())],
+                        ...listboxPart('cells'),
+                      },
+                      propsCells,
+                      { role: 'presentation' },
                     )}
-                    {...listboxPart('cells')}
                   >
                     {row.cells.map(optionRow)}
                   </div>
