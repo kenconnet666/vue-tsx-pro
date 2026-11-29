@@ -1,0 +1,17 @@
+{
+  // 新项目模板（vtp-mini create 用的 template/）在仓库里的类型检查。模板有自己的 package.json（不是工作区的包，不装依赖）：
+  // 这里把它用到的 mini、mobile 的入口指到源码，图标库用 mobile 装的（mini 不能依赖 mobile：mobile 依赖 mini，会成环），
+  // 其余依赖从 packages/mini/node_modules 找到。模板加了新的引用时这里报“找不到模块”，照 package.json 的 exports 补一行。
+  // 发布后的样子由 pnpm test:consumer 验证
+  "extends": "./template/tsconfig.json",
+  "compilerOptions": {
+    "customConditions": ["@vue-tsx-pro/source"],
+    "paths": {
+      "@zerodep-dev/vue-tsx-pro-mini": ["./src/index.ts"],
+      "@zerodep-dev/vue-tsx-pro-mini/build": ["./src/build/index.ts"],
+      "@zerodep-dev/vue-tsx-pro-mobile": ["../mobile/src/index.ts"],
+      "@lucide/icons": ["../mobile/node_modules/@lucide/icons"]
+    }
+  },
+  "include": ["template/src", "template/*.ts"]
+}

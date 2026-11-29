@@ -55,7 +55,7 @@
   "scripts": {
     "build": "tsdown",
     "prepack": "pnpm run build",
-    "typecheck": "tsc -p . --incremental --tsBuildInfoFile node_modules/.cache/typecheck.tsbuildinfo",
+    "typecheck": "tsc -p . --incremental --tsBuildInfoFile node_modules/.cache/typecheck.tsbuildinfo && tsc -p tsconfig.template.json --incremental --tsBuildInfoFile node_modules/.cache/typecheck-template.tsbuildinfo",
     "test": "vitest run --configLoader native",
     "lint": "oxlint . --deny-warnings -c ../../.oxlintrc.json",
     "format": "prettier --write . --ignore-path ../../.prettierignore --cache --cache-strategy content",

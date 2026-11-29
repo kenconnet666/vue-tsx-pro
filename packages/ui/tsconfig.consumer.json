@@ -1,0 +1,25 @@
+{
+  // 消费方测试的应用（tests/consumer/app）在仓库里的类型检查。它没有自己的 package.json（run.mjs 现写一个、装上打包出的包），
+  // 仓库里沿着它的目录往上找不到依赖：这里把它用到的每个入口指到源码或 packages/ui 装的依赖。
+  // 应用加了新的引用时这里报“找不到模块”，补一行。发布后的样子由 pnpm test:consumer 验证
+  "extends": "../../tests/consumer/app/tsconfig.json",
+  "compilerOptions": {
+    "customConditions": ["@vue-tsx-pro/source"],
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node", "@zerodep-dev/vue-tsx-pro-tsx/runes"],
+    "paths": {
+      "vue": ["./node_modules/vue"],
+      // vite 的类型只写在 exports 里，映射到目录找不到，要写到文件
+      "vite": ["./node_modules/vite/dist/node/index.d.ts"],
+      "@lucide/icons": ["./node_modules/@lucide/icons"],
+      "@zerodep-dev/vue-tsx-pro-tsx": ["../tsx/src/index.ts"],
+      "@zerodep-dev/vue-tsx-pro-tsx/jsx-runtime": ["../tsx/types/jsx-runtime.d.ts"],
+      "@zerodep-dev/vue-tsx-pro-tsx/styles": ["../tsx/src/styles/index.ts"],
+      "@zerodep-dev/vue-tsx-pro-tsx/vite": ["../tsx/src/vite/index.ts"],
+      "@zerodep-dev/vue-tsx-pro-ui": ["./src/index.ts"],
+      "@zerodep-dev/vue-tsx-pro-ui/theme-customize": ["./src/theme-customize/index.ts"],
+      "@zerodep-dev/vue-tsx-pro-ui/shiki": ["./src/config/shiki.ts"]
+    }
+  },
+  "include": ["../../tests/consumer/app/src", "../../tests/consumer/app/vite.config.ts"]
+}

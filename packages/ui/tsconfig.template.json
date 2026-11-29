@@ -1,0 +1,18 @@
+{
+  // 模板（vtp-ui create 新建项目用的 template/）在仓库里的类型检查。模板有自己的 package.json（不是工作区的包，不装依赖），
+  // 引用组件库时用不上“引用自己所在的包”：这里把模板用到的入口指到源码，其余依赖从 packages/ui/node_modules 找到。
+  // 模板加了新的子路径引用时这里报“找不到模块”，照 package.json 的 exports 补一行。发布后的样子由 pnpm test:consumer 验证
+  "extends": "./template/tsconfig.json",
+  "compilerOptions": {
+    "customConditions": ["@vue-tsx-pro/source"],
+    // 组件库源码里的相对导入带 .ts；源码用到 Node 的类型
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node", "@zerodep-dev/vue-tsx-pro-tsx/runes"],
+    "paths": {
+      "@zerodep-dev/vue-tsx-pro-ui": ["./src/index.ts"],
+      "@zerodep-dev/vue-tsx-pro-ui/patterns": ["./src/patterns/index.ts"],
+      "@zerodep-dev/vue-tsx-pro-ui/vue-router": ["./src/config/vue-router.ts"]
+    }
+  },
+  "include": ["template/src", "template/vite.config.ts"]
+}
