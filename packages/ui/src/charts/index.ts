@@ -17,7 +17,12 @@ export {
   type ChordLink,
 } from './ChordChart';
 export { ComboChart, type ComboChartProps, type ComboSeries } from './ComboChart';
-export { DonutChart, type DonutChartProps } from './DonutChart';
+export {
+  DonutChart,
+  type DonutChartParts,
+  type DonutChartProps,
+  type DonutChartSlice,
+} from './DonutChart';
 export { FunnelChart, type FunnelChartProps, type FunnelStage } from './FunnelChart';
 export {
   GraphChart,

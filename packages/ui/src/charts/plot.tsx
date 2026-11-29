@@ -13,7 +13,7 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import type { JSX } from '@zerodep-dev/vue-tsx-pro-tsx/jsx-runtime';
 import { css, type SxStyles } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { inject, provide, shallowRef, watch, type InjectionKey, type VNodeChild } from 'vue';
-import { partAttrs } from '../config/styles';
+import { partAttrs, type PartAttrs } from '../config/styles';
 import { elementProps, mergeAttrs, type PartProps } from '../utils/props';
 import { t } from '../config/theme/tokens';
 import { useEventListener } from '../utils/dom/event-listener';
@@ -176,21 +176,22 @@ export function itemPart<Tag extends keyof JSX.IntrinsicElements, Item>(
 /**
  * 图表里一个内部节点的属性：组件自己的样式与部件标记在底层，使用方的部件属性（propsXxx）盖在上面，
  * managed 是组件算出来的几何（坐标、尺寸、路径）——使用方能加 class、sx、事件、aria，挪不动图形。
- * 没有部件属性时不走合并：散点、地图一画上万个节点，和原来直接展开一样快 @internal
+ * 没有部件属性时不走合并：散点、地图一画上万个节点，和原来直接展开一样快。
+ * part 是共用部分的名字（data-scope="chart"），或者各图用自己的部件标记（如 donutChartPart('segment')） @internal
  */
 export function chartNode<Tag extends keyof JSX.IntrinsicElements>(
-  part: string,
+  part: string | PartAttrs,
   sx: SxStyles,
   user?: PartProps<Tag>,
   managed?: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (!user) return elementProps({ sx, ...chartPart(part), ...managed });
+  const marks = typeof part === 'string' ? chartPart(part) : part;
+  if (!user) return elementProps({ sx, ...marks, ...managed });
   // 标签是泛型时 mergeAttrs 的层类型推不出来：这里只合并、不关心具体标签，按 never 交进去
-  return mergeAttrs<Tag>(
-    { sx, ...chartPart(part) } as never,
-    user as never,
-    managed as never,
-  ) as Record<string, unknown>;
+  return mergeAttrs<Tag>({ sx, ...marks } as never, user as never, managed as never) as Record<
+    string,
+    unknown
+  >;
 }
 
 /** 坐标轴的部件属性（直角坐标图表、时间轴图） */

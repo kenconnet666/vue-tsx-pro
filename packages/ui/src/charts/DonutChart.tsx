@@ -24,16 +24,47 @@ import {
   chartSvgStyles,
   chartHit,
   chartHover,
+  chartNode,
+  itemPart,
   usePlotArea,
+  type ChartItemPart,
   type ChartTip,
   type ChartTooltipParts,
 } from './plot';
 import { arcPath } from './shape';
 import { resolveColor, seriesValue, type ChartColor, type NumericKey } from './series';
 
+/** 一个扇区：一行数据加上它的名字与颜色 */
+export interface DonutChartSlice<T> {
+  row: T;
+  /** 这一行在 data 里的位置 */
+  index: number;
+  name: string;
+  color: string;
+  value: NumericValue | undefined;
+}
+
+/** 环形图自己的部件属性：盖在组件的样式上，几何（路径、坐标）由组件算 */
+export interface DonutChartParts<T> {
+  /** 绘图的 svg */
+  propsSvg?: PartProps<'svg'>;
+  /** 环的底色（饼图没有） */
+  propsBackground?: PartProps<'path'>;
+  /** 扇区；可以按扇区给 */
+  propsSegment?: ChartItemPart<'path', DonutChartSlice<T>>;
+  /** 中间的大字 */
+  propsCenterValue?: PartProps<'text'>;
+  /** 中间大字下面的小字 */
+  propsCenterTitle?: PartProps<'text'>;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface DonutChartProps<T extends object>
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
+  extends
+    PartProps<'div', 'role' | 'aria-busy'>,
+    ChartFrameParts,
+    ChartTooltipParts,
+    DonutChartParts<T> {
   /** 数据：每一行一个扇区 */
   data: readonly T[];
   /** 名称字段：图例、提示框、数据表里显示，也是隐藏一项时记的 key */
@@ -112,14 +143,6 @@ const donutChartStyles = css.create({
   },
 });
 
-/** 扇区的数据：一行加上它的名字与颜色 */
-interface Slice<T> {
-  row: T;
-  name: string;
-  color: string;
-  value: NumericValue | undefined;
-}
-
 /** 环形图 */
 export const DonutChart = _component(
   <T extends object>({
@@ -139,15 +162,21 @@ export const DonutChart = _component(
     onItemClick,
     _hiddenItems: hiddenItems = _bindable<string[]>([]),
     empty,
+    propsSvg,
+    propsBackground,
+    propsSegment,
+    propsCenterValue,
+    propsCenterTitle,
     ...rest
   }: DonutChartProps<T>) => {
     const lang = useLang();
     const format = useFormat();
 
     // 颜色按原来的顺序定：隐藏一项时其余扇区不换色
-    const slices = _derived.by((): Slice<T>[] => {
+    const slices = _derived.by((): DonutChartSlice<T>[] => {
       return data.map((row, position) => ({
         row,
+        index: position,
         name: String(row[index] ?? ''),
         color: resolveColor(itemColor?.(row, position), position),
         value: seriesValue(row, value),
@@ -194,7 +223,7 @@ export const DonutChart = _component(
     function onClick(event: MouseEvent) {
       const hit = chartHit(event, ['index']);
       const slice = hit && arcs[hit.index]?.slice;
-      if (slice) onItemClick?.(slice.row, data.indexOf(slice.row));
+      if (slice) onItemClick?.(slice.row, slice.index);
     }
 
     function renderPlot() {
@@ -208,59 +237,71 @@ export const DonutChart = _component(
           : (centerLabel ?? format.number(total, valueFormat));
       return (
         <svg
-          width={width}
-          height={height}
-          {...css.attrs(chartSvgStyles.svg)}
-          {...donutChartPart('svg')}
-          onPointermove={onPointermove}
-          onPointerleave={() => (hovered = null)}
-          onClick={onClick}
+          {...chartNode<'svg'>(donutChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+            width,
+            height,
+            onPointermove,
+            onPointerleave: () => (hovered = null),
+            onClick,
+          })}
         >
           <g transform={`translate(${svgNumber(width / 2)},${svgNumber(height / 2)})`}>
             <g {...css.attrs(donutChartStyles.ring)} {...donutChartPart('ring')}>
               {inner > 0 && (
                 <path
-                  d={arcPath({ inner, outer, start: 0, end: Math.PI * 2 })}
-                  {...css.attrs(donutChartStyles.background)}
-                  {...donutChartPart('background')}
+                  {...chartNode<'path'>(
+                    donutChartPart('background'),
+                    donutChartStyles.background,
+                    propsBackground,
+                    { d: arcPath({ inner, outer, start: 0, end: Math.PI * 2 }) },
+                  )}
                 />
               )}
               {arcs.map((arc, index) => (
                 <path
                   key={arc.slice.name}
-                  data-index={index}
-                  d={arcPath({
-                    inner,
-                    outer: hovered?.index === index ? outer + 6 : outer,
-                    start: arc.start,
-                    end: arc.end,
-                    corner: arcWidth > 0 ? 3 : 0,
-                  })}
-                  {...css.attrs(
-                    donutChartStyles.segment,
-                    chartSvgStyles.fill(arc.slice.color),
-                    chartSvgStyles.dimmable,
-                    hovered !== null && hovered.index !== index && chartSvgStyles.dimmed,
+                  {...chartNode<'path'>(
+                    donutChartPart('segment'),
+                    [
+                      donutChartStyles.segment,
+                      chartSvgStyles.fill(arc.slice.color),
+                      chartSvgStyles.dimmable,
+                      hovered !== null && hovered.index !== index && chartSvgStyles.dimmed,
+                    ],
+                    itemPart(propsSegment, arc.slice),
+                    {
+                      'data-index': index,
+                      d: arcPath({
+                        inner,
+                        outer: hovered?.index === index ? outer + 6 : outer,
+                        start: arc.start,
+                        end: arc.end,
+                        corner: arcWidth > 0 ? 3 : 0,
+                      }),
+                    },
                   )}
-                  {...donutChartPart('segment')}
                 />
               ))}
             </g>
             {center !== undefined && (
               <g {...css.attrs(chartSvgStyles.noPointer)} {...donutChartPart('centerLabel')}>
                 <text
-                  y={-2}
-                  text-anchor="middle"
-                  {...css.attrs(donutChartStyles.centerValue)}
-                  {...donutChartPart('centerValue')}
+                  {...chartNode<'text'>(
+                    donutChartPart('centerValue'),
+                    donutChartStyles.centerValue,
+                    propsCenterValue,
+                    { y: -2, 'text-anchor': 'middle' },
+                  )}
                 >
                   {center}
                 </text>
                 <text
-                  y={18}
-                  text-anchor="middle"
-                  {...css.attrs(donutChartStyles.centerLabel)}
-                  {...donutChartPart('centerTitle')}
+                  {...chartNode<'text'>(
+                    donutChartPart('centerTitle'),
+                    donutChartStyles.centerLabel,
+                    propsCenterTitle,
+                    { y: 18, 'text-anchor': 'middle' },
+                  )}
                 >
                   {centerSubLabel ?? lang.chartTotal}
                 </text>
