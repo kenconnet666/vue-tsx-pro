@@ -11,12 +11,14 @@
  *
  * 要在外面拿到真正滚动的元素（虚拟滚动、自己控制滚动）时用 propsViewport 的 ref：
  *   <ScrollArea propsViewport={{ ref: (element) => (scroller = toElement(element)) }}>…</ScrollArea>
+ *
+ * 部件见 scrollAreaRecipe（createUi / Provider 的 components.ScrollArea 按它定制，OverlayScrollbar、整页的 PageScrollbar 也跟着它）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { startMove } from '../utils/dom/move';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import { focusRingStyles } from '../utils/style/styles';
 import { isRtl } from '../utils/dom/direction';
@@ -44,14 +46,27 @@ export interface ScrollbarTypes {
   always: unknown;
 }
 
-/** 未声明的属性落到外层（决定尺寸的那一层）；视口的属性（aria-label 等）用 propsViewport */
-export interface ScrollAreaProps extends PartProps<'div'> {
-  /** 可以滚动的方向，默认 y */
+/** ScrollArea 的选项：可以在 createUi / Provider 的 components.ScrollArea.defaults 里统一设置 */
+export interface ScrollAreaOptions {
+  /**
+   * 可以滚动的方向
+   * @default 'y'
+   */
   axis?: keyof ScrollAreaAxes;
-  /** 滚动条什么时候显示，默认 hover */
+  /**
+   * 滚动条什么时候显示
+   * @default 'hover'
+   */
   type?: keyof ScrollbarTypes;
-  /** 停止滚动、指针离开后多久淡出（毫秒），默认 600 */
+  /**
+   * 停止滚动、指针离开后多久淡出（毫秒）
+   * @default 600
+   */
   hideDelay?: number;
+}
+
+/** 未声明的属性落到外层（决定尺寸的那一层）；视口的属性（aria-label 等）用 propsViewport */
+export interface ScrollAreaProps extends PartProps<'div'>, ScrollAreaOptions {
   /**
    * 内容超出时视口可以用 Tab 聚焦（键盘滚动），默认 true。视口本身另有角色并自己管焦点（列表框、菜单），
    * 或焦点在别处、由那里控制滚动（命令面板的输入框）时关掉，tabindex 由使用方经 propsViewport 给
@@ -71,65 +86,85 @@ export interface ScrollAreaProps extends PartProps<'div'> {
 /** 滑块的最小长度（px）：内容再长也能抓得住 */
 const MIN_THUMB = 20;
 
-/** ScrollArea 的样式：root、viewport、y、x、both、wideContent */
-const scrollAreaStyles = css.create({
-  // flex 纵向：使用方只给 max-height 时视口也能被限制住（视口 min-height: 0 可以收缩）
-  root: { position: 'relative', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
-  viewport: {
-    flexGrow: 1,
-    minHeight: 0,
-    // 隐藏原生滚动条：Firefox、新版 Chromium 与 Safari 用标准属性，旧版 WebKit 用伪元素
-    scrollbarWidth: 'none',
-    '::-webkit-scrollbar': { display: 'none' },
+/** 滚动条的粗细：0.5em 的滑块加两侧各 2px 的留白 */
+const BAR = `calc(${t.space.sm} + 2 * ${t.borderWidths.sm})`;
+
+/** 横向滚动时内容按自己的宽度撑开，宽度变化也能被 ResizeObserver 观察到 */
+const wideContent = { display: 'table', minWidth: '_full' } as const;
+
+/**
+ * 滚动区域的配方（ScrollArea 与 OverlayScrollbar 共用）：部件 root（决定尺寸的一层）、viewport（真正滚动的元素）、
+ * content、scrollbar（轨道）、thumb（滑块）。档位：axis（哪个方向能滚动）、barAxis（这一条滚动条的方向）。
+ * 隐藏、让出右下角、整页固定这些和行为绑在一起的样式在 scrollAreaBarStyles，叠在后面
+ */
+export const scrollAreaRecipe = css.recipe({
+  name: 'ScrollArea',
+  parts: ['root', 'viewport', 'content', 'scrollbar', 'thumb'],
+  base: {
+    // flex 纵向：使用方只给 max-height 时视口也能被限制住（视口 min-height: 0 可以收缩）
+    root: { position: 'relative', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+    viewport: [
+      focusRingStyles.inset,
+      {
+        flexGrow: 1,
+        minHeight: 0,
+        // 隐藏原生滚动条：Firefox、新版 Chromium 与 Safari 用标准属性，旧版 WebKit 用伪元素
+        scrollbarWidth: 'none',
+        '::-webkit-scrollbar': { display: 'none' },
+      },
+    ],
+    content: {},
+    scrollbar: {
+      position: 'absolute',
+      zIndex: 1,
+      boxSizing: 'border-box',
+      touchAction: 'none',
+      userSelect: 'none',
+      transition: `opacity ${t.durations.md} ${t.easings.standard}`,
+    },
+    thumb: {
+      position: 'absolute',
+      borderRadius: '_full',
+      // 半透明：浮在内容上也不完全遮住下面的文字
+      backgroundColor: {
+        default: `color-mix(in srgb, ${t.colors.textMuted} 50%, transparent)`,
+        _hover: `color-mix(in srgb, ${t.colors.textMuted} 75%, transparent)`,
+      },
+      transition: `background-color ${t.durations.sm} ${t.easings.standard}`,
+    },
   },
-  y: { overflowX: 'hidden', overflowY: 'auto' },
-  x: { overflowX: 'auto', overflowY: 'hidden' },
-  both: { overflow: 'auto' },
-  // 横向滚动时内容按自己的宽度撑开，宽度变化也能被 ResizeObserver 观察到
-  wideContent: { display: 'table', minWidth: '_full' },
+  variants: {
+    axis: {
+      y: { viewport: { overflowX: 'hidden', overflowY: 'auto' } },
+      x: { viewport: { overflowX: 'auto', overflowY: 'hidden' }, content: wideContent },
+      both: { viewport: { overflow: 'auto' }, content: wideContent },
+    },
+    barAxis: {
+      y: {
+        scrollbar: { insetBlock: 0, insetInlineEnd: 0, width: BAR },
+        thumb: { top: 0, insetInline: '_borderWidths.sm' },
+      },
+      x: {
+        scrollbar: { insetInline: 0, bottom: 0, height: BAR },
+        thumb: { insetInlineStart: 0, insetBlock: '_borderWidths.sm' },
+      },
+    },
+  },
 });
 
-/** OverlayScrollbar 的样式：track、hidden、y、x、yCorner、xCorner、thumb 等（组件之间共用，不进入口） @internal */
-export const scrollAreaBarStyles = css.create({
-  track: {
-    position: 'absolute',
-    zIndex: 1,
-    boxSizing: 'border-box',
-    touchAction: 'none',
-    userSelect: 'none',
-    transition: `opacity ${t.durations.md} ${t.easings.standard}`,
-  },
+/** 滚动区域的部件（createUi / Provider 的 components.ScrollArea.styles 按它定制） */
+export type ScrollAreaPart = (typeof scrollAreaRecipe.parts)[number];
+
+/** 滚动条和行为绑在一起的样式：hidden、hiddenReveal、fixed、yCorner、xCorner */
+const scrollAreaBarStyles = css.create({
   hidden: { opacity: 0, pointerEvents: 'none' },
   // 整页的滚动条：隐藏时仍接收指针，指针移到窗口边缘就显示出来
   hiddenReveal: { opacity: 0 },
   // 整页的滚动条固定在视口一侧，盖在粘性顶栏之上
   fixed: { position: 'fixed', zIndex: 20 },
-  // 粗细：0.5em 的滑块加两侧各 2px 的留白
-  y: {
-    insetBlock: 0,
-    insetInlineEnd: 0,
-    width: `calc(${t.space.sm} + 2 * ${t.borderWidths.sm})`,
-  },
-  x: {
-    insetInline: 0,
-    bottom: 0,
-    height: `calc(${t.space.sm} + 2 * ${t.borderWidths.sm})`,
-  },
   // 两个方向都有时让出右下角，两条滚动条不重叠
-  yCorner: { bottom: `calc(${t.space.sm} + 2 * ${t.borderWidths.sm})` },
-  xCorner: { insetInlineEnd: `calc(${t.space.sm} + 2 * ${t.borderWidths.sm})` },
-  thumb: {
-    position: 'absolute',
-    borderRadius: '_full',
-    // 半透明：浮在内容上也不完全遮住下面的文字
-    backgroundColor: {
-      default: `color-mix(in srgb, ${t.colors.textMuted} 50%, transparent)`,
-      _hover: `color-mix(in srgb, ${t.colors.textMuted} 75%, transparent)`,
-    },
-    transition: `background-color ${t.durations.sm} ${t.easings.standard}`,
-  },
-  thumbY: { top: 0, insetInline: '_borderWidths.sm' },
-  thumbX: { insetInlineStart: 0, insetBlock: '_borderWidths.sm' },
+  yCorner: { bottom: BAR },
+  xCorner: { insetInlineEnd: BAR },
 });
 
 /** OverlayScrollbar 的属性 */
@@ -176,6 +211,8 @@ export const OverlayScrollbar = _component(
     propsThumb,
     onOverflowChange,
   }: OverlayScrollbarProps) => {
+    // 与 ScrollArea 共用配方：整页的滚动条也跟着 components.ScrollArea.styles
+    const ui = useComponent(scrollAreaRecipe, () => ({}));
     let track = _state.raw<HTMLElement | null>(null);
     let thumb = _state.raw<HTMLElement | null>(null);
     let overflowing = _state(false);
@@ -328,14 +365,14 @@ export const OverlayScrollbar = _component(
 
     return () => {
       const visible = overflowing && (type === 'always' || active);
+      const s = ui({ barAxis: axis }).parts;
       return (
         <div
           {...mergeAttrs<'div'>(
             {
-              ...scrollAreaParts.scrollbar,
+              ...s.scrollbar,
               sx: [
-                scrollAreaBarStyles.track,
-                scrollAreaBarStyles[axis],
+                s.scrollbar.sx,
                 fixed && scrollAreaBarStyles.fixed,
                 corner &&
                   (axis === 'y' ? scrollAreaBarStyles.yCorner : scrollAreaBarStyles.xCorner),
@@ -355,17 +392,10 @@ export const OverlayScrollbar = _component(
           data-state={visible ? 'visible' : 'hidden'}
         >
           <div
-            {...mergeAttrs<'div'>(
-              {
-                ...scrollAreaParts.thumb,
-                sx: [
-                  scrollAreaBarStyles.thumb,
-                  axis === 'y' ? scrollAreaBarStyles.thumbY : scrollAreaBarStyles.thumbX,
-                ],
-              },
-              propsThumb,
-              { ref: _toRef(thumb), onPointerdown: dragThumb },
-            )}
+            {...mergeAttrs<'div'>(s.thumb, propsThumb, {
+              ref: _toRef(thumb),
+              onPointerdown: dragThumb,
+            })}
           />
         </div>
       );
@@ -374,21 +404,12 @@ export const OverlayScrollbar = _component(
   { name: 'OverlayScrollbar' },
 );
 
-/** 各部件的标记（data-scope="scroll-area"）：使用方的全局样式能选中，也让写在部件上的宽高按 border-box 算 */
-const scrollAreaParts = {
-  root: partAttrs({ name: 'ScrollArea' }, 'root'),
-  viewport: partAttrs({ name: 'ScrollArea' }, 'viewport'),
-  content: partAttrs({ name: 'ScrollArea' }, 'content'),
-  scrollbar: partAttrs({ name: 'ScrollArea' }, 'scrollbar'),
-  thumb: partAttrs({ name: 'ScrollArea' }, 'thumb'),
-};
-
 /** 滚动区域：原生滚动 + 半透明的浮层滚动条，出现与消失都不占位 */
 export const ScrollArea = _component(
   ({
-    axis = 'y',
-    type = 'hover',
-    hideDelay = 600,
+    axis,
+    type,
+    hideDelay,
     focusable = true,
     propsViewport,
     propsContent,
@@ -402,8 +423,15 @@ export const ScrollArea = _component(
     let content = _state.raw<HTMLElement | null>(null);
     // 哪个方向的内容超出了视口：能滚动时视口才进 Tab 顺序，没超出的侧栏、代码块不多一个空的 Tab 位
     let overflowing = _state({ x: false, y: false });
+    const ui = useComponent(scrollAreaRecipe, () => ({ axis, type, hideDelay }), {
+      axis: 'y',
+      type: 'hover',
+      hideDelay: 600,
+    });
 
     return () => {
+      const { options, parts: s } = ui();
+      const { axis, type, hideDelay } = options;
       const both = axis === 'both';
       const bar = (barAxis: 'x' | 'y') => (
         <OverlayScrollbar
@@ -421,31 +449,20 @@ export const ScrollArea = _component(
       );
       return (
         <div
-          {...mergeAttrs<'div'>({ ...scrollAreaParts.root, sx: scrollAreaStyles.root }, rest, {
+          {...mergeAttrs<'div'>(s.root, rest, {
             ref: _toRef(root),
           })}
         >
           <div
-            {...mergeAttrs<'div'>(
-              {
-                ...scrollAreaParts.viewport,
-                sx: [focusRingStyles.inset, scrollAreaStyles.viewport, scrollAreaStyles[axis]],
-              },
-              propsViewport,
-              {
-                ref: _toRef(viewport),
-                ...(focusable && (overflowing.x || overflowing.y) && { tabindex: 0 }),
-              },
-            )}
+            {...mergeAttrs<'div'>(s.viewport, propsViewport, {
+              ref: _toRef(viewport),
+              ...(focusable && (overflowing.x || overflowing.y) && { tabindex: 0 }),
+            })}
           >
             <div
-              {...mergeAttrs<'div'>(
-                { ...scrollAreaParts.content, sx: axis !== 'y' && scrollAreaStyles.wideContent },
-                propsContent,
-                {
-                  ref: _toRef(content),
-                },
-              )}
+              {...mergeAttrs<'div'>(s.content, propsContent, {
+                ref: _toRef(content),
+              })}
             >
               {children}
             </div>

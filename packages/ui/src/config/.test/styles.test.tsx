@@ -82,6 +82,7 @@ import { loadingBarRecipe } from '../../feedback/LoadingBar';
 import { loadingOverlayRecipe } from '../../feedback/LoadingOverlay';
 import { skeletonRecipe } from '../../feedback/Skeleton';
 import { skeletonTextRecipe } from '../../feedback/SkeletonText';
+import { scrollAreaRecipe } from '../../layout/ScrollArea';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -219,6 +220,7 @@ describe('components', () => {
       LoadingOverlay: loadingOverlayRecipe,
       Skeleton: skeletonRecipe,
       SkeletonText: skeletonTextRecipe,
+      ScrollArea: scrollAreaRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

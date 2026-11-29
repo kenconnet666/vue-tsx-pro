@@ -99,6 +99,7 @@ import type { LoadingBarPart } from '../feedback/LoadingBar';
 import type { LoadingOverlayOptions, LoadingOverlayPart } from '../feedback/LoadingOverlay';
 import type { SkeletonPart } from '../feedback/Skeleton';
 import type { SkeletonTextOptions, SkeletonTextPart } from '../feedback/SkeletonText';
+import type { ScrollAreaOptions, ScrollAreaPart } from '../layout/ScrollArea';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -345,6 +346,8 @@ export interface UiComponents {
   Skeleton: ComponentConfig<SkeletonPart, Record<never, never>>;
   /** SkeletonText */
   SkeletonText: ComponentConfig<SkeletonTextPart, SkeletonTextOptions>;
+  /** ScrollArea、OverlayScrollbar、PageScrollbar */
+  ScrollArea: ComponentConfig<ScrollAreaPart, ScrollAreaOptions>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

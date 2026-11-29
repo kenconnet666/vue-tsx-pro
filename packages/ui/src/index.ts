@@ -211,8 +211,11 @@ export {
 export {
   OverlayScrollbar,
   ScrollArea,
+  scrollAreaRecipe,
   type OverlayScrollbarProps,
   type ScrollAreaAxes,
+  type ScrollAreaOptions,
+  type ScrollAreaPart,
   type ScrollAreaProps,
   type ScrollbarTypes,
 } from './layout/ScrollArea';

@@ -56,7 +56,7 @@ export interface TextareaProps extends PartProps<'textarea', TextareaManaged>, C
 /** Textarea 的样式：textarea、fixed、count、clear、trailing、stackedClear、stackedCount */
 const textareaStyles = css.create({
   // 随外壳拉伸：外壳给了高度（propsRoot 的 height）时文字区占满，不停在基线上
-  // 原生控件换不了浮层滚动条：改细，滑块取浮层滚动条（scrollAreaBarStyles.thumb）的颜色
+  // 原生控件换不了浮层滚动条：改细，滑块取浮层滚动条（scrollAreaRecipe 的 thumb）的颜色
   textarea: {
     alignSelf: 'stretch',
     resize: 'none',
