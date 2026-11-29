@@ -65,6 +65,14 @@ export interface ApiProp {
   values?: ApiValue[];
 }
 
+/** 组件的根元素：未声明的属性落到它上面 */
+export interface ApiRoot {
+  /** 元素名（button、div、svg……） */
+  element: string;
+  /** 组件管着的属性：类型里去掉了，使用方不能写 */
+  managed: string[];
+}
+
 /** 一个组件的 API 文档数据 */
 export interface ComponentApi {
   /** Props 接口的名字 */
@@ -77,6 +85,8 @@ export interface ComponentApi {
   props: ApiProp[];
   /** 部件的标记：data-scope 与各部件的 data-part（使用方的全局样式、测试按它选中部件） */
   parts?: { scope: string; names: string[] };
+  /** 没列在表里的原生属性落到哪：继承的 `PartProps<'button', ButtonManaged>` */
+  root?: ApiRoot;
   /** 能在 createUi / Provider 的 components 里定制时，是那里的名字（UiComponents 的键） */
   customizable?: string;
 }
@@ -87,6 +97,10 @@ export interface PropsTableProps extends TableProps {
   props: readonly ApiProp[];
   /** 表格标题（caption），同时是表格的名称 */
   caption?: VNodeChild;
+  /**
+   * 类型那一格怎么画；不写时是一段行内代码。文档站用它把类型里的 `IconProps` 这类名字做成链接、悬停看属性
+   */
+  renderType?: (prop: ApiProp) => VNodeChild;
 }
 
 /** PropsTable 的样式：name、nameCode、head、descriptionCell、type、muted、description、values、valueTerm、valueText */
@@ -115,7 +129,7 @@ const propsTableStyles = css.create({
 });
 
 /** 组件 API 的表格：名称、类型、默认值、说明与可选值 */
-export const PropsTable = _component(({ props, caption, ...rest }: PropsTableProps) => {
+export const PropsTable = _component(({ props, caption, renderType, ...rest }: PropsTableProps) => {
   const messages = useMessages('docsKit', docsKitMessages);
   return () => (
     <Table {...mergePartProps<TableProps>({ density: 'compact' }, rest)}>
@@ -139,7 +153,7 @@ export const PropsTable = _component(({ props, caption, ...rest }: PropsTablePro
               </span>
             </TableCell>
             <TableCell>
-              <Code sx={propsTableStyles.type}>{prop.type}</Code>
+              {renderType ? renderType(prop) : <Code sx={propsTableStyles.type}>{prop.type}</Code>}
             </TableCell>
             <TableCell nowrap>
               {prop.default != null ? (

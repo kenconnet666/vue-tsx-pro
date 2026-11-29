@@ -91,6 +91,8 @@ export interface ExampleProps {
   frame?: string;
   /** 分栏的指南页里跨两栏（宽的示例） */
   wide?: boolean;
+  /** 说明下面、示例卡片上面的块级内容：表格、列表（说明本身是一个段落，放不进表格） */
+  details?: VNodeChild;
   /** 说明文字 */
   children?: VNodeChild;
 }
@@ -100,7 +102,7 @@ export interface ExampleProps {
  * 列里靠后的示例卡片先占位，滚到附近或首帧之后空闲时再渲染（换页时先把首屏画出来）
  */
 export const Example = _component(
-  ({ id, title, demo, align, frame, wide, children }: ExampleProps) => {
+  ({ id, title, demo, align, frame, wide, details, children }: ExampleProps) => {
     const order = ExampleColumnContext.inject({ next: () => 0 }).next();
     // 带锚点打开（#某一节）时全部立即渲染：靠后的示例补上时会把锚点往下推
     let ready = _state(
@@ -149,6 +151,7 @@ export const Example = _component(
     return () => (
       <DocSection id={id} title={title} wide={wide}>
         {children != null && <Paragraph sx={styles.description}>{children}</Paragraph>}
+        {details}
         {ready ? (
           renderCard()
         ) : (

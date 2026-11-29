@@ -137,10 +137,17 @@ function readExamples(source: SourceFile): ExampleEntry[] {
   return examples;
 }
 
-/** 读一个文档页：meta 与各个示例 */
+/** 页面导入的 API 数据（import x from 'virtual:api/IconProps'）：类型名在这一页的 API 小节里，站内的类型链接跳到这里 */
+function readApis(file: string): string[] {
+  return [...readFileSync(file, 'utf8').matchAll(/from\s+'virtual:api\/(\w+)'/g)].map(
+    (match) => match[1]!,
+  );
+}
+
+/** 读一个文档页：meta、各个示例与列了哪些 API */
 function readPage(file: string) {
   const source = parse(file);
-  return { meta: readMeta(file, source), examples: readExamples(source) };
+  return { meta: readMeta(file, source), examples: readExamples(source), apis: readApis(file) };
 }
 
 export function docPages(): Plugin {
@@ -189,7 +196,14 @@ export function docPages(): Plugin {
             const [, , category, name] = path.split('/');
             const page = readPage(file);
             metas.set(normalize(file), JSON.stringify(page));
-            return `{ category: ${JSON.stringify(category)}, name: ${JSON.stringify(name)}, meta: ${JSON.stringify(page.meta)}, examples: ${JSON.stringify(page.examples)}, load: () => import(${JSON.stringify(`/${path}`)}) }`;
+            // API 数据按需加载：类型链接悬停时才取那个组件的属性
+            const apis = page.apis
+              .map(
+                (api) =>
+                  `${JSON.stringify(api)}: () => import(${JSON.stringify(`virtual:api/${api}`)})`,
+              )
+              .join(', ');
+            return `{ category: ${JSON.stringify(category)}, name: ${JSON.stringify(name)}, meta: ${JSON.stringify(page.meta)}, examples: ${JSON.stringify(page.examples)}, apis: { ${apis} }, load: () => import(${JSON.stringify(`/${path}`)}) }`;
           });
       } finally {
         releaseApi();

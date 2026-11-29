@@ -1,5 +1,6 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { Code } from '@zerodep-dev/vue-tsx-pro-ui';
+import { TextTable } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import api from 'virtual:api/ButtonProps';
 import groupApi from 'virtual:api/ButtonGroupProps';
 import copyApi from 'virtual:api/CopyButtonProps';
@@ -86,16 +87,25 @@ export default _component(() => () => (
           }
           <Code>aria-label</Code>，读屏才知道它是做什么的。
         </Example>
-        <Example id="presets" title="关闭、清空与复制" demo={Presets}>
-          <Code>CloseButton</Code>、<Code>ClearButton</Code>
-          {
-            ' 带好了图标与读屏名称（取语言包）；ClearButton 是输入框里的清空按钮，TextField、Select 的 '
+        <Example
+          id="presets"
+          title="关闭、清空与复制"
+          demo={Presets}
+          details={
+            <TextTable
+              head={['组件', '说明']}
+              rows={[
+                ['`CloseButton`', '关掉对话框、提示条、标签；读屏名称“关闭”取语言包'],
+                ['`ClearButton`', '清空输入框；TextField、Select 的 `clearable` 用的就是它'],
+                [
+                  '`CopyButton`',
+                  '复制一段文字：成功时换成对勾、读屏播报“已复制”；`value` 可以是返回 Promise 的函数（点击时才生成，等待时转圈），`timeout` 是对勾停留的毫秒数，`onCopied` 拿到是否成功',
+                ],
+              ]}
+            />
           }
-          <Code>clearable</Code>
-          {' 用的就是它。'}
-          <Code>CopyButton</Code> 复制成功时图标换成对勾、读屏播报“已复制”；
-          <Code>value</Code> 可以是返回 Promise 的函数（点击时才生成，等待时转圈），
-          <Code>timeout</Code> 是对勾停留的毫秒数，<Code>onCopied</Code> 拿到是否成功。
+        >
+          常用的几种按钮带好了图标与读屏名称，直接用。
         </Example>
         <Example id="loading" title="加载中" demo={Loading}>
           加载中显示旋转指示，宽度不变，点击无效，焦点留在按钮上；很快完成的操作不会闪一下。

@@ -56,6 +56,7 @@ import { keyboardByComponent } from './keyboard.ts';
 import type {
   ApiProp,
   ApiPropKinds,
+  ApiRoot,
   ApiValue,
   ComponentApi,
 } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
@@ -202,6 +203,35 @@ function memberOrder(symbol: Symbol, checker: Checker, seen = new Set<number>())
   });
 }
 
+/**
+ * 根元素：Props 接口继承的 `PartProps<'button', ButtonManaged>`（直接写的，或经由基接口，如 TableProps → PartProps<'table'>）：
+ * 元素与组件管着的属性（第二个参数展开成字面量）。表里不列原生属性，文档页用它写“其余属性落到哪个元素上”
+ */
+function rootOf(symbol: Symbol, checker: Checker, seen = new Set<number>()): ApiRoot | undefined {
+  if (seen.has(symbol.id)) return undefined;
+  seen.add(symbol.id);
+  for (const handle of symbol.declarations) {
+    const node = handle.resolve();
+    if (!node || !isInterfaceDeclaration(node)) continue;
+    for (const clause of node.heritageClauses ?? [])
+      for (const type of clause.types) {
+        // 同 memberOrder：TypeScript 7 给的可能是类型引用（typeName），也可能是表达式（expression）
+        const name = isTypeReferenceNode(type) ? type.typeName : type.expression;
+        if (name.getText() === 'PartProps') {
+          const [element, managed] = type.typeArguments ?? [];
+          return {
+            element: element ? (literalsOf(element, checker)[0] ?? 'div') : 'div',
+            managed: managed ? literalsOf(managed, checker) : [],
+          };
+        }
+        const base = resolveAlias(checker.getSymbolAtLocation(name), checker);
+        const found = base && rootOf(base, checker, seen);
+        if (found) return found;
+      }
+  }
+  return undefined;
+}
+
 const memberNames = (members: NodeArray<TypeElement>) =>
   members.flatMap((member) => getNameOfDeclaration(member)?.getText() ?? []);
 
@@ -258,6 +288,12 @@ function valuesOf(node: TypeNode | undefined, checker: Checker, depth = 0): ApiV
   }
   return undefined;
 }
+
+/** 字符串字面量类型的取值：`'id'`、`'id' | 'popover'`、指向它们的别名 */
+const literalsOf = (node: TypeNode, checker: Checker): string[] =>
+  isLiteralTypeNode(node) && isStringLiteral(node.literal)
+    ? [node.literal.text]
+    : (valuesOf(node, checker) ?? []).map((item) => item.value);
 
 /** 组件实现的参数解构：prop → 默认值的源码、是否 _bindable */
 function implementationDefaults(componentName: string) {
@@ -431,12 +467,14 @@ export function extractComponentApi(interfaceName: string): ComponentApi {
   const customizable = customizableNames().get(component);
   const declaration = componentDoc && declarationOf(componentDoc, isVariableDeclaration);
   const parts = partsOf(component, declaration && fileOf(declaration), customizable);
+  const root = rootOf(symbol, checker);
   return {
     name: interfaceName,
     component,
     description: (componentDoc && docOf(componentDoc, checker)) || docOf(symbol, checker),
     props,
     ...(parts ? { parts } : {}),
+    ...(root ? { root } : {}),
     ...(customizable ? { customizable } : {}),
   };
 }

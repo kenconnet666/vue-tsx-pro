@@ -57,6 +57,32 @@ const customize = `createUi({
 /* 宿主自己的 CSS 按部件选中，不依赖生成的类名 */
 [data-scope='alert'][data-part='title'] { letter-spacing: 0.01em; }`;
 
+const parts = `// 部件是原生元素：原生属性加 sx
+<Dialog propsTitle={{ sx: { letterSpacing: '0.02em' }, 'data-test': 'title' }} />
+// 部件是另一个组件：那个组件的属性
+<Button icon={Plus} propsIcon={{ size: 'lg' }}>新建</Button>
+// 按项的部件：写成函数，按每一项算
+<BarChart propsBar={(row) => ({ sx: row.value > 100 && styles.hot })} />`;
+
+const partRows: Row[] = [
+  {
+    code: "PartProps<'span'>",
+    note: '部件是原生元素：那个元素的属性（class、style、data-*、aria-*、事件）加 sx，sx 排在组件自己的样式之后',
+  },
+  {
+    code: "PartProps<'button', 'type' | 'disabled'>",
+    note: '第二个参数是组件自己管的属性：从类型里去掉，写了类型检查报错（不然会被悄悄盖掉）',
+  },
+  {
+    code: 'Partial<IconProps>',
+    note: '部件是另一个组件：那个组件的属性都能给，与组件给的默认值合并；类型名能点，跳到它的 API',
+  },
+  {
+    code: "PartProps<'li'> | ((item, index) => …)",
+    note: '按项的部件（列表的行、图表的柱）：写成函数按每一项算，突出某一行、某一根',
+  },
+];
+
 const ALIAS_NOTES: Record<string, string> = {
   _hover: '悬停',
   _active: '按下',
@@ -240,6 +266,27 @@ export default _component(() => () => (
         ：按钮全圆、标记用描边浅底），选项以外的样式写进 <Code>styles</Code>
         （字距、标记大写），某个档位取值的写进 <Code>variants</Code>（描边按钮改成虚线）。
       </Example>
+    </DocRow>
+
+    <DocRow>
+      <DocSection id="parts" title="部件属性">
+        <Paragraph>
+          组件里的每个节点都是部件，带 <Code>data-part</Code>，都能用 <Code>propsXxx</Code>{' '}
+          传属性（名字同样式里的部件名）。三层按顺序合并：组件给的默认值 → 使用方的 propsXxx →
+          组件必须管的属性；class、style、sx 拼起来，事件两边都调。API 表里的类型是下面几种写法；
+          表里的 <Code>PartProps</Code>、<Code>IconProps</Code>{' '}
+          这类名字可以悬停，看底层元素能写的属性、组件管着的属性、另一个组件的属性（卡片里还能接着悬停）：
+        </Paragraph>
+        <ColumnTable
+          rows={partRows}
+          columns={codeColumns('类型', '意思')}
+          getKey={(row) => row.code}
+          aria-label="部件属性的类型"
+        />
+      </DocSection>
+      <DocSection id="parts-code" title="写法">
+        <CodeBlock code={parts} lang="tsx" />
+      </DocSection>
     </DocRow>
   </DocPage>
 ));

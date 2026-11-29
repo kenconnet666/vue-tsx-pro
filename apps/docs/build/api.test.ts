@@ -78,4 +78,13 @@ describe('extractComponentApi', () => {
     // 同一个文件里的另一个组件不混进来
     expect(extractComponentApi('CommentComposerProps').parts?.scope).toBe('comment-composer');
   });
+
+  it('根元素：继承的 PartProps 的元素与组件管着的属性（别名展开），经由基接口的也找得到', () => {
+    expect(button.root).toEqual({
+      element: 'button',
+      managed: ['disabled', 'aria-disabled', 'aria-busy'],
+    });
+    // PropsTable 继承 TableProps，再继承 PartProps<'table'>
+    expect(extractComponentApi('PropsTableProps').root).toEqual({ element: 'table', managed: [] });
+  });
 });

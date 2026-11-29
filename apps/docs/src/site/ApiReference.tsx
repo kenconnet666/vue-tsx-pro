@@ -14,6 +14,7 @@ import {
 } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { onBeforeUnmount, onMounted } from 'vue';
 import { afterFirstPaint, whenIdle } from './idle';
+import { ElementAttrs, TypeRef } from './TypeRef';
 
 /** 各种类的小节标题与顺序 */
 const KINDS: [keyof ApiPropKinds, string][] = [
@@ -25,7 +26,7 @@ const KINDS: [keyof ApiPropKinds, string][] = [
 
 const styles = css.create({
   // API 表在页面底部，打开页面时在视口外：滚到附近才排版、绘制（大组件的几张表有几千个节点）。
-  // auto 记住排过一次的高度，滚回来时滚动条不跳
+  // auto 记住排过一次的高度，滚回来时滚动条不跳。写在表格外层的滚动区域上：table 元素本身不吃尺寸隔离
   table: { contentVisibility: 'auto', containIntrinsicSize: 'auto 24rem' },
 });
 
@@ -77,13 +78,23 @@ export const ApiReference = _component(({ api }: ApiReferenceProps) => {
           API
         </H2>
         {groups.map(({ item, tables, start }) => (
-          <Flex key={item.name} direction="column" gap="md">
+          // 每个组件的那组表都带锚点（只列一个组件时也带）：类型里的 IconProps 这类链接跳到这里
+          <Flex key={item.name} id={`api-${item.name}`} direction="column" gap="md">
             {list.length > 1 && (
-              <H3 id={`api-${item.name}`} size="lg" anchor>
+              <H3 id={`api-${item.name}-title`} size="lg" anchor>
                 {item.component}
               </H3>
             )}
             {item.description && <Paragraph tone="muted">{item.description}</Paragraph>}
+            {item.root && (
+              <Paragraph tone="muted" size="sm">
+                {'表里没列的属性落到根元素 '}
+                <Code>
+                  <ElementAttrs {...item.root} />
+                </Code>
+                {' 上（悬停看能写哪些、哪些由组件管着）'}
+              </Paragraph>
+            )}
             {item.parts && (
               <Paragraph tone="muted" size="sm">
                 {'部件标记：'}
@@ -108,9 +119,13 @@ export const ApiReference = _component(({ api }: ApiReferenceProps) => {
             {tables.map(
               ({ kind, label, props }, index) =>
                 start + index < shown && (
-                  <div key={kind} {...css.attrs(styles.table)}>
-                    <PropsTable props={props} caption={label} />
-                  </div>
+                  <PropsTable
+                    key={kind}
+                    props={props}
+                    caption={label}
+                    renderType={(prop) => <TypeRef type={prop.type} />}
+                    propsRoot={{ sx: styles.table }}
+                  />
                 ),
             )}
           </Flex>

@@ -1,3 +1,4 @@
+import type { ComponentApi } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import type { Component } from 'vue';
 
 /** `?demo` 导入的结果：示例组件与它的源码 */
@@ -30,6 +31,8 @@ export interface ComponentPageEntry {
   meta: PageMeta;
   /** 页面里的示例（站内搜索用） */
   examples: readonly ExampleEntry[];
+  /** 这一页 API 小节列的类型：类型名 → 按需加载它的 API 数据（站内的类型链接用） */
+  apis: Readonly<Record<string, () => Promise<{ default: ComponentApi }>>>;
   /** 加载页面组件 */
   load: () => Promise<{ default: Component }>;
 }

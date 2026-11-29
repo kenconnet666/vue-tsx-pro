@@ -1,5 +1,6 @@
+// 六种色调 × 六种样式：第一行是样式名，每行开头是色调名
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
-import { Button, Flex } from '@zerodep-dev/vue-tsx-pro-ui';
+import { Button, Grid, Small } from '@zerodep-dev/vue-tsx-pro-ui';
 
 const tones = [
   ['neutral', '取消'],
@@ -12,15 +13,22 @@ const tones = [
 const variants = ['solid', 'soft', 'surface', 'outline', 'ghost', 'link'] as const;
 
 export default _component(() => () => (
-  <Flex direction="column" gap="md">
-    {tones.map(([tone, label]) => (
-      <Flex key={tone} gap="sm" wrap align="center">
-        {variants.map((variant) => (
-          <Button key={variant} tone={tone} variant={variant}>
-            {label}
-          </Button>
-        ))}
-      </Flex>
+  <Grid columns={variants.length + 1} gap="sm" align="center" justify="start">
+    <Small />
+    {variants.map((variant) => (
+      <Small key={variant} tone="muted">
+        {variant}
+      </Small>
     ))}
-  </Flex>
+    {tones.map(([tone, label]) => [
+      <Small key={tone} tone="muted">
+        {tone}
+      </Small>,
+      ...variants.map((variant) => (
+        <Button key={`${tone}-${variant}`} tone={tone} variant={variant}>
+          {label}
+        </Button>
+      )),
+    ])}
+  </Grid>
 ));

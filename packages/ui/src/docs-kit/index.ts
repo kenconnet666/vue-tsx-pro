@@ -22,6 +22,7 @@ export {
   PropsTable,
   type ApiProp,
   type ApiPropKinds,
+  type ApiRoot,
   type ApiValue,
   type ComponentApi,
   type PropsTableProps,

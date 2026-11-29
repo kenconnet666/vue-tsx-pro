@@ -1,5 +1,6 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
-import { Code } from '@zerodep-dev/vue-tsx-pro-ui';
+import { Code, ColumnTable, Paragraph, type DataTableColumn } from '@zerodep-dev/vue-tsx-pro-ui';
+import { DocSection } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import abbrApi from 'virtual:api/AbbrProps';
 import blockquoteApi from 'virtual:api/BlockquoteProps';
 import headingApi from 'virtual:api/HeadingProps';
@@ -30,6 +31,45 @@ export const meta = {
     '正文、链接、标题与列表：字号、字重、色调、截断与换行；Paragraph、Strong、Em、Small、Sub、Sup、Del、Ins、Strike、Abbr、Link、Mark、Kbd、Blockquote、H1–H6，正文里的 List、OrderedList。',
   order: 0,
 };
+
+/** 行内元素：组件、渲染成的元素、什么时候用 */
+interface InlineRow {
+  name: string;
+  element: string;
+  use: string;
+}
+
+const inlineRows: InlineRow[] = [
+  { name: 'Strong', element: 'strong', use: '重要的内容（不只是加粗）；默认 semibold' },
+  { name: 'Em', element: 'em', use: '语气上的强调，换个位置意思就变' },
+  { name: 'Small', element: 'small', use: '附注、版权、次要说明；默认 xs' },
+  { name: 'Mark', element: 'mark', use: '与当前上下文相关的高亮：搜索命中、引文里要留意的一句' },
+  { name: 'Kbd', element: 'kbd', use: '按键、快捷键；组合键写成几个 Kbd' },
+  { name: 'Code', element: 'code', use: '行内代码、属性名、文件名（见 Code 页）' },
+  {
+    name: 'Sub / Sup',
+    element: 'sub / sup',
+    use: '下标、上标（化学式、脚注、平方米），不撑高所在的行',
+  },
+  {
+    name: 'Del / Ins',
+    element: 'del / ins',
+    use: '文档的删改：删去的划线，加进来的浅绿底（不用下划线，免得和链接分不清）',
+  },
+  { name: 'Strike', element: 's', use: '不再有效的内容：原价、作废的日期' },
+  {
+    name: 'Abbr',
+    element: 'abbr',
+    use: '缩写：全称在提示里，悬停、键盘聚焦、触屏点按都看得到（原生的 title 只有鼠标悬停才有）',
+  },
+  { name: 'Blockquote', element: 'blockquote', use: '引用；source 写出处' },
+];
+
+const inlineColumns: DataTableColumn<InlineRow>[] = [
+  { key: 'name', header: '组件', width: 140, cell: (row) => <Code>{row.name}</Code> },
+  { key: 'element', header: '元素', width: 140, cell: (row) => <Code>{row.element}</Code> },
+  { key: 'use', header: '什么时候用', wrap: true },
+];
 
 export default _component(() => () => (
   <DocPage
@@ -64,13 +104,7 @@ export default _component(() => () => (
       </ExampleColumn>
       <ExampleColumn>
         <Example id="inline" title="行内语义" demo={Inline}>
-          一个元素一个组件：<Code>Strong</Code>、<Code>Em</Code>、<Code>Small</Code>、
-          <Code>Mark</Code>（高亮）、<Code>Kbd</Code>（按键）、<Code>Code</Code>
-          （行内代码）、<Code>Blockquote</Code>（引用，<Code>source</Code> 写出处）。
-          <Code>Sub</Code>、<Code>Sup</Code> 是上下标，不撑高所在的行；<Code>Strike</Code>{' '}
-          是不再有效的内容（原价），文档的增删用 <Code>Del</Code>、<Code>Ins</Code>
-          （加进来的是浅绿底，不用下划线，免得和链接分不清）。<Code>Abbr</Code>{' '}
-          是缩写：全称在提示里，悬停、键盘聚焦、触屏点按都看得到（原生的 title 只有鼠标悬停才有）。
+          一个元素一个组件，读屏与搜索引擎都认得语义；各自什么时候用见下面的“行内元素”表。
         </Example>
         <Example id="links" title="链接" demo={Links}>
           <Code>Link</Code> 默认带下划线（WCAG
@@ -89,6 +123,18 @@ export default _component(() => () => (
         </Example>
       </ExampleColumn>
     </Examples>
+    <DocSection id="inline-elements" title="行内元素">
+      <Paragraph>
+        按意思选元素，不按长相选：只是想要加粗、换色时用 <Code>Text</Code> 的 <Code>weight</Code>、
+        <Code>tone</Code>。
+      </Paragraph>
+      <ColumnTable
+        rows={inlineRows}
+        columns={inlineColumns}
+        getKey={(row) => row.name}
+        aria-label="行内元素"
+      />
+    </DocSection>
     <ApiReference
       api={[
         api,
