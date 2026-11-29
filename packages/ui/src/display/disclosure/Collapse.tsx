@@ -8,6 +8,7 @@
  * 收起并且过渡结束后：
  *   - 支持 hidden="until-found" 的浏览器加上它：页内搜索、锚点命中时浏览器自动展开，这里把 open 写回
  *   - 不支持的（Safari）加 inert：收起的内容不能被 Tab 聚焦，读屏也读不到
+ * 部件见 collapseRecipe（createUi / Provider 的 components.Collapse 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -17,6 +18,7 @@ import { useMounted } from '../../utils/dom/mounted';
 import { mergeAttrs, type PartProps } from '../../utils/props';
 import { afterTransitions } from '../../utils/style/transitions';
 import { t } from '../../config/theme/tokens';
+import { useComponent } from '../../config/components';
 
 /** 未声明的属性落到外层的 div 上；要分区语义时在外面包 section */
 export interface CollapseProps extends PartProps<'div', 'hidden' | 'inert'> {
@@ -35,19 +37,33 @@ export interface CollapseProps extends PartProps<'div', 'hidden' | 'inert'> {
 const supportsUntilFound =
   typeof HTMLElement !== 'undefined' && 'onbeforematch' in HTMLElement.prototype;
 
-/** Collapse 的样式：root、open、content、expanded */
-export const collapseStyles = css.create({
-  root: {
-    display: 'grid',
-    gridTemplateRows: '0fr',
-    // 这一列就是容器的宽度，不随内容：不写的话列宽按内容算，展开后（不再裁溢出）里面最长的一行代码、一张宽表格
-    // 会把整块撑到比容器还宽，外层一裁就既看不全也滚不了
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    transition: `grid-template-rows ${t.durations.md} ${t.easings.standard}`,
+/**
+ * 展开收起内容区的配方：部件 root（管高度过渡的外层）、content（内容层）。
+ * 展开、完全展开后不裁溢出是行为的一部分，叠在受管层（collapseStateStyles），定制盖不掉
+ */
+export const collapseRecipe = css.recipe({
+  name: 'Collapse',
+  parts: ['root', 'content'],
+  base: {
+    root: {
+      display: 'grid',
+      gridTemplateRows: '0fr',
+      // 这一列就是容器的宽度，不随内容：不写的话列宽按内容算，展开后（不再裁溢出）里面最长的一行代码、一张宽表格
+      // 会把整块撑到比容器还宽，外层一裁就既看不全也滚不了
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      transition: `grid-template-rows ${t.durations.md} ${t.easings.standard}`,
+    },
+    // 网格项默认的最小高度、最小宽度是内容的，要设为 0 才能收到 0fr、才不被内容撑宽
+    content: { minHeight: 0, minWidth: 0, overflow: 'hidden' },
   },
+});
+
+/** 展开收起内容区的部件（createUi / Provider 的 components.Collapse.styles 按它定制） */
+export type CollapsePart = (typeof collapseRecipe.parts)[number];
+
+/** 展开（高度过渡到 1fr）；完全展开后不裁溢出（贴边的焦点环、阴影不被裁） */
+const collapseStateStyles = css.create({
   open: { gridTemplateRows: '1fr' },
-  // 网格项默认的最小高度、最小宽度是内容的，要设为 0 才能收到 0fr、才不被内容撑宽
-  content: { minHeight: 0, minWidth: 0, overflow: 'hidden' },
   expanded: { overflow: 'visible' },
 });
 
@@ -61,6 +77,7 @@ export const Collapse = _component(
     ...rest
   }: CollapseProps) => {
     let root = _state.raw<HTMLElement | null>(null);
+    const ui = useComponent(collapseRecipe, () => ({}));
     // 完全收起（过渡已结束）：这时才隐藏内容，收起的过程中内容仍要可见
     let collapsed = _state(_untrack(!open));
     // 完全展开（过渡已结束）：这时才不裁溢出
@@ -101,25 +118,28 @@ export const Collapse = _component(
       return () => (cancelled = true);
     });
 
-    return () => (
-      <div
-        {...mergeAttrs<'div'>({ sx: collapseStyles.root }, rest, {
-          sx: open && collapseStyles.open,
-          ref: _toRef(root),
-          hidden: collapsed && untilFound() ? 'until-found' : undefined,
-          inert: collapsed && !untilFound() ? true : undefined,
-          onBeforematch: () => (open = true),
-        })}
-        data-state={open ? 'open' : 'closed'}
-      >
+    return () => {
+      const s = ui().parts;
+      return (
         <div
-          {...mergeAttrs<'div'>({ sx: collapseStyles.content }, propsContent, {
-            sx: expanded && collapseStyles.expanded,
+          {...mergeAttrs<'div'>(s.root, rest, {
+            sx: open && collapseStateStyles.open,
+            ref: _toRef(root),
+            hidden: collapsed && untilFound() ? 'until-found' : undefined,
+            inert: collapsed && !untilFound() ? true : undefined,
+            onBeforematch: () => (open = true),
           })}
+          data-state={open ? 'open' : 'closed'}
         >
-          {showContent() && children}
+          <div
+            {...mergeAttrs<'div'>(s.content, propsContent, {
+              sx: expanded && collapseStateStyles.expanded,
+            })}
+          >
+            {showContent() && children}
+          </div>
         </div>
-      </div>
-    );
+      );
+    };
   },
 );

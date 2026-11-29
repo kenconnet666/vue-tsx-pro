@@ -62,7 +62,16 @@ export function useDefaults<
     const provided = config.defaults[name] as Record<string, unknown> | undefined;
     const defaults = fallback as Record<string, unknown> | undefined;
     const merged: Record<string, unknown> = {};
-    for (const key in own) merged[key] = own[key] ?? provided?.[key] ?? defaults?.[key];
+    // 只有 undefined 算没写：显式写的 null 是一个取值（Embed 的 ratio={null} 是“不定比例”），不该被默认值盖掉
+    for (const key in own) {
+      const value = own[key];
+      merged[key] =
+        value !== undefined
+          ? value
+          : provided?.[key] !== undefined
+            ? provided[key]
+            : defaults?.[key];
+    }
     return merged as ResolvedDefaults<Own, Fallback>;
   };
 }

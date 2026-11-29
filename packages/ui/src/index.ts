@@ -295,7 +295,12 @@ export {
   type StatPart,
   type StatProps,
 } from './display/data/Stat';
-export { ValueChange, type ValueChangeProps } from './display/data/ValueChange';
+export {
+  ValueChange,
+  valueChangeRecipe,
+  type ValueChangePart,
+  type ValueChangeProps,
+} from './display/data/ValueChange';
 
 // 展示：图片、视频、嵌入、轮播、二维码、头像、水印
 export {
@@ -315,11 +320,20 @@ export {
   type AvatarGroupProps,
 } from './display/media/AvatarGroup';
 export { Carousel, carouselStyles, type CarouselProps } from './display/media/Carousel';
-export { Embed, type EmbedProps } from './display/media/Embed';
+export {
+  Embed,
+  embedRecipe,
+  type EmbedOptions,
+  type EmbedPart,
+  type EmbedProps,
+} from './display/media/Embed';
 export {
   Figure,
+  figureRecipe,
   type FigureAligns,
   type FigureCaptionSides,
+  type FigureOptions,
+  type FigurePart,
   type FigureProps,
 } from './display/media/Figure';
 export {
@@ -390,7 +404,12 @@ export {
   type AccordionProps,
   type AccordionState,
 } from './display/disclosure/Accordion';
-export { Collapse, collapseStyles, type CollapseProps } from './display/disclosure/Collapse';
+export {
+  Collapse,
+  collapseRecipe,
+  type CollapsePart,
+  type CollapseProps,
+} from './display/disclosure/Collapse';
 export { Collapsible, type CollapsibleProps } from './display/disclosure/Collapsible';
 export { Ellipsis, type EllipsisProps } from './display/disclosure/Ellipsis';
 

@@ -165,6 +165,23 @@ describe('useDefaults', () => {
     expect(mount(() => <Probe />).textContent).toBe('{"variant":"surface"}');
   });
 
+  it('显式写的 null 是一个取值，不被配置与 fallback 盖掉（Embed 的 ratio={null} 是不定比例）', () => {
+    const Ratio = _component(({ ratio }: { ratio?: number | string | null }) => {
+      const resolved = useDefaults('Embed', () => ({ ratio }), { ratio: 16 / 9 });
+      return () => <i>{String(resolved().ratio)}</i>;
+    });
+    const el = mount(() => (
+      <Provider components={{ Embed: { defaults: { ratio: 4 / 3 } } }}>
+        <Ratio ratio={null} />
+        <Ratio />
+      </Provider>
+    ));
+    expect([...el.querySelectorAll('i')].map((i) => i.textContent)).toEqual([
+      'null',
+      String(4 / 3),
+    ]);
+  });
+
   it('Link、Progress、Indicator、Empty、Result 读默认值：与显式写 prop 的结果相同', () => {
     const samples = (look: 'defaults' | 'explicit') => {
       const own = look === 'explicit';

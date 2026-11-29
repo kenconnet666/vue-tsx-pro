@@ -58,6 +58,10 @@ import type { SkipLinkPart } from '../navigation/SkipLink';
 import type { TableOfContentsPart } from '../navigation/TableOfContents';
 import type { StepsOptions, StepsPart } from '../navigation/Steps';
 import type { NavBarPart } from '../navigation/NavBar';
+import type { ValueChangePart } from '../display/data/ValueChange';
+import type { FigureOptions, FigurePart } from '../display/media/Figure';
+import type { EmbedOptions, EmbedPart } from '../display/media/Embed';
+import type { CollapsePart } from '../display/disclosure/Collapse';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -219,6 +223,14 @@ export interface UiComponents {
   Steps: ComponentConfig<StepsPart, StepsOptions>;
   /** NavBar */
   NavBar: ComponentConfig<NavBarPart, Record<never, never>>;
+  /** ValueChange */
+  ValueChange: ComponentConfig<ValueChangePart, Record<never, never>>;
+  /** Figure */
+  Figure: ComponentConfig<FigurePart, FigureOptions>;
+  /** Embed */
+  Embed: ComponentConfig<EmbedPart, EmbedOptions>;
+  /** Collapse（可折叠区块、手风琴的内容区也是它） */
+  Collapse: ComponentConfig<CollapsePart, Record<never, never>>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

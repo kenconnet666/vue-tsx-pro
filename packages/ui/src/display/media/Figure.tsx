@@ -9,12 +9,12 @@
  *   </Figure>
  *
  * 说明默认在下面、次要色、小一号；表格的说明习惯放上面（captionSide="top"）。内容与说明都跟着 align 对齐。
- * 部件：Root（figure）、Caption（figcaption）。
+ * 部件见 figureRecipe（createUi / Provider 的 components.Figure 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 import { hasContent, mergeAttrs, type PartProps } from '../../utils/props';
 
 /** 说明放在内容的哪一边 */
@@ -35,10 +35,8 @@ export interface FigureAligns {
   end: unknown;
 }
 
-/** 未声明的属性落到 figure 上 */
-export interface FigureProps extends PartProps<'figure'> {
-  /** 说明文字；没有时就是一个没有外边距的 figure */
-  caption?: VNodeChild;
+/** Figure 的选项：可以在 createUi / Provider 的 components.Figure.defaults 里统一设置 */
+export interface FigureOptions {
   /**
    * 说明在内容的上面还是下面
    * @default 'bottom'
@@ -49,57 +47,59 @@ export interface FigureProps extends PartProps<'figure'> {
    * @default 'start'
    */
   align?: keyof FigureAligns;
+}
+
+/** 未声明的属性落到 figure 上 */
+export interface FigureProps extends PartProps<'figure'>, FigureOptions {
+  /** 说明文字；没有时就是一个没有外边距的 figure */
+  caption?: VNodeChild;
   /** 说明（figcaption）的部件属性 */
   propsCaption?: PartProps<'figcaption'>;
   /** 插图：图片、图表、代码、表格 */
   children?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="figure"） */
-const figurePart = (part: string) => partAttrs({ name: 'Figure' }, part);
-
-/** Figure 的样式：root、top、start、center、end、caption */
-const figureStyles = css.create({
-  // 去掉浏览器给 figure 的外边距（间距交给布局）；minWidth: 0 让里面的宽内容（表格、代码）自己滚动
-  root: { display: 'flex', flexDirection: 'column', gap: '_sm', margin: 0, minWidth: 0 },
-  top: { flexDirection: 'column-reverse' },
-  start: { alignItems: 'stretch', textAlign: 'start' },
-  center: { alignItems: 'center', textAlign: 'center' },
-  end: { alignItems: 'flex-end', textAlign: 'end' },
-  caption: { color: '_textMuted', fontSize: '_sm', lineHeight: '_normal' },
+/** 插图的配方：部件 root（figure）、caption（figcaption）；档位：说明在哪一边、对齐 */
+export const figureRecipe = css.recipe({
+  name: 'Figure',
+  parts: ['root', 'caption'],
+  base: {
+    // 去掉浏览器给 figure 的外边距（间距交给布局）；minWidth: 0 让里面的宽内容（表格、代码）自己滚动
+    root: { display: 'flex', flexDirection: 'column', gap: '_sm', margin: 0, minWidth: 0 },
+    caption: { color: '_textMuted', fontSize: '_sm', lineHeight: '_normal' },
+  },
+  variants: {
+    captionSide: { bottom: {}, top: { root: { flexDirection: 'column-reverse' } } },
+    align: {
+      start: { root: { alignItems: 'stretch', textAlign: 'start' } },
+      center: { root: { alignItems: 'center', textAlign: 'center' } },
+      end: { root: { alignItems: 'flex-end', textAlign: 'end' } },
+    },
+  },
 });
+
+/** 插图的部件（createUi / Provider 的 components.Figure.styles 按它定制） */
+export type FigurePart = (typeof figureRecipe.parts)[number];
 
 /** 带说明的插图 */
 export const Figure = _component(
-  ({
-    caption,
-    captionSide = 'bottom',
-    align = 'start',
-    propsCaption,
-    children,
-    ...rest
-  }: FigureProps) =>
-    () => (
-      <figure
-        {...mergeAttrs<'figure'>(
-          {
-            sx: [figureStyles.root, captionSide === 'top' && figureStyles.top, figureStyles[align]],
-            ...figurePart('root'),
-          },
-          rest,
-        )}
-      >
-        {children}
-        {hasContent(caption) && (
-          <figcaption
-            {...mergeAttrs<'figcaption'>(
-              { sx: figureStyles.caption, ...figurePart('caption') },
-              propsCaption,
-            )}
-          >
-            {caption}
-          </figcaption>
-        )}
-      </figure>
-    ),
+  ({ caption, captionSide, align, propsCaption, children, ...rest }: FigureProps) => {
+    const ui = useComponent(figureRecipe, () => ({ captionSide, align }), {
+      captionSide: 'bottom',
+      align: 'start',
+    });
+    return () => {
+      const s = ui().parts;
+      return (
+        <figure {...mergeAttrs<'figure'>(s.root, rest)}>
+          {children}
+          {hasContent(caption) && (
+            <figcaption {...mergeAttrs<'figcaption'>(s.caption, propsCaption)}>
+              {caption}
+            </figcaption>
+          )}
+        </figure>
+      );
+    };
+  },
 );

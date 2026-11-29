@@ -15,7 +15,13 @@ import { VisuallyHidden, type VisuallyHiddenProps } from '../../base/VisuallyHid
 import { useFormat, type NumericFormat } from '../../config/lang/format';
 import { compareNumeric, numericText, toNumber, type NumericValue } from '../../utils/data/numeric';
 import { useTween, type TweenOptions } from '../../utils/motion/tween';
-import { dataAttrs, hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
+import {
+  dataAttrs,
+  hasContent,
+  mergeAttrs,
+  mergePartProps,
+  type PartProps,
+} from '../../utils/props';
 import { toneStyles, type TextTone } from '../../utils/style/typography';
 import { partAttrs } from '../../config/styles';
 

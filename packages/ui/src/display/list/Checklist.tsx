@@ -33,7 +33,13 @@ import { useLang } from '../../config/context';
 import { partAttrs } from '../../config/styles';
 import { Progress, type ProgressProps } from '../../feedback/Progress';
 import { buttonBaseStyles } from '../../base/button-core';
-import { dataAttrs, hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
+import {
+  dataAttrs,
+  hasContent,
+  mergeAttrs,
+  mergePartProps,
+  type PartProps,
+} from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
 import { fontSizeStyles, relativeFontSizes, type TextSize } from '../../utils/style/typography';
 

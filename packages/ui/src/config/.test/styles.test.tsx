@@ -41,6 +41,10 @@ import { skipLinkRecipe } from '../../navigation/SkipLink';
 import { tableOfContentsRecipe } from '../../navigation/TableOfContents';
 import { stepsRecipe } from '../../navigation/Steps';
 import { navBarRecipe } from '../../navigation/NavBar';
+import { valueChangeRecipe } from '../../display/data/ValueChange';
+import { figureRecipe } from '../../display/media/Figure';
+import { embedRecipe } from '../../display/media/Embed';
+import { collapseRecipe } from '../../display/disclosure/Collapse';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -135,6 +139,10 @@ describe('components', () => {
       TableOfContents: tableOfContentsRecipe,
       Steps: stepsRecipe,
       NavBar: navBarRecipe,
+      ValueChange: valueChangeRecipe,
+      Figure: figureRecipe,
+      Embed: embedRecipe,
+      Collapse: collapseRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
