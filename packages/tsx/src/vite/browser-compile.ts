@@ -21,6 +21,18 @@ const BABEL = [
   '@vue/babel-plugin-jsx',
 ];
 
+/**
+ * 预构建时每个包从哪里解析（`a > b`：从 a 所在的位置找 b）。本包只直接依赖 @babel/core 和两个插件；
+ * @babel/parser、traverse、types 是 @babel/core 的依赖，pnpm 的严格布局下从本包找不到（Vite 报
+ * "Failed to resolve dependency"），要经 @babel/core 找。
+ */
+const VIA_CORE = new Set(['@babel/parser', '@babel/traverse', '@babel/types']);
+const OPTIMIZE_INCLUDE = BABEL.map((name) =>
+  VIA_CORE.has(name)
+    ? `@zerodep-dev/vue-tsx-pro-tsx > @babel/core > ${name}`
+    : `@zerodep-dev/vue-tsx-pro-tsx > ${name}`,
+);
+
 /** 浏览器里编译 TSX 要的 Vite 配置 */
 export function browserCompile(): Plugin {
   return {
@@ -40,7 +52,7 @@ export function browserCompile(): Plugin {
           },
       // 服务端构建不把 Babel 打进包里（编译器按需加载，服务端渲染不会走到那里）；打进去还会把 @vue/compiler-sfc 的可选依赖一起拉进来
       ssr: isSsrBuild ? { external: BABEL } : {},
-      optimizeDeps: { include: BABEL.map((name) => `@zerodep-dev/vue-tsx-pro-tsx > ${name}`) },
+      optimizeDeps: { include: OPTIMIZE_INCLUDE },
       worker: { format: 'es' },
     }),
   };
