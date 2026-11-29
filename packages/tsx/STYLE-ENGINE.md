@@ -424,7 +424,7 @@ sx 组的 hot 是条件类（`item.hot && styles.hot`，编译器改写成 `css.
 
 ## 11. 分段输出与级联层（2026-11-06）
 
-起因与实测见 `.claude/reports/style-merge-performance.md`：一个元素一个组合类时，每种“组件档位 × 主题定制 × 使用方 sx”的组合都抄一遍全部声明，
+起因与实测见 `docs/history/reports/style-merge-performance.md`：一个元素一个组合类时，每种“组件档位 × 主题定制 × 使用方 sx”的组合都抄一遍全部声明，
 定制与覆盖叠加时组合数相乘（基准里 1300 个类、1.95 MB）。现在按合并来源分段：
 
 - **段**：`css.layers(组…)` 每组各合成一个类。组件库在两处分：配方有扩展（`createUi` / `Provider` 的定制）时组件自己的一段、每层扩展一段；

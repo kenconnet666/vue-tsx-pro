@@ -1,6 +1,6 @@
 # 0004 表单模块（2026-11-08）
 
-规划见 `.claude/reports/plan-flow-2026-11-08.md` 的 D 节，ROADMAP 26.4。
+规划见 `docs/history/reports/plan-flow-2026-11-08.md` 的 D 节，ROADMAP 26.4。
 
 ## 1. 单据就是字段清单
 

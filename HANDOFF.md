@@ -2,75 +2,48 @@
 
 给接手这个仓库的人（或下一个会话、换了电脑的自己）：读完这一页就能接着做。细节以各自的规范文档为准，这里只讲现状、地图、做事方式和踩过的坑。路线图与勾选状态在 [ROADMAP.md](ROADMAP.md)。
 
-## 1. 现状（2026-10-29）
+## 1. 现状（2026-11-29）
 
-- **TS 全栈**（执行清单是 ROADMAP 的"总览"与阶段 10–15，取舍在 FULLSTACK.md）：阶段 10–15 的条目除下面几项都已勾掉。
-  - 阶段 12：组件库支持服务端渲染，文档站 137 页预渲染、水合无不一致（CI 的 hydration 任务逐页查）。
-  - 阶段 13：`apps/fullstack-demo`（Nitro 3）按页面选 ssr / csr / static，loader、action、请求上下文、会话与权限，端到端测试两种渲染模式。
-  - 阶段 14：纯 TS 流程引擎 `packages/flow`（model、engine、ui）：Java 版 37 个场景里 20 个跑通（SQLite、MySQL 8.0.18、8.4、PG 17），
-    试运行、流程图、低代码设计器、流程自带的 TS；审批应用是文档站的流程中心 `/flow`（端到端测试是 `apps/docs/src/flow-center/flow-center.browser.test.ts`；原来的 `apps/flow-demo` 已删）。
-  - 阶段 15：两个应用一样的接线抽成 `packages/kit`（`@zerodep-dev/vue-tsx-pro-kit`，还没发布），带模块（`KitModule`）。
-  - 文档站加了"全栈"分区（框架、流程引擎）；ORM 的分区 2026-11-02 删除，文档在 easy-query-ts 的文档站。
-  - 没做的：11b.7（按需）、14.9 里会签、超时、子流程的页面；"待决"里一条（打成包的流程模块）。
-
-- **移动端**（ROADMAP 阶段 17，2026-10-29 起）：概念验证做完——`packages/mini`（小程序渲染运行时与 `./build`）让 `-ui` 发布的 Button
-  原样跑在微信、支付宝里，`apps/mobile-demo`（原 mini-demo）同一页面三端验证。用户定了：移动组件新建 `packages/mobile`，只依赖 vue 与 `-tsx`，
-  不依赖 `-ui`、也不从 `-ui` 抽公共部分。下一步是里程碑 M1（17.1 移动端底座、17.2 运行时补全、17.4.1 基础组件）。
-  开发者工具怎么驱动（微信的技能 CLI、支付宝靠 `minidev` 与电脑控制）、踩过的坑见 `packages/mini/README.md`。
-
-- **分支**：`master` 已推送到 origin；阶段 9 的画布底座与通用输入已合进 master。进行中的功能在各自的 `feat/*` 分支上，合并后才进 master。
-  `proto/runtime-styles` 是样式引擎换成运行时之前的原型，已并入。开工前先 `gh run list --branch master --limit 3` 看最近一次 CI。
-- **进度**：[ROADMAP.md](ROADMAP.md) 的阶段 0–7 已完成（整理、基础设施、小组件、选择与日期、导航与外壳、表格与表单、展示与协作、图表），
-  阶段 8（质量与发布）只补了包的元数据。2026-10-25 起做阶段 9：为流程引擎（`flow` 仓库）做前端的底座（流程组件的方案在 `flow` 的 `docs/frontend.md`），
-  顺序是画布底座 → 流程组件 → 运行时组件，每个组件开着文档站边做边看。
-  2026-10-26：9.1 画布底座、9.2 通用输入（条件构造器、人员选择器、FilterBar 高级筛选）做完；按 `flow` 仓库的决定 0003（B），
-  流程组件在 `flow` 仓库重做；本库的 `/workflow` 子路径（FlowDiagram、FlowDesigner、ApprovalActions、流程定义与校验）与文档站的
-  “流程”分类 2026-10-26 已删除，旧实现在提交 `f7bfdc2e`。
-- **发布**：0.1.0 已于 2026-10-26 发布到 npm（`@zerodep-dev/vue-tsx-pro-tsx`、`@zerodep-dev/vue-tsx-pro-ui`，标签 `v0.1.0`），现在的版本是 0.2.0-dev；之后按 [RELEASE.md](RELEASE.md) 手动发布（CI 不发布）；`flow` 引擎以发布的包为依赖。
-  发布前做过一轮文档站巡检（`pnpm -C apps/docs review`、`pnpm -C apps/docs sheets` 逐页看截图，修外观、示例用词与几处组件的布局）。
-- **与 query 的配合**：表格请求（`useTableQuery` 的 `-amount,name` 排序、表头筛选、已知总数、`tableParams`）、线上的 typed JSON
-  （`utils/request/wire.ts`、`http` 的 `wire` 选项）、`buildTree` 对应 query 的 0015、0016，2026-10-25 合进 master。
-- **定位**：在已有的 Vue 3.5 项目里，用 TSX + 下划线符文（语义对标 Svelte 5）写独立页面，配自己的组件库（运行时样式，写法像 StyleX）。见 [README.md](README.md) 的“定位与决定”。
-- **tsx 包**（编译器、运行时、Vite 预设、类型）：功能完整，日常只做修补。编译是一次解析、两遍遍历、一次生成（`compiler/compile.ts`）。
-- **ui 包**：分基础设施、核心（主入口）、扩展（子路径）三层，见 [COMPONENTS.md](packages/ui/COMPONENTS.md) §7；各批的设计与取舍见 §10：
-  - 基础：文字（Text / Paragraph / Strong / Em / Small、H1–H6）、List / OrderedList、Blockquote、Mark、Icon、Link、Code、Kbd、CodeBlock（可选 Shiki 高亮）、Spinner、按钮家族（ButtonBase / Button / LinkButton / IconButton / IconLinkButton / CloseButton / ClearButton / CopyButton、ButtonGroup）、Badge / StatusBadge、Indicator、Tag、StatusDot
-  - 布局：Affix、BackTop、Flex / Grid / Container（含 create* 工厂）、Separator、ScrollArea 与 PageScrollbar、Prose、Splitter、ResizeHandle、AsideLayout、ViewportFill
-  - 展示：Image / ImageGroup（懒加载、失败占位、点开看大图）、Collapse、Collapsible、Accordion、VirtualList、Card、Avatar / AvatarGroup、AnimatedNumber、Stat / StatGroup、Sparkline（迷你图）、Gauge（仪表盘）、Descriptions（columns="auto"、复制）、Checklist（状态、负责人、日期、证据、可勾选）、FieldCompare（表格、列表，变化量按好坏着色）、Timeline（reverse、操作人、详情、maxVisible 收起）、Tree（搜索过滤、拖动移动）、Sortable、ItemList、ProportionBar、Ellipsis、Watermark
-  - 反馈：Progress（条形 / 环形）、Skeleton、Alert、Banner、Empty、Result、Toast（createToaster + Toaster）、LoadingOverlay、LoadingBar（createLoadingBar；路由用 `vue-router` 子路径的 useRouteLoadingBar）
-  - 浮层：Dialog / Drawer / AlertDialog（共用 ModalCore，onConfirm 给出“取消 / 确认”与等待；useConfirm，可带理由；命令式 useDialog / useDrawer）、Popover、Popconfirm、Tooltip、HoverCard、Menu、ContextMenu、Tour、CommandPalette、Lightbox（图片预览：缩放、拖动、旋转、切换）；所有浮层的 onOpenChange(open, { reason }) 报告开关原因（utils/dom/open-change）
-  - 导航：Toolbar、Tabs（可关闭、新建、拖动排序、溢出滚动与全部标签页）、Steps、Breadcrumbs、Pagination（PaginationBar、PageSizeSelect、PageJump、Pager）、NavList（紧凑时分组弹出、角标）、NavBar（横向导航）、TableOfContents、SkipLink
-  - 输入：TextField、Textarea、NumberField / NumberRangeField、ColorField、Checkbox / Radio / Switch、Listbox、Select（标签可移除、maxTagCount、creatable）、Combobox、Autocomplete、Mentions / MentionText（@ 提及）、OtpField、TreeSelect、Cascader、Transfer / TreeTransfer、TagsInput、FileDrop / Upload（图片墙：预览、排序、粘贴）、Slider、Rating、ToggleGroup、ControlGroup
-  - 日期：Calendar、RangeCalendar、QuarterCalendar、CalendarBoard（整页月历）、DateField、TimeField、DatePicker（年、季、月、周、日期时间，快捷选项）、TimePicker、DateRangePicker（月、季、年、周、日期时间区间）、RelativeTime、DateTime、Countdown（`@internationalized/date`，值可以是 ISO 字符串或 DateValue）
-  - 表格：Table 家族、DataTable（始终虚拟滚动；排序与多列排序、表头筛选、列菜单（固定、移动、隐藏）、行拖动（onReorder）、就地编辑（editable、validate、validateRow、onCellChange，网格方向键）、勾选、固定列、列宽、滚动加载、activeKey）、ColumnSettings（列设置：勾选显示、拖动排序）、TreeDataTable、ColumnTable（按列定义的静态表格，合并单元格）、PivotTable / pivot（透视、合计、热力着色）、useTableQuery、tableToCsv
-  - 表单（form/）：Field（labelHidden；form.Field 只有一个控件时自动绑定值）、Label、Form、FormErrorSummary（错误汇总）、FormSection、FormValue、useForm（zod；decimalSchema / bigintSchema）、useLeaveConfirmation
-  - 页面组合（子路径 `@zerodep-dev/vue-tsx-pro-ui/patterns`）：AppShell / AppShellBrand（顶部导航、页脚、可收起侧栏、全屏）、QueryTable（查询栏 + 工具栏 + 表格 + 分页，接 useTableQuery）、StepsForm（分步表单）、DataImport（导入：上传、对应列、逐行校验、就地改正）、CommentThread / CommentComposer（留言与回复、@、附件）、ActionBar、FilterBar、NotificationCenter / NotificationList、KanbanBoard、DeadlineBadge、ThemeSwitcher、useFormDialog；文案在 patternsMessages
-  - 画布（子路径 `@zerodep-dev/vue-tsx-pro-ui/diagram`）：Diagram（视口、点选与框选、拖动、连线与改接、正交路由、键盘与读屏）、DiagramNode、DiagramLanes、DiagramControls、小地图、导出 SVG / PNG；撤销重做 `createHistory` 在主入口
-  - Excel（子路径 `@zerodep-dev/vue-tsx-pro-ui/xlsx`，可选 peer exceljs）：exportXlsx / tableToXlsx（列定义导出，分组表头合并、数字格式、合计）、readXlsx（展开合并、多行表头、换行拆行）；CSV 用主入口的 readCsvFile、parseCsv
-  - 图表（子路径 `@zerodep-dev/vue-tsx-pro-ui/charts`，自己画 SVG；地图数据在 `-ui/maps`）：BarChart、LineChart、AreaChart、ComboChart（柱 + 线、对齐的第二数值轴）、ScatterChart、DonutChart、SankeyChart、ChordChart、WaterfallChart、FunnelChart、GraphChart、TimelineChart（计划与实际、今天、里程碑）、RadarChart、TreemapChart、MapChart（TopoJSON 分区着色与地点）；缩放（zoom）、导出图片与数据（exportable）、目标线（targets）、标注（annotations）、区间（bands）、百分比堆叠（stacked="percent"）、下钻（onItemClick）
-  - 3D（子路径 `@zerodep-dev/vue-tsx-pro-ui/three`，three 是可选 peer）：ThreeCanvas、ShaderBackground、MeshGradient、AuroraBackground、ParticleField、WaveGrid、Confetti、Globe、ModelViewer
-  - 卡片的装饰效果是 Card 的 `effect`（tilt 倾斜、spotlight 聚光、beam 流光边框，纯 CSS）；跑马灯 Marquee 在主入口（展示）。原 `@zerodep-dev/vue-tsx-pro-ui/effects` 子路径 2026-10-24 取消
-  - 主题定制（子路径 `@zerodep-dev/vue-tsx-pro-ui/theme-customize`）：customizeTheme、对比度、设计令牌、ThemeCustomizer、ThemeThumbnail；文档站组件在 `@zerodep-dev/vue-tsx-pro-ui/docs-kit`（CodePreview、PropsTable、CodeGroup、ColorSwatch、DocArticle / DocSection、TextTable、GithubIcon）
-- **主题**：16 套内置主题（亮、暗、纸张、高对比与几套风格主题），`createThemePreference` 记住选择，`ThemeSwitcher`（patterns）切换，`ThemeCustomizer` 定制（子路径 `@zerodep-dev/vue-tsx-pro-ui/theme-customize`），`themeBootScript` 防闪烁，`pnpm -C packages/ui check:themes` 逐对检查对比度。
-- **文档站**（`apps/docs`）：每个组件一页，示例饱满、带 API 表与键盘一节；示例卡片只展示，右上角“编辑”在演练场里改。指南有快速开始、主题定制、演练场；侧栏固定在左侧。文档站不收案例页。
-- **host-demo**（`apps/host-demo`）：模拟宿主项目，留着几个综合页面与组件行为的浏览器测试（`test/*.browser.test.tsx`）。
-- **CI**：GitHub Actions 五个并行任务：check（静态检查）、test（Ubuntu 与 Windows）、browser（三种浏览器的浏览器测试，每个系统分三片并行与文档站的 axe）、build、consumer（发布产物验证）。
+- **正在做**：ROADMAP 阶段 27「系统打磨」——只做 ui 包与文档站，以及它们依赖的底层（tsx 包、仓库脚本）。先定完成标准（27.0）、整理结构（27.1），
+  再逐族逐个组件打磨，文档页随组件一起改（27.3），每族完成给用户看一次。为了更好可以改行为、样式与 API，改了写进 RELEASE.md。
+- **进度怎么看**：`node scripts/structure/matrix.mjs --report` 生成 `.claude/reports/matrix.md`——每个组件脚本能查的项（单元测试、文档、键盘一节、
+  浏览器测试、类型测试、部件）与人看过的项（`scripts/structure/polish.json`：API、状态、变体、性能、文档页），按目录分组列出打磨进度。
+  组件自己算的属性还允许使用方写的地方记在 managed-keys 的基线里（`pnpm -C packages/ui check:managed`，还有 351 处）。
+- **之前的阶段**：0–26 都已完成（组件补齐、质量与发布、TS 全栈与 SSR、移动端、流程中心……），记录与当时的取舍在
+  [docs/history/roadmap-2026-10-11.md](docs/history/roadmap-2026-10-11.md)；没做完的几项列在 ROADMAP 的“遗留待办”（1.0、26.8 收尾、移动端几项）。
+- **包**：`tsx`、`ui`、`mobile`、`mini` 是 0.40.1（npm，标签 `v0.40.1`），`storage` 0.1.0，`kit` 还没发布。发布按 [RELEASE.md](RELEASE.md)：
+  打标签后 CI 带 provenance 发布，变更写进 RELEASE.md 的“下一版对使用方的变化”，发版时搬进 CHANGELOG.md。
+- **ui 包**：分基础设施（`utils/`、`config/`）、核心（主入口，按目录：base、layout、display、feedback、overlay、navigation、input、date、form、table）、
+  扩展（子路径：patterns、diagram、charts、three、xlsx、theme-customize、docs-kit……）三层，见 COMPONENTS.md §7 与 ROADMAP“分层”。
+  `input`、`display` 再按组件族分子目录（input/text、choice、select、people、color、media；display/data、media、list、disclosure）。
+  组件清单以文档站与生成的 `packages/ui/src/index.ts` 为准，不在这里抄。
+- **规范要点**：每个内部节点都是部件（`propsXxx` + `data-part`，`mergeAttrs` / `mergePartProps` 合并，组件自己算的属性从部件类型里去掉）；
+  状态写成 data 属性；有外观档位的写成配方并在 `UiComponents` 登记。见 COMPONENTS.md §1–§2、§8。
+- **文档站**（`apps/docs`，138 个文档页）：每个组件一页，示例饱满、带 API 表、部件与样式定制、无障碍一节；示例卡片能切宽度、从右到左、反色、缩放，
+  “编辑”在演练场里改；站内搜索搜得到属性名与示例标题。构建时输出 `/spec/components.json` 给下游（CSharpUi、Blazor）比对。
+- **CI**（GitHub Actions）：check、test、browser（三种浏览器）、db、build、hydration（预渲染页面逐页查水合）、visual（截图与上一次 master 比对）、
+  fullstack、consumer / consumer-min（发布产物按 peer 区间两端验证）、mini、deploy-docs（推 master 自动部署文档站）。
+- **定位**：在已有的 Vue 3.5 项目里，用 TSX + 下划线符文（语义对标 Svelte 5）写页面，配自己的组件库（运行时样式，写法像 StyleX）；
+  本仓库同时是 TS 全栈的家（kit、流程引擎、storage）。见 [README.md](README.md) 的“定位与决定”。
 
 ## 2. 文档地图
 
-| 文件                                            | 讲什么                                                                                                                                                                                 |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [README.md](README.md)                          | 定位与决定、怎么在宿主项目里用、命令、语言服务（MCP）、配置要点                                                                                                                        |
-| [ROADMAP.md](ROADMAP.md)                        | 当前的全部目标与执行顺序，做完一块勾一块                                                                                                                                               |
-| [FULLSTACK.md](FULLSTACK.md)                    | TS 全栈的规划草案（SSR、Nitro 薄框架、纯 TS 流程引擎；ORM 已迁到 [easy-query-ts](https://github.com/kenconnet666/easy-query-ts)）与待拍板的事；定稿后拆进 ROADMAP 与 `docs/decisions/` |
-| [RUNES.md](packages/tsx/RUNES.md)               | 符文规范：`_state`、`_derived`、`_effect`、props、`_bindable` / `_bind`、`_untrack` 等                                                                                                 |
-| [STYLE-ENGINE.md](packages/tsx/STYLE-ENGINE.md) | 运行时样式引擎：设计、调研、实测与取舍                                                                                                                                                 |
-| [COMPONENTS.md](packages/ui/COMPONENTS.md)      | 组件库规范：API 约定、部件与透传、样式与 token、依赖与待办、每批组件的设计与取舍（§10）                                                                                                |
+| 文件                                            | 讲什么                                                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [README.md](README.md)                          | 定位与决定、怎么在宿主项目里用、命令、语言服务（MCP）、配置要点                                 |
+| [ROADMAP.md](ROADMAP.md)                        | 规矩、仍有效的决定、分层、遗留待办与正在做的阶段（已完成的在 `docs/history/`）                  |
+| [docs/history/](docs/history/)                  | 已完成阶段的记录与“决定保留”的理由：改到相关代码时先查                                          |
+| [FULLSTACK.md](FULLSTACK.md)                    | TS 全栈的规划与取舍（SSR、Nitro 薄框架、纯 TS 流程引擎）                                        |
+| [RELEASE.md](RELEASE.md)                        | 发布流程与“下一版对使用方的变化”                                                                |
+| [RUNES.md](packages/tsx/RUNES.md)               | 符文规范：`_state`、`_derived`、`_effect`、props、`_bindable` / `_bind`、`_untrack` 等          |
+| [STYLE-ENGINE.md](packages/tsx/STYLE-ENGINE.md) | 运行时样式引擎：设计、调研、实测与取舍                                                          |
+| [COMPONENTS.md](packages/ui/COMPONENTS.md)      | 组件库规范：API 约定、部件与透传、样式与 token、完成标准（§8）、每批组件的设计与取舍（§10）     |
+| `.claude/reports/`                              | 调研与审计报告（达标矩阵 matrix.md、API 审计、部件候选……）                                      |
+| `packages/ui/src/index.ts`                      | 组件库的全部导出，按目录分组；由 `pnpm -C packages/ui exports` 生成，不要手改                   |
+| `apps/docs/src/components/<分类>/<Name>/`       | 文档页 `docs.tsx`、示例 `demo/`（整页示例在 `frames/`）；站点自己的组件在 `apps/docs/src/site/` |
 
 文档的放法：给使用者的只在文档站（`apps/docs`）；仓库里的 Markdown 是给维护者的，全局的放根目录，模块的跟着包走（`packages/<包>/`）。
 代码注释里写文件名（`COMPONENTS.md §4`）即可，`pnpm check:refs` 检查文档与注释里提到的 `.md` 都找得到。
-| `.claude/reports/` | 调研报告：全站审查（2026-10-22，标出已修与待办）、构建与加载性能 |
-| `packages/ui/src/index.ts` | 组件库的全部导出，按目录分组；由 `pnpm -C packages/ui exports` 生成，不要手改 |
-| `apps/docs/src/components/<分类>/<Name>/` | 文档页 `docs.tsx`、示例 `demo/`（整页示例在 `frames/`）；站点自己的组件在 `apps/docs/src/site/` |
 
 ## 3. 上手
 
@@ -339,14 +312,15 @@ tests/consumer 发布产物验证
 
 ## 8. 下一步
 
-按 [ROADMAP.md](ROADMAP.md) 的顺序往下做（用户的总要求：持续执行、不必问，把组件库做到成熟可用）：
+按 [ROADMAP.md](ROADMAP.md) 阶段 27 往下做（用户的总要求：持续执行、不必问，把组件库做到成熟可用；每族打磨完给用户看一次）：
 
-1. 阶段 0–7 与阶段 9 的 9.1、9.2 已完成；两个包 0.1.0 已发布。之后按 ROADMAP：阶段 8 的测试与文档缺口（8.1–8.3）、
-   8.4 的发布自动化；流程组件（9.4–9.6）在 `flow` 仓库里以本库为依赖重做。
-2. 每动一个组件，就在用户的 Chrome 里看它的文档页，补示例、改外观与 API 的灵活性。
+1. 27.1 整理剩下的：大文件只拆真正独立的内部组件；`.claude/reports` 清过期的。
+2. 27.2 文档站整体：组件总览页、统一页面结构、快速开始与指南理顺。
+3. 27.3 逐族打磨：每个组件对照同类看 API → 在浏览器里看文档页（亮暗、手机、从右到左）→ 状态审计 → 改 → 补测试与示例 →
+   在 `scripts/structure/polish.json` 记一笔 → 提交。tsx 底层碰到问题当场修。
 
-审查的细节在 `.claude/reports/audit-2026-10-22.md`（已修的已标出）。每做完一块：勾 ROADMAP、`check.sh`、分开提交（整理与功能）、
-`push.sh`。
+浏览器用 `browser` MCP（my-chrome-dev-tools）：改完先 `check`（重新加载、收控制台错误、失败的请求、Vite 错误遮罩），
+拖拽类组件用 `drag`，主题与响应式用 `emulate`，看一个操作改了什么用 `snapshot changes=true`。
 
 做图表时照 SankeyChart / ChordChart 的结构：一个文件把一张图讲完整——数据类型、只给它用的布局算法（写在组件定义前面）、样式、组件；
 几张图共用的才放共用文件（`frame` 外框与导出、`plot` 绘图区与坐标轴、`marks` 直角坐标的图形与堆叠、`series`、`scale` 比例尺与刻度、`shape` SVG 路径、`flow`、`geo`、`text-size`）；
@@ -357,7 +331,7 @@ tests/consumer 发布产物验证
 
 ## 9. 已知局限
 
-有意的取舍见 [ROADMAP.md](ROADMAP.md) §7；其余的缺口都排进了 ROADMAP 的各节。
+有意的取舍见 [ROADMAP.md](ROADMAP.md) 的“已知局限”。
 
 ## 10. 换电脑
 
@@ -373,4 +347,4 @@ tests/consumer 发布产物验证
 | 用户级 CLAUDE.md                                        | 原电脑 `C:\Users\lionheart\.claude\CLAUDE.md`（语言、工作方式、PowerShell 7.6 的注意事项），手动拷过去                                                                                        |
 | IDEA                                                    | TypeScript 指向 `node_modules/typescript`（7.1）；MCP 的 `idea` 服务在新电脑重新配置                                                                                                          |
 
-接着做：先 `gh run list --branch master --limit 3` 确认 CI 是绿的（2026-10-26 最后一次全绿），再按第 8 节与 ROADMAP 往下做。
+接着做：先 `gh run list --branch master --limit 3` 确认 CI 是绿的，再按第 8 节与 ROADMAP 往下做。
