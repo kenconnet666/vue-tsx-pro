@@ -16,6 +16,7 @@ import Permissions from './demo/Permissions.tsx?demo';
 import Settings from './demo/Settings.tsx?demo';
 import Shipping from './demo/Shipping.tsx?demo';
 import Validation from './demo/Validation.tsx?demo';
+import Customize from './demo/Customize.tsx?demo';
 
 export const meta = {
   title: 'Checkbox 复选、单选与开关',
@@ -68,6 +69,16 @@ export default _component(() => () => (
           提交时才检查：Field 的 <Code>required</Code> 标出必填，<Code>error</Code>{' '}
           让整组标红并把错误作为说明念出；单个复选框（同意条款）同样包在 Field 里显示错误。
           <Code>orientation="horizontal"</Code> 让一组横排。
+        </Example>
+        <Example id="customize" title="统一定制" demo={Customize}>
+          Checkbox、Radio、Switch 共用 <Code>components.Choice</Code>（部件
+          root、control、input、indicator、label、description、end、group），滑块、评分、分段控件各有{' '}
+          <Code>components.Slider</Code>、<Code>components.Rating</Code>、
+          <Code>components.ToggleGroup</Code>：<Code>defaults</Code>{' '}
+          改默认的色调、字号、半星这类选项，
+          <Code>styles</Code>{' '}
+          按部件追加样式（方形的滑块、胶囊形的分段）。控件上显式写的仍然优先，单个再用 propsXxx、
+          <Code>sx</Code> 微调；分段控件的项是按钮，跟着 <Code>components.Button</Code>。
         </Example>
       </ExampleColumn>
     </Examples>

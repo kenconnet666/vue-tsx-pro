@@ -37,5 +37,14 @@
   "OtpField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "格子用输入框配方，跟着 components.Input" },
   "TagsInput": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Mentions": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "MentionText": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] }
+  "MentionText": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Checkbox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "走 components.Choice；文档补「统一定制」" },
+  "CheckboxGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Radio": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "RadioGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Switch": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Rating": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Rating" },
+  "Slider": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Slider" },
+  "ToggleGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ToggleGroup；项跟着 components.Button" },
+  "ToggleItem": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] }
 }
