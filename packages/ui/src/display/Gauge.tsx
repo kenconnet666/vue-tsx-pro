@@ -62,6 +62,20 @@ export interface GaugeProps extends PartProps<'div', GaugeManaged> {
   propsValue?: PartProps<'span'>;
   /** 名称的部件属性 */
   propsLabel?: PartProps<'span'>;
+  /** 表盘（svg 与中间的数值）那一格的部件属性 */
+  propsDial?: PartProps<'div'>;
+  /** 表盘的 svg 的部件属性 */
+  propsSvg?: PartProps<'svg'>;
+  /** 底圈的部件属性 */
+  propsTrack?: PartProps<'path'>;
+  /** 数值的弧的部件属性 */
+  propsArc?: PartProps<'path'>;
+  /** 外圈区间的部件属性，可以按区间给 */
+  propsBand?: PartProps<'path'> | ((band: GaugeBand, index: number) => PartProps<'path'>);
+  /** 目标刻线的部件属性 */
+  propsTarget?: PartProps<'line'>;
+  /** 下方两端的最小、最大值的部件属性 */
+  propsEnds?: PartProps<'div'>;
 }
 
 /** 部件的标记（data-scope="gauge"） */
@@ -175,6 +189,13 @@ export const Gauge = _component(
     size,
     propsValue,
     propsLabel,
+    propsDial,
+    propsSvg,
+    propsTrack,
+    propsArc,
+    propsBand,
+    propsTarget,
+    propsEnds,
     ...rest
   }: GaugeProps) => {
     const lang = useLang();
@@ -208,23 +229,27 @@ export const Gauge = _component(
             },
           )}
         >
-          <div {...css.attrs(gaugeStyles.dial)} {...gaugePart('dial')}>
+          <div {...mergeAttrs<'div'>({ sx: gaugeStyles.dial, ...gaugePart('dial') }, propsDial)}>
             <svg
-              {...css.attrs(gaugeStyles.svg)}
-              {...gaugePart('svg')}
-              viewBox="0 -4 200 108"
-              aria-hidden="true"
+              {...mergeAttrs<'svg'>({ sx: gaugeStyles.svg, ...gaugePart('svg') }, propsSvg, {
+                viewBox: '0 -4 200 108',
+                'aria-hidden': 'true',
+              })}
             >
               <path
-                d={arc(0, 1, RADIUS)}
-                {...css.attrs(gaugeStyles.track)}
-                {...gaugePart('track')}
+                {...mergeAttrs<'path'>(
+                  { sx: gaugeStyles.track, ...gaugePart('track') },
+                  propsTrack,
+                  {
+                    d: arc(0, 1, RADIUS),
+                  },
+                )}
               />
               {fraction > 0 && (
                 <path
-                  d={arc(0, fraction, RADIUS)}
-                  {...css.attrs(gaugeStyles.arc)}
-                  {...gaugePart('arc')}
+                  {...mergeAttrs<'path'>({ sx: gaugeStyles.arc, ...gaugePart('arc') }, propsArc, {
+                    d: arc(0, fraction, RADIUS),
+                  })}
                 />
               )}
               {(bands ?? []).map((item, position) => {
@@ -233,17 +258,21 @@ export const Gauge = _component(
                 return to > from ? (
                   <path
                     key={position}
-                    d={arc(from, to, BAND_RADIUS)}
-                    {...css.attrs(gaugeStyles.band, bandColors[item.tone])}
-                    {...gaugePart('band')}
+                    {...mergeAttrs<'path'>(
+                      { sx: [gaugeStyles.band, bandColors[item.tone]], ...gaugePart('band') },
+                      typeof propsBand === 'function' ? propsBand(item, position) : propsBand,
+                      { d: arc(from, to, BAND_RADIUS) },
+                    )}
                   />
                 ) : null;
               })}
               {target !== undefined && (
                 <line
-                  {...tick(fractionOf(target))}
-                  {...css.attrs(gaugeStyles.target)}
-                  {...gaugePart('target')}
+                  {...mergeAttrs<'line'>(
+                    { sx: gaugeStyles.target, ...gaugePart('target') },
+                    propsTarget,
+                    tick(fractionOf(target)),
+                  )}
                 />
               )}
             </svg>
@@ -259,7 +288,11 @@ export const Gauge = _component(
               {valueLabel ?? spoken}
             </span>
           </div>
-          <div {...css.attrs(gaugeStyles.ends)} {...gaugePart('ends')} aria-hidden="true">
+          <div
+            {...mergeAttrs<'div'>({ sx: gaugeStyles.ends, ...gaugePart('ends') }, propsEnds, {
+              'aria-hidden': 'true',
+            })}
+          >
             <span>{format.number(min, valueFormat)}</span>
             <span>{format.number(max, valueFormat)}</span>
           </div>
