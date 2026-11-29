@@ -15,7 +15,7 @@ export {
   createPresetIconButton,
   type PresetIconButtonProps,
 } from './base/CloseButton';
-export { Code, type CodeProps } from './base/Code';
+export { Code, codeRecipe, type CodePart, type CodeProps } from './base/Code';
 export {
   CodeBlock,
   codeBlockRecipe,

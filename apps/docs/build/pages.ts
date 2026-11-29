@@ -26,7 +26,8 @@ import {
   type Node,
   type SourceFile,
 } from 'typescript/ast';
-import { API } from 'typescript/sync';
+import type { API } from 'typescript/sync';
+import { createApi } from './ts-api.ts';
 import type { Plugin, ViteDevServer } from 'vite';
 
 const ID = 'virtual:doc-pages';
@@ -49,7 +50,7 @@ function releaseApi() {
 
 /** 解析一个文档页：语法树传回本地后就不需要 tsc 子进程留着，立即释放 */
 function parse(file: string) {
-  api ??= new API();
+  api ??= createApi();
   const retained = api.createSourceFile(file, readFileSync(file, 'utf8'));
   retained.dispose();
   return retained.sourceFile;

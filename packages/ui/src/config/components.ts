@@ -33,6 +33,7 @@ import type { DataTableOptions, DataTablePart } from '../table/table-styles';
 import type { DialogOptions, DialogPart } from '../overlay/Dialog';
 import type { DrawerOptions, DrawerPart } from '../overlay/Drawer';
 import type { EmptyOptions, EmptyPart } from '../feedback/Empty';
+import type { CodePart } from '../base/Code';
 import type { IconOptions, IconPart } from '../base/Icon';
 import type { StatusDotOptions, StatusDotPart } from '../base/StatusDot';
 import type { IndicatorOptions, IndicatorPart } from '../base/Indicator';
@@ -104,6 +105,8 @@ export interface UiComponents {
   Indicator: ComponentConfig<IndicatorPart, IndicatorOptions>;
   /** Avatar（AvatarGroup 的“+N”也取它的外层样式） */
   Avatar: ComponentConfig<AvatarPart, AvatarOptions>;
+  /** Code（行内代码；CodeText 里的也是它）：没有外观选项，只改样式 */
+  Code: ComponentConfig<CodePart, Record<never, never>>;
   /** CodeBlock（CodeGroup、示例的源码也是它） */
   CodeBlock: ComponentConfig<CodeBlockPart, CodeBlockOptions>;
   /** Calendar（CalendarView：Calendar、RangeCalendar、日期选择器的弹层；QuarterCalendar 也取它的样式） */

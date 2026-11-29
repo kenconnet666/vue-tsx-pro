@@ -50,7 +50,8 @@ import {
   isUnionTypeNode,
   isVariableDeclaration,
 } from 'typescript/ast';
-import { API, SymbolFlags, type Checker, type Program, type Symbol } from 'typescript/sync';
+import { SymbolFlags, type API, type Checker, type Program, type Symbol } from 'typescript/sync';
+import { createApi } from './ts-api.ts';
 import type { Plugin } from 'vite';
 import { keyboardByComponent } from './keyboard.ts';
 import type {
@@ -116,7 +117,7 @@ export function warmProgram(): void {
 
 function currentProgram(): Program {
   if (program && !stale) return program;
-  api ??= new API();
+  api ??= createApi();
   const { options } = api.parseConfigFile(join(ui, 'tsconfig.json'));
   // 只从入口出发：tsconfig 里的测试文件会把 vitest、playwright 的类型也拉进来，程序大一倍
   entries = readEntries();
