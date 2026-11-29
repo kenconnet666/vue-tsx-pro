@@ -24,7 +24,8 @@
 import { ChevronRight } from '@lucide/icons';
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
-import { onBeforeUnmount, useId, watch, type VNodeChild } from 'vue';
+import { onBeforeUnmount, onMounted, useId, watch, type VNodeChild } from 'vue';
+import { revealInScrollParent, toElement } from '../utils/dom/element';
 import { useEventListener } from '../utils/dom/event-listener';
 import { ButtonBase, type ButtonBaseProps } from '../base/ButtonBase';
 import { Badge, type BadgeProps } from '../base/Badge';
@@ -265,6 +266,13 @@ export const NavItem = _component(
       onBeforeUnmount(() => group.report(id, false));
     }
 
+    // 成了当前页（点了正文里的链接、前进后退、直接打开深层地址）：不在侧栏的可见范围里就滚到侧栏中间
+    let item: HTMLElement | null = null;
+    const itemRef = (element: unknown) => (item = toElement(element));
+    const reveal = () => current && item && revealInScrollParent(item);
+    onMounted(reveal);
+    watch(() => current, reveal, { flush: 'post' });
+
     const iconOnly = () => compact() && icon != null;
     // tooltip：只剩图标时 Tooltip 给触发器的属性（定位用的 ref、悬停与聚焦的事件）
     const link = (s: NavListParts, tooltip?: TooltipTriggerProps) => (
@@ -322,7 +330,7 @@ export const NavItem = _component(
     return () => {
       const s = ui().parts;
       return (
-        <li {...mergeAttrs<'li'>(s.item, propsItem)}>
+        <li {...mergeAttrs<'li'>(s.item, propsItem, { ref: itemRef })}>
           {iconOnly() ? (
             // 只剩图标：名称在读屏的文字里，看的人悬停、聚焦时从提示里读
             <Tooltip placement="right" delay={200} trigger={(props) => link(s, props)}>
