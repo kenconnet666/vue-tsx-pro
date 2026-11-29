@@ -688,6 +688,11 @@ export const tokenCatalog: readonly TokenGroupEntry[] = [
         description: '`80rem`（1280px）：宽表格、仪表盘',
       },
       {
+        name: 'xxl',
+        value: '96rem',
+        description: '`96rem`（1536px）：宽屏上分栏的页面（文档的两栏、大仪表盘）',
+      },
+      {
         name: 'full',
         value: '100%',
         description: '`100%`：占满容器',

@@ -1445,6 +1445,12 @@ declare module '@zerodep-dev/vue-tsx-pro-tsx/styles' {
      */
     _xl: unknown;
     /**
+     * `96rem`（1536px）：宽屏上分栏的页面（文档的两栏、大仪表盘）
+     *
+     * `sizes.xxl`
+     */
+    _xxl: unknown;
+    /**
      * `100%`：占满容器
      *
      * `sizes.full`
@@ -1500,6 +1506,12 @@ declare module '@zerodep-dev/vue-tsx-pro-tsx/styles' {
      * `sizes.xl`
      */
     '_sizes.xl': unknown;
+    /**
+     * `96rem`（1536px）：宽屏上分栏的页面（文档的两栏、大仪表盘）
+     *
+     * `sizes.xxl`
+     */
+    '_sizes.xxl': unknown;
     /**
      * `100%`：占满容器
      *
