@@ -66,6 +66,16 @@ export interface LightboxProps
   propsViewport?: PartProps<'div'>;
   /** 说明文字的部件属性 */
   propsCaption?: PartProps<'div'>;
+  /** 顶部工具栏的部件属性 */
+  propsToolbar?: PartProps<'div'>;
+  /** “第几张 / 共几张”的部件属性（播报由组件管理） */
+  propsCounter?: PartProps<'span', 'aria-live'>;
+  /** 缩放比例的部件属性 */
+  propsZoom?: PartProps<'span'>;
+  /** 装图片的那一层（缩放、平移落在它上面）的部件属性 */
+  propsContent?: PartProps<'div'>;
+  /** 图片的部件属性；地址、加载、拖动由组件管理 */
+  propsImage?: PartProps<'img', 'src' | 'draggable' | 'onLoad'>;
 }
 
 /** 部件的标记（data-scope="lightbox"） */
@@ -179,6 +189,11 @@ export const Lightbox = _component(
     propsButton,
     propsViewport,
     propsCaption,
+    propsToolbar,
+    propsCounter,
+    propsZoom,
+    propsContent,
+    propsImage,
     ...rest
   }: LightboxProps) => {
     const lang = useLang();
@@ -327,11 +342,18 @@ export const Lightbox = _component(
             },
           )}
         >
-          <div {...css.attrs(lightboxStyles.toolbar)} {...lightboxPart('toolbar')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: lightboxStyles.toolbar, ...lightboxPart('toolbar') },
+              propsToolbar,
+            )}
+          >
             <span
-              {...css.attrs(lightboxStyles.counter)}
-              {...lightboxPart('counter')}
-              aria-live="polite"
+              {...mergeAttrs<'span'>(
+                { sx: lightboxStyles.counter, ...lightboxPart('counter') },
+                propsCounter,
+                { 'aria-live': 'polite' },
+              )}
             >
               {total > 1 ? lang.slideCounter(index + 1, total) : ''}
             </span>
@@ -342,7 +364,15 @@ export const Lightbox = _component(
                 onClick: () => view.zoomOut(),
               })}
             />
-            <span {...css.attrs(lightboxStyles.zoom)} {...lightboxPart('zoom')} aria-hidden="true">
+            <span
+              {...mergeAttrs<'span'>(
+                { sx: lightboxStyles.zoom, ...lightboxPart('zoom') },
+                propsZoom,
+                {
+                  'aria-hidden': 'true',
+                },
+              )}
+            >
               {Math.round(view.scale * 100)}%
             </span>
             <IconButton
@@ -408,25 +438,34 @@ export const Lightbox = _component(
           >
             {item && (
               <div
-                {...css.attrs(
-                  lightboxStyles.content,
-                  !view.interacting && lightboxStyles.smooth,
-                  lightboxDynamicStyles.transform(view.transform),
-                  lightboxDynamicStyles.box(width, height),
+                {...mergeAttrs<'div'>(
+                  {
+                    sx: [
+                      lightboxStyles.content,
+                      !view.interacting && lightboxStyles.smooth,
+                      lightboxDynamicStyles.transform(view.transform),
+                      lightboxDynamicStyles.box(width, height),
+                    ],
+                    ...lightboxPart('content'),
+                  },
+                  propsContent,
                 )}
-                {...lightboxPart('content')}
               >
                 <img
                   key={item.src}
-                  src={item.src}
-                  alt=""
-                  draggable={false}
-                  onLoad={onLoad}
-                  {...css.attrs(
-                    lightboxStyles.image,
-                    natural && lightboxDynamicStyles.image(natural.width, natural.height, rotation),
+                  {...mergeAttrs<'img'>(
+                    {
+                      sx: [
+                        lightboxStyles.image,
+                        natural &&
+                          lightboxDynamicStyles.image(natural.width, natural.height, rotation),
+                      ],
+                      ...lightboxPart('image'),
+                      alt: '',
+                    },
+                    propsImage,
+                    { src: item.src, draggable: false, onLoad },
                   )}
-                  {...lightboxPart('image')}
                 />
               </div>
             )}
