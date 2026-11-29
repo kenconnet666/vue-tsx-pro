@@ -863,5 +863,90 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "ThemeSwitcher 只由基础组件拼成、没有自己的样式，不接 components；文档已核"
+  },
+  "Chart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "Chart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "DonutChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DonutChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "RadarChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "RadarChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "ChordChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ChordChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "SankeyChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "SankeyChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "TreemapChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "TreemapChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "FunnelChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "FunnelChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "TimelineChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "TimelineChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "GraphChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "GraphChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "MapChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "MapChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "XYChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "XYChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "BarChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "BarChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "LineChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "LineChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "AreaChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "AreaChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "ComboChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ComboChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "ScatterChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ScatterChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
+  },
+  "WaterfallChart": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "WaterfallChart 接入配方与 components：外层、图例、绘图区、提示框走共用的 chartRecipe（components.Chart），图自己的部件走自己的配方；画得多的图形一次渲染只取几份部件层，按项的颜色、位置追加在后面；文档与浏览器测试已核"
   }
 }
