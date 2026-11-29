@@ -24,6 +24,7 @@ import { imageRegionsRecipe } from '../../input/media/ImageRegions';
 import { controlGroupRecipe } from '../../input/ControlGroup';
 import { curveFieldRecipe } from '../../input/CurveField';
 import { conditionBuilderRecipe } from '../../input/ConditionBuilder';
+import { trackTimelineRecipe } from '../../input/TrackTimeline';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -101,6 +102,7 @@ describe('components', () => {
       ControlGroup: controlGroupRecipe,
       CurveField: curveFieldRecipe,
       ConditionBuilder: conditionBuilderRecipe,
+      TrackTimeline: trackTimelineRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,

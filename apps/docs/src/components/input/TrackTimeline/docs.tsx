@@ -4,7 +4,7 @@ import api from 'virtual:api/TrackTimelineProps';
 import { ApiReference } from '../../../site/ApiReference';
 import { DocPage } from '../../../site/DocPage';
 import { Example } from '../../../site/Example';
-import { Examples } from '../../../site/Examples';
+import { ExampleColumn, Examples } from '../../../site/Examples';
 import { KeyboardReference } from '../../../site/KeyboardReference';
 import Cutscene from './demo/Cutscene.tsx?demo';
 
@@ -18,13 +18,16 @@ export const meta = {
 export default _component(() => () => (
   <DocPage wide meta={meta} imports="import { TrackTimeline } from '@zerodep-dev/vue-tsx-pro-ui';">
     <Examples>
-      <Example id="cutscene" title="过场" demo={Cutscene}>
-        轨道的项有三种：<Code>key</Code>（菱形，拖着改时刻）、<Code>clip</Code>（一段时间的条，没有{' '}
-        <Code>end</Code> 时按名字的宽度）、<Code>marker</Code>（竖线加名字）。<Code>_time</Code>{' '}
-        是播放头，<Code>frameRate</Code> 决定吸附到哪一帧；拖关键帧经 <Code>onItemMove</Code>{' '}
-        交出新的时刻（拖动中 <Code>move</Code>、松开 <Code>end</Code>）。给了 <Code>detail</Code>{' '}
-        时轨道区换成它（选中轨道的曲线编辑器），时间尺和播放头照旧。
-      </Example>
+      <ExampleColumn wide>
+        <Example id="cutscene" title="过场" demo={Cutscene}>
+          轨道的项有三种：<Code>key</Code>（菱形，拖着改时刻）、<Code>clip</Code>
+          （一段时间的条，没有 <Code>end</Code> 时按名字的宽度）、<Code>marker</Code>
+          （竖线加名字）。<Code>_time</Code> 是播放头，<Code>frameRate</Code>{' '}
+          决定吸附到哪一帧；拖关键帧经 <Code>onItemMove</Code> 交出新的时刻（拖动中{' '}
+          <Code>move</Code>、松开 <Code>end</Code>）。给了 <Code>detail</Code>{' '}
+          时轨道区换成它（选中轨道的曲线编辑器），时间尺和播放头照旧。
+        </Example>
+      </ExampleColumn>
     </Examples>
     <KeyboardReference
       keys={[

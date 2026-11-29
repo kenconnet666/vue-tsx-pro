@@ -16,7 +16,8 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
+import type { PartLayer } from '../config/styles';
 import { t } from '../config/theme/tokens';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import { startMove } from '../utils/dom/move';
@@ -81,7 +82,8 @@ export interface TrackTimelineSelection {
 export type TrackTimelineManaged = 'role' | 'tabindex';
 
 /** 未声明的属性落到外层 div 上；aria-label 是时间轴的名称 */
-export interface TrackTimelineProps extends PartProps<'div', TrackTimelineManaged> {
+export interface TrackTimelineProps
+  extends PartProps<'div', TrackTimelineManaged>, TrackTimelineOptions {
   /** 轨道 */
   tracks: readonly TrackTimelineTrack[];
   /** 总长（秒） */
@@ -99,8 +101,6 @@ export interface TrackTimelineProps extends PartProps<'div', TrackTimelineManage
     time: number,
     change: { phase: 'move' | 'end' },
   ) => void;
-  /** 轨道名那一列的宽（CSS 长度），默认 `'14em'` */
-  labelWidth?: string;
   /** 换掉轨道区的内容（选中轨道的曲线编辑器）：时间尺、播放头照旧 */
   detail?: VNodeChild;
   /** 轨道名的部件属性 */
@@ -135,101 +135,139 @@ export type TrackTimelineItemPart<K extends TrackTimelineItem['kind']> =
       track: TrackTimelineTrack,
     ) => PartProps<'span', 'data-state'>);
 
-/** 部件的标记（data-scope="track-timeline"） */
-const timelinePart = (part: string) => partAttrs({ name: 'TrackTimeline' }, part);
+/** 一行（轨道名、时间尺、轨道）的高度与底边线：左右两栏逐行对齐 */
+const cell = {
+  boxSizing: 'border-box',
+  height: '1.75em',
+  display: 'flex',
+  alignItems: 'center',
+  borderBlockEndWidth: '_xs',
+  borderBlockEndStyle: 'solid',
+  borderBlockEndColor: '_borderMuted',
+} as const;
 
-/** TrackTimeline 的样式 */
+/** TrackTimeline 的选项：可以在 createUi / Provider 的 components.TrackTimeline.defaults 里统一设置 */
+export interface TrackTimelineOptions {
+  /**
+   * 轨道名那一列的宽（CSS 长度）
+   * @default '14em'
+   */
+  labelWidth?: string;
+}
+
+/**
+ * 轨道时间轴的配方：部件 root、labels（左栏）、label（轨道名）、lanes（右栏）、ruler（时间尺）、tick（刻度）、
+ * detail（换掉轨道区的内容）、lane（一条轨道）、key（关键帧）、clip（片段）、marker（标记）、playhead（播放头）。
+ * 选中、不能拖的样子叠在后面（trackTimelineStyles）
+ */
+export const trackTimelineRecipe = css.recipe({
+  name: 'TrackTimeline',
+  parts: [
+    'root',
+    'labels',
+    'label',
+    'lanes',
+    'ruler',
+    'tick',
+    'detail',
+    'lane',
+    'key',
+    'clip',
+    'marker',
+    'playhead',
+  ],
+  base: {
+    root: { display: 'grid', minWidth: 0, fontSize: '_sm', outlineStyle: 'none' },
+    labels: { display: 'flex', flexDirection: 'column', minWidth: 0 },
+    label: {
+      ...cell,
+      paddingInline: '_sm',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      cursor: 'pointer',
+      backgroundColor: { default: 'transparent', _hover: '_fillHover' },
+    },
+    lanes: {
+      position: 'relative',
+      minWidth: 0,
+      cursor: 'text',
+      userSelect: 'none',
+      touchAction: 'none',
+    },
+    ruler: { ...cell, position: 'relative', color: '_textMuted' },
+    tick: {
+      position: 'absolute',
+      insetBlock: 0,
+      display: 'flex',
+      alignItems: 'center',
+      paddingInlineStart: '_xxs',
+      fontSize: '_xs',
+      borderInlineStartWidth: '_xs',
+      borderInlineStartStyle: 'solid',
+      borderInlineStartColor: '_border',
+    },
+    lane: { ...cell, position: 'relative' },
+    key: {
+      position: 'absolute',
+      insetBlockStart: '50%',
+      width: '0.7em',
+      height: '0.7em',
+      translate: '-50% -50%',
+      rotate: '45deg',
+      backgroundColor: '_text',
+      cursor: 'ew-resize',
+    },
+    clip: {
+      position: 'absolute',
+      insetBlock: '0.2em',
+      display: 'flex',
+      alignItems: 'center',
+      paddingInline: '_xs',
+      borderRadius: '_sm',
+      backgroundColor: '_accentSoft',
+      fontSize: '_xs',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      cursor: 'pointer',
+    },
+    marker: {
+      position: 'absolute',
+      insetBlock: '0.15em',
+      display: 'flex',
+      alignItems: 'center',
+      paddingInlineStart: '_xs',
+      borderInlineStartWidth: '_sm',
+      borderInlineStartStyle: 'solid',
+      borderInlineStartColor: '_accent',
+      fontSize: '_xs',
+      whiteSpace: 'nowrap',
+      cursor: 'pointer',
+    },
+    playhead: {
+      position: 'absolute',
+      insetBlock: 0,
+      width: '_borderWidths.xs',
+      backgroundColor: '_danger',
+      pointerEvents: 'none',
+    },
+    detail: { position: 'relative' },
+  },
+});
+
+/** 轨道时间轴的部件（createUi / Provider 的 components.TrackTimeline.styles 按它定制） */
+export type TrackTimelinePart = (typeof trackTimelineRecipe.parts)[number];
+
+/** 随状态叠上的样式：选中的轨道名、关键帧、片段 / 标记，不能拖的关键帧；左栏顶上对着时间尺的空格 */
 const trackTimelineStyles = css.create({
-  root: { display: 'grid', minWidth: 0, fontSize: '_sm', outlineStyle: 'none' },
-  labels: { display: 'flex', flexDirection: 'column', minWidth: 0 },
-  cell: {
-    boxSizing: 'border-box',
-    height: '1.75em',
-    display: 'flex',
-    alignItems: 'center',
-    borderBlockEndWidth: '_xs',
-    borderBlockEndStyle: 'solid',
-    borderBlockEndColor: '_borderMuted',
-  },
-  label: {
-    paddingInline: '_sm',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    cursor: 'pointer',
-    backgroundColor: { default: 'transparent', _hover: '_fillHover' },
-  },
+  cell,
   selectedLabel: { backgroundColor: '_accentSoft', color: '_accentText' },
-  lanes: {
-    position: 'relative',
-    minWidth: 0,
-    cursor: 'text',
-    userSelect: 'none',
-    touchAction: 'none',
-  },
-  ruler: { position: 'relative', color: '_textMuted' },
-  tick: {
-    position: 'absolute',
-    insetBlock: 0,
-    display: 'flex',
-    alignItems: 'center',
-    paddingInlineStart: '_xxs',
-    fontSize: '_xs',
-    borderInlineStartWidth: '_xs',
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: '_border',
-  },
-  lane: { position: 'relative' },
-  key: {
-    position: 'absolute',
-    insetBlockStart: '50%',
-    width: '0.7em',
-    height: '0.7em',
-    translate: '-50% -50%',
-    rotate: '45deg',
-    backgroundColor: '_text',
-    cursor: 'ew-resize',
-  },
   fixedKey: { cursor: 'pointer' },
   selectedKey: {
     backgroundColor: '_accent',
     boxShadow: `0 0 0 ${t.borderWidths.sm} ${t.colors.accentSoft}`,
   },
-  clip: {
-    position: 'absolute',
-    insetBlock: '0.2em',
-    display: 'flex',
-    alignItems: 'center',
-    paddingInline: '_xs',
-    borderRadius: '_sm',
-    backgroundColor: '_accentSoft',
-    fontSize: '_xs',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    cursor: 'pointer',
-  },
   selectedItem: { outlineWidth: '_xs', outlineStyle: 'solid', outlineColor: '_accent' },
-  marker: {
-    position: 'absolute',
-    insetBlock: '0.15em',
-    display: 'flex',
-    alignItems: 'center',
-    paddingInlineStart: '_xs',
-    borderInlineStartWidth: '_sm',
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: '_accent',
-    fontSize: '_xs',
-    whiteSpace: 'nowrap',
-    cursor: 'pointer',
-  },
-  playhead: {
-    position: 'absolute',
-    insetBlock: 0,
-    width: '_borderWidths.xs',
-    backgroundColor: '_danger',
-    pointerEvents: 'none',
-  },
-  detail: { position: 'relative' },
 });
 
 // 位置、宽度随时刻变：动态样式单独一个 create，见 COMPONENTS.md §4
@@ -253,7 +291,7 @@ export const TrackTimeline = _component(
     _time: time = _bindable(0),
     _selected: selected = _bindable<TrackTimelineSelection | null>(null),
     onItemMove,
-    labelWidth = '14em',
+    labelWidth,
     detail,
     propsLabel,
     propsLane,
@@ -268,6 +306,9 @@ export const TrackTimeline = _component(
     propsMarker,
     ...rest
   }: TrackTimelineProps) => {
+    const ui = useComponent(trackTimelineRecipe, () => ({ labelWidth }), { labelWidth: '14em' });
+    /** 这次渲染的部件层：渲染时算一次，各项共用 */
+    let s = {} as Readonly<Record<TrackTimelinePart, PartLayer>>;
     /** 按项取部件属性 */
     const forItem = <K extends TrackTimelineItem['kind']>(
       part: TrackTimelineItemPart<K> | undefined,
@@ -364,13 +405,13 @@ export const TrackTimeline = _component(
               key={entry.id}
               {...mergeAttrs<'span'>(
                 {
+                  ...s.key,
                   sx: [
-                    trackTimelineStyles.key,
+                    s.key.sx,
                     entry.movable === false && trackTimelineStyles.fixedKey,
                     active && trackTimelineStyles.selectedKey,
                     trackTimelinePositionStyles.at(percent(entry.time)),
                   ],
-                  ...timelinePart('key'),
                   title: entry.label ?? `${entry.time.toFixed(2)} s`,
                 },
                 forItem(propsKey, entry, track),
@@ -385,14 +426,14 @@ export const TrackTimeline = _component(
               key={entry.id}
               {...mergeAttrs<'span'>(
                 {
+                  ...s.clip,
                   sx: [
-                    trackTimelineStyles.clip,
+                    s.clip.sx,
                     active && trackTimelineStyles.selectedItem,
                     trackTimelinePositionStyles.at(percent(entry.start)),
                     entry.end !== undefined &&
                       trackTimelinePositionStyles.span(percent(entry.end - entry.start)),
                   ],
-                  ...timelinePart('clip'),
                   title: entry.label,
                 },
                 forItem(propsClip, entry, track),
@@ -409,12 +450,12 @@ export const TrackTimeline = _component(
               key={entry.id}
               {...mergeAttrs<'span'>(
                 {
+                  ...s.marker,
                   sx: [
-                    trackTimelineStyles.marker,
+                    s.marker.sx,
                     active && trackTimelineStyles.selectedItem,
                     trackTimelinePositionStyles.at(percent(entry.time)),
                   ],
-                  ...timelinePart('marker'),
                   title: entry.label,
                 },
                 forItem(propsMarker, entry, track),
@@ -429,42 +470,38 @@ export const TrackTimeline = _component(
     };
 
     return () => {
+      const { options: o, parts } = ui();
+      s = parts;
       const step = tickStep(duration);
       const ticks = Array.from({ length: Math.floor(duration / step) + 1 }, (_, i) => i * step);
       return (
         <div
           {...mergeAttrs<'div'>(
             {
+              ...s.root,
               sx: [
-                trackTimelineStyles.root,
+                s.root.sx,
                 focusRingStyles.inset,
-                trackTimelinePositionStyles.columns(labelWidth),
+                trackTimelinePositionStyles.columns(o.labelWidth),
               ],
-              ...timelinePart('root'),
             },
             rest,
             { ref: _toRef(root), role: 'group', tabindex: 0, onKeydown },
           )}
           data-time={time}
         >
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: trackTimelineStyles.labels, ...timelinePart('labels') },
-              propsLabels,
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.labels, propsLabels)}>
             <div {...css.attrs(trackTimelineStyles.cell)} aria-hidden="true" />
             {tracks.map((track) => (
               <div
                 key={track.id}
                 {...mergeAttrs<'div'>(
                   {
+                    ...s.label,
                     sx: [
-                      trackTimelineStyles.cell,
-                      trackTimelineStyles.label,
+                      s.label.sx,
                       selected?.track === track.id && trackTimelineStyles.selectedLabel,
                     ],
-                    ...timelinePart('label'),
                   },
                   propsLabel,
                   { onClick: () => (selected = { track: track.id }) },
@@ -477,29 +514,14 @@ export const TrackTimeline = _component(
             ))}
           </div>
           <div
-            {...mergeAttrs<'div'>(
-              { sx: trackTimelineStyles.lanes, ...timelinePart('lanes') },
-              propsLanes,
-              { ref: _toRef(lanes), onPointerdown: seek },
-            )}
+            {...mergeAttrs<'div'>(s.lanes, propsLanes, { ref: _toRef(lanes), onPointerdown: seek })}
           >
-            <div
-              {...mergeAttrs<'div'>(
-                {
-                  sx: [trackTimelineStyles.cell, trackTimelineStyles.ruler],
-                  ...timelinePart('ruler'),
-                },
-                propsRuler,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.ruler, propsRuler)}>
               {ticks.map((tick) => (
                 <span
                   key={tick}
                   {...mergeAttrs<'span'>(
-                    {
-                      sx: [trackTimelineStyles.tick, trackTimelinePositionStyles.at(percent(tick))],
-                      ...timelinePart('tick'),
-                    },
+                    { ...s.tick, sx: [s.tick.sx, trackTimelinePositionStyles.at(percent(tick))] },
                     propsTick,
                   )}
                 >
@@ -508,26 +530,10 @@ export const TrackTimeline = _component(
               ))}
             </div>
             {detail != null && detail !== false ? (
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: trackTimelineStyles.detail, ...timelinePart('detail') },
-                  propsDetail,
-                )}
-              >
-                {detail}
-              </div>
+              <div {...mergeAttrs<'div'>(s.detail, propsDetail)}>{detail}</div>
             ) : (
               tracks.map((track) => (
-                <div
-                  key={track.id}
-                  {...mergeAttrs<'div'>(
-                    {
-                      sx: [trackTimelineStyles.cell, trackTimelineStyles.lane],
-                      ...timelinePart('lane'),
-                    },
-                    propsLane,
-                  )}
-                >
+                <div key={track.id} {...mergeAttrs<'div'>(s.lane, propsLane)}>
                   {track.items.map((entry) => item(track, entry))}
                 </div>
               ))
@@ -535,8 +541,8 @@ export const TrackTimeline = _component(
             <span
               {...mergeAttrs<'span'>(
                 {
-                  sx: [trackTimelineStyles.playhead, trackTimelinePositionStyles.at(percent(time))],
-                  ...timelinePart('playhead'),
+                  ...s.playhead,
+                  sx: [s.playhead.sx, trackTimelinePositionStyles.at(percent(time))],
                 },
                 propsPlayhead,
               )}

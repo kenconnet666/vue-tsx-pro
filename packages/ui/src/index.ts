@@ -697,9 +697,12 @@ export {
 } from './input/CurveField';
 export {
   TrackTimeline,
+  trackTimelineRecipe,
   type TrackTimelineItem,
   type TrackTimelineItemPart,
   type TrackTimelineManaged,
+  type TrackTimelineOptions,
+  type TrackTimelinePart,
   type TrackTimelineProps,
   type TrackTimelineSelection,
   type TrackTimelineTrack,

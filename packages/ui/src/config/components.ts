@@ -41,6 +41,7 @@ import type { ImageRegionsPart } from '../input/media/ImageRegions';
 import type { ControlGroupPart } from '../input/ControlGroup';
 import type { CurveFieldOptions, CurveFieldPart } from '../input/CurveField';
 import type { ConditionBuilderPart } from '../input/ConditionBuilder';
+import type { TrackTimelineOptions, TrackTimelinePart } from '../input/TrackTimeline';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -198,6 +199,8 @@ export interface UiComponents {
   CurveField: ComponentConfig<CurveFieldPart, CurveFieldOptions>;
   /** ConditionBuilder */
   ConditionBuilder: ComponentConfig<ConditionBuilderPart, Record<never, never>>;
+  /** TrackTimeline */
+  TrackTimeline: ComponentConfig<TrackTimelinePart, TrackTimelineOptions>;
   /** PeoplePickerPanel（也是 PeoplePicker 弹出的面板） */
   PeoplePickerPanel: ComponentConfig<PeoplePickerPanelPart, PeoplePickerPanelOptions>;
   /** DataTable、TreeDataTable 共用 */

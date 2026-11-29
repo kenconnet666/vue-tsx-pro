@@ -64,5 +64,9 @@
   "ImageCropper": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ImageCropper；修缩放滑块的宽度" },
   "ImageRegions": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ImageRegions；描边不再随缩放变粗" },
   "PeoplePicker": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "外壳 components.Input，面板 components.PeoplePickerPanel" },
-  "PeoplePickerPanel": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.PeoplePickerPanel" }
+  "PeoplePickerPanel": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.PeoplePickerPanel" },
+  "ControlGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ControlGroup" },
+  "CurveField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.CurveField" },
+  "ConditionBuilder": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ConditionBuilder" },
+  "TrackTimeline": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.TrackTimeline；文档示例改整行" }
 }

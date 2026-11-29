@@ -4,7 +4,7 @@ import api from 'virtual:api/ImageRegionsProps';
 import { ApiReference } from '../../../site/ApiReference';
 import { DocPage } from '../../../site/DocPage';
 import { Example } from '../../../site/Example';
-import { Examples } from '../../../site/Examples';
+import { ExampleColumn, Examples } from '../../../site/Examples';
 import { KeyboardReference } from '../../../site/KeyboardReference';
 import SpriteSheet from './demo/SpriteSheet.tsx?demo';
 
@@ -22,15 +22,17 @@ export default _component(() => () => (
     imports="import { ImageRegions, createImageRegionsController } from '@zerodep-dev/vue-tsx-pro-ui';"
   >
     <Examples>
-      <Example id="sprite-sheet" title="精灵表切图" demo={SpriteSheet}>
-        框按图片的像素记（<Code>x</Code>、<Code>y</Code>、<Code>width</Code>、<Code>height</Code>
-        ），改动按 <Code>snap</Code> 取整（默认整像素）；<Code>anchors</Code>{' '}
-        时画出各框的锚点、能拖，
-        <Code>pixelated</Code> 让像素画放大后不糊。改动经 <Code>onRegionChange</Code>{' '}
-        交出去，拖动中是 <Code>phase: 'move'</Code>、松开是 <Code>'end'</Code>（撤销、存盘在 end
-        时做）。
-        <Code>createImageRegionsController</Code> 建的控制器让工具条的按钮能整张放进视口、缩放。
-      </Example>
+      <ExampleColumn wide>
+        <Example id="sprite-sheet" title="精灵表切图" demo={SpriteSheet}>
+          框按图片的像素记（<Code>x</Code>、<Code>y</Code>、<Code>width</Code>、<Code>height</Code>
+          ），改动按 <Code>snap</Code> 取整（默认整像素）；<Code>anchors</Code>{' '}
+          时画出各框的锚点、能拖，
+          <Code>pixelated</Code> 让像素画放大后不糊。改动经 <Code>onRegionChange</Code>{' '}
+          交出去，拖动中是 <Code>phase: 'move'</Code>、松开是 <Code>'end'</Code>（撤销、存盘在 end
+          时做）。
+          <Code>createImageRegionsController</Code> 建的控制器让工具条的按钮能整张放进视口、缩放。
+        </Example>
+      </ExampleColumn>
     </Examples>
     <KeyboardReference
       keys={[
