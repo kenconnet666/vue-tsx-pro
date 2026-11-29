@@ -63,7 +63,7 @@ export interface ColumnFilterButtonProps {
   /** 面板底下“清除”那一行的部件属性 */
   propsFooter?: PartProps<'div'>;
   /** “清除”按钮的部件属性 */
-  propsClear?: Partial<ButtonProps>;
+  propsClear?: Partial<Omit<ButtonProps, 'disabled'>>;
   /** 按钮的部件属性 */
   propsTrigger?: Partial<IconButtonProps>;
 }

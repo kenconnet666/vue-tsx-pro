@@ -149,7 +149,9 @@ export interface WorkbenchParts {
   /** 两侧竖条（nav）的部件属性 */
   propsStripe?: PartProps<'nav'>;
   /** 竖条上的工具窗口按钮的部件属性，可以按窗口给；按下状态、拖动、点击由组件管理 */
-  propsStripeButton?: WorkbenchWindowPart<Partial<IconButtonProps>>;
+  propsStripeButton?: WorkbenchWindowPart<
+    Partial<Omit<IconButtonProps, 'aria-pressed' | 'draggable'>>
+  >;
   /** 主内容那一格的部件属性 */
   propsMain?: PartProps<'div'>;
   /** 工具窗口（section）的部件属性，可以按窗口给 */

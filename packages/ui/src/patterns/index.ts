@@ -83,9 +83,11 @@ export {
   type WorkbenchAnchor,
   type WorkbenchFloat,
   type WorkbenchLayout,
+  type WorkbenchParts,
   type WorkbenchProps,
   type WorkbenchState,
   type WorkbenchWindow,
+  type WorkbenchWindowPart,
 } from './Workbench';
 export {
   useFormDialog,

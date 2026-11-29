@@ -34,9 +34,6 @@ export {
 export {
   GraphChart,
   graphLayout,
-  type GraphLayoutInput,
-  type GraphLayoutName,
-  type GraphLayoutOptions,
   type GraphChartGroup,
   type GraphChartLayouts,
   type GraphChartLink,
@@ -44,6 +41,9 @@ export {
   type GraphChartParts,
   type GraphChartProps,
   type GraphChartShapes,
+  type GraphLayoutInput,
+  type GraphLayoutName,
+  type GraphLayoutOptions,
 } from './GraphChart';
 export { LineChart, type LineChartProps, type LineDots } from './LineChart';
 export {
@@ -92,8 +92,8 @@ export {
   type TimelineTime,
 } from './TimelineChart';
 export {
-  TreemapChart,
   groupTree,
+  TreemapChart,
   treemapLayout,
   type TreemapChartParts,
   type TreemapChartProps,
@@ -171,9 +171,9 @@ export {
 } from './marks';
 export {
   chartAxis,
-  ChartTooltipBox,
   chartHit,
   chartPointerHit,
+  ChartTooltipBox,
   pointerIn,
   usePlotArea,
   usePlotSeen,

@@ -65,17 +65,17 @@ export interface GaugeProps extends PartProps<'div', GaugeManaged> {
   /** 表盘（svg 与中间的数值）那一格的部件属性 */
   propsDial?: PartProps<'div'>;
   /** 表盘的 svg 的部件属性 */
-  propsSvg?: PartProps<'svg'>;
+  propsSvg?: PartProps<'svg', 'viewBox' | 'aria-hidden'>;
   /** 底圈的部件属性 */
-  propsTrack?: PartProps<'path'>;
+  propsTrack?: PartProps<'path', 'd'>;
   /** 数值的弧的部件属性 */
-  propsArc?: PartProps<'path'>;
+  propsArc?: PartProps<'path', 'd'>;
   /** 外圈区间的部件属性，可以按区间给 */
-  propsBand?: PartProps<'path'> | ((band: GaugeBand, index: number) => PartProps<'path'>);
+  propsBand?: PartProps<'path', 'd'> | ((band: GaugeBand, index: number) => PartProps<'path', 'd'>);
   /** 目标刻线的部件属性 */
   propsTarget?: PartProps<'line'>;
   /** 下方两端的最小、最大值的部件属性 */
-  propsEnds?: PartProps<'div'>;
+  propsEnds?: PartProps<'div', 'aria-hidden'>;
 }
 
 /** 部件的标记（data-scope="gauge"） */

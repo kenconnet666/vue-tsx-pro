@@ -96,7 +96,7 @@ export interface ConditionBuilderProps extends PartProps<'div', 'role'> {
   /** 组里一条（连接词加比较或子组）的部件属性 */
   propsRow?: PartProps<'div'>;
   /** 条前面的连接词（且 / 或）的部件属性 */
-  propsJoiner?: PartProps<'span'>;
+  propsJoiner?: PartProps<'span', 'aria-hidden'>;
   /** 比较里值的输入那一格的部件属性 */
   propsValue?: PartProps<'div'>;
   /** 组底下“加一条、加一组”那一行的部件属性 */

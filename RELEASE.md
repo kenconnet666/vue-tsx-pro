@@ -32,6 +32,9 @@
 - 其他图表自己的节点同样能定制，大多可以写成函数按项给（各自的 `XxxChartParts` 类型列出了全部）：`DonutChart` 的扇区、中间的文字；`ChordChart`、`SankeyChart` 的节点、流向、名字；`TreemapChart` 的分组、矩形、名字与数值；`FunnelChart` 的行、横条、转化率；`RadarChart` 的网格、轴、多边形、顶点；`GraphChart` 的分组框、连线（连同箭头、标签）、节点；`MapChart` 的区域、流向、地点、地名、颜色图例（`propsColorLegend`）；`TimelineChart` 的时间条、行、竖线。
 - `TimelineChart` 竖线旁的文字原来和行名共用部件名 `label`，现在叫 `markerLabel`，竖线本身是 `markerLine`；`GraphChart` 的箭头有了部件名 `linkArrow`。按 `[data-part="label"]` 给竖线文字写过样式的，改成 `markerLabel`。
 - 图表的小工具新增 `chartHit`（事件落在哪个数据元素上）、`chartPointerHit`（再加上指针坐标），自己画图表时做悬停、点击用。
+- 组件的每个内部节点都是部件，都能用 `propsXxx` 传属性（和组件同名的样式键一样，名字就是 `data-part`）。这一版补齐了以前只能用样式改、不能传属性的节点，例如：`Splitter` 的 `propsTrack`、`propsLine`；`Tree` 的 `propsDropLine`、`propsSizer`；`Select`、`TreeSelect`、`PeoplePicker` 的 `propsPlaceholder`；`DatePicker` 的 `propsMain`、`propsFooter`；`ColorPicker` 的 `propsLabel`、`propsTools`、`propsSliders`、`propsFields`；`ImageRegions` 的 `propsHandle`、`propsAnchor`、`propsContent`、`propsOverlay`；`Diagram` 的连线（`propsEdgeHit`、`propsEdgeLine`、`propsEdgeArrow`、`propsEdges`、`propsEdgeEnd`、`propsPreview`）与 `propsOverlay`；`SchemaForm` 的 `propsRows`、`propsList`、`propsRow`、`propsTable`、`propsTabPanel`；`ThemeCustomizer` 的分组、设置项、选项里的色块与样字；`Workbench` 的各部件可以按工具窗口给（`WorkbenchWindowPart`），`TrackTimeline` 的可以按条给，`PageSizeSelect` 的 `propsOption` 可以按条数给。`DataTable` 的表头筛选面板经 `propsFilter` 传（`propsOption`、`propsPanel`、`propsFooter`、`propsClear`）。
+- `CommentThread` 的留言时间原来和“已编辑”、附件大小共用部件名 `meta`，现在叫 `time`（`propsTime`）；按 `[data-part="meta"]` 给时间写过样式的，改成 `time`。`OtpField` 的分隔、`ThemeThumbnail` 的卡片、`ThemeCustomizer` 的分组补上了部件标记（`separator`、`card`、`group`）。
+- 组件自己算的属性（`Gauge`、`Sparkline` 的 `d`、`viewBox`、柱的位置，按钮的 `disabled`、`aria-pressed` 等）从对应 `propsXxx` 的类型里去掉了：以前写了会被悄悄盖掉，现在类型检查直接报出来。
 
 ## 临时版
 

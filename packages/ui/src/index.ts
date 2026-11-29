@@ -243,6 +243,7 @@ export {
   type ChecklistLayouts,
   type ChecklistProps,
   type ChecklistStatuses,
+  type ChecklistToggleManaged,
 } from './display/Checklist';
 export { Collapse, collapseStyles, type CollapseProps } from './display/Collapse';
 export { Collapsible, type CollapsibleProps } from './display/Collapsible';
@@ -311,6 +312,7 @@ export { QRCode, qrCodeStyles, type QRCodeProps, type QRCodeStatus } from './dis
 export { Sortable, type SortableItemState, type SortableProps } from './display/Sortable';
 export {
   Sparkline,
+  type SparklineBarManaged,
   type SparklineManaged,
   type SparklineProps,
   type SparklineTypes,
@@ -799,6 +801,7 @@ export {
 export {
   TrackTimeline,
   type TrackTimelineItem,
+  type TrackTimelineItemPart,
   type TrackTimelineManaged,
   type TrackTimelineProps,
   type TrackTimelineSelection,

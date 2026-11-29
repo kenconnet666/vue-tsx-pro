@@ -71,7 +71,7 @@ export interface LightboxProps
   /** “第几张 / 共几张”的部件属性（播报由组件管理） */
   propsCounter?: PartProps<'span', 'aria-live'>;
   /** 缩放比例的部件属性 */
-  propsZoom?: PartProps<'span'>;
+  propsZoom?: PartProps<'span', 'aria-hidden'>;
   /** 装图片的那一层（缩放、平移落在它上面）的部件属性 */
   propsContent?: PartProps<'div'>;
   /** 图片的部件属性；地址、加载、拖动由组件管理 */

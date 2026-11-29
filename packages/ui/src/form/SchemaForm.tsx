@@ -111,7 +111,7 @@ export interface SchemaFieldsProps<Values extends object> {
   /** 列表里一行的字段那一块的部件属性 */
   propsRowFields?: PartProps<'div'>;
   /** 数组字段按表格画时表格的部件属性 */
-  propsTable?: Partial<TableProps>;
+  propsTable?: Partial<Omit<TableProps, 'aria-label'>>;
   /** 分标签页时每一页内容的部件属性 */
   propsTabPanel?: PartProps<'div'>;
 }
@@ -119,7 +119,7 @@ export interface SchemaFieldsProps<Values extends object> {
 /** SchemaForm 的属性：SchemaFields 的全部，加上表单与按钮 */
 export interface SchemaFormProps<Values extends object> extends SchemaFieldsProps<Values> {
   /** 按钮行起始边（放 children 的地方）的部件属性 */
-  propsActionsStart?: PartProps<'div'>;
+  propsActionsStart?: PartProps<'div', 'aria-live'>;
   /** 提交按钮的文字，默认取文案（“提交”） */
   submitText?: VNodeChild;
   /** 显示重置按钮（type="reset"，回到初始值），默认 true */

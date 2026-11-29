@@ -52,16 +52,21 @@ export interface SparklineProps extends PartProps<'span', SparklineManaged> {
   /** 名称：读屏先念它（“近 12 个月实际销售”） */
   label?: string;
   /** svg 的部件属性 */
-  propsSvg?: PartProps<'svg'>;
+  propsSvg?: PartProps<'svg', 'viewBox' | 'preserveAspectRatio' | 'aria-hidden'>;
   /** 折线的部件属性 */
-  propsLine?: PartProps<'path'>;
+  propsLine?: PartProps<'path', 'd' | 'vector-effect'>;
   /** 面积的部件属性 */
-  propsArea?: PartProps<'path'>;
+  propsArea?: PartProps<'path', 'd'>;
   /** 柱的部件属性，可以按值给（第几个、值） */
-  propsBar?: PartProps<'rect'> | ((value: number, index: number) => PartProps<'rect'>);
+  propsBar?:
+    | PartProps<'rect', SparklineBarManaged>
+    | ((value: number, index: number) => PartProps<'rect', SparklineBarManaged>);
   /** 最后一个点的部件属性 */
-  propsLast?: PartProps<'span'>;
+  propsLast?: PartProps<'span', 'aria-hidden'>;
 }
+
+/** 柱的位置与大小由组件按值算 */
+export type SparklineBarManaged = 'x' | 'y' | 'width' | 'height';
 
 /** 部件的标记（data-scope="sparkline"） */
 const sparklinePart = (part: string) => partAttrs({ name: 'Sparkline' }, part);
