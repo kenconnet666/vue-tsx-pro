@@ -19,7 +19,8 @@
  * 超时的日期用危险色。每项的状态写在给读屏的文字里。
  *
  * 部件（data-scope="checklist"）：Root（div；inline 排法是 ul，icons 排法是 span）、Summary（汇总行）、Progress、List（ul）、
- * Item（li，可以按项计算）、Status（状态图标，可勾选时里面是 Toggle 按钮）、Body、Label、Description、Meta、Action。
+ * Item（li，可以按项计算）、Status（状态图标，可勾选时里面是 Toggle 按钮）、Body、Label、Description、Meta（负责人、日期、证据）、
+ * Owner、Date、Action。Item、Label、Date 上有 data-status（各项的状态），按状态定制样式写 `'[data-status="overdue"]'` 条件。
  */
 import { Ban, CircleAlert, CircleCheck, CircleDashed, CircleMinus } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -31,7 +32,8 @@ import { VisuallyHidden } from '../base/VisuallyHidden';
 import { useLang } from '../config/context';
 import { partAttrs } from '../config/styles';
 import { Progress, type ProgressProps } from '../feedback/Progress';
-import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
+import { buttonBaseStyles } from '../base/button-core';
+import { dataAttrs, hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { focusRingStyles } from '../utils/style/styles';
 import { fontSizeStyles, relativeFontSizes, type TextSize } from '../utils/style/typography';
 
@@ -104,15 +106,27 @@ export interface ChecklistProps extends PartProps<'div'> {
   propsList?: PartProps<'ul'>;
   /** 状态（图标，可勾选时包着按钮）的部件属性 */
   propsStatus?: PartProps<'span'>;
+  /** 可以勾选时状态里的复选按钮的部件属性（状态、名称由组件管理） */
+  propsToggle?: PartProps<'button', ChecklistToggleManaged>;
+  /** 名称与说明那一列的部件属性 */
+  propsBody?: PartProps<'div'>;
   /** 名称的部件属性 */
   propsLabel?: PartProps<'span'>;
   /** 说明的部件属性 */
   propsDescription?: PartProps<'span'>;
   /** 负责人、日期、证据那一行的部件属性 */
   propsMeta?: PartProps<'span'>;
+  /** 负责人的部件属性 */
+  propsOwner?: PartProps<'span'>;
+  /** 日期的部件属性（超时的用危险色） */
+  propsDate?: PartProps<'span'>;
   /** 结束边的操作的部件属性 */
   propsAction?: PartProps<'div'>;
 }
+
+/** 复选按钮上由组件管理的属性 */
+export type ChecklistToggleManaged =
+  'type' | 'role' | 'aria-checked' | 'aria-labelledby' | 'disabled';
 
 /** 部件的标记（data-scope="checklist"） */
 const checklistPart = (part: string) => partAttrs({ name: 'Checklist' }, part);
@@ -143,7 +157,7 @@ export const checklistStyles = css.create({
     minHeight: '1lh',
     fontSize: relativeFontSizes.lg,
   },
-  // 可以勾选时的按钮：只有图标，去掉按钮的外观
+  // 可以勾选时的按钮：只有图标（去掉按钮外观的部分在 buttonBaseStyles，排在前面）
   toggle: {
     display: 'inline-flex',
     alignItems: 'center',
@@ -151,20 +165,19 @@ export const checklistStyles = css.create({
     // 图标只有 1em：可点的区域不小于 24px（WCAG 2.5.8）
     minWidth: '_sizes.minTarget',
     minHeight: '_sizes.minTarget',
-    padding: 0,
-    margin: 0,
-    borderWidth: 0,
     // 悬停同幽灵按钮：圆圈后面铺一层底色
     backgroundColor: { default: 'transparent', _hover: '_fillHover' },
-    color: 'inherit',
-    font: 'inherit',
     borderRadius: '_full',
-    cursor: { default: 'pointer', ':disabled': 'default' },
+    // 不适用、受阻的不能勾：只是不能点，不是"不允许"
+    cursor: { default: 'pointer', _disabled: 'default' },
   },
   body: { display: 'grid', gap: '_xxs', minWidth: 0 },
-  label: { color: '_text', overflowWrap: 'anywhere' },
-  labelPending: { color: '_textMuted' },
-  labelSkipped: { color: '_textMuted', textDecorationLine: 'line-through' },
+  // 没完成的是次要色，不适用的划掉：按名称上的 data-status
+  label: {
+    color: { default: '_textMuted', '[data-status="done"]': '_text' },
+    textDecorationLine: { default: 'none', '[data-status="skipped"]': 'line-through' },
+    overflowWrap: 'anywhere',
+  },
   description: { fontSize: '_sm', color: '_textMuted' },
   meta: {
     display: 'flex',
@@ -175,7 +188,8 @@ export const checklistStyles = css.create({
     fontSize: '_sm',
     color: '_textMuted',
   },
-  late: { color: '_dangerText' },
+  // 超时的日期用危险色：按日期上的 data-status
+  date: { color: { default: null, '[data-status="overdue"]': '_dangerText' } },
   action: { display: 'flex', alignItems: 'center', gap: '_xs' },
   inline: {
     display: 'flex',
@@ -188,6 +202,8 @@ export const checklistStyles = css.create({
   },
   inlineItem: { display: 'inline-flex', alignItems: 'center', gap: '_xs', whiteSpace: 'nowrap' },
   icons: { display: 'inline-flex', alignItems: 'center', gap: '_xxs' },
+  iconsItem: { display: 'inline-flex' },
+  owner: { overflowWrap: 'anywhere' },
 });
 
 /** 各状态的图标与颜色 */
@@ -225,9 +241,13 @@ export const Checklist = _component(
     propsProgress,
     propsList,
     propsStatus,
+    propsToggle,
+    propsBody,
     propsLabel,
     propsDescription,
     propsMeta,
+    propsOwner,
+    propsDate,
     propsAction,
     ...rest
   }: ChecklistProps) => {
@@ -259,15 +279,22 @@ export const Checklist = _component(
       return (
         <span {...attrs}>
           <button
-            type="button"
-            role="checkbox"
-            aria-checked={done}
-            aria-labelledby={labelId}
-            aria-describedby={`${labelId}-status`}
-            disabled={state === 'skipped' || state === 'blocked'}
-            onClick={() => onCheckedChange(item, !done)}
-            {...css.attrs(checklistStyles.toggle, focusRingStyles.visible)}
-            {...checklistPart('toggle')}
+            {...mergeAttrs<'button'>(
+              {
+                sx: [buttonBaseStyles.root, checklistStyles.toggle, focusRingStyles.visible],
+                ...checklistPart('toggle'),
+                'aria-describedby': `${labelId}-status`,
+                onClick: () => onCheckedChange(item, !done),
+              },
+              propsToggle,
+              {
+                type: 'button',
+                role: 'checkbox',
+                'aria-checked': done,
+                'aria-labelledby': labelId,
+                disabled: state === 'skipped' || state === 'blocked',
+              },
+            )}
           >
             {statusIcon(item)}
           </button>
@@ -276,23 +303,15 @@ export const Checklist = _component(
       );
     };
 
-    /** 名称：没完成的是次要色，不适用的划掉 */
+    /** 名称：没完成的是次要色，不适用的划掉（样式按 data-status） */
     const label = (item: ChecklistItem, labelId: string) => {
       const state = statusOf(item);
       return (
         <span
           {...mergeAttrs<'span'>(
-            {
-              sx: [
-                checklistStyles.label,
-                state === 'skipped'
-                  ? checklistStyles.labelSkipped
-                  : state !== 'done' && checklistStyles.labelPending,
-              ],
-              ...checklistPart('label'),
-            },
+            { sx: checklistStyles.label, ...checklistPart('label') },
             propsLabel,
-            { id: labelId },
+            { id: labelId, ...dataAttrs({ 'data-status': state }) },
           )}
         >
           {item.label}
@@ -300,11 +319,30 @@ export const Checklist = _component(
       );
     };
 
-    /** 日期：超时的用危险色 */
+    /** 日期：超时的用危险色（样式按 data-status） */
     const date = (item: ChecklistItem) =>
       hasContent(item.date) && (
-        <span {...css.attrs(statusOf(item) === 'overdue' && checklistStyles.late)}>
+        <span
+          {...mergeAttrs<'span'>(
+            { sx: checklistStyles.date, ...checklistPart('date') },
+            propsDate,
+            dataAttrs({ 'data-status': statusOf(item) }),
+          )}
+        >
           {item.date}
+        </span>
+      );
+
+    /** 负责人 */
+    const owner = (item: ChecklistItem) =>
+      hasContent(item.owner) && (
+        <span
+          {...mergeAttrs<'span'>(
+            { sx: checklistStyles.owner, ...checklistPart('owner') },
+            propsOwner,
+          )}
+        >
+          {item.owner}
         </span>
       );
 
@@ -337,7 +375,15 @@ export const Checklist = _component(
             )}
           >
             {items.map((item, index) => (
-              <span key={keyOf(item, index)}>{statusIcon(item)}</span>
+              <span
+                key={keyOf(item, index)}
+                {...mergeAttrs<'span'>(
+                  { sx: checklistStyles.iconsItem, ...checklistPart('status') },
+                  propsStatus,
+                )}
+              >
+                {statusIcon(item)}
+              </span>
             ))}
           </span>
         );
@@ -432,7 +478,12 @@ export const Checklist = _component(
                   data-status={statusOf(item)}
                 >
                   {status(item, labelId)}
-                  <div {...css.attrs(checklistStyles.body)} {...checklistPart('body')}>
+                  <div
+                    {...mergeAttrs<'div'>(
+                      { sx: checklistStyles.body, ...checklistPart('body') },
+                      propsBody,
+                    )}
+                  >
                     {label(item, labelId)}
                     {hasContent(item.description) && (
                       <span
@@ -451,7 +502,7 @@ export const Checklist = _component(
                           propsMeta,
                         )}
                       >
-                        {hasContent(item.owner) && <span>{item.owner}</span>}
+                        {owner(item)}
                         {date(item)}
                         {item.evidence}
                       </span>

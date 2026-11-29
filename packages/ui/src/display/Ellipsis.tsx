@@ -12,6 +12,7 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onMounted, onUpdated, type VNodeChild } from 'vue';
+import { buttonBaseStyles } from '../base/button-core';
 import { useLang } from '../config/context';
 import { Tooltip } from '../overlay/Tooltip';
 import { useResizeObserver } from '../utils/dom/resize';
@@ -55,14 +56,10 @@ const ellipsisStyles = css.create({
   multiline: { display: 'flex', alignItems: 'flex-end' },
   text: { minWidth: 0, borderRadius: '_xs' },
   // 展开按钮：链接样式，不换行
+  // 去掉按钮外观、继承字体的部分在 buttonBaseStyles（排在前面）
   toggle: {
     flexShrink: 0,
-    padding: 0,
-    borderWidth: 0,
-    backgroundColor: 'transparent',
     color: '_accentText',
-    font: 'inherit',
-    cursor: 'pointer',
     whiteSpace: 'nowrap',
     textDecorationLine: { default: 'none', _hover: 'underline' },
   },
@@ -154,7 +151,7 @@ export const Ellipsis = _component(
           {expandable && (truncated || expanded) && (
             <button
               {...mergeAttrs<'button'>(
-                { sx: ellipsisStyles.toggle, ...ellipsisPart('toggle') },
+                { sx: [buttonBaseStyles.root, ellipsisStyles.toggle], ...ellipsisPart('toggle') },
                 propsToggle,
                 {
                   type: 'button',

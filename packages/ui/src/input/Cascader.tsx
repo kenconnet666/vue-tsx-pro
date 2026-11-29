@@ -34,6 +34,7 @@ import { FormValue } from '../form/FormValue';
 import { isExpandable } from '../utils/data/tree';
 import { inlineArrows, isRtl } from '../utils/dom/direction';
 import { isComposingKey } from '../utils/dom/hotkeys';
+import { createTypeahead } from '../utils/dom/typeahead';
 import {
   anchoredPanelSx,
   floatingStyles,
@@ -223,6 +224,8 @@ export const Cascader = _component(
     let columnsScroller = _state.raw<HTMLElement | null>(null);
     const lang = useLang();
     const textMatcher = useTextMatcher();
+    // 列里直接按字母跳到以它开头的项（同 Listbox、Tree、Menu 的类型搜索）
+    const typeahead = createTypeahead();
     const baseId = useId();
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
@@ -372,8 +375,16 @@ export const Cascader = _component(
             void enter(level, node, path[level]!);
           }
           break;
-        default:
-          return;
+        default: {
+          // 类型搜索：不可用的项不参与匹配（文字换成空串，永远匹配不上）
+          const found = typeahead.next(
+            event.key,
+            list.map((item) => (disabledNode(item) ? '' : getLabel(item))),
+            current,
+          );
+          if (found < 0) return;
+          go(found);
+        }
       }
       event.preventDefault();
     }

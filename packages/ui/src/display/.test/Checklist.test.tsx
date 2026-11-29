@@ -26,7 +26,8 @@ describe('Checklist', () => {
     const late = [...rows[1]!.querySelectorAll('span')].find(
       (span) => span.textContent === '计划 10-20',
     )!;
-    expect(hasStyles(late, checklistStyles.late)).toBe(true);
+    expect(late.dataset.status).toBe('overdue');
+    expect(hasStyles(late, checklistStyles.date)).toBe(true);
   });
 
   it('summary：已完成数 / 总数，不适用的不算', () => {

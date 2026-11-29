@@ -138,6 +138,35 @@ describe('Cascader', () => {
     expect(path).toEqual(['zj', 'hz', 'bj']);
   });
 
+  it('类型搜索：列里按字母跳到以它开头的项，再按轮到下一个，跳过不可用的', async () => {
+    const cities: Region[] = [
+      { code: 'an', name: 'Anhui' },
+      { code: 'bj', name: 'Beijing' },
+      { code: 'bt', name: 'Baotou' },
+      { code: 'bz', name: 'Bozhou' },
+    ];
+    mount(() => (
+      <Cascader
+        items={cities}
+        {...accessors}
+        isDisabled={(region) => region.code === 'bt'}
+        _open
+        aria-label="城市"
+      />
+    ));
+    await flush();
+    const first = column(0);
+    first.dispatchEvent(new FocusEvent('focus'));
+    await flush();
+    key(first, 'b');
+    await flush();
+    expect(first.getAttribute('aria-activedescendant')).toBe(option(0, 'Beijing').id);
+    key(first, 'b');
+    await flush();
+    // Baotou 不可用，跳过
+    expect(first.getAttribute('aria-activedescendant')).toBe(option(0, 'Bozhou').id);
+  });
+
   it('懒加载：进入还没有下一级的节点时取回来，期间列表忙', async () => {
     const data = reactive<Region[]>([{ code: 'gd', name: '广东', leaf: false }]);
     let resolve!: () => void;

@@ -14,6 +14,7 @@ import { ImageOff } from '@lucide/icons';
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { watch, type VNodeChild } from 'vue';
+import { buttonBaseStyles } from '../base/button-core';
 import { Icon } from '../base/Icon';
 import { useLang } from '../config/context';
 import { Lightbox, type LightboxItem, type LightboxProps } from '../overlay/Lightbox';
@@ -102,10 +103,8 @@ export const imageStyles = css.create({
   },
   // 可以预览：去掉按钮外观，指针变成放大镜
   // 能看大图的：悬停时略微压暗（同 Ant Design 图片预览的遮罩），配合放大镜指针
+  // 去掉按钮外观的部分在 buttonBaseStyles（排在最前面）
   button: {
-    padding: 0,
-    borderWidth: 0,
-    font: 'inherit',
     cursor: 'zoom-in',
     filter: { default: 'none', _hover: 'brightness(0.9)' },
     transition: `filter ${t.durations.sm} ${t.easings.standard}`,
@@ -270,7 +269,7 @@ export const Image = _component(
           <button
             {...mergeAttrs<'button'>(
               {
-                sx: [...sx, imageStyles.button, focusRingStyles.visible],
+                sx: [buttonBaseStyles.root, ...sx, imageStyles.button, focusRingStyles.visible],
                 'aria-label': lang.imagePreview(alt),
               },
               propsRoot as PartProps<'button'>,
