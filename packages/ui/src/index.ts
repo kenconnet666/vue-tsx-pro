@@ -960,9 +960,11 @@ export {
 export {
   gradientCss,
   GradientField,
-  gradientFieldStyles,
+  gradientFieldRecipe,
   sampleGradient,
   type GradientFieldManaged,
+  type GradientFieldOptions,
+  type GradientFieldPart,
   type GradientFieldProps,
   type GradientStop,
   type GradientStopManaged,

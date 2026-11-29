@@ -12,14 +12,15 @@
  *   Home / End 到两端，Delete / Backspace 删除，Insert 在它和下一个色标中间加一个。
  * - sampleGradient 按同样的规则取渐变在某一点的颜色，gradientCss 写成 CSS 的 linear-gradient。
  *
- * 部件（data-scope="gradient-field"）：Root（外层）、Bar（渐变条）、Stops（色标的轨道）、Stop（色标）、Editor（选中色标的编辑行）。
+ * 部件见 gradientFieldRecipe（createUi / Provider 的 components.GradientField 按它定制）；编辑行里的颜色、位置、删除是
+ * ColorField、NumberField、IconButton，跟着各自的 components.X。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { Trash2 } from '@lucide/icons';
 import { IconButton } from '../../base/IconButton';
 import { useLang } from '../../config/context';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 import { useFieldControl } from '../../form/Field';
 import { clamp } from '../../utils/data/number';
 import { parseColor, toHex } from '../../utils/data/color';
@@ -52,14 +53,8 @@ export type GradientStopManaged =
   | 'aria-disabled'
   | 'aria-readonly';
 
-/** 未声明的属性落到外层 div 上，名称写 aria-label */
-export interface GradientFieldProps extends PartProps<'div', GradientFieldManaged> {
-  /** 放色标的那一条的部件属性 */
-  propsStops?: PartProps<'div'>;
-  /** 选中色标后下面的编辑行（颜色、位置、删除）的部件属性 */
-  propsEditor?: PartProps<'div'>;
-  /** 色标（按 offset 从小到大）：父级写 _value={x} 双向绑定，拖动中实时写回 */
-  _value?: readonly GradientStop[];
+/** GradientField 的选项：可以在 createUi / Provider 的 components.GradientField.defaults 里统一设置 */
+export interface GradientFieldOptions {
   /**
    * 色标位置对齐的步长（拖动、方向键）
    * @default 0.01
@@ -70,6 +65,17 @@ export interface GradientFieldProps extends PartProps<'div', GradientFieldManage
    * @default true
    */
   alpha?: boolean;
+}
+
+/** 未声明的属性落到外层 div 上，名称写 aria-label */
+export interface GradientFieldProps
+  extends PartProps<'div', GradientFieldManaged>, GradientFieldOptions {
+  /** 放色标的那一条的部件属性 */
+  propsStops?: PartProps<'div'>;
+  /** 选中色标后下面的编辑行（颜色、位置、删除）的部件属性 */
+  propsEditor?: PartProps<'div'>;
+  /** 色标（按 offset 从小到大）：父级写 _value={x} 双向绑定，拖动中实时写回 */
+  _value?: readonly GradientStop[];
   /** 不可用 */
   disabled?: boolean;
   /** 只读：能聚焦、读屏念色标，拖动与按键不改值 */
@@ -117,50 +123,63 @@ export function gradientCss(stops: readonly GradientStop[], angle = 'to right'):
   return `linear-gradient(${angle}, ${stops.map((stop) => `${stop.color} ${Math.round(stop.offset * 10000) / 100}%`).join(', ')})`;
 }
 
-/** 部件的标记（data-scope="gradient-field"） */
-const gradientPart = (part: string) => partAttrs({ name: 'GradientField' }, part);
+/**
+ * 渐变编辑的配方：部件 root、bar（渐变条）、fill（渐变条里的颜色层）、stops（色标的轨道）、stop（色标）、
+ * editor（选中色标的编辑行）、offset（位置输入框）。档位：不可用、锁定（不可用或只读，不像能拖）
+ */
+export const gradientFieldRecipe = css.recipe({
+  name: 'GradientField',
+  parts: ['root', 'bar', 'fill', 'stops', 'stop', 'editor', 'offset'],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '_xs', width: '_full', minWidth: 0 },
+    // 透明的地方露出棋盘格；双击加色标
+    bar: {
+      position: 'relative',
+      height: '1.25em',
+      borderRadius: '_sm',
+      borderWidth: 1,
+      borderStyle: 'solid',
+      borderColor: '_border',
+      cursor: 'copy',
+      backgroundColor: '#ffffff',
+      backgroundImage: 'repeating-conic-gradient(#c8c8c8 0% 25%, transparent 0% 50%)',
+      backgroundSize: '10px 10px',
+    },
+    fill: { position: 'absolute', inset: 0, borderRadius: 'inherit' },
+    // 色标的轨道：两头各留半个色标，色标在 0、1 时不伸出去
+    stops: { position: 'relative', height: '1em', marginInline: '0.5em', touchAction: 'none' },
+    stop: {
+      position: 'absolute',
+      top: 0,
+      width: '1em',
+      height: '1em',
+      marginInlineStart: '-0.5em',
+      borderRadius: '_sm',
+      borderWidth: 2,
+      borderStyle: 'solid',
+      borderColor: '_border',
+      cursor: 'ew-resize',
+      // 点击区域比色标大一圈
+      '::before': { content: '""', position: 'absolute', inset: '-0.375em' },
+    },
+    editor: { display: 'flex', alignItems: 'center', gap: '_xs', flexWrap: 'wrap' },
+    offset: { width: '7em' },
+  },
+  variants: {
+    disabled: { true: { root: { opacity: '_disabled' } } },
+    locked: { true: { bar: { cursor: 'default' }, stop: { cursor: 'default' } } },
+  },
+});
 
-/** GradientField 的样式：root、bar、stops、stop、editor 等 */
-export const gradientFieldStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_xs', width: '_full', minWidth: 0 },
-  disabled: { opacity: '_disabled' },
-  // 透明的地方露出棋盘格；按住双击加色标
-  bar: {
-    position: 'relative',
-    height: '1.25em',
-    borderRadius: '_sm',
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: '_border',
-    cursor: 'copy',
-    backgroundColor: '#ffffff',
-    backgroundImage: 'repeating-conic-gradient(#c8c8c8 0% 25%, transparent 0% 50%)',
-    backgroundSize: '10px 10px',
-  },
-  barOff: { cursor: 'default' },
-  fill: { position: 'absolute', inset: 0, borderRadius: 'inherit' },
-  // 色标的轨道：两头各留半个色标，色标在 0、1 时不伸出去
-  stops: { position: 'relative', height: '1em', marginInline: '0.5em', touchAction: 'none' },
-  stop: {
-    position: 'absolute',
-    top: 0,
-    width: '1em',
-    height: '1em',
-    marginInlineStart: '-0.5em',
-    borderRadius: '_sm',
-    borderWidth: 2,
-    borderStyle: 'solid',
-    borderColor: '_border',
-    cursor: 'ew-resize',
-    '::before': { content: '""', position: 'absolute', inset: '-0.375em' },
-  },
+/** 渐变编辑的部件（createUi / Provider 的 components.GradientField.styles 按它定制） */
+export type GradientFieldPart = (typeof gradientFieldRecipe.parts)[number];
+
+/** 选中的色标：强调色的描边 */
+const gradientFieldStyles = css.create({
   selected: {
     borderColor: '_colors.accent',
     boxShadow: '0 0 0 1px var(--vtp-colors-accent, currentColor)',
   },
-  stopOff: { cursor: 'default' },
-  editor: { display: 'flex', alignItems: 'center', gap: '_xs', flexWrap: 'wrap' },
-  offset: { width: '7em' },
 });
 
 const DEFAULT_STOPS: readonly GradientStop[] = [
@@ -172,8 +191,8 @@ const DEFAULT_STOPS: readonly GradientStop[] = [
 export const GradientField = _component(
   ({
     _value: value = _bindable<readonly GradientStop[]>(DEFAULT_STOPS),
-    step = 0.01,
-    alpha = true,
+    step: ownStep,
+    alpha,
     disabled,
     readonly,
     onValueCommit,
@@ -187,6 +206,10 @@ export const GradientField = _component(
     const lang = useLang();
     const control = useFieldControl(() => ({ id, disabled, readonly }));
     const off = () => control().disabled || control().readonly;
+    const ui = useComponent(gradientFieldRecipe, () => ({ step: ownStep, alpha }), {
+      step: 0.01,
+      alpha: true,
+    });
     let selected = _state(0);
     let track = _state.raw<HTMLElement | null>(null);
     const stopElements: (HTMLElement | null)[] = [];
@@ -206,6 +229,7 @@ export const GradientField = _component(
 
     const offsetAt = (clientX: number) => {
       const rect = track!.getBoundingClientRect();
+      const step = ui().options.step;
       return round(Math.round(clamp((clientX - rect.left) / rect.width, 0, 1) / step) * step);
     };
 
@@ -250,10 +274,10 @@ export const GradientField = _component(
       const stop = value[index]!;
       const scale = event.shiftKey ? 10 : 1;
       const moves: Record<string, number> = {
-        ArrowLeft: stop.offset - step * scale,
-        ArrowDown: stop.offset - step * scale,
-        ArrowRight: stop.offset + step * scale,
-        ArrowUp: stop.offset + step * scale,
+        ArrowLeft: stop.offset - ui().options.step * scale,
+        ArrowDown: stop.offset - ui().options.step * scale,
+        ArrowRight: stop.offset + ui().options.step * scale,
+        ArrowUp: stop.offset + ui().options.step * scale,
         Home: 0,
         End: 1,
       };
@@ -275,62 +299,45 @@ export const GradientField = _component(
 
     return () => {
       const state = control();
+      const {
+        options: { alpha, step },
+        parts: s,
+      } = ui({ disabled: state.disabled, locked: off() });
       const index = current();
       const chosen = value[index];
       return (
         <div
-          {...mergeAttrs<'div'>(
-            {
-              sx: [gradientFieldStyles.root, state.disabled && gradientFieldStyles.disabled],
-              ...gradientPart('root'),
-            },
-            rest,
-            {
-              role: 'group',
-              'aria-disabled': state.disabled || undefined,
-              'aria-readonly': state.readonly || undefined,
-            },
-          )}
+          {...mergeAttrs<'div'>(s.root, rest, {
+            role: 'group',
+            'aria-disabled': state.disabled || undefined,
+            'aria-readonly': state.readonly || undefined,
+          })}
         >
           <div
-            {...mergeAttrs<'div'>(
-              {
-                sx: [gradientFieldStyles.bar, off() && gradientFieldStyles.barOff],
-                ...gradientPart('bar'),
+            {...mergeAttrs<'div'>(s.bar, propsBar, {
+              title: off() ? undefined : lang.gradientAddHint,
+              onDblclick: (event: MouseEvent) => {
+                const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+                add(clamp((event.clientX - rect.left) / rect.width, 0, 1));
               },
-              propsBar,
-              {
-                title: off() ? undefined : lang.gradientAddHint,
-                onDblclick: (event: MouseEvent) => {
-                  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-                  add(clamp((event.clientX - rect.left) / rect.width, 0, 1));
-                },
-              },
-            )}
+            })}
           >
-            <span
-              {...css.attrs(gradientFieldStyles.fill)}
-              style={{ background: gradientCss(value) }}
-            />
+            <span {...mergeAttrs<'span'>(s.fill)} style={{ background: gradientCss(value) }} />
           </div>
           <div
-            {...mergeAttrs<'div'>(
-              { sx: gradientFieldStyles.stops, ...gradientPart('stops') },
-              propsStops,
-            )}
+            {...mergeAttrs<'div'>(s.stops, propsStops)}
             ref={(element: unknown) => (track = element as HTMLElement | null)}
           >
             {value.map((stop, i) => (
               <span
                 {...mergeAttrs<'span'>(
                   {
+                    ...s.stop,
                     sx: [
-                      gradientFieldStyles.stop,
+                      s.stop.sx,
                       focusRingStyles.visible,
                       i === index && gradientFieldStyles.selected,
-                      off() && gradientFieldStyles.stopOff,
                     ],
-                    ...gradientPart('stop'),
                   },
                   typeof propsStop === 'function' ? propsStop(stop, i) : propsStop,
                   {
@@ -357,12 +364,7 @@ export const GradientField = _component(
             ))}
           </div>
           {chosen && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: gradientFieldStyles.editor, ...gradientPart('editor') },
-                propsEditor,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.editor, propsEditor)}>
               <ColorField
                 size="sm"
                 alpha={alpha}
@@ -378,7 +380,7 @@ export const GradientField = _component(
                 }}
               />
               <NumberField
-                {...css.attrs(gradientFieldStyles.offset)}
+                propsRoot={s.offset as PartProps<'div'>}
                 size="sm"
                 aria-label={lang.gradientStopOffset}
                 suffix="%"

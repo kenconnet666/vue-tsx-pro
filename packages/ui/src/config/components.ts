@@ -33,6 +33,7 @@ import type { ToggleGroupOptions, ToggleGroupPart } from '../input/choice/Toggle
 import type { SliderOptions, SliderPart } from '../input/choice/Slider';
 import type { ListboxPart } from '../input/select/Listbox';
 import type { ColorPickerOptions, ColorPickerPart } from '../input/color/ColorPicker';
+import type { GradientFieldOptions, GradientFieldPart } from '../input/color/GradientField';
 import type { ControlOptions, InputPart } from '../input/control';
 import type { DataTableOptions, DataTablePart } from '../table/table-styles';
 import type { DialogOptions, DialogPart } from '../overlay/Dialog';
@@ -170,6 +171,8 @@ export interface UiComponents {
   Listbox: ComponentConfig<ListboxPart, Record<never, never>>;
   /** ColorPicker（也是 ColorField 弹出的面板） */
   ColorPicker: ComponentConfig<ColorPickerPart, ColorPickerOptions>;
+  /** GradientField */
+  GradientField: ComponentConfig<GradientFieldPart, GradientFieldOptions>;
   /** DataTable、TreeDataTable 共用 */
   DataTable: ComponentConfig<DataTablePart, DataTableOptions>;
   /** 静态表格 Table 及其行、单元格 */
