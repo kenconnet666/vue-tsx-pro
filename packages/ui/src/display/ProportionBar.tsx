@@ -57,6 +57,18 @@ export interface ProportionBarProps extends PartProps<'div'> {
   size?: 'sm' | 'md';
   /** 图例每一项后面的补充（“待定价”） */
   legendExtra?: (segment: ProportionSegment) => VNodeChild;
+  /** 横条的部件属性；角色与名称（各段的数量）由组件管理 */
+  propsBar?: PartProps<'div', 'role' | 'aria-label'>;
+  /** 横条里一段的部件属性，可以按段给 */
+  propsSegment?:
+    PartProps<'span'> | ((segment: ProportionSegment, index: number) => PartProps<'span'>);
+  /** 图例（ul）的部件属性 */
+  propsLegend?: PartProps<'ul'>;
+  /** 图例一项的部件属性，可以按段给 */
+  propsLegendItem?:
+    PartProps<'li'> | ((segment: ProportionSegment, index: number) => PartProps<'li'>);
+  /** 图例里数量的部件属性 */
+  propsValue?: PartProps<'span'>;
 }
 
 const ORDER: readonly StatusTone[] = ['accent', 'info', 'success', 'warning', 'danger', 'neutral'];
@@ -99,6 +111,11 @@ export const ProportionBar = _component(
     size = 'md',
     legendExtra,
     'aria-label': label,
+    propsBar,
+    propsSegment,
+    propsLegend,
+    propsLegendItem,
+    propsValue,
     ...rest
   }: ProportionBarProps) => {
     const toneOf = (segment: ProportionSegment, index: number) =>
@@ -108,39 +125,68 @@ export const ProportionBar = _component(
         {...mergeAttrs<'div'>({ sx: proportionBarStyles.root, ...proportionBarPart('root') }, rest)}
       >
         <div
-          role="img"
-          aria-label={`${label}：${segments
-            .map((segment) => `${segment.label} ${segment.value}`)
-            .join('，')}`}
-          {...css.attrs(proportionBarStyles.bar, proportionBarStyles[size])}
-          {...proportionBarPart('bar')}
+          {...mergeAttrs<'div'>(
+            {
+              sx: [proportionBarStyles.bar, proportionBarStyles[size]],
+              ...proportionBarPart('bar'),
+            },
+            propsBar,
+            {
+              role: 'img',
+              'aria-label': `${label}：${segments
+                .map((segment) => `${segment.label} ${segment.value}`)
+                .join('，')}`,
+            },
+          )}
         >
           {segments.map(
             (segment, index) =>
               segment.value > 0 && (
                 <span
                   key={segment.key}
-                  {...css.attrs(
-                    proportionBarDynamicStyles.share(segment.value),
-                    segment.color
-                      ? proportionBarDynamicStyles.color(segment.color)
-                      : statusDotToneStyles[toneOf(segment, index)],
+                  {...mergeAttrs<'span'>(
+                    {
+                      sx: [
+                        proportionBarDynamicStyles.share(segment.value),
+                        segment.color
+                          ? proportionBarDynamicStyles.color(segment.color)
+                          : statusDotToneStyles[toneOf(segment, index)],
+                      ],
+                      ...proportionBarPart('segment'),
+                    },
+                    typeof propsSegment === 'function'
+                      ? propsSegment(segment, index)
+                      : propsSegment,
                   )}
                 />
               ),
           )}
         </div>
         {legend && (
-          <ul {...css.attrs(proportionBarStyles.legend)} {...proportionBarPart('legend')}>
+          <ul
+            {...mergeAttrs<'ul'>(
+              { sx: proportionBarStyles.legend, ...proportionBarPart('legend') },
+              propsLegend,
+            )}
+          >
             {segments.map((segment, index) => (
               <li
                 key={segment.key}
-                {...css.attrs(proportionBarStyles.legendItem)}
-                {...proportionBarPart('legendItem')}
+                {...mergeAttrs<'li'>(
+                  { sx: proportionBarStyles.legendItem, ...proportionBarPart('legendItem') },
+                  typeof propsLegendItem === 'function'
+                    ? propsLegendItem(segment, index)
+                    : propsLegendItem,
+                )}
               >
                 <StatusDot size="md" tone={toneOf(segment, index)} color={segment.color} />
                 <span>{segment.label}</span>
-                <span {...css.attrs(proportionBarStyles.value)} {...proportionBarPart('value')}>
+                <span
+                  {...mergeAttrs<'span'>(
+                    { sx: proportionBarStyles.value, ...proportionBarPart('value') },
+                    propsValue,
+                  )}
+                >
                   {valueText(segment)}
                 </span>
                 {legendExtra?.(segment)}
