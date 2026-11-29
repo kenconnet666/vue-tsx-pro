@@ -74,6 +74,14 @@ export interface ColorPickerProps extends PartProps<'div'> {
   propsSwatches?: PartProps<'div'>;
   /** 每一格颜色的部件属性 */
   propsSwatch?: Partial<ButtonBaseProps>;
+  /** 一排颜色上面的标题（预设、最近使用）的部件属性 */
+  propsLabel?: PartProps<'div'>;
+  /** 吸管、滑块、预览那一排的部件属性 */
+  propsTools?: PartProps<'div'>;
+  /** 色相、不透明度两个滑块外层的部件属性 */
+  propsSliders?: PartProps<'div'>;
+  /** 写法切换和输入框那一排的部件属性 */
+  propsFields?: PartProps<'div'>;
 }
 
 /** 部件的标记（data-scope="color-picker"） */
@@ -201,6 +209,10 @@ export const ColorPicker = _component(
     propsInput,
     propsSwatches,
     propsSwatch,
+    propsLabel,
+    propsTools,
+    propsSliders,
+    propsFields,
     ...rest
   }: ColorPickerProps) => {
     const lang = useLang();
@@ -318,8 +330,10 @@ export const ColorPicker = _component(
         colors.length > 0 && (
           <div role="group" aria-label={title}>
             <div
-              {...css.attrs(colorPickerStyles.label)}
-              {...pickerPart('label')}
+              {...mergeAttrs<'div'>(
+                { sx: colorPickerStyles.label, ...pickerPart('label') },
+                propsLabel,
+              )}
               aria-hidden="true"
             >
               {title}
@@ -387,7 +401,12 @@ export const ColorPicker = _component(
               tabindex={state.disabled ? -1 : 0}
             />
           </div>
-          <div {...css.attrs(colorPickerStyles.row)} {...pickerPart('tools')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: colorPickerStyles.row, ...pickerPart('tools') },
+              propsTools,
+            )}
+          >
             {eyeDropper && (
               <IconButton
                 {...mergePartProps<IconButtonProps>(
@@ -404,7 +423,12 @@ export const ColorPicker = _component(
                 )}
               />
             )}
-            <div {...css.attrs(colorPickerStyles.sliders)} {...pickerPart('sliders')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: colorPickerStyles.sliders, ...pickerPart('sliders') },
+                propsSliders,
+              )}
+            >
               <Slider
                 {...mergePartProps<SliderProps>(
                   {
@@ -463,7 +487,12 @@ export const ColorPicker = _component(
               />
             </span>
           </div>
-          <div {...css.attrs(colorPickerStyles.row)} {...pickerPart('fields')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: colorPickerStyles.row, ...pickerPart('fields') },
+              propsFields,
+            )}
+          >
             <ToggleGroup
               {...mergePartProps<ToggleGroupBaseProps>(
                 { size: 'xs', 'aria-label': lang.colorFormat, ...pickerPart('format') },
