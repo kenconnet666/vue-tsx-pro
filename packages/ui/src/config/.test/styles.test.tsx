@@ -23,6 +23,7 @@ import { imageCropperRecipe } from '../../input/media/ImageCropper';
 import { imageRegionsRecipe } from '../../input/media/ImageRegions';
 import { controlGroupRecipe } from '../../input/ControlGroup';
 import { curveFieldRecipe } from '../../input/CurveField';
+import { conditionBuilderRecipe } from '../../input/ConditionBuilder';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -99,6 +100,7 @@ describe('components', () => {
       ImageRegions: imageRegionsRecipe,
       ControlGroup: controlGroupRecipe,
       CurveField: curveFieldRecipe,
+      ConditionBuilder: conditionBuilderRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,

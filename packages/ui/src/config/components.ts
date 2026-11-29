@@ -40,6 +40,7 @@ import type { ImageCropperOptions, ImageCropperPart } from '../input/media/Image
 import type { ImageRegionsPart } from '../input/media/ImageRegions';
 import type { ControlGroupPart } from '../input/ControlGroup';
 import type { CurveFieldOptions, CurveFieldPart } from '../input/CurveField';
+import type { ConditionBuilderPart } from '../input/ConditionBuilder';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -195,6 +196,8 @@ export interface UiComponents {
   ControlGroup: ComponentConfig<ControlGroupPart, Record<never, never>>;
   /** CurveField */
   CurveField: ComponentConfig<CurveFieldPart, CurveFieldOptions>;
+  /** ConditionBuilder */
+  ConditionBuilder: ComponentConfig<ConditionBuilderPart, Record<never, never>>;
   /** PeoplePickerPanel（也是 PeoplePicker 弹出的面板） */
   PeoplePickerPanel: ComponentConfig<PeoplePickerPanelPart, PeoplePickerPanelOptions>;
   /** DataTable、TreeDataTable 共用 */

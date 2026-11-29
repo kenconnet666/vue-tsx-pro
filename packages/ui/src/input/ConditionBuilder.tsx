@@ -48,7 +48,8 @@ import { NumberRangeField } from './text/NumberRangeField';
 import { Select } from './select/Select';
 import { TagsInput } from './text/TagsInput';
 import { TextField } from './text/TextField';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
+import type { PartLayer } from '../config/styles';
 
 /** 组的满足方式 */
 export interface ConditionModes {
@@ -120,14 +121,73 @@ interface GroupNode {
 
 const MODES: readonly ConditionMode[] = ['all', 'any', 'none', 'notAll'];
 
-/** 部件的标记（data-scope="condition-builder"） */
-const conditionBuilderPart = (part: string) => partAttrs({ name: 'ConditionBuilder' }, part);
+/**
+ * 条件构造器的配方：部件 root、group（一组条件）、header（组顶上的满足方式、删组）、rows、row、joiner（且 / 或）、
+ * rule（一条条件）、field、op、value（字段、比较、值三格）、actions（加条件、加组）、removeGroup、empty。
+ * 嵌套的组叠上 conditionBuilderStyles.nested。字段、比较、值的输入控件与按钮跟着各自的 components.X
+ */
+export const conditionBuilderRecipe = css.recipe({
+  name: 'ConditionBuilder',
+  parts: [
+    'root',
+    'group',
+    'header',
+    'rows',
+    'row',
+    'joiner',
+    'rule',
+    'field',
+    'op',
+    'value',
+    'actions',
+    'removeGroup',
+    'empty',
+  ],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
+    group: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
+    header: { display: 'flex', alignItems: 'center', gap: '_sm' },
+    rows: { display: 'flex', flexDirection: 'column', gap: '_sm' },
+    row: { display: 'flex', alignItems: 'flex-start', gap: '_sm', minWidth: 0 },
+    // 连接词（且、或）一列，宽度固定：各条的字段对齐
+    joiner: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      flexShrink: 0,
+      width: '2em',
+      // 与控件同高：连接词对着这一条的第一行
+      minHeight: `max(${t.sizes.control}, ${t.sizes.minTarget})`,
+      color: '_textMuted',
+    },
+    rule: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'flex-start',
+      gap: '_sm',
+      flexGrow: 1,
+      minWidth: 0,
+    },
+    field: { flexGrow: 1, flexShrink: 1, flexBasis: '9rem', minWidth: '7rem', maxWidth: '14rem' },
+    op: { flexGrow: 0, flexShrink: 1, flexBasis: '8rem', minWidth: '6rem' },
+    // grid：里面的输入框拉满这一格（多选的标签按这个宽度排）
+    value: { display: 'grid', flexGrow: 2, flexShrink: 1, flexBasis: '12rem', minWidth: '8rem' },
+    actions: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '_xs',
+      paddingInlineStart: 'calc(2em + 0.5rem)',
+    },
+    removeGroup: { marginInlineStart: 'auto' },
+    empty: { color: '_textMuted' },
+  },
+});
 
-/** ConditionBuilder 的样式：root、group、nested、header、rows、row、joiner、rule、field、op、value、actions、empty */
+/** 条件构造器的部件（createUi / Provider 的 components.ConditionBuilder.styles 按它定制） */
+export type ConditionBuilderPart = (typeof conditionBuilderRecipe.parts)[number];
+
+/** 随组变的样式：嵌套的组浅底加描边（和外层的条件分开）；空的顶层组里按钮不缩进 */
 const conditionBuilderStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
-  group: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
-  // 嵌套的组：浅底加描边，和外层的条件分开
   nested: {
     flexGrow: 1,
     padding: '_sm',
@@ -137,41 +197,7 @@ const conditionBuilderStyles = css.create({
     borderColor: '_borderMuted',
     borderRadius: '_md',
   },
-  header: { display: 'flex', alignItems: 'center', gap: '_sm' },
-  rows: { display: 'flex', flexDirection: 'column', gap: '_sm' },
-  row: { display: 'flex', alignItems: 'flex-start', gap: '_sm', minWidth: 0 },
-  // 连接词（且、或）一列，宽度固定：各条的字段对齐
-  joiner: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    flexShrink: 0,
-    width: '2em',
-    // 与控件同高：连接词对着这一条的第一行
-    minHeight: `max(${t.sizes.control}, ${t.sizes.minTarget})`,
-    color: '_textMuted',
-  },
-  rule: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'flex-start',
-    gap: '_sm',
-    flexGrow: 1,
-    minWidth: 0,
-  },
-  field: { flexGrow: 1, flexShrink: 1, flexBasis: '9rem', minWidth: '7rem', maxWidth: '14rem' },
-  op: { flexGrow: 0, flexShrink: 1, flexBasis: '8rem', minWidth: '6rem' },
-  // grid：里面的输入框拉满这一格（多选的标签按这个宽度排）
-  value: { display: 'grid', flexGrow: 2, flexShrink: 1, flexBasis: '12rem', minWidth: '8rem' },
-  actions: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '_xs',
-    paddingInlineStart: 'calc(2em + 0.5rem)',
-  },
   actionsRoot: { paddingInlineStart: 0 },
-  removeGroup: { marginInlineStart: 'auto' },
-  empty: { color: '_textMuted' },
 });
 
 let nextId = 0;
@@ -360,6 +386,10 @@ export const ConditionBuilder = _component(
       commit();
     }
 
+    const ui = useComponent(conditionBuilderRecipe, () => ({}));
+    /** 这次渲染的部件层：渲染时算一次，各组、各条共用 */
+    let s = {} as Readonly<Record<ConditionBuilderPart, PartLayer>>;
+
     /** 值的输入：随字段类型与比较方式 */
     function renderValue(node: RuleNode, field: ConditionField, op: ConditionOp): VNodeChild {
       const label = lang.conditionValue(field.label);
@@ -469,15 +499,11 @@ export const ConditionBuilder = _component(
       const ops = field ? operatorsOf(field) : [];
       return (
         <div
-          {...mergeAttrs<'div'>(
-            { sx: conditionBuilderStyles.rule, ...conditionBuilderPart('rule') },
-            propsRule,
-            {
-              role: 'group',
-              'aria-label': lang.conditionRule(index + 1),
-              ...dataAttrs({ 'data-condition-rule': node.id }),
-            },
-          )}
+          {...mergeAttrs<'div'>(s.rule, propsRule, {
+            role: 'group',
+            'aria-label': lang.conditionRule(index + 1),
+            ...dataAttrs({ 'data-condition-rule': node.id }),
+          })}
         >
           <Select
             items={fields.map((item) => ({
@@ -492,7 +518,7 @@ export const ConditionBuilder = _component(
             aria-label={lang.conditionField}
             size={size}
             disabled={disabled}
-            propsRoot={{ sx: conditionBuilderStyles.field }}
+            propsRoot={s.field as PartProps<'div'>}
             data-condition-part="field"
           />
           <Select
@@ -502,15 +528,10 @@ export const ConditionBuilder = _component(
             aria-label={lang.conditionOperator}
             size={size}
             disabled={disabled || !field}
-            propsRoot={{ sx: conditionBuilderStyles.op }}
+            propsRoot={s.op as PartProps<'div'>}
           />
           {field && node.op && valueShape(node.op) !== 'none' && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: conditionBuilderStyles.value, ...conditionBuilderPart('value') },
-                propsValue,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.value, propsValue)}>
               {renderValue(node, field, node.op)}
             </div>
           )}
@@ -532,10 +553,7 @@ export const ConditionBuilder = _component(
       return (
         <div
           {...mergeAttrs<'div'>(
-            {
-              sx: [conditionBuilderStyles.group, nested && conditionBuilderStyles.nested],
-              ...conditionBuilderPart('group'),
-            },
+            { ...s.group, sx: [s.group.sx, nested && conditionBuilderStyles.nested] },
             propsGroup,
             {
               ...(nested ? { role: 'group', 'aria-label': lang.conditionGroup } : {}),
@@ -544,12 +562,7 @@ export const ConditionBuilder = _component(
           )}
         >
           {(node.children.length > 0 || nested) && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: conditionBuilderStyles.header, ...conditionBuilderPart('header') },
-                propsHeader,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.header, propsHeader)}>
               <Select
                 items={MODES.map((mode) => ({ value: mode, label: lang.conditionModes[mode] }))}
                 _value={node.mode}
@@ -570,7 +583,7 @@ export const ConditionBuilder = _component(
                       variant: 'ghost',
                       size,
                       'aria-label': lang.conditionRemoveGroup,
-                      sx: conditionBuilderStyles.removeGroup,
+                      ...s.removeGroup,
                     },
                     propsRemoveGroup,
                     { disabled: locked, onClick: () => remove(parent, node) },
@@ -580,29 +593,12 @@ export const ConditionBuilder = _component(
             </div>
           )}
           {node.children.length === 0 ? (
-            !nested && <Small sx={conditionBuilderStyles.empty}>{lang.conditionEmpty}</Small>
+            !nested && <Small {...s.empty}>{lang.conditionEmpty}</Small>
           ) : (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: conditionBuilderStyles.rows, ...conditionBuilderPart('rows') },
-                propsRows,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.rows, propsRows)}>
               {node.children.map((child, index) => (
-                <div
-                  key={child.id}
-                  {...mergeAttrs<'div'>(
-                    { sx: conditionBuilderStyles.row, ...conditionBuilderPart('row') },
-                    propsRow,
-                  )}
-                >
-                  <span
-                    {...mergeAttrs<'span'>(
-                      { sx: conditionBuilderStyles.joiner, ...conditionBuilderPart('joiner') },
-                      propsJoiner,
-                      { 'aria-hidden': 'true' },
-                    )}
-                  >
+                <div key={child.id} {...mergeAttrs<'div'>(s.row, propsRow)}>
+                  <span {...mergeAttrs<'span'>(s.joiner, propsJoiner, { 'aria-hidden': 'true' })}>
                     {index > 0 ? joiner : ''}
                   </span>
                   {child.kind === 'rule'
@@ -615,11 +611,11 @@ export const ConditionBuilder = _component(
           <div
             {...mergeAttrs<'div'>(
               {
+                ...s.actions,
                 sx: [
-                  conditionBuilderStyles.actions,
+                  s.actions.sx,
                   node.children.length === 0 && conditionBuilderStyles.actionsRoot,
                 ],
-                ...conditionBuilderPart('actions'),
               },
               propsActions,
             )}
@@ -656,19 +652,18 @@ export const ConditionBuilder = _component(
       );
     }
 
-    return () => (
-      <div
-        {...mergeAttrs<'div'>(
-          { sx: conditionBuilderStyles.root, ...conditionBuilderPart('root') },
-          rest,
-          {
+    return () => {
+      s = ui().parts;
+      return (
+        <div
+          {...mergeAttrs<'div'>(s.root, rest, {
             role: 'group',
             ref: (target: unknown) => (element = target as HTMLElement | null),
-          },
-        )}
-      >
-        {renderGroup(tree, 0)}
-      </div>
-    );
+          })}
+        >
+          {renderGroup(tree, 0)}
+        </div>
+      );
+    };
   },
 );

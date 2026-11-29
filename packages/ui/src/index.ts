@@ -670,6 +670,8 @@ export {
 // 输入：控件外壳、组合、条件构造器、曲线、轨道
 export {
   ConditionBuilder,
+  conditionBuilderRecipe,
+  type ConditionBuilderPart,
   type ConditionBuilderProps,
   type ConditionMode,
   type ConditionModes,
