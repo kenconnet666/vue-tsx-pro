@@ -2,21 +2,21 @@
 import type { CalendarDate } from '@internationalized/date';
 import { DatePicker } from '../../date/DatePicker';
 import { DateField } from '../../date/DateField';
-import { Tree } from '../../display/Tree';
-import { VirtualList } from '../../display/VirtualList';
+import { Tree } from '../../display/list/Tree';
+import { VirtualList } from '../../display/list/VirtualList';
 import { KanbanBoard } from '../../patterns/KanbanBoard';
 import { DataTable } from '../../table/DataTable';
-import { Autocomplete } from '../Autocomplete';
-import { Cascader } from '../Cascader';
-import { CheckboxGroup } from '../Checkbox';
-import { Combobox } from '../Combobox';
-import { Mentions } from '../Mentions';
-import { RadioGroup } from '../Radio';
-import { Select } from '../Select';
-import { Slider } from '../Slider';
-import { TagsInput } from '../TagsInput';
-import { Transfer, TreeTransfer } from '../Transfer';
-import { TreeSelect } from '../TreeSelect';
+import { Autocomplete } from '../select/Autocomplete';
+import { Cascader } from '../select/Cascader';
+import { CheckboxGroup } from '../choice/Checkbox';
+import { Combobox } from '../select/Combobox';
+import { Mentions } from '../text/Mentions';
+import { RadioGroup } from '../choice/Radio';
+import { Select } from '../select/Select';
+import { Slider } from '../choice/Slider';
+import { TagsInput } from '../text/TagsInput';
+import { Transfer, TreeTransfer } from '../select/Transfer';
+import { TreeSelect } from '../select/TreeSelect';
 
 interface Region {
   code: string;

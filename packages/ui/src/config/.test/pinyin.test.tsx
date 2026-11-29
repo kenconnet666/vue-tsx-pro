@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 import { Provider } from '../Provider';
 import { createPinyinMatcher } from '../pinyin';
-import { Select } from '../../input/Select';
+import { Select } from '../../input/select/Select';
 import { mount } from '../../utils/.test/mount';
 
 describe('createPinyinMatcher', () => {

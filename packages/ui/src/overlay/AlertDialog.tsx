@@ -30,7 +30,7 @@ import { shallowRef, type VNodeChild } from 'vue';
 import { useLang } from '../config/context';
 import { transitions } from '../utils/style/transitions';
 import { Field } from '../form/Field';
-import { Textarea } from '../input/Textarea';
+import { Textarea } from '../input/text/Textarea';
 import { mergePartProps } from '../utils/props';
 import { useDetachedDialog } from './detached';
 import { dialogRecipe, type DialogProps } from './Dialog';

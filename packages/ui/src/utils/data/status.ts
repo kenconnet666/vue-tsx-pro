@@ -11,7 +11,7 @@
  *   <Select items={taskStatuses.options()} … />
  */
 import type { IconData } from '../../base/Icon';
-import type { ListboxOption } from '../../input/list-state';
+import type { ListboxOption } from '../../input/select/list-state';
 import type { StatusTone } from '../style/tone-styles';
 
 /** 一种状态的外观与文案 */

@@ -41,7 +41,7 @@ import { useComponent } from '../config/components';
 import { useLang } from '../config/context';
 import type { PartLayer } from '../config/styles';
 import { ConfigScope } from '../config/Provider';
-import { Collapse, type CollapseProps } from '../display/Collapse';
+import { Collapse, type CollapseProps } from '../display/disclosure/Collapse';
 import { setValues, useAnimate } from '../utils/motion/animation';
 import { useLayoutAnimation } from '../utils/motion/layout';
 import { usePresence } from '../utils/motion/presence';

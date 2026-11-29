@@ -2,7 +2,7 @@
 // 高级筛选：按钮展开条件构造器、收起时写摘要与“清除”、重置时条件清成 null
 import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import { TextField } from '../../input/TextField';
+import { TextField } from '../../input/text/TextField';
 import { mount } from '../../utils/.test/mount';
 import { Field } from '../../form/Field';
 import type { Condition, ConditionField } from '../../input/condition';

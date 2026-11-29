@@ -25,7 +25,7 @@ import { breakpoints } from '../config/theme/tokens';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { ScrollArea, type ScrollAreaProps } from '../layout/ScrollArea';
 import { Card, type CardProps } from '../display/Card';
-import { Collapse, type CollapseProps } from '../display/Collapse';
+import { Collapse, type CollapseProps } from '../display/disclosure/Collapse';
 import { docsKitMessages } from './messages';
 
 /** 效果区的排列 */

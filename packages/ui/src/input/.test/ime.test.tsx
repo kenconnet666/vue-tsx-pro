@@ -4,12 +4,12 @@
 import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '../../utils/.test/mount';
-import { Combobox } from '../Combobox';
+import { Combobox } from '../select/Combobox';
 import { CommandPalette } from '../../overlay/CommandPalette';
-import { Mentions } from '../Mentions';
-import { NumberField } from '../NumberField';
-import { Select } from '../Select';
-import { TagsInput } from '../TagsInput';
+import { Mentions } from '../text/Mentions';
+import { NumberField } from '../text/NumberField';
+import { Select } from '../select/Select';
+import { TagsInput } from '../text/TagsInput';
 
 const flush = async () => {
   for (let index = 0; index < 4; index++) await nextTick();

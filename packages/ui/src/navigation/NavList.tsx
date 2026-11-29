@@ -31,7 +31,7 @@ import { Badge, type BadgeProps } from '../base/Badge';
 import { Icon, type IconData, type IconProps } from '../base/Icon';
 import { Indicator } from '../base/Indicator';
 import { visuallyHiddenStyles } from '../base/VisuallyHidden';
-import { Collapsible, type CollapsibleProps } from '../display/Collapsible';
+import { Collapsible, type CollapsibleProps } from '../display/disclosure/Collapsible';
 import { HoverCard } from '../overlay/HoverCard';
 import { Tooltip, type TooltipTriggerProps } from '../overlay/Tooltip';
 import { useComponent } from '../config/components';

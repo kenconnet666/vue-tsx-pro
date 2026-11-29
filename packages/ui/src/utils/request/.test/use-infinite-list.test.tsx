@@ -1,7 +1,7 @@
 // useInfiniteList：一页页接上、按 key 去重、取完停下、接近末尾才取、失败后重试、参数变了从第一页重来；InfiniteListStatus 的提示与重试
 import { describe, expect, it } from 'vitest';
 import { effectScope, nextTick, ref } from 'vue';
-import { InfiniteListStatus } from '../../../display/InfiniteListStatus';
+import { InfiniteListStatus } from '../../../display/list/InfiniteListStatus';
 import { mount } from '../../.test/mount';
 import { useInfiniteList, type InfiniteListOptions, type InfinitePage } from '../use-infinite-list';
 

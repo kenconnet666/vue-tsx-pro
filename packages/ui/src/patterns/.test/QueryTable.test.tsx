@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { nextTick, reactive } from 'vue';
 import { Field } from '../../form/Field';
-import { TextField } from '../../input/TextField';
+import { TextField } from '../../input/text/TextField';
 import type { DataTableColumn } from '../../table/columns';
 import type { TablePage, TableQueryState } from '../../table/use-table-query';
 import { mount, styleTextOf } from '../../utils/.test/mount';

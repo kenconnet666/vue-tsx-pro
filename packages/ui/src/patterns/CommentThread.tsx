@@ -30,16 +30,16 @@ import { useFormat } from '../config/lang/format';
 import { useMessages } from '../config/lang/messages';
 import { partAttrs } from '../config/styles';
 import { RelativeTime, type RelativeTimeProps } from '../date/RelativeTime';
-import { Avatar, initials, type AvatarProps } from '../display/Avatar';
+import { Avatar, initials, type AvatarProps } from '../display/media/Avatar';
 import { Empty, type EmptyProps } from '../feedback/Empty';
 import {
   Mentions,
   MentionText,
   type MentionsProps,
   type MentionTextProps,
-} from '../input/Mentions';
-import type { ListboxOption } from '../input/list-state';
-import { Upload, type UploadFile, type UploadHandler, type UploadProps } from '../input/Upload';
+} from '../input/text/Mentions';
+import type { ListboxOption } from '../input/select/list-state';
+import { Upload, type UploadFile, type UploadHandler, type UploadProps } from '../input/media/Upload';
 import { isComposingKey } from '../utils/dom/hotkeys';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { patternsMessages } from './messages';

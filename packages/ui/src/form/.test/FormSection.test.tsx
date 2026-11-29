@@ -1,7 +1,7 @@
 // FormSection：分组的语义、栅格、折叠，以及这一组的字段布局（覆盖 Form 的设置）
 import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
-import { TextField } from '../../input/TextField';
+import { TextField } from '../../input/text/TextField';
 import { mount, styleTextOf } from '../../utils/.test/mount';
 import { Field } from '../Field';
 import { Form } from '../Form';

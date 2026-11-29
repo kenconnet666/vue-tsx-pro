@@ -9,10 +9,10 @@
  * 新增一种语言只翻这里的字段，它们没有这种语言时显示英文。
  */
 import type { $ZodErrorMap } from 'zod/v4/core';
-import type { ChecklistStatuses } from '../../display/Checklist';
+import type { ChecklistStatuses } from '../../display/list/Checklist';
 import type { ConditionFieldType, ConditionOp } from '../../input/condition';
 import type { ConditionMode } from '../../input/ConditionBuilder';
-import type { PeopleType } from '../../input/people';
+import type { PeopleType } from '../../input/people/people';
 import type { DateSegmentType } from '../../date/date-segments';
 import type { DateRangePreset } from '../../utils/data/date';
 import type { DiagramMessages } from '../../diagram/messages';

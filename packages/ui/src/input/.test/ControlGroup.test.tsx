@@ -6,8 +6,8 @@ import { attachedStyles } from '../../utils/style/attached';
 import { hasStyles, mount } from '../../utils/.test/mount';
 import { inputRecipe } from '../control';
 import { ControlGroup } from '../ControlGroup';
-import { Select } from '../Select';
-import { TextField } from '../TextField';
+import { Select } from '../select/Select';
+import { TextField } from '../text/TextField';
 
 // 横排相连的档位给外壳加的样式（分掉剩余宽度）：配方结果里排在基础样式之后的那一段
 const grow = inputRecipe({ attached: 'horizontal' }).root.slice(1);

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref } from 'vue';
 import { z } from 'zod';
 import { useForm } from '../../form/useForm';
-import { TextField } from '../../input/TextField';
+import { TextField } from '../../input/text/TextField';
 import { HttpError } from '../../utils/request/http';
 import { mount } from '../../utils/.test/mount';
 import { FormDialog } from '../FormDialog';

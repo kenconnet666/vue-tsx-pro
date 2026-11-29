@@ -4,7 +4,7 @@ import { nextTick } from 'vue';
 import { shimmerStyles } from '../../utils/style/shimmer';
 import { statusToneStyles } from '../../utils/style/tone-styles';
 import { hasStyles, mount } from '../../utils/.test/mount';
-import { Avatar, initials } from '../Avatar';
+import { Avatar, initials } from '../media/Avatar';
 import { Card } from '../Card';
 
 const first = (root: Element) => root.firstElementChild as HTMLElement;

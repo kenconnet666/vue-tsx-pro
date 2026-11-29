@@ -10,7 +10,7 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { watch } from 'vue';
 import { useLang } from '../config/context';
-import { NumberField, type NumberFieldProps } from '../input/NumberField';
+import { NumberField, type NumberFieldProps } from '../input/text/NumberField';
 import { clamp } from '../utils/data/number';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { fontSizeStyles, type TextSize } from '../utils/style/typography';

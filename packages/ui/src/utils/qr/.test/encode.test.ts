@@ -11,7 +11,7 @@ import {
   versionBits,
   type QrErrorCorrection,
   type QrMatrix,
-} from '../encode';
+} from '../../../display/media/qr-encode';
 
 // prettier-ignore
 const FORMAT_TABLE: Record<QrErrorCorrection, string[]> = {

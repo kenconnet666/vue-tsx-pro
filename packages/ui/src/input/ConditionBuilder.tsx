@@ -43,11 +43,11 @@ import {
   type ConditionOp,
   type ConditionRule,
 } from './condition';
-import { NumberField } from './NumberField';
-import { NumberRangeField } from './NumberRangeField';
-import { Select } from './Select';
-import { TagsInput } from './TagsInput';
-import { TextField } from './TextField';
+import { NumberField } from './text/NumberField';
+import { NumberRangeField } from './text/NumberRangeField';
+import { Select } from './select/Select';
+import { TagsInput } from './text/TagsInput';
+import { TextField } from './text/TextField';
 import { partAttrs } from '../config/styles';
 
 /** 组的满足方式 */

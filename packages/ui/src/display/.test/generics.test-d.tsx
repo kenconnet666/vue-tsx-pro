@@ -2,9 +2,9 @@
 import { StatusBadge } from '../../base/Badge';
 import { CommandPalette } from '../../overlay/CommandPalette';
 import { createStatusMap } from '../../utils/data/status';
-import { Carousel } from '../Carousel';
-import { FieldCompare } from '../FieldCompare';
-import { Sortable } from '../Sortable';
+import { Carousel } from '../media/Carousel';
+import { FieldCompare } from '../data/FieldCompare';
+import { Sortable } from '../list/Sortable';
 
 interface Task {
   id: string;

@@ -1,7 +1,7 @@
 // 类型：组件的可绑定属性只有它自己声明的那个——Switch、Checkbox 是 _checked，写成 _value 报错（之前能通过，开关却不跟状态走）
-import { Checkbox } from '../Checkbox';
-import { Switch } from '../Switch';
-import { TextField } from '../TextField';
+import { Checkbox } from '../choice/Checkbox';
+import { Switch } from '../choice/Switch';
+import { TextField } from '../text/TextField';
 
 export const right = (on: boolean, text: string) => (
   <>

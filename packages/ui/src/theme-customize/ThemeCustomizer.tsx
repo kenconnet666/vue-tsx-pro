@@ -18,7 +18,7 @@ import { Button, type ButtonProps } from '../base/Button';
 import { CodeBlock, type CodeBlockProps } from '../base/CodeBlock';
 import { Text } from '../base/Text';
 import { Alert, type AlertProps } from '../feedback/Alert';
-import { ToggleGroup, ToggleItem } from '../input/ToggleGroup';
+import { ToggleGroup, ToggleItem } from '../input/choice/ToggleGroup';
 import { Flex } from '../layout/Flex';
 import { downloadFile } from '../utils/dom/download';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';

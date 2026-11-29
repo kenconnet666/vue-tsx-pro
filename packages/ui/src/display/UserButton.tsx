@@ -17,7 +17,7 @@ import { Icon, type IconData, type IconProps } from '../base/Icon';
 import { useComponent } from '../config/components';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { relativeFontSizes } from '../utils/style/typography';
-import { Avatar, type AvatarProps } from './Avatar';
+import { Avatar, type AvatarProps } from './media/Avatar';
 
 /** UserButton 的档位（createUi / Provider 的 components.UserButton.defaults） */
 export interface UserButtonOptions {

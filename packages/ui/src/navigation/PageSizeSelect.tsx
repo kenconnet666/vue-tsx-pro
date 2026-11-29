@@ -13,7 +13,7 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { watch } from 'vue';
 import { useLang } from '../config/context';
-import { Select, type SelectProps } from '../input/Select';
+import { Select, type SelectProps } from '../input/select/Select';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import type { SingleSelectionProps } from '../utils/data/selection';
 import { partAttrs } from '../config/styles';

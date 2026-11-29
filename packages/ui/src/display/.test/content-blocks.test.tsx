@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { Text } from '../../base/Text';
 import { mount, styleOf } from '../../utils/.test/mount';
 import { Card } from '../Card';
-import { Descriptions } from '../Descriptions';
-import { ItemList, ItemListItem } from '../ItemList';
-import { ProportionBar } from '../ProportionBar';
-import { Stat, StatGroup } from '../Stat';
+import { Descriptions } from '../data/Descriptions';
+import { ItemList, ItemListItem } from '../list/ItemList';
+import { ProportionBar } from '../data/ProportionBar';
+import { Stat, StatGroup } from '../data/Stat';
 import { StatusDot } from '../../base/StatusDot';
 
 describe('StatusDot', () => {

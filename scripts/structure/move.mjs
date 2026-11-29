@@ -93,6 +93,17 @@ for (const from of moves.keys()) {
   }
 }
 
+// 按文件路径记的基线（managed-keys 这类）：旧路径换成新路径，不然挪过的文件在基线里对不上、全报成新问题
+const structure = join(root, 'scripts/structure');
+const repoPath = (path) => relative(root, path).split('\\').join('/');
+for (const name of readdirSync(structure).filter((file) => file.endsWith('-baseline.json'))) {
+  const file = join(structure, name);
+  const text = readFileSync(file, 'utf8');
+  let next = text;
+  for (const [from, to] of moves) next = next.split(repoPath(from)).join(repoPath(to));
+  if (next !== text) writeFileSync(file, next);
+}
+
 console.log(
   `移动 ${moves.size} 个文件，改写 ${rewrites.size} 个文件的导入：\n` +
     [...moves].map(([from, to]) => `  ${relative(src, from)} → ${relative(src, to)}`).join('\n'),

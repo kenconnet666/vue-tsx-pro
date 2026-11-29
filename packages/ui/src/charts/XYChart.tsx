@@ -19,7 +19,7 @@ import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
 import { Skeleton } from '../feedback/Skeleton';
 import { Button, type ButtonProps } from '../base/Button';
-import { Slider } from '../input/Slider';
+import { Slider } from '../input/choice/Slider';
 import { svgNumber } from '../utils/data/number';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
 import { mergePartProps, type PartProps } from '../utils/props';

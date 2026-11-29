@@ -20,7 +20,7 @@
  */
 import { onScopeDispose, shallowRef, watch } from 'vue';
 import { sameValue } from '../data/equality';
-import type { VisibleRange } from '../virtual/virtualizer';
+import type { VisibleRange } from '../dom/virtualizer';
 import { isAbortError } from './http';
 
 /** 一页的结果：items 接在已有的后面；next 是取下一页的游标，没有下一页时不给 */

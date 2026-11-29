@@ -206,14 +206,76 @@ export { ViewportFill, type ViewportFillProps } from './layout/ViewportFill';
 
 // 展示
 export {
-  Accordion,
-  AccordionContext,
-  AccordionItem,
-  type AccordionItemProps,
-  type AccordionProps,
-  type AccordionState,
-} from './display/Accordion';
-export { AnimatedNumber, type AnimatedNumberProps } from './display/AnimatedNumber';
+  Card,
+  cardRecipe,
+  type CardEffects,
+  type CardManaged,
+  type CardOptions,
+  type CardPart,
+  type CardProps,
+  type CardVariants,
+} from './display/Card';
+export {
+  Marquee,
+  marqueeTrailStyles,
+  type MarqueeDirections,
+  type MarqueeProps,
+} from './display/Marquee';
+export {
+  UserButton,
+  userButtonRecipe,
+  type UserButtonOptions,
+  type UserButtonPart,
+  type UserButtonProps,
+} from './display/UserButton';
+
+// 展示：数据与数值（描述列表、对比、统计、仪表、小图、JSON）
+export { AnimatedNumber, type AnimatedNumberProps } from './display/data/AnimatedNumber';
+export {
+  Descriptions,
+  type DescriptionItem,
+  type DescriptionsLayouts,
+  type DescriptionsProps,
+} from './display/data/Descriptions';
+export {
+  FieldCompare,
+  type CompareField,
+  type FieldCompareProps,
+  type FieldCompareRow,
+} from './display/data/FieldCompare';
+export { Gauge, type GaugeBand, type GaugeManaged, type GaugeProps } from './display/data/Gauge';
+export {
+  JsonViewer,
+  jsonViewerStyles,
+  type JsonViewerKind,
+  type JsonViewerNode,
+  type JsonViewerProps,
+} from './display/data/JsonViewer';
+export {
+  ProportionBar,
+  type ProportionBarProps,
+  type ProportionSegment,
+} from './display/data/ProportionBar';
+export {
+  Sparkline,
+  type SparklineBarManaged,
+  type SparklineManaged,
+  type SparklineProps,
+  type SparklineTypes,
+} from './display/data/Sparkline';
+export {
+  Stat,
+  StatGroup,
+  statRecipe,
+  type StatGroupProps,
+  type StatManaged,
+  type StatOptions,
+  type StatPart,
+  type StatProps,
+} from './display/data/Stat';
+export { ValueChange, type ValueChangeProps } from './display/data/ValueChange';
+
+// 展示：图片、视频、嵌入、轮播、二维码、头像、水印
 export {
   Avatar,
   AvatarGroupContext,
@@ -224,50 +286,20 @@ export {
   type AvatarPart,
   type AvatarProps,
   type AvatarVariants,
-} from './display/Avatar';
-export { AvatarGroup, type AvatarGroupManaged, type AvatarGroupProps } from './display/AvatarGroup';
+} from './display/media/Avatar';
 export {
-  Card,
-  cardRecipe,
-  type CardEffects,
-  type CardManaged,
-  type CardOptions,
-  type CardPart,
-  type CardProps,
-  type CardVariants,
-} from './display/Card';
-export { Carousel, carouselStyles, type CarouselProps } from './display/Carousel';
-export {
-  Checklist,
-  type ChecklistItem,
-  type ChecklistLayouts,
-  type ChecklistProps,
-  type ChecklistStatuses,
-  type ChecklistToggleManaged,
-} from './display/Checklist';
-export { Collapse, collapseStyles, type CollapseProps } from './display/Collapse';
-export { Collapsible, type CollapsibleProps } from './display/Collapsible';
-export {
-  Descriptions,
-  type DescriptionItem,
-  type DescriptionsLayouts,
-  type DescriptionsProps,
-} from './display/Descriptions';
-export { Ellipsis, type EllipsisProps } from './display/Ellipsis';
-export { Embed, type EmbedProps } from './display/Embed';
-export {
-  FieldCompare,
-  type CompareField,
-  type FieldCompareProps,
-  type FieldCompareRow,
-} from './display/FieldCompare';
+  AvatarGroup,
+  type AvatarGroupManaged,
+  type AvatarGroupProps,
+} from './display/media/AvatarGroup';
+export { Carousel, carouselStyles, type CarouselProps } from './display/media/Carousel';
+export { Embed, type EmbedProps } from './display/media/Embed';
 export {
   Figure,
   type FigureAligns,
   type FigureCaptionSides,
   type FigureProps,
-} from './display/Figure';
-export { Gauge, type GaugeBand, type GaugeManaged, type GaugeProps } from './display/Gauge';
+} from './display/media/Figure';
 export {
   Image,
   ImageGroup,
@@ -277,56 +309,39 @@ export {
   type ImagePreviewOptions,
   type ImageProps,
   type ImageSource,
-} from './display/Image';
+} from './display/media/Image';
+export { QRCode, qrCodeStyles, type QRCodeProps, type QRCodeStatus } from './display/media/QRCode';
+export { Video, type VideoProps, type VideoSource, type VideoTrack } from './display/media/Video';
+export { Watermark, type WatermarkProps } from './display/media/Watermark';
+export {
+  encodeQr,
+  type QrEncodeOptions,
+  type QrErrorCorrection,
+  type QrMatrix,
+} from './display/media/qr-encode';
+
+// 展示：条目、虚拟列表、树、时间线、清单、排序
+export {
+  Checklist,
+  type ChecklistItem,
+  type ChecklistLayouts,
+  type ChecklistProps,
+  type ChecklistStatuses,
+  type ChecklistToggleManaged,
+} from './display/list/Checklist';
 export {
   InfiniteListStatus,
   infiniteListStatusStyles,
   type InfiniteListStatusProps,
-} from './display/InfiniteListStatus';
+} from './display/list/InfiniteListStatus';
 export {
   ItemList,
   ItemListItem,
   type ItemListDensities,
   type ItemListItemProps,
   type ItemListProps,
-} from './display/ItemList';
-export {
-  JsonViewer,
-  jsonViewerStyles,
-  type JsonViewerKind,
-  type JsonViewerNode,
-  type JsonViewerProps,
-} from './display/JsonViewer';
-export {
-  Marquee,
-  marqueeTrailStyles,
-  type MarqueeDirections,
-  type MarqueeProps,
-} from './display/Marquee';
-export {
-  ProportionBar,
-  type ProportionBarProps,
-  type ProportionSegment,
-} from './display/ProportionBar';
-export { QRCode, qrCodeStyles, type QRCodeProps, type QRCodeStatus } from './display/QRCode';
-export { Sortable, type SortableItemState, type SortableProps } from './display/Sortable';
-export {
-  Sparkline,
-  type SparklineBarManaged,
-  type SparklineManaged,
-  type SparklineProps,
-  type SparklineTypes,
-} from './display/Sparkline';
-export {
-  Stat,
-  StatGroup,
-  statRecipe,
-  type StatGroupProps,
-  type StatManaged,
-  type StatOptions,
-  type StatPart,
-  type StatProps,
-} from './display/Stat';
+} from './display/list/ItemList';
+export { Sortable, type SortableItemState, type SortableProps } from './display/list/Sortable';
 export {
   Timeline,
   timelineRecipe,
@@ -334,25 +349,28 @@ export {
   type TimelineOptions,
   type TimelinePart,
   type TimelineProps,
-} from './display/Timeline';
-export { Tree, type TreeItemRenderState, type TreeMove, type TreeProps } from './display/Tree';
-export {
-  UserButton,
-  userButtonRecipe,
-  type UserButtonOptions,
-  type UserButtonPart,
-  type UserButtonProps,
-} from './display/UserButton';
-export { ValueChange, type ValueChangeProps } from './display/ValueChange';
-export { Video, type VideoProps, type VideoSource, type VideoTrack } from './display/Video';
+} from './display/list/Timeline';
+export { Tree, type TreeItemRenderState, type TreeMove, type TreeProps } from './display/list/Tree';
 export {
   VirtualList,
   type VirtualListHandle,
   type VirtualListManaged,
   type VirtualListProps,
   type VirtualListScrolls,
-} from './display/VirtualList';
-export { Watermark, type WatermarkProps } from './display/Watermark';
+} from './display/list/VirtualList';
+
+// 展示：折叠与展开
+export {
+  Accordion,
+  AccordionContext,
+  AccordionItem,
+  type AccordionItemProps,
+  type AccordionProps,
+  type AccordionState,
+} from './display/disclosure/Accordion';
+export { Collapse, collapseStyles, type CollapseProps } from './display/disclosure/Collapse';
+export { Collapsible, type CollapsibleProps } from './display/disclosure/Collapsible';
+export { Ellipsis, type EllipsisProps } from './display/disclosure/Ellipsis';
 
 // 反馈：进度、骨架、提示条、通知、空状态、结果
 export {
@@ -627,33 +645,7 @@ export {
   type ToolbarVariants,
 } from './navigation/Toolbar';
 
-// 输入
-export { Autocomplete, type AutocompleteProps } from './input/Autocomplete';
-export {
-  Cascader,
-  cascaderStyles,
-  type CascaderOptionPart,
-  type CascaderProps,
-} from './input/Cascader';
-export { CharacterCount, type CharacterCountProps } from './input/CharacterCount';
-export {
-  Checkbox,
-  CheckboxGroup,
-  CheckboxGroupContext,
-  type CheckboxGroupBaseProps,
-  type CheckboxGroupProps,
-  type CheckboxGroupState,
-  type CheckboxManaged,
-  type CheckboxProps,
-} from './input/Checkbox';
-export { ColorField, type ColorFieldManaged, type ColorFieldProps } from './input/ColorField';
-export { ColorPicker, colorPickerStyles, type ColorPickerProps } from './input/ColorPicker';
-export {
-  Combobox,
-  type ComboboxBaseProps,
-  type ComboboxManaged,
-  type ComboboxProps,
-} from './input/Combobox';
+// 输入：控件外壳、组合、条件构造器、曲线、轨道
 export {
   ConditionBuilder,
   type ConditionBuilderProps,
@@ -675,129 +667,6 @@ export {
   type CurveKey,
   type CurveKeyManaged,
 } from './input/CurveField';
-export { FileDrop, matchesAccept, type FileDropProps } from './input/FileDrop';
-export {
-  gradientCss,
-  GradientField,
-  gradientFieldStyles,
-  sampleGradient,
-  type GradientFieldManaged,
-  type GradientFieldProps,
-  type GradientStop,
-  type GradientStopManaged,
-} from './input/GradientField';
-export {
-  ImageCropper,
-  imageCropperStyles,
-  type ImageCropFormat,
-  type ImageCropOutput,
-  type ImageCropperHandle,
-  type ImageCropperProps,
-  type ImageCropShapes,
-} from './input/ImageCropper';
-export {
-  createImageRegionsController,
-  ImageRegions,
-  type ImageRegion,
-  type ImageRegionChange,
-  type ImageRegionManaged,
-  type ImageRegionsController,
-  type ImageRegionsImageManaged,
-  type ImageRegionsManaged,
-  type ImageRegionsProps,
-} from './input/ImageRegions';
-export { ListPopover, type ListPopoverManaged, type ListPopoverProps } from './input/ListPopover';
-export {
-  activeOptionId,
-  Listbox,
-  ListboxView,
-  type ListboxBaseProps,
-  type ListboxLayouts,
-  type ListboxProps,
-  type ListboxViewProps,
-  type OptionRenderState,
-} from './input/Listbox';
-export {
-  mentionedValues,
-  Mentions,
-  mentionSegments,
-  MentionText,
-  type MentionsBaseProps,
-  type MentionSegment,
-  type MentionsManaged,
-  type MentionsProps,
-  type MentionTextProps,
-} from './input/Mentions';
-export {
-  NativeSelect,
-  type NativeSelectManaged,
-  type NativeSelectProps,
-} from './input/NativeSelect';
-export { NumberField, type NumberFieldManaged, type NumberFieldProps } from './input/NumberField';
-export {
-  NumberRangeField,
-  type NumberRange,
-  type NumberRangeFieldManaged,
-  type NumberRangeFieldProps,
-} from './input/NumberRangeField';
-export {
-  OtpField,
-  type OtpCharsets,
-  type OtpFieldManaged,
-  type OtpFieldProps,
-} from './input/OtpField';
-export { PeoplePicker, type PeoplePickerProps } from './input/PeoplePicker';
-export { PeoplePickerPanel, type PeoplePickerPanelProps } from './input/PeoplePickerPanel';
-export {
-  Radio,
-  RadioGroup,
-  RadioGroupContext,
-  type RadioGroupBaseProps,
-  type RadioGroupProps,
-  type RadioGroupState,
-  type RadioManaged,
-  type RadioProps,
-} from './input/Radio';
-export { Rating, type RatingManaged, type RatingProps } from './input/Rating';
-export { SearchField, type SearchFieldProps } from './input/SearchField';
-export { Select, type SelectBaseProps, type SelectManaged, type SelectProps } from './input/Select';
-export { SelectedTags, type SelectedTag, type SelectedTagsProps } from './input/SelectedTags';
-export {
-  SignaturePad,
-  signaturePadStyles,
-  type SignaturePadHandle,
-  type SignaturePadProps,
-} from './input/SignaturePad';
-export {
-  Slider,
-  sliderStyles,
-  type SliderManaged,
-  type SliderMark,
-  type SliderOrientations,
-  type SliderProps,
-  type SliderValue,
-} from './input/Slider';
-export { Switch, switchStyles, type SwitchManaged, type SwitchProps } from './input/Switch';
-export {
-  TagsInput,
-  type TagsInputBaseProps,
-  type TagsInputManaged,
-  type TagsInputProps,
-} from './input/TagsInput';
-export { TextField, type TextFieldManaged, type TextFieldProps } from './input/TextField';
-export { Textarea, type TextareaManaged, type TextareaProps } from './input/Textarea';
-export {
-  ToggleGroup,
-  ToggleGroupContext,
-  ToggleItem,
-  type ToggleGroupBaseProps,
-  type ToggleGroupItemManaged,
-  type ToggleGroupManaged,
-  type ToggleGroupOrientations,
-  type ToggleGroupProps,
-  type ToggleGroupState,
-  type ToggleItemProps,
-} from './input/ToggleGroup';
 export {
   TrackTimeline,
   type TrackTimelineItem,
@@ -807,41 +676,6 @@ export {
   type TrackTimelineSelection,
   type TrackTimelineTrack,
 } from './input/TrackTimeline';
-export {
-  Transfer,
-  transferRecipe,
-  TreeTransfer,
-  type TransferBaseProps,
-  type TransferListProps,
-  type TransferOptions,
-  type TransferPart,
-  type TransferProps,
-  type TreeTransferProps,
-} from './input/Transfer';
-export { TreeSelect, type TreeSelectProps } from './input/TreeSelect';
-export {
-  existingUploadFile,
-  Upload,
-  uploadRecipe,
-  type UploadFile,
-  type UploadHandler,
-  type UploadListTypes,
-  type UploadOptions,
-  type UploadPart,
-  type UploadProps,
-} from './input/Upload';
-export {
-  choiceParts,
-  choiceRecipe,
-  readonlyChoiceHandlers,
-  syncChecked,
-  useChoiceAppearance,
-  type ChoiceAppearance,
-  type ChoiceOptions,
-  type ChoiceOrientations,
-  type ChoicePart,
-  type ChoiceParts,
-} from './input/choice-styles';
 export {
   conditionOperators,
   describeCondition,
@@ -882,6 +716,170 @@ export {
   type ControlVariants,
   type InputPart,
 } from './input/control';
+
+// 输入：文字与数字
+export { CharacterCount, type CharacterCountProps } from './input/text/CharacterCount';
+export {
+  mentionedValues,
+  Mentions,
+  mentionSegments,
+  MentionText,
+  type MentionsBaseProps,
+  type MentionSegment,
+  type MentionsManaged,
+  type MentionsProps,
+  type MentionTextProps,
+} from './input/text/Mentions';
+export {
+  NumberField,
+  type NumberFieldManaged,
+  type NumberFieldProps,
+} from './input/text/NumberField';
+export {
+  NumberRangeField,
+  type NumberRange,
+  type NumberRangeFieldManaged,
+  type NumberRangeFieldProps,
+} from './input/text/NumberRangeField';
+export {
+  OtpField,
+  type OtpCharsets,
+  type OtpFieldManaged,
+  type OtpFieldProps,
+} from './input/text/OtpField';
+export { SearchField, type SearchFieldProps } from './input/text/SearchField';
+export {
+  TagsInput,
+  type TagsInputBaseProps,
+  type TagsInputManaged,
+  type TagsInputProps,
+} from './input/text/TagsInput';
+export { TextField, type TextFieldManaged, type TextFieldProps } from './input/text/TextField';
+export { Textarea, type TextareaManaged, type TextareaProps } from './input/text/Textarea';
+export {
+  bankCardFormat,
+  createGroupedFormat,
+  displayPosition,
+  idCardFormat,
+  phoneFormat,
+  type GroupedFormatOptions,
+  type TextFormat,
+} from './input/text/text-format';
+
+// 输入：勾选、单选、开关、切换组、评分、滑块
+export {
+  Checkbox,
+  CheckboxGroup,
+  CheckboxGroupContext,
+  type CheckboxGroupBaseProps,
+  type CheckboxGroupProps,
+  type CheckboxGroupState,
+  type CheckboxManaged,
+  type CheckboxProps,
+} from './input/choice/Checkbox';
+export {
+  Radio,
+  RadioGroup,
+  RadioGroupContext,
+  type RadioGroupBaseProps,
+  type RadioGroupProps,
+  type RadioGroupState,
+  type RadioManaged,
+  type RadioProps,
+} from './input/choice/Radio';
+export { Rating, type RatingManaged, type RatingProps } from './input/choice/Rating';
+export {
+  Slider,
+  sliderStyles,
+  type SliderManaged,
+  type SliderMark,
+  type SliderOrientations,
+  type SliderProps,
+  type SliderValue,
+} from './input/choice/Slider';
+export { Switch, switchStyles, type SwitchManaged, type SwitchProps } from './input/choice/Switch';
+export {
+  ToggleGroup,
+  ToggleGroupContext,
+  ToggleItem,
+  type ToggleGroupBaseProps,
+  type ToggleGroupItemManaged,
+  type ToggleGroupManaged,
+  type ToggleGroupOrientations,
+  type ToggleGroupProps,
+  type ToggleGroupState,
+  type ToggleItemProps,
+} from './input/choice/ToggleGroup';
+export {
+  choiceParts,
+  choiceRecipe,
+  readonlyChoiceHandlers,
+  syncChecked,
+  useChoiceAppearance,
+  type ChoiceAppearance,
+  type ChoiceOptions,
+  type ChoiceOrientations,
+  type ChoicePart,
+  type ChoiceParts,
+} from './input/choice/choice-styles';
+
+// 输入：选择框、列表框、级联、树选择、穿梭框
+export { Autocomplete, type AutocompleteProps } from './input/select/Autocomplete';
+export {
+  Cascader,
+  cascaderStyles,
+  type CascaderOptionPart,
+  type CascaderProps,
+} from './input/select/Cascader';
+export {
+  Combobox,
+  type ComboboxBaseProps,
+  type ComboboxManaged,
+  type ComboboxProps,
+} from './input/select/Combobox';
+export {
+  ListPopover,
+  type ListPopoverManaged,
+  type ListPopoverProps,
+} from './input/select/ListPopover';
+export {
+  activeOptionId,
+  Listbox,
+  ListboxView,
+  type ListboxBaseProps,
+  type ListboxLayouts,
+  type ListboxProps,
+  type ListboxViewProps,
+  type OptionRenderState,
+} from './input/select/Listbox';
+export {
+  NativeSelect,
+  type NativeSelectManaged,
+  type NativeSelectProps,
+} from './input/select/NativeSelect';
+export {
+  Select,
+  type SelectBaseProps,
+  type SelectManaged,
+  type SelectProps,
+} from './input/select/Select';
+export {
+  SelectedTags,
+  type SelectedTag,
+  type SelectedTagsProps,
+} from './input/select/SelectedTags';
+export {
+  Transfer,
+  transferRecipe,
+  TreeTransfer,
+  type TransferBaseProps,
+  type TransferListProps,
+  type TransferOptions,
+  type TransferPart,
+  type TransferProps,
+  type TreeTransferProps,
+} from './input/select/Transfer';
+export { TreeSelect, type TreeSelectProps } from './input/select/TreeSelect';
 export {
   gridRows,
   handleGridKeydown,
@@ -897,7 +895,12 @@ export {
   type ListStateOptions,
   type OptionMapping,
   type SelectedOption,
-} from './input/list-state';
+} from './input/select/list-state';
+export { useRemoteItems, type OptionsLoader } from './input/select/remote-items';
+
+// 输入：人员与组织
+export { PeoplePicker, type PeoplePickerProps } from './input/people/PeoplePicker';
+export { PeoplePickerPanel, type PeoplePickerPanelProps } from './input/people/PeoplePickerPanel';
 export {
   localPeopleSource,
   peopleKey,
@@ -907,17 +910,61 @@ export {
   type PeopleSource,
   type PeopleType,
   type PeopleTypes,
-} from './input/people';
-export { useRemoteItems, type OptionsLoader } from './input/remote-items';
+} from './input/people/people';
+
+// 输入：颜色与渐变
+export { ColorField, type ColorFieldManaged, type ColorFieldProps } from './input/color/ColorField';
+export { ColorPicker, colorPickerStyles, type ColorPickerProps } from './input/color/ColorPicker';
 export {
-  bankCardFormat,
-  createGroupedFormat,
-  displayPosition,
-  idCardFormat,
-  phoneFormat,
-  type GroupedFormatOptions,
-  type TextFormat,
-} from './input/text-format';
+  gradientCss,
+  GradientField,
+  gradientFieldStyles,
+  sampleGradient,
+  type GradientFieldManaged,
+  type GradientFieldProps,
+  type GradientStop,
+  type GradientStopManaged,
+} from './input/color/GradientField';
+
+// 输入：文件、上传、裁剪、标注、签名
+export { FileDrop, matchesAccept, type FileDropProps } from './input/media/FileDrop';
+export {
+  ImageCropper,
+  imageCropperStyles,
+  type ImageCropFormat,
+  type ImageCropOutput,
+  type ImageCropperHandle,
+  type ImageCropperProps,
+  type ImageCropShapes,
+} from './input/media/ImageCropper';
+export {
+  createImageRegionsController,
+  ImageRegions,
+  type ImageRegion,
+  type ImageRegionChange,
+  type ImageRegionManaged,
+  type ImageRegionsController,
+  type ImageRegionsImageManaged,
+  type ImageRegionsManaged,
+  type ImageRegionsProps,
+} from './input/media/ImageRegions';
+export {
+  SignaturePad,
+  signaturePadStyles,
+  type SignaturePadHandle,
+  type SignaturePadProps,
+} from './input/media/SignaturePad';
+export {
+  existingUploadFile,
+  Upload,
+  uploadRecipe,
+  type UploadFile,
+  type UploadHandler,
+  type UploadListTypes,
+  type UploadOptions,
+  type UploadPart,
+  type UploadProps,
+} from './input/media/Upload';
 
 // 日期：日历、分段输入、日期与时间选择
 export {
@@ -1538,7 +1585,7 @@ export {
   type TextWraps,
 } from './utils/style/typography';
 
-// 工具：焦点、漫游焦点、弹层、定位、拖动、波纹、路由链接、快捷键、剪贴板
+// 工具：焦点、漫游焦点、弹层、定位、拖动、波纹、路由链接、快捷键、剪贴板、虚拟滚动
 export { announce, type Politeness, type Politenesses } from './utils/dom/announcer';
 export { caretAnchor, caretRect } from './utils/dom/caret';
 export { useClipboard, type ClipboardOptions, type ClipboardState } from './utils/dom/clipboard';
@@ -1686,6 +1733,24 @@ export {
 } from './utils/dom/sortable';
 export { usePersistentState, type PersistentStateOptions } from './utils/dom/storage';
 export { createTypeahead, type Typeahead } from './utils/dom/typeahead';
+export {
+  useVirtualizer,
+  type UseVirtualizerOptions,
+  type VirtualView,
+} from './utils/dom/use-virtualizer';
+export {
+  computeMeasurements,
+  defaultRangeExtractor,
+  findVisibleRange,
+  isWindow,
+  Virtualizer,
+  type ExtractorRange,
+  type ScrollAligns,
+  type VirtualItem,
+  type VirtualizerOptions,
+  type VirtualScrollOptions,
+  type VisibleRange,
+} from './utils/dom/virtualizer';
 
 // 工具：比较与匹配、相等、选择、分页、文字、数值、日期
 export { cloneValue } from './utils/data/clone';
@@ -1862,26 +1927,6 @@ export {
   type WorkCalendarOptions,
 } from './utils/data/workdays';
 
-// 工具：虚拟滚动
-export {
-  useVirtualizer,
-  type UseVirtualizerOptions,
-  type VirtualView,
-} from './utils/virtual/use-virtualizer';
-export {
-  computeMeasurements,
-  defaultRangeExtractor,
-  findVisibleRange,
-  isWindow,
-  Virtualizer,
-  type ExtractorRange,
-  type ScrollAligns,
-  type VirtualItem,
-  type VirtualizerOptions,
-  type VirtualScrollOptions,
-  type VisibleRange,
-} from './utils/virtual/virtualizer';
-
 // 工具：请求（HttpClient、createHttpClient、scopeHttp、useRequest、useInfiniteList）
 export {
   codeText,
@@ -1937,14 +1982,6 @@ export {
   type WireType,
   type WireTypes,
 } from './utils/request/wire';
-
-// 工具：二维码编码（encodeQr）
-export {
-  encodeQr,
-  type QrEncodeOptions,
-  type QrErrorCorrection,
-  type QrMatrix,
-} from './utils/qr/encode';
 
 // 工具：JS 动画与动效
 export {

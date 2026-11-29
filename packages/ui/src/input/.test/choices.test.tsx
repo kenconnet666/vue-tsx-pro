@@ -5,9 +5,9 @@ import { Provider } from '../../config/Provider';
 import { toneFillStyles } from '../../utils/style/tone-styles';
 import { Field } from '../../form/Field';
 import { hasStyles, mount } from '../../utils/.test/mount';
-import { Checkbox, CheckboxGroup } from '../Checkbox';
-import { Radio, RadioGroup } from '../Radio';
-import { Switch } from '../Switch';
+import { Checkbox, CheckboxGroup } from '../choice/Checkbox';
+import { Radio, RadioGroup } from '../choice/Radio';
+import { Switch } from '../choice/Switch';
 
 const click = async (element: HTMLElement) => {
   element.click();

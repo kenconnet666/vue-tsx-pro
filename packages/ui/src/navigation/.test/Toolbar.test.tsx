@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '../../utils/.test/mount';
-import { ToggleGroup, ToggleItem } from '../../input/ToggleGroup';
+import { ToggleGroup, ToggleItem } from '../../input/choice/ToggleGroup';
 import { Toolbar } from '../Toolbar';
 
 const key = (element: Element, name: string) =>

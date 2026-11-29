@@ -6,7 +6,7 @@ import {
   findVisibleRange,
   Virtualizer,
   type VirtualizerOptions,
-} from '../virtualizer';
+} from '../../dom/virtualizer';
 
 const fixed = (count: number, size = 10) =>
   computeMeasurements(

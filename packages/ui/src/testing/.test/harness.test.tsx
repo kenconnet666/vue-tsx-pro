@@ -2,11 +2,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { DatePicker } from '../../date/DatePicker';
 import { DateField } from '../../date/DateField';
-import { Tree } from '../../display/Tree';
+import { Tree } from '../../display/list/Tree';
 import { Field } from '../../form/Field';
-import { Cascader } from '../../input/Cascader';
-import { Select } from '../../input/Select';
-import { TreeSelect } from '../../input/TreeSelect';
+import { Cascader } from '../../input/select/Cascader';
+import { Select } from '../../input/select/Select';
+import { TreeSelect } from '../../input/select/TreeSelect';
 import { DataTable } from '../../table/DataTable';
 import { mount } from '../../utils/.test/mount';
 import {

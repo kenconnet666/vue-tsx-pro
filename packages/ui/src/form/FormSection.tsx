@@ -25,7 +25,7 @@ import { ButtonBase, type ButtonBaseProps } from '../base/ButtonBase';
 import { Icon, type IconProps } from '../base/Icon';
 import { Text, type TextProps } from '../base/Text';
 import { space, t } from '../config/theme/tokens';
-import { Collapse, type CollapseProps } from '../display/Collapse';
+import { Collapse, type CollapseProps } from '../display/disclosure/Collapse';
 import { provideGridColumns } from '../layout/Grid';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { disclosureStyles } from '../utils/style/transitions';

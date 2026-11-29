@@ -36,8 +36,8 @@ import { useRecipe } from '../config/styles';
 import { Empty, type EmptyProps } from '../feedback/Empty';
 import { Skeleton, type SkeletonProps, type SkeletonShapeProps } from '../feedback/Skeleton';
 import { SHIMMER_STAGGER } from '../utils/style/shimmer';
-import { Checkbox, type CheckboxProps } from '../input/Checkbox';
-import { Radio, RadioGroupContext, type RadioProps } from '../input/Radio';
+import { Checkbox, type CheckboxProps } from '../input/choice/Checkbox';
+import { Radio, RadioGroupContext, type RadioProps } from '../input/choice/Radio';
 import { ScrollArea, type ScrollAreaProps } from '../layout/ScrollArea';
 import { mergeAttrs, mergePartProps, mergeProps, type PartProps } from '../utils/props';
 import { disclosureStyles } from '../utils/style/transitions';
@@ -46,8 +46,8 @@ import { plainText } from '../utils/data/text';
 import { useEventListener } from '../utils/dom/event-listener';
 import { useResizeObserver } from '../utils/dom/resize';
 import { gridFocus } from '../utils/dom/roving-focus';
-import { useVirtualizer } from '../utils/virtual/use-virtualizer';
-import type { VirtualScrollOptions, VisibleRange } from '../utils/virtual/virtualizer';
+import { useVirtualizer } from '../utils/dom/use-virtualizer';
+import type { VirtualScrollOptions, VisibleRange } from '../utils/dom/virtualizer';
 import {
   ColumnFilterButton,
   ColumnMenuButton,

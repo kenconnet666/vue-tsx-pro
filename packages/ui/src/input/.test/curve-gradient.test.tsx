@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '../../utils/.test/mount';
 import { CurveField, evaluateCurve, type CurveKey } from '../CurveField';
-import { GradientField, gradientCss, sampleGradient, type GradientStop } from '../GradientField';
+import { GradientField, gradientCss, sampleGradient, type GradientStop } from '../color/GradientField';
 
 const key = (element: HTMLElement, name: string, shiftKey = false) =>
   element.dispatchEvent(new KeyboardEvent('keydown', { key: name, shiftKey, bubbles: true }));

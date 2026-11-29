@@ -8,7 +8,7 @@ import { Provider } from '../../config/Provider';
 import { SchemaForm } from '../SchemaForm';
 import { emptyValues, type FormSources } from '../schema-fields';
 import { useForm } from '../useForm';
-import type { PeopleSource } from '../../input/people';
+import type { PeopleSource } from '../../input/people/people';
 
 const flush = async () => {
   for (let i = 0; i < 6; i++) await nextTick();

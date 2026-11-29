@@ -1,9 +1,9 @@
 // 部件标记（data-scope / data-part）：使用方的全局样式与测试按它选中部件，写在部件上的宽高按 border-box 算
 import { describe, expect, it } from 'vitest';
 import { mount } from '../../utils/.test/mount';
-import { ItemList, ItemListItem } from '../ItemList';
-import { Timeline } from '../Timeline';
-import { FieldCompare } from '../FieldCompare';
+import { ItemList, ItemListItem } from '../list/ItemList';
+import { Timeline } from '../list/Timeline';
+import { FieldCompare } from '../data/FieldCompare';
 
 const partsOf = (root: Element, scope: string) =>
   new Set(

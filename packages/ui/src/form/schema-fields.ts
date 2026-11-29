@@ -20,8 +20,8 @@ import {
   type ConditionField,
   type ConditionFieldType,
 } from '../input/condition';
-import type { PeopleSource } from '../input/people';
-import type { UploadHandler } from '../input/Upload';
+import type { PeopleSource } from '../input/people/people';
+import type { UploadHandler } from '../input/media/Upload';
 import { cloneValue } from '../utils/data/clone';
 import { groupDigits, sumNumeric, type NumericKind } from '../utils/data/numeric';
 import { numericKindOf, toJsonSchema, unwrap, type JsonSchema } from './form-constraints';

@@ -15,7 +15,7 @@ import {
   Descriptions,
   type DescriptionItem,
   type DescriptionsProps,
-} from '../display/Descriptions';
+} from '../display/data/Descriptions';
 import { Link } from '../base/Link';
 import {
   Table,

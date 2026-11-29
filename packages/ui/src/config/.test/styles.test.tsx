@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { Plus } from '@lucide/icons';
 import { nextTick, ref } from 'vue';
 import { alertRecipe } from '../../feedback/Alert';
-import { avatarRecipe } from '../../display/Avatar';
+import { avatarRecipe } from '../../display/media/Avatar';
 import { Badge } from '../../base/Badge';
 import { badgeRecipe } from '../../base/badge-styles';
 import { Button } from '../../base/Button';
 import { buttonRecipe } from '../../base/button-core';
 import { cardRecipe } from '../../display/Card';
-import { choiceRecipe } from '../../input/choice-styles';
+import { choiceRecipe } from '../../input/choice/choice-styles';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
 import { dialogRecipe } from '../../overlay/Dialog';
@@ -27,8 +27,8 @@ import type { ComponentName } from '../components';
 import { Tab, TabList, Tabs } from '../../navigation/Tabs';
 import { mount, styleOf } from '../../utils/.test/mount';
 import { Provider } from '../Provider';
-import { statRecipe } from '../../display/Stat';
-import { timelineRecipe } from '../../display/Timeline';
+import { statRecipe } from '../../display/data/Stat';
+import { timelineRecipe } from '../../display/list/Timeline';
 import { codeBlockRecipe } from '../../base/CodeBlock';
 import { tourRecipe } from '../../overlay/Tour';
 import { userButtonRecipe } from '../../display/UserButton';
@@ -36,9 +36,9 @@ import { menuRecipe } from '../../overlay/Menu';
 import { navListRecipe } from '../../navigation/NavList';
 import { toasterRecipe } from '../../feedback/Toast';
 import { appShellRecipe } from '../../patterns/AppShell';
-import { transferRecipe } from '../../input/Transfer';
+import { transferRecipe } from '../../input/select/Transfer';
 import { filterBarRecipe } from '../../patterns/FilterBar';
-import { uploadRecipe } from '../../input/Upload';
+import { uploadRecipe } from '../../input/media/Upload';
 import {
   notificationCenterRecipe,
   notificationListRecipe,

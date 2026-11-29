@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 import { z } from 'zod';
-import { TextField } from '../../input/TextField';
+import { TextField } from '../../input/text/TextField';
 import { useForm, type FormController } from '../../form/useForm';
 import { mount } from '../../utils/.test/mount';
 import { StepsForm } from '../StepsForm';
