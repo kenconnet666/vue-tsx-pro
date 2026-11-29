@@ -29,6 +29,9 @@
 - `Checklist`：勾选按钮、正文、负责人、日期都是部件，能用 `propsToggle`、`propsBody`、`propsOwner`、`propsDate` 传属性、用 `components.Checklist.styles` 按部件改样式；完成、跳过、逾期写在 `data-status` 上（自定义样式写 `'[data-status="done"]'`）。勾选按钮、`Ellipsis` 的展开按钮、`Image` 的操作按钮和其他按钮一样有焦点环、不可用时的样子。
 - `Cascader`：列里直接按字母跳到以它开头的项（反复按同一个字母轮换），和 `Listbox`、`Tree`、`Menu` 一样。
 - 图表绘图区里的节点也能单独定制：直角坐标图（柱状、折线、面积、组合、瀑布、散点）有 `propsBar`、`propsLine`、`propsArea`、`propsDot`（柱和点可以写成函数，按系列、行给，比如突出最高的一根）、`propsGrid`、`propsTick`、`propsAxisTitle`、`propsBaseline`、`propsTargetLine`、`propsEventLine`、`propsBandFill`、`propsMarkDot`、`propsLabel`（可以按标注的种类给）、`propsCrosshairLine`、`propsCrosshairDot`、`propsHoverBand`、`propsSvg`、`propsZoom`；带提示框的图表有 `propsTooltip`、`propsTooltipContent`、`propsTooltipTitle`、`propsTooltipRow`、`propsTooltipLabel`、`propsTooltipValue`；所有图表有 `propsSwatch`（图例与提示框的色块）、`propsState`（空状态）。坐标、尺寸仍由图表计算。
+- 其他图表自己的节点同样能定制，大多可以写成函数按项给（各自的 `XxxChartParts` 类型列出了全部）：`DonutChart` 的扇区、中间的文字；`ChordChart`、`SankeyChart` 的节点、流向、名字；`TreemapChart` 的分组、矩形、名字与数值；`FunnelChart` 的行、横条、转化率；`RadarChart` 的网格、轴、多边形、顶点；`GraphChart` 的分组框、连线（连同箭头、标签）、节点；`MapChart` 的区域、流向、地点、地名、颜色图例（`propsColorLegend`）；`TimelineChart` 的时间条、行、竖线。
+- `TimelineChart` 竖线旁的文字原来和行名共用部件名 `label`，现在叫 `markerLabel`，竖线本身是 `markerLine`；`GraphChart` 的箭头有了部件名 `linkArrow`。按 `[data-part="label"]` 给竖线文字写过样式的，改成 `markerLabel`。
+- 图表的小工具新增 `chartHit`（事件落在哪个数据元素上）、`chartPointerHit`（再加上指针坐标），自己画图表时做悬停、点击用。
 
 ## 临时版
 
