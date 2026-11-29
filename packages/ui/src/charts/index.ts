@@ -55,6 +55,8 @@ export {
   type LabelPlacement,
   type LabelRect,
   type MapArea,
+  type MapChartFeature,
+  type MapChartParts,
   type MapChartProps,
   type MapLink,
   type MapPoint,

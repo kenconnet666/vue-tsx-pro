@@ -56,8 +56,11 @@ import {
   ChartTooltipBox,
   chartSvgStyles,
   chartHit,
+  chartNode,
   chartPointerHit,
+  itemPart,
   usePlotArea,
+  type ChartItemPart,
   type ChartTip,
   type ChartTooltipParts,
 } from './plot';
@@ -122,9 +125,43 @@ export interface MapProjections {
   orthographic: unknown;
 }
 
+/** 地图上的一块区域：要素的 id，和 areas 里对应的数据（没给数据的区域没有） */
+export interface MapChartFeature {
+  id: string;
+  area?: MapArea;
+}
+
+/** 地图自己的部件属性：盖在组件的样式上，几何（路径、坐标）由组件算。流向的粒子只是动画，留在内部 */
+export interface MapChartParts {
+  /** 绘图的 svg */
+  propsSvg?: PartProps<'svg'>;
+  /** 地球仪投影的圆盘 */
+  propsSphere?: PartProps<'circle'>;
+  /** 区域；可以按区域给（上万块也不慢：没给的区域不走合并） */
+  propsFeature?: ChartItemPart<'path', MapChartFeature>;
+  /** 悬停区域的描边 */
+  propsFeatureHover?: PartProps<'path'>;
+  /** 流向线；可以按流向给 */
+  propsLink?: ChartItemPart<'path', MapLink>;
+  /** 地点的标记；可以按地点给 */
+  propsPoint?: ChartItemPart<'path', MapPoint>;
+  /** 区域名（areaLabels 时）；可以按名字给 */
+  propsAreaLabel?: ChartItemPart<'text', string>;
+  /** 地点名 */
+  propsPointLabel?: ChartItemPart<'text', MapPoint>;
+  /** 地点名挤开时连回标记的引线 */
+  propsLeader?: ChartItemPart<'line', MapPoint>;
+  /** 颜色的图例（分档的色块，或者连续的色带）；系列的图例是外框的 propsLegend */
+  propsColorLegend?: PartProps<'div'>;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上；aria-label 是图表的名称 */
 export interface MapChartProps
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
+  extends
+    PartProps<'div', 'role' | 'aria-busy'>,
+    ChartFrameParts,
+    ChartTooltipParts,
+    MapChartParts {
   /** 地理数据（TopoJSON），如 `@zerodep-dev/vue-tsx-pro-ui/maps` 的 chinaProvinces、worldCountries */
   topology: MapTopology;
   /** 画哪一组要素（TopoJSON 的 objects 里的名字），如中国省份是 'provinces'、世界是 'countries' */
@@ -433,6 +470,16 @@ export const MapChart = _component(
     onAreaClick,
     onPointClick,
     propsControl,
+    propsSvg,
+    propsSphere,
+    propsFeature,
+    propsFeatureHover,
+    propsLink,
+    propsPoint,
+    propsAreaLabel,
+    propsPointLabel,
+    propsLeader,
+    propsColorLegend,
     ...rest
   }: MapChartProps) => {
     const lang = useLang();
@@ -710,11 +757,11 @@ export const MapChart = _component(
       const hoveredShape = current?.kind === 'feature' ? shapes[current.index] : undefined;
       return (
         <svg
-          width={width}
-          height={plotHeight}
-          {...css.attrs(chartSvgStyles.svg)}
-          {...mapChartPart('svg')}
-          onClick={onClick}
+          {...chartNode<'svg'>(mapChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+            width,
+            height: plotHeight,
+            onClick,
+          })}
         >
           <g
             {...mapChartPart('features')}
@@ -723,11 +770,16 @@ export const MapChart = _component(
           >
             {sphere && (
               <circle
-                cx={sphere.cx}
-                cy={sphere.cy}
-                r={sphere.r}
-                {...css.attrs(mapChartStyles.sphere)}
-                {...mapChartPart('sphere')}
+                {...chartNode<'circle'>(
+                  mapChartPart('sphere'),
+                  mapChartStyles.sphere,
+                  propsSphere,
+                  {
+                    cx: sphere.cx,
+                    cy: sphere.cy,
+                    r: sphere.r,
+                  },
+                )}
               />
             )}
             {shapes.map((shape, index) => {
@@ -735,24 +787,27 @@ export const MapChart = _component(
               return (
                 <path
                   key={`${shape.id}:${index}`}
-                  data-feature={index}
-                  d={shape.d}
-                  vector-effect="non-scaling-stroke"
-                  {...css.attrs(
-                    mapChartStyles.feature,
-                    chartSvgStyles.fill(areaColor(info) ?? colors.fill),
-                    info && onAreaClick && mapChartStyles.clickable,
+                  {...chartNode<'path'>(
+                    mapChartPart('feature'),
+                    [
+                      mapChartStyles.feature,
+                      chartSvgStyles.fill(areaColor(info) ?? colors.fill),
+                      info && onAreaClick && mapChartStyles.clickable,
+                    ],
+                    propsFeature && itemPart(propsFeature, { id: shape.id, area: info }),
+                    { 'data-feature': index, d: shape.d, 'vector-effect': 'non-scaling-stroke' },
                   )}
-                  {...mapChartPart('feature')}
                 />
               );
             })}
             {hoveredShape && (
               <path
-                d={hoveredShape.d}
-                vector-effect="non-scaling-stroke"
-                {...css.attrs(mapChartStyles.featureHover)}
-                {...mapChartPart('featureHover')}
+                {...chartNode<'path'>(
+                  mapChartPart('featureHover'),
+                  mapChartStyles.featureHover,
+                  propsFeatureHover,
+                  { d: hoveredShape.d, 'vector-effect': 'non-scaling-stroke' },
+                )}
               />
             )}
           </g>
@@ -762,10 +817,12 @@ export const MapChart = _component(
               return (
                 <path
                   key={shape.index}
-                  d={shape.d}
-                  stroke-width={svgNumber(shape.width)}
-                  {...css.attrs(mapChartStyles.link, chartSvgStyles.stroke(tone))}
-                  {...mapChartPart('link')}
+                  {...chartNode<'path'>(
+                    mapChartPart('link'),
+                    [mapChartStyles.link, chartSvgStyles.stroke(tone)],
+                    itemPart(propsLink, shape.link),
+                    { d: shape.d, 'stroke-width': svgNumber(shape.width) },
+                  )}
                 />
               );
             })}
@@ -798,14 +855,19 @@ export const MapChart = _component(
             {placedPoints.map((item) => (
               <path
                 key={item.point.id}
-                data-point={item.index}
-                d={markerPath(item.point.shape, item.x, item.y, item.r)}
-                {...css.attrs(
-                  mapChartStyles.point,
-                  chartSvgStyles.fill(resolveColor(item.point.color ?? 'danger', 0)),
-                  onPointClick && mapChartStyles.clickable,
+                {...chartNode<'path'>(
+                  mapChartPart('point'),
+                  [
+                    mapChartStyles.point,
+                    chartSvgStyles.fill(resolveColor(item.point.color ?? 'danger', 0)),
+                    onPointClick && mapChartStyles.clickable,
+                  ],
+                  itemPart(propsPoint, item.point),
+                  {
+                    'data-point': item.index,
+                    d: markerPath(item.point.shape, item.x, item.y, item.r),
+                  },
                 )}
-                {...mapChartPart('point')}
               />
             ))}
           </g>
@@ -813,12 +875,17 @@ export const MapChart = _component(
             {labels.areas.map((item) => (
               <text
                 key={item.label}
-                x={svgNumber(item.rect.x + item.rect.width / 2)}
-                y={svgNumber(item.rect.y + item.rect.height / 2)}
-                text-anchor="middle"
-                dominant-baseline="central"
-                {...css.attrs(mapChartStyles.areaLabel, chartSvgStyles.halo)}
-                {...mapChartPart('areaLabel')}
+                {...chartNode<'text'>(
+                  mapChartPart('areaLabel'),
+                  [mapChartStyles.areaLabel, chartSvgStyles.halo],
+                  itemPart(propsAreaLabel, item.label),
+                  {
+                    x: svgNumber(item.rect.x + item.rect.width / 2),
+                    y: svgNumber(item.rect.y + item.rect.height / 2),
+                    'text-anchor': 'middle',
+                    'dominant-baseline': 'central',
+                  },
+                )}
               >
                 {item.label}
               </text>
@@ -836,21 +903,31 @@ export const MapChart = _component(
                 <g key={item.point.id}>
                   {leader && (
                     <line
-                      x1={svgNumber(anchor.x + ((toX - anchor.x) / length) * anchor.radius)}
-                      y1={svgNumber(anchor.y + ((toY - anchor.y) / length) * anchor.radius)}
-                      x2={svgNumber(toX)}
-                      y2={svgNumber(toY)}
-                      {...css.attrs(mapChartStyles.leader)}
-                      {...mapChartPart('leader')}
+                      {...chartNode<'line'>(
+                        mapChartPart('leader'),
+                        mapChartStyles.leader,
+                        itemPart(propsLeader, item.point),
+                        {
+                          x1: svgNumber(anchor.x + ((toX - anchor.x) / length) * anchor.radius),
+                          y1: svgNumber(anchor.y + ((toY - anchor.y) / length) * anchor.radius),
+                          x2: svgNumber(toX),
+                          y2: svgNumber(toY),
+                        },
+                      )}
                     />
                   )}
                   <text
-                    x={svgNumber(box.x + box.width / 2)}
-                    y={svgNumber(box.y + box.height / 2)}
-                    text-anchor="middle"
-                    dominant-baseline="central"
-                    {...css.attrs(mapChartStyles.pointLabel, chartSvgStyles.halo)}
-                    {...mapChartPart('pointLabel')}
+                    {...chartNode<'text'>(
+                      mapChartPart('pointLabel'),
+                      [mapChartStyles.pointLabel, chartSvgStyles.halo],
+                      itemPart(propsPointLabel, item.point),
+                      {
+                        x: svgNumber(box.x + box.width / 2),
+                        y: svgNumber(box.y + box.height / 2),
+                        'text-anchor': 'middle',
+                        'dominant-baseline': 'central',
+                      },
+                    )}
                   >
                     {item.point.label}
                   </text>
@@ -903,7 +980,11 @@ export const MapChart = _component(
       if (bins) {
         const step = (high - low) / bins;
         return (
-          <div {...css.attrs(mapChartStyles.legend)} {...mapChartPart('legend')} aria-hidden="true">
+          <div
+            {...chartNode<'div'>(mapChartPart('legend'), mapChartStyles.legend, propsColorLegend, {
+              'aria-hidden': 'true',
+            })}
+          >
             {Array.from({ length: bins }, (_, index) => {
               const from = low + step * index;
               const to = index === bins - 1 ? high : from + step;
@@ -928,7 +1009,11 @@ export const MapChart = _component(
           ? [colorOf(low), colors.fill, colorOf(high)]
           : [colorOf(low), colorOf(high)];
       return (
-        <div {...css.attrs(mapChartStyles.legend)} {...mapChartPart('legend')} aria-hidden="true">
+        <div
+          {...chartNode<'div'>(mapChartPart('legend'), mapChartStyles.legend, propsColorLegend, {
+            'aria-hidden': 'true',
+          })}
+        >
           <span>{numberText(low)}</span>
           <span
             {...css.attrs(
