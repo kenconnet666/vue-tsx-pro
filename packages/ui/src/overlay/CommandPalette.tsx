@@ -41,7 +41,8 @@ import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { breakpoints } from '../config/theme/tokens';
 import { openSetter } from '../utils/dom/open-change';
 import { Dialog, type DialogProps } from './Dialog';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
+import type { PartLayer } from '../config/styles';
 
 /** 交给触发器的属性：展开到按钮上 */
 export interface CommandPaletteTriggerProps {
@@ -108,47 +109,55 @@ export interface CommandPaletteBaseProps<T> extends Omit<
 /** 命令面板的属性；items 不是 ListboxOption 或字符串时要给 toOption */
 export type CommandPaletteProps<T = ListboxOption> = CommandPaletteBaseProps<T> & OptionMapping<T>;
 
-/** 部件的标记（data-scope="command-palette"） */
-const commandPalettePart = (part: string) => partAttrs({ name: 'CommandPalette' }, part);
-
-/** CommandPalette 的样式：dialog、search、input、listbox、trigger、triggerText、triggerLabel */
-const commandPaletteStyles = css.create({
-  // 停在视口上部而不是正中：结果变多变少时输入框不跳
-  dialog: { marginBlockStart: '12dvh' },
-  search: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '_sm',
-    paddingBlock: '_sm',
-    paddingInline: '_md',
-    borderBlockEndWidth: '_xs',
-    borderBlockEndStyle: 'solid',
-    borderBlockEndColor: '_border',
-    fontSize: '_lg',
-  },
-  input: { paddingBlock: '_sm' },
-  listbox: { maxHeight: 'min(24rem, 50dvh)' },
-  body: { padding: 0 },
-  // 窄屏（40rem 以下，sizes.sm）只留放大镜图标，不挤占顶栏
-  trigger: {
-    gap: '_sm',
-    minWidth: { default: null, [breakpoints.sm]: '12rem' },
-    color: '_textMuted',
-    cursor: 'pointer',
-  },
-  triggerText: { display: { default: 'none', [breakpoints.sm]: 'initial' } },
-  // 按钮的名称来自这段文字（与看得见的一致，WCAG 2.5.3）：窄屏只留图标时视觉上隐藏，读屏仍念得到
-  triggerLabel: {
-    flexGrow: 1,
-    textAlign: 'start',
-    whiteSpace: 'nowrap',
-    position: { default: 'absolute', [breakpoints.sm]: 'static' },
-    width: { default: 1, [breakpoints.sm]: 'auto' },
-    height: { default: 1, [breakpoints.sm]: 'auto' },
-    overflow: { default: 'hidden', [breakpoints.sm]: 'visible' },
-    clipPath: { default: 'inset(50%)', [breakpoints.sm]: 'none' },
+/**
+ * 命令面板的配方：部件 trigger（默认的触发按钮，叠在输入框外壳的样式后面）、label（按钮上的文字）、hotkey（快捷键）、
+ * dialog（对话框）、body（对话框正文）、search（搜索那一行）、input、listbox（结果列表）。
+ * 对话框、结果列表的选项跟着各自的定制
+ */
+export const commandPaletteRecipe = css.recipe({
+  name: 'CommandPalette',
+  parts: ['trigger', 'label', 'hotkey', 'dialog', 'body', 'search', 'input', 'listbox'],
+  base: {
+    // 停在视口上部而不是正中：结果变多变少时输入框不跳
+    dialog: { marginBlockStart: '12dvh' },
+    search: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '_sm',
+      paddingBlock: '_sm',
+      paddingInline: '_md',
+      borderBlockEndWidth: '_xs',
+      borderBlockEndStyle: 'solid',
+      borderBlockEndColor: '_border',
+      fontSize: '_lg',
+    },
+    input: { paddingBlock: '_sm' },
+    listbox: { maxHeight: 'min(24rem, 50dvh)' },
+    body: { padding: 0 },
+    // 窄屏（40rem 以下，sizes.sm）只留放大镜图标，不挤占顶栏
+    trigger: {
+      gap: '_sm',
+      minWidth: { default: null, [breakpoints.sm]: '12rem' },
+      color: '_textMuted',
+      cursor: 'pointer',
+    },
+    hotkey: { display: { default: 'none', [breakpoints.sm]: 'initial' } },
+    // 按钮的名称来自这段文字（与看得见的一致，WCAG 2.5.3）：窄屏只留图标时视觉上隐藏，读屏仍念得到
+    label: {
+      flexGrow: 1,
+      textAlign: 'start',
+      whiteSpace: 'nowrap',
+      position: { default: 'absolute', [breakpoints.sm]: 'static' },
+      width: { default: 1, [breakpoints.sm]: 'auto' },
+      height: { default: 1, [breakpoints.sm]: 'auto' },
+      overflow: { default: 'hidden', [breakpoints.sm]: 'visible' },
+      clipPath: { default: 'inset(50%)', [breakpoints.sm]: 'none' },
+    },
   },
 });
+
+/** 命令面板的部件（createUi / Provider 的 components.CommandPalette.styles 按它定制） */
+export type CommandPalettePart = (typeof commandPaletteRecipe.parts)[number];
 
 /** 命令面板：快捷键打开的搜索对话框 */
 export const CommandPalette = _component(
@@ -177,6 +186,7 @@ export const CommandPalette = _component(
     const textMatcher = useTextMatcher();
     const listId = useId();
     const appearance = useControlAppearance(() => ({}));
+    const ui = useComponent(commandPaletteRecipe, () => ({}));
     const optionOf = (item: T) => toListboxOption(item, toOption);
     const setOpen = openSetter(
       () => open,
@@ -236,7 +246,10 @@ export const CommandPalette = _component(
     });
 
     /** 默认的触发按钮：画成输入框外壳（只取样式，部件标记归面板自己） */
-    function renderTrigger(shell: ControlParts) {
+    function renderTrigger(
+      shell: ControlParts,
+      s: Readonly<Record<CommandPalettePart, PartLayer>>,
+    ) {
       if (trigger === false) return null;
       if (trigger) return trigger(triggerProps());
       const text = placeholder ?? lang.searchPlaceholder;
@@ -244,7 +257,8 @@ export const CommandPalette = _component(
         <ButtonBase
           {...mergePartProps<ButtonBaseProps>(
             {
-              sx: [shell.root.sx, commandPaletteStyles.trigger],
+              ...s.trigger,
+              sx: [shell.root.sx, s.trigger.sx],
               // 快捷键由 aria-keyshortcuts 告诉读屏，显示它的 Kbd 不算进名称
               'aria-keyshortcuts': hotkey ? ariaKeyShortcut(hotkey) : undefined,
             },
@@ -253,13 +267,10 @@ export const CommandPalette = _component(
           )}
         >
           <Icon icon={Search} sx={shell.icon.sx} />
-          <span {...mergeAttrs<'span'>({ sx: commandPaletteStyles.triggerLabel })}>{text}</span>
+          <span {...mergeAttrs<'span'>(s.label)}>{text}</span>
           {hotkey && (
             <Kbd
-              {...mergePartProps<KbdProps>(
-                { sx: commandPaletteStyles.triggerText, ...commandPalettePart('hotkey') },
-                propsHotkey,
-              )}
+              {...mergePartProps<KbdProps>(s.hotkey, propsHotkey)}
               aria-hidden={ariaKeyShortcut(hotkey) ? 'true' : undefined}
             >
               {formatHotkey(hotkey)}
@@ -271,31 +282,32 @@ export const CommandPalette = _component(
 
     return () => {
       const shell = controlParts(appearance(), {});
+      const s = ui().parts;
       return (
         <>
-          {renderTrigger(shell)}
+          {renderTrigger(shell, s)}
           <Dialog
             {...mergePartProps<DialogProps>(
               {
                 title: label ?? lang.searchLabel,
-                sx: commandPaletteStyles.dialog,
+                ...s.dialog,
                 size: 'sm',
                 closable: false,
                 // 标题只给读屏：面板的名称
                 propsHeader: { sx: visuallyHiddenStyles.hidden },
-                propsBody: { propsContent: { sx: commandPaletteStyles.body } },
+                propsBody: { propsContent: s.body as PartProps<'div'> },
               },
               rest as Partial<DialogProps>,
             )}
             _open={open}
             onOpenChange={onOpenChange}
           >
-            <div {...mergeAttrs<'div'>({ sx: commandPaletteStyles.search })}>
+            <div {...mergeAttrs<'div'>(s.search)}>
               <Icon icon={Search} sx={shell.icon.sx} />
               {/* _bind 编译为 v-model：输入法组合期间不过滤 */}
               <input
                 {...mergeAttrs<'input'>(
-                  { sx: [shell.input.sx, commandPaletteStyles.input] },
+                  { ...s.input, sx: [shell.input.sx, s.input.sx] },
                   propsInput,
                   {
                     role: 'combobox',
@@ -318,7 +330,7 @@ export const CommandPalette = _component(
             <ListboxView
               {...mergePartProps<ListboxViewProps<T>>(
                 {
-                  sx: commandPaletteStyles.listbox,
+                  sx: s.listbox.sx,
                   list,
                   id: listId,
                   renderOption,

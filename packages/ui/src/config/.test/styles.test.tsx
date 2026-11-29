@@ -29,6 +29,7 @@ import { popoverRecipe } from '../../overlay/Popover';
 import { popconfirmRecipe } from '../../overlay/Popconfirm';
 import { tooltipRecipe } from '../../overlay/Tooltip';
 import { hoverCardRecipe } from '../../overlay/HoverCard';
+import { commandPaletteRecipe } from '../../overlay/CommandPalette';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -111,6 +112,7 @@ describe('components', () => {
       Popconfirm: popconfirmRecipe,
       Tooltip: tooltipRecipe,
       HoverCard: hoverCardRecipe,
+      CommandPalette: commandPaletteRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,

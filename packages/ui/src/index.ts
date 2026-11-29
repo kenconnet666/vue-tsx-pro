@@ -490,7 +490,9 @@ export {
 } from './overlay/AlertDialog';
 export {
   CommandPalette,
+  commandPaletteRecipe,
   type CommandPaletteBaseProps,
+  type CommandPalettePart,
   type CommandPaletteProps,
   type CommandPaletteTriggerProps,
 } from './overlay/CommandPalette';
