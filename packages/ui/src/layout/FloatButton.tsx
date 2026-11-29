@@ -11,7 +11,7 @@
  * 按钮是 IconButton（圆形、大一号、带阴影），悬停或聚焦时提示名称（tooltip，默认就是 aria-label），badge 是角标（Indicator）。
  * 位置在视口的结束边与底部（insetInlineEnd，从右到左排版时在左下），留出刘海屏的安全区；要避开底部的操作栏时用 sx 改 insetBlockEnd。
  * 速拨：主按钮带 aria-expanded、aria-controls，展开后其余按钮从主按钮上方依次出现；Esc 或点按钮以外的地方收起，焦点回到主按钮。
- * 部件：Root（div，组）、Actions（速拨展开的那一列）、Trigger（速拨的主按钮）。
+ * 部件见 floatButtonRecipe（createUi / Provider 的 components.FloatButton 按它定制，FloatButton、FloatButtonGroup 共用）。
  */
 import { X } from '@lucide/icons';
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -25,7 +25,7 @@ import { t } from '../config/theme/tokens';
 import { Tooltip } from '../overlay/Tooltip';
 import { useEventListener } from '../utils/dom/event-listener';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 在 FloatButtonGroup 里：按钮跟着组排，不再自己固定在角落 */
 export const FloatButtonGroupContext = createContext<boolean>('FloatButtonGroup');
@@ -38,23 +38,44 @@ const corner = {
   zIndex: 20,
 } as const;
 
-/** 部件的标记（data-scope="float-button-group"） */
-const floatButtonGroupPart = (part: string) => partAttrs({ name: 'FloatButtonGroup' }, part);
-
-/** FloatButton、FloatButtonGroup 的样式：corner、button、group、actions、hidden */
-export const floatButtonStyles = css.create({
-  corner,
-  button: { boxShadow: '_md' },
-  group: { ...corner, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '_sm' },
-  actions: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '_sm',
-    transition: `opacity ${t.durations.md} ${t.easings.standard}, translate ${t.durations.md} ${t.easings.standard}`,
+/**
+ * 浮动按钮的配方（FloatButton 与 FloatButtonGroup 共用）：部件 button（IconButton）、badge（带角标时外面的 Indicator）、
+ * group（一组的外层）、actions（速拨展开的那一列）。档位：corner（单独用时固定在角落）、open（速拨展开）
+ */
+export const floatButtonRecipe = css.recipe({
+  name: 'FloatButton',
+  parts: ['button', 'badge', 'group', 'actions'],
+  base: {
+    button: { boxShadow: '_md' },
+    badge: {},
+    group: {
+      ...corner,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: '_sm',
+    },
+    actions: {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: '_sm',
+      transition: `opacity ${t.durations.md} ${t.easings.standard}, translate ${t.durations.md} ${t.easings.standard}`,
+    },
   },
-  hidden: { opacity: 0, translate: '0 0.75em', pointerEvents: 'none', visibility: 'hidden' },
+  variants: {
+    corner: { true: { button: corner, badge: corner }, false: {} },
+    open: {
+      true: {},
+      false: {
+        actions: { opacity: 0, translate: '0 0.75em', pointerEvents: 'none', visibility: 'hidden' },
+      },
+    },
+  },
 });
+
+/** 浮动按钮的部件（createUi / Provider 的 components.FloatButton.styles 按它定制） */
+export type FloatButtonPart = (typeof floatButtonRecipe.parts)[number];
 
 /** 未声明的属性落到按钮（IconButton）上 */
 export interface FloatButtonProps extends Partial<Omit<IconButtonProps, 'icon'>> {
@@ -71,9 +92,13 @@ export interface FloatButtonProps extends Partial<Omit<IconButtonProps, 'icon'>>
 /** 浮动按钮：单独用时固定在视口角落，在 FloatButtonGroup 里跟着组排 */
 export const FloatButton = _component(({ icon, tooltip, badge, ...rest }: FloatButtonProps) => {
   const grouped = FloatButtonGroupContext.inject(false);
+  const ui = useComponent(floatButtonRecipe, () => ({}));
   return () => {
     // badge={count > 0} 没有未读时是 false：和没写一样，不套角标
     const badged = badge != null && badge !== false;
+    // 单独用时固定在角落：带角标时固定的是外面的 Indicator
+    const button_ = ui({ corner: !grouped && !badged }).parts.button;
+    const badgePart = ui({ corner: !grouped }).parts.badge;
     const button = (props: object = {}) => (
       <IconButton
         {...mergePartProps<IconButtonProps>(
@@ -84,7 +109,7 @@ export const FloatButton = _component(({ icon, tooltip, badge, ...rest }: FloatB
             tone: 'neutral',
             radius: 'full',
             size: 'lg',
-            sx: [floatButtonStyles.button, !grouped && !badged && floatButtonStyles.corner],
+            ...button_,
           },
           rest,
           props,
@@ -99,7 +124,7 @@ export const FloatButton = _component(({ icon, tooltip, badge, ...rest }: FloatB
           count={typeof badge === 'number' ? badge : undefined}
           dot={badge === true}
           overlap="circular"
-          sx={!grouped && floatButtonStyles.corner}
+          {...badgePart}
         >
           {node}
         </Indicator>
@@ -146,6 +171,7 @@ export const FloatButtonGroup = _component(
     const lang = useLang();
     let root = _state.raw<HTMLElement | null>(null);
     let trigger = _state.raw<HTMLElement | null>(null);
+    const ui = useComponent(floatButtonRecipe, () => ({}));
 
     const close = (refocus: boolean) => {
       open = false;
@@ -159,59 +185,49 @@ export const FloatButtonGroup = _component(
       },
     );
 
-    return () => (
-      <div
-        {...mergeAttrs<'div'>(
-          { sx: floatButtonStyles.group, ...floatButtonGroupPart('root') },
-          rest,
-          {
+    return () => {
+      const s = ui({ open }).parts;
+      return (
+        <div
+          {...mergeAttrs<'div'>(s.group, rest, {
             ref: _toRef(root),
             role: 'group',
             'aria-label': icon ? undefined : label,
             onKeydown: (event: KeyboardEvent) => {
               if (icon && open && event.key === 'Escape') close(true);
             },
-          },
-        )}
-      >
-        {icon ? (
-          <>
-            <div
-              {...mergeAttrs<'div'>(
-                {
-                  sx: [floatButtonStyles.actions, !open && floatButtonStyles.hidden],
-                  ...floatButtonGroupPart('actions'),
-                },
-                propsActions,
-                { id: actionsId },
-              )}
-            >
-              {children}
-            </div>
-            <span ref={_toRef(trigger)}>
-              <FloatButton
-                {...mergePartProps<FloatButtonProps>(
-                  {
-                    icon: open ? X : icon,
-                    variant: 'solid',
-                    tone: 'accent',
-                    'aria-label': label ?? lang.floatButtonMore,
-                    tooltip: false,
-                  },
-                  propsTrigger,
-                  {
-                    'aria-expanded': open,
-                    'aria-controls': actionsId,
-                    onClick: () => (open = !open),
-                  },
-                )}
-              />
-            </span>
-          </>
-        ) : (
-          children
-        )}
-      </div>
-    );
+          })}
+        >
+          {icon ? (
+            <>
+              <div {...mergeAttrs<'div'>(s.actions, propsActions, { id: actionsId })}>
+                {children}
+              </div>
+              <span ref={_toRef(trigger)}>
+                <FloatButton
+                  {...mergePartProps<FloatButtonProps>(
+                    {
+                      icon: open ? X : icon,
+                      variant: 'solid',
+                      tone: 'accent',
+                      'aria-label': label ?? lang.floatButtonMore,
+                      tooltip: false,
+                    },
+                    propsTrigger,
+                    {
+                      'aria-expanded': open,
+                      'aria-controls': actionsId,
+                      onClick: () => (open = !open),
+                    },
+                  )}
+                />
+              </span>
+            </>
+          ) : (
+            children
+          )}
+        </div>
+      );
+    };
   },
 );

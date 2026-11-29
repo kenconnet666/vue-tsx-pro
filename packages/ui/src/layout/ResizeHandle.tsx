@@ -7,6 +7,8 @@
  * DataTable 的列宽（ColumnResizer）用它。
  *
  *   <aside style="position: relative; width: …">…<ResizeHandle aria-label="调整侧栏宽度" width={width} onWidthChange={(px) => (width = px)} /></aside>
+ *
+ * 部件见 resizeHandleRecipe（createUi / Provider 的 components.ResizeHandle 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -17,13 +19,24 @@ import { inlineArrows, isRtl } from '../utils/dom/direction';
 import { startMove } from '../utils/dom/move';
 import { useResizeObserver } from '../utils/dom/resize';
 import { mergeAttrs, type PartProps } from '../utils/props';
+import { useComponent } from '../config/components';
 
 /** 分隔条的角色、可聚焦与取值由组件管理 */
 export type ResizeHandleManaged =
   'role' | 'tabindex' | 'aria-orientation' | 'aria-valuenow' | 'aria-valuemin' | 'aria-valuemax';
 
+/** ResizeHandle 的选项：可以在 createUi / Provider 的 components.ResizeHandle.defaults 里统一设置 */
+export interface ResizeHandleOptions {
+  /**
+   * 键盘每按一次调整多少（px）
+   * @default 16
+   */
+  step?: number;
+}
+
 /** 未声明的属性落到手柄（span）上；无障碍名称写 aria-label */
-export interface ResizeHandleProps extends PartProps<'span', ResizeHandleManaged> {
+export interface ResizeHandleProps
+  extends PartProps<'span', ResizeHandleManaged>, ResizeHandleOptions {
   /** 当前宽度（px）；没有时从父元素的实际宽度起算 */
   width?: number;
   /** 最小宽度（px），默认 64 */
@@ -32,8 +45,6 @@ export interface ResizeHandleProps extends PartProps<'span', ResizeHandleManaged
   maxWidth?: number;
   /** 双击回到的宽度（px）；不写时双击不做什么 */
   defaultWidth?: number;
-  /** 键盘每按一次调整多少（px），默认 16 */
-  step?: number;
   /** 手柄在父元素的哪一边，默认 end；start 时往起始方向拖是变宽（从结束边滑入的抽屉）；horizontal 时 start 是上边、end 是下边 */
   edge?: 'start' | 'end';
   /** vertical（默认）：竖线，调整宽度；horizontal：横线，调整高度（见文件开头） */
@@ -42,44 +53,61 @@ export interface ResizeHandleProps extends PartProps<'span', ResizeHandleManaged
   onWidthChange: (width: number) => void;
 }
 
-/** ResizeHandle 的样式：贴着父元素结束边的细线 */
-const resizeHandleStyles = css.create({
-  handle: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    insetInlineEnd: 0,
-    width: '_space.sm',
-    cursor: 'col-resize',
-    touchAction: 'none',
-    // 悬停、拖动时深色，键盘聚焦时强调色（同 Splitter 的分隔条）
-    backgroundColor: {
-      default: 'transparent',
-      _hover: '_borderStrong',
-      _dragging: '_borderStrong',
-      _focusVisible: '_accent',
-    },
-    outlineStyle: 'none',
-    // 触屏上能按到的范围向四周扩一截（不小于 24px），只扩命中区、不改布局
-    '::after': {
-      content: '""',
+/** 横线：贴着父元素的下边（start 时是上边），调整高度 */
+const horizontalLine = {
+  top: 'auto',
+  bottom: 0,
+  insetInlineStart: 0,
+  insetInlineEnd: 0,
+  width: 'auto',
+  height: '_space.sm',
+  cursor: 'row-resize',
+} as const;
+
+/**
+ * 宽度调整手柄的配方：部件 root（贴着父元素一边的细线）；档位：side（贴在哪一边：竖线的 end、start，
+ * 横线的 bottom、top）
+ */
+export const resizeHandleRecipe = css.recipe({
+  name: 'ResizeHandle',
+  parts: ['root'],
+  base: {
+    root: {
       position: 'absolute',
-      inset: { default: 0, [coarsePointer]: `calc(-1 * ${t.space.sm})` },
+      top: 0,
+      bottom: 0,
+      insetInlineEnd: 0,
+      width: '_space.sm',
+      cursor: 'col-resize',
+      touchAction: 'none',
+      // 悬停、拖动时深色，键盘聚焦时强调色（同 Splitter 的分隔条）
+      backgroundColor: {
+        default: 'transparent',
+        _hover: '_borderStrong',
+        _dragging: '_borderStrong',
+        _focusVisible: '_accent',
+      },
+      outlineStyle: 'none',
+      // 触屏上能按到的范围向四周扩一截（不小于 24px），只扩命中区、不改布局
+      '::after': {
+        content: '""',
+        position: 'absolute',
+        inset: { default: 0, [coarsePointer]: `calc(-1 * ${t.space.sm})` },
+      },
     },
   },
-  start: { insetInlineEnd: 'auto', insetInlineStart: 0 },
-  // 横线：贴着父元素的下边（start 时是上边），调整高度
-  horizontal: {
-    top: 'auto',
-    bottom: 0,
-    insetInlineStart: 0,
-    insetInlineEnd: 0,
-    width: 'auto',
-    height: '_space.sm',
-    cursor: 'row-resize',
+  variants: {
+    side: {
+      end: {},
+      start: { root: { insetInlineEnd: 'auto', insetInlineStart: 0 } },
+      bottom: { root: horizontalLine },
+      top: { root: { ...horizontalLine, top: 0, bottom: 'auto' } },
+    },
   },
-  horizontalStart: { top: 0, bottom: 'auto' },
 });
+
+/** 宽度调整手柄的部件（createUi / Provider 的 components.ResizeHandle.styles 按它定制） */
+export type ResizeHandlePart = (typeof resizeHandleRecipe.parts)[number];
 
 /** 宽度调整手柄：拖动或用 ← / → 调整父元素的宽度；orientation="horizontal" 时调整高度（↑ / ↓） */
 export const ResizeHandle = _component(
@@ -88,12 +116,13 @@ export const ResizeHandle = _component(
     minWidth = 64,
     maxWidth = Number.POSITIVE_INFINITY,
     defaultWidth,
-    step = 16,
+    step,
     edge = 'end',
     orientation = 'vertical',
     onWidthChange,
     ...rest
   }: ResizeHandleProps) => {
+    const ui = useComponent(resizeHandleRecipe, () => ({ step }), { step: 16 });
     const horizontal = () => orientation === 'horizontal';
     const parentOf = (event: Event) => (event.currentTarget as HTMLElement).parentElement!;
     const sizeOf = (element: Element) => {
@@ -136,6 +165,7 @@ export const ResizeHandle = _component(
       const { forward, backward } = horizontal()
         ? { forward: 'ArrowDown', backward: 'ArrowUp' }
         : inlineArrows(isRtl(parent));
+      const { step } = ui().options;
       const delta =
         (event.key === forward ? step : event.key === backward ? -step : 0) *
         (edge === 'start' ? -1 : 1);
@@ -147,17 +177,15 @@ export const ResizeHandle = _component(
     return () => (
       <span
         {...mergeAttrs<'span'>(
-          {
-            sx: [
-              resizeHandleStyles.handle,
-              horizontal()
-                ? [
-                    resizeHandleStyles.horizontal,
-                    edge === 'start' && resizeHandleStyles.horizontalStart,
-                  ]
-                : edge === 'start' && resizeHandleStyles.start,
-            ],
-          },
+          ui({
+            side: horizontal()
+              ? edge === 'start'
+                ? 'top'
+                : 'bottom'
+              : edge === 'start'
+                ? 'start'
+                : 'end',
+          }).parts.root,
           rest,
           {
             ref: (element: unknown) => (handle = element instanceof HTMLElement ? element : null),

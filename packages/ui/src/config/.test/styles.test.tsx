@@ -83,6 +83,11 @@ import { loadingOverlayRecipe } from '../../feedback/LoadingOverlay';
 import { skeletonRecipe } from '../../feedback/Skeleton';
 import { skeletonTextRecipe } from '../../feedback/SkeletonText';
 import { scrollAreaRecipe } from '../../layout/ScrollArea';
+import { splitterRecipe } from '../../layout/Splitter';
+import { affixRecipe } from '../../layout/Affix';
+import { asideLayoutRecipe } from '../../layout/AsideLayout';
+import { floatButtonRecipe } from '../../layout/FloatButton';
+import { resizeHandleRecipe } from '../../layout/ResizeHandle';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -221,6 +226,11 @@ describe('components', () => {
       Skeleton: skeletonRecipe,
       SkeletonText: skeletonTextRecipe,
       ScrollArea: scrollAreaRecipe,
+      Splitter: splitterRecipe,
+      Affix: affixRecipe,
+      AsideLayout: asideLayoutRecipe,
+      FloatButton: floatButtonRecipe,
+      ResizeHandle: resizeHandleRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

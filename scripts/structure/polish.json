@@ -673,5 +673,100 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.Toast"
+  },
+  "ScrollArea": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ScrollArea"
+  },
+  "Splitter": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Splitter"
+  },
+  "Affix": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Affix"
+  },
+  "AsideLayout": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.AsideLayout"
+  },
+  "FloatButton": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.FloatButton"
+  },
+  "FloatButtonGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.FloatButtonGroup"
+  },
+  "BackTop": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.BackTop"
+  },
+  "ResizeHandle": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ResizeHandle"
+  },
+  "PageScrollbar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.PageScrollbar"
+  },
+  "Flex": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "FlexList": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "Grid": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "GridItem": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "Container": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "Columns": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "Prose": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "Separator": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "AspectRatio": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "ViewportFill": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
   }
 }

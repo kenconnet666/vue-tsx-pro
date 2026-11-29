@@ -10,7 +10,7 @@
  * 是否已经贴住由 IntersectionObserver 看一个零高度的哨兵（useIntersectionObserver）：贴住时加阴影（浮在内容上）、
  * 写 data-stuck，并报告 onChange。sticky 只在父元素的范围里生效：Affix 要放在跟着滚动的那一层里；
  * 祖先里有 overflow 不是 visible 的元素时，sticky 相对的是它（不是视口）：这时把它作为 target 传进来。
- * 部件：Root（div，sticky 的那层）。
+ * 部件见 affixRecipe（createUi / Provider 的 components.Affix 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -18,21 +18,28 @@ import type { VNodeChild } from 'vue';
 import { useIntersectionObserver } from '../utils/dom/intersection';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import { t } from '../config/theme/tokens';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** onChange 换成报告是否贴住 */
 export type AffixManaged = 'onChange';
 
+/** Affix 的选项：可以在 createUi / Provider 的 components.Affix.defaults 里统一设置 */
+export interface AffixOptions {
+  /**
+   * 贴住时加阴影
+   * @default true
+   */
+  shadow?: boolean;
+}
+
 /** 未声明的属性落到 sticky 的 div 上 */
-export interface AffixProps extends PartProps<'div', AffixManaged> {
+export interface AffixProps extends PartProps<'div', AffixManaged>, AffixOptions {
   /** 贴住时离顶部多远（px），默认 0；与 offsetBottom 二选一 */
   offsetTop?: number;
   /** 贴住时离底部多远（px）：贴在底部 */
   offsetBottom?: number;
   /** 滚动的容器（sticky 相对的那个祖先）；不写时是视口 */
   target?: () => HTMLElement | null | undefined;
-  /** 贴住时加阴影，默认 true */
-  shadow?: boolean;
   /** 贴住、离开时调用 */
   onChange?: (stuck: boolean) => void;
   children?: VNodeChild;
@@ -40,20 +47,26 @@ export interface AffixProps extends PartProps<'div', AffixManaged> {
   propsSentinel?: PartProps<'div'>;
 }
 
-/** 部件的标记（data-scope="affix"） */
-const affixPart = (part: string) => partAttrs({ name: 'Affix' }, part);
-
-/** Affix 的样式：root、stuck、sentinel（测试要用，不进入口） @internal */
-export const affixStyles = css.create({
-  root: {
-    position: 'sticky',
-    zIndex: 5,
-    transition: `box-shadow ${t.durations.sm} ${t.easings.standard}`,
+/** 固钉的配方：部件 root（sticky 的那层）、sentinel（检测贴住的哨兵）；档位：stuck（贴住且要阴影） */
+export const affixRecipe = css.recipe({
+  name: 'Affix',
+  parts: ['root', 'sentinel'],
+  base: {
+    root: {
+      position: 'sticky',
+      zIndex: 5,
+      transition: `box-shadow ${t.durations.sm} ${t.easings.standard}`,
+    },
+    // 哨兵：贴住的位置上一个零高度的元素，滚过它就是贴住了
+    sentinel: { height: 0, pointerEvents: 'none', visibility: 'hidden' },
   },
-  stuck: { boxShadow: '_md' },
-  // 哨兵：贴住的位置上一个零高度的元素，滚过它就是贴住了
-  sentinel: { height: 0, pointerEvents: 'none', visibility: 'hidden' },
+  variants: {
+    stuck: { true: { root: { boxShadow: '_md' } }, false: {} },
+  },
 });
+
+/** 固钉的部件（createUi / Provider 的 components.Affix.styles 按它定制） */
+export type AffixPart = (typeof affixRecipe.parts)[number];
 
 /** 贴住的位置 */
 const affixPositionStyles = css.create({
@@ -67,7 +80,7 @@ export const Affix = _component(
     offsetTop,
     offsetBottom,
     target,
-    shadow = true,
+    shadow,
     onChange,
     children,
     propsSentinel,
@@ -75,6 +88,7 @@ export const Affix = _component(
   }: AffixProps) => {
     let sentinel = _state.raw<HTMLElement | null>(null);
     let stuck = _state(false);
+    const ui = useComponent(affixRecipe, () => ({ shadow }), { shadow: true });
     const atBottom = () => offsetBottom != null && offsetTop == null;
 
     // 贴顶：哨兵在上方，滚到它离顶部不到 offsetTop 就是贴住了；贴底：哨兵在下方，同理看底部
@@ -101,14 +115,12 @@ export const Affix = _component(
 
     return () => {
       const bottom = atBottom();
+      const s = ui({ stuck: ui().options.shadow && stuck }).parts;
       const marker = (
         <div
           aria-hidden="true"
           ref={(element: unknown) => (sentinel = element instanceof HTMLElement ? element : null)}
-          {...mergeAttrs<'div'>(
-            { sx: affixStyles.sentinel, ...affixPart('sentinel') },
-            propsSentinel,
-          )}
+          {...mergeAttrs<'div'>(s.sentinel, propsSentinel)}
         />
       );
       return (
@@ -117,14 +129,13 @@ export const Affix = _component(
           <div
             {...mergeAttrs<'div'>(
               {
+                ...s.root,
                 sx: [
-                  affixStyles.root,
+                  s.root.sx,
                   bottom
                     ? affixPositionStyles.bottom(offsetBottom ?? 0)
                     : affixPositionStyles.top(offsetTop ?? 0),
-                  shadow && stuck && affixStyles.stuck,
                 ],
-                ...affixPart('root'),
               },
               rest,
             )}

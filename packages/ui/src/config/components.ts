@@ -100,6 +100,11 @@ import type { LoadingOverlayOptions, LoadingOverlayPart } from '../feedback/Load
 import type { SkeletonPart } from '../feedback/Skeleton';
 import type { SkeletonTextOptions, SkeletonTextPart } from '../feedback/SkeletonText';
 import type { ScrollAreaOptions, ScrollAreaPart } from '../layout/ScrollArea';
+import type { SplitterOptions, SplitterPart } from '../layout/Splitter';
+import type { AffixOptions, AffixPart } from '../layout/Affix';
+import type { AsideLayoutOptions, AsideLayoutPart } from '../layout/AsideLayout';
+import type { FloatButtonPart } from '../layout/FloatButton';
+import type { ResizeHandleOptions, ResizeHandlePart } from '../layout/ResizeHandle';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -348,6 +353,16 @@ export interface UiComponents {
   SkeletonText: ComponentConfig<SkeletonTextPart, SkeletonTextOptions>;
   /** ScrollArea、OverlayScrollbar、PageScrollbar */
   ScrollArea: ComponentConfig<ScrollAreaPart, ScrollAreaOptions>;
+  /** Splitter */
+  Splitter: ComponentConfig<SplitterPart, SplitterOptions>;
+  /** Affix */
+  Affix: ComponentConfig<AffixPart, AffixOptions>;
+  /** AsideLayout */
+  AsideLayout: ComponentConfig<AsideLayoutPart, AsideLayoutOptions>;
+  /** FloatButton、FloatButtonGroup、BackTop */
+  FloatButton: ComponentConfig<FloatButtonPart, Record<never, never>>;
+  /** ResizeHandle */
+  ResizeHandle: ComponentConfig<ResizeHandlePart, ResizeHandleOptions>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

@@ -141,8 +141,21 @@ export {
 } from './base/button-core';
 
 // 布局
-export { Affix, type AffixManaged, type AffixProps } from './layout/Affix';
-export { AsideLayout, type AsideLayoutProps } from './layout/AsideLayout';
+export {
+  Affix,
+  affixRecipe,
+  type AffixManaged,
+  type AffixOptions,
+  type AffixPart,
+  type AffixProps,
+} from './layout/Affix';
+export {
+  AsideLayout,
+  asideLayoutRecipe,
+  type AsideLayoutOptions,
+  type AsideLayoutPart,
+  type AsideLayoutProps,
+} from './layout/AsideLayout';
 export { AspectRatio, type AspectRatioProps } from './layout/AspectRatio';
 export { BackTop, backTopStyles, type BackTopProps } from './layout/BackTop';
 export {
@@ -179,8 +192,9 @@ export {
   FloatButton,
   FloatButtonGroup,
   FloatButtonGroupContext,
-  floatButtonStyles,
+  floatButtonRecipe,
   type FloatButtonGroupProps,
+  type FloatButtonPart,
   type FloatButtonProps,
 } from './layout/FloatButton';
 export {
@@ -205,7 +219,10 @@ export { PageScrollbar, type PageScrollbarProps } from './layout/PageScrollbar';
 export { Prose, type ProseProps } from './layout/Prose';
 export {
   ResizeHandle,
+  resizeHandleRecipe,
   type ResizeHandleManaged,
+  type ResizeHandleOptions,
+  type ResizeHandlePart,
   type ResizeHandleProps,
 } from './layout/ResizeHandle';
 export {
@@ -226,7 +243,14 @@ export {
   type SeparatorOrientations,
   type SeparatorProps,
 } from './layout/Separator';
-export { Splitter, type SplitterOrientations, type SplitterProps } from './layout/Splitter';
+export {
+  Splitter,
+  splitterRecipe,
+  type SplitterOptions,
+  type SplitterOrientations,
+  type SplitterPart,
+  type SplitterProps,
+} from './layout/Splitter';
 export { ViewportFill, type ViewportFillProps } from './layout/ViewportFill';
 
 // 展示

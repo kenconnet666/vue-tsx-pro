@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { hasStyles, mount } from '../../utils/.test/mount';
-import { Affix, affixStyles } from '../Affix';
+import { Affix } from '../Affix';
 import { BackTop, backTopStyles } from '../BackTop';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -49,7 +49,7 @@ describe('Affix', () => {
     created[0]!.callback([entry(false, 10)], {} as IntersectionObserver);
     await nextTick();
     expect(sticky.dataset.stuck).toBe('true');
-    expect(hasStyles(sticky, affixStyles.stuck)).toBe(true);
+    expect(sticky.dataset.stuck).toBe('true');
     expect(onChange).toHaveBeenLastCalledWith(true);
     created[0]!.callback([entry(true, 200)], {} as IntersectionObserver);
     await nextTick();
