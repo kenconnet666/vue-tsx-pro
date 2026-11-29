@@ -79,6 +79,7 @@ export {
   TreemapChart,
   groupTree,
   treemapLayout,
+  type TreemapChartParts,
   type TreemapChartProps,
   type TreemapLayoutOptions,
   type TreemapNode,

@@ -27,8 +27,11 @@ import { chartTooltip, ChartFrame, useChartValueText, type ChartFrameParts } fro
 import {
   ChartTooltipBox,
   chartSvgStyles,
+  chartNode,
   chartPointerHit,
+  itemPart,
   usePlotArea,
+  type ChartItemPart,
   type ChartTip,
   type ChartTooltipParts,
 } from './plot';
@@ -36,9 +39,29 @@ import { resolveColor, seriesValue, type NumericKey } from './series';
 import { estimateTextWidth, truncateText } from './text-size';
 import { partAttrs } from '../config/styles';
 
+/** 矩形树图自己的部件属性：盖在组件的样式上，几何（位置、尺寸）由组件算；按项给时拿到树上的那个节点 */
+export interface TreemapChartParts<T> {
+  /** 绘图的 svg */
+  propsSvg?: PartProps<'svg'>;
+  /** 分组的底色矩形 */
+  propsGroup?: ChartItemPart<'rect', TreemapNode<T>>;
+  /** 分组的标题（groupLabels 时） */
+  propsGroupName?: ChartItemPart<'text', TreemapNode<T>>;
+  /** 每条明细的矩形 */
+  propsTile?: ChartItemPart<'rect', TreemapNode<T>>;
+  /** 矩形里的名字 */
+  propsName?: ChartItemPart<'text', TreemapNode<T>>;
+  /** 矩形里的数值 */
+  propsValue?: ChartItemPart<'text', TreemapNode<T>>;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上；aria-label 是图表的名称 */
 export interface TreemapChartProps<T extends object>
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
+  extends
+    PartProps<'div', 'role' | 'aria-busy'>,
+    ChartFrameParts,
+    ChartTooltipParts,
+    TreemapChartParts<T> {
   /** 明细 */
   data: readonly T[];
   /** 分组的字段，从外到内（区域、供应商） */
@@ -302,6 +325,12 @@ export const TreemapChart = _component(
     loading = false,
     empty,
     tooltip = true,
+    propsSvg,
+    propsGroup,
+    propsGroupName,
+    propsTile,
+    propsName,
+    propsValue,
     ...rest
   }: TreemapChartProps<T>) => {
     const lang = useLang();
@@ -388,12 +417,12 @@ export const TreemapChart = _component(
       const { branches, leaves } = layout;
       return (
         <svg
-          width={area.width}
-          height={area.height}
-          {...css.attrs(chartSvgStyles.svg)}
-          {...treemapChartPart('svg')}
-          onPointermove={onPointermove}
-          onPointerleave={() => (hovered = null)}
+          {...chartNode<'svg'>(treemapChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+            width: area.width,
+            height: area.height,
+            onPointermove,
+            onPointerleave: () => (hovered = null),
+          })}
         >
           <g {...css.attrs(chartSvgStyles.fadeIn)} {...treemapChartPart('content')}>
             {branches.map((node) => {
@@ -402,24 +431,34 @@ export const TreemapChart = _component(
               return (
                 <g key={`group:${pathOf(node)}`}>
                   <rect
-                    x={svgNumber(node.x0)}
-                    y={svgNumber(node.y0)}
-                    width={svgNumber(width)}
-                    height={svgNumber(node.y1 - node.y0)}
-                    rx={4}
-                    {...css.attrs(
-                      treemapChartStyles.group,
-                      chartSvgStyles.fill(`color-mix(in srgb, ${base} 14%, transparent)`),
+                    {...chartNode<'rect'>(
+                      treemapChartPart('group'),
+                      [
+                        treemapChartStyles.group,
+                        chartSvgStyles.fill(`color-mix(in srgb, ${base} 14%, transparent)`),
+                      ],
+                      itemPart(propsGroup, node),
+                      {
+                        x: svgNumber(node.x0),
+                        y: svgNumber(node.y0),
+                        width: svgNumber(width),
+                        height: svgNumber(node.y1 - node.y0),
+                        rx: 4,
+                      },
                     )}
-                    {...treemapChartPart('group')}
                   />
                   {groupLabels && width > 40 && (
                     <text
-                      x={svgNumber(node.x0 + INSET)}
-                      y={svgNumber(node.y0 + GROUP_TITLE / 2 + 1)}
-                      dominant-baseline="central"
-                      {...css.attrs(treemapChartStyles.groupName, chartSvgStyles.noPointer)}
-                      {...treemapChartPart('groupName')}
+                      {...chartNode<'text'>(
+                        treemapChartPart('groupName'),
+                        [treemapChartStyles.groupName, chartSvgStyles.noPointer],
+                        itemPart(propsGroupName, node),
+                        {
+                          x: svgNumber(node.x0 + INSET),
+                          y: svgNumber(node.y0 + GROUP_TITLE / 2 + 1),
+                          'dominant-baseline': 'central',
+                        },
+                      )}
                     >
                       {truncateText(node.key, width - INSET * 2)}
                     </text>
@@ -439,37 +478,52 @@ export const TreemapChart = _component(
               return (
                 <g key={`leaf:${pathOf(node)}:${index}`}>
                   <rect
-                    data-leaf={index}
-                    x={svgNumber(node.x0)}
-                    y={svgNumber(node.y0)}
-                    width={svgNumber(width)}
-                    height={svgNumber(height)}
-                    rx={3}
-                    {...css.attrs(
-                      treemapChartStyles.tile,
-                      chartSvgStyles.fill(leafColor(node)),
-                      hovered?.index === index && treemapChartStyles.tileActive,
+                    {...chartNode<'rect'>(
+                      treemapChartPart('tile'),
+                      [
+                        treemapChartStyles.tile,
+                        chartSvgStyles.fill(leafColor(node)),
+                        hovered?.index === index && treemapChartStyles.tileActive,
+                      ],
+                      itemPart(propsTile, node),
+                      {
+                        'data-leaf': index,
+                        x: svgNumber(node.x0),
+                        y: svgNumber(node.y0),
+                        width: svgNumber(width),
+                        height: svgNumber(height),
+                        rx: 3,
+                      },
                     )}
-                    {...treemapChartPart('tile')}
                   />
                   {showName && (
                     <text
-                      x={svgNumber(node.x0 + INSET)}
-                      y={svgNumber(node.y0 + INSET + 7)}
-                      dominant-baseline="central"
-                      {...css.attrs(treemapChartStyles.name, chartSvgStyles.noPointer)}
-                      {...treemapChartPart('name')}
+                      {...chartNode<'text'>(
+                        treemapChartPart('name'),
+                        [treemapChartStyles.name, chartSvgStyles.noPointer],
+                        itemPart(propsName, node),
+                        {
+                          x: svgNumber(node.x0 + INSET),
+                          y: svgNumber(node.y0 + INSET + 7),
+                          'dominant-baseline': 'central',
+                        },
+                      )}
                     >
                       {name}
                     </text>
                   )}
                   {showValue && (
                     <text
-                      x={svgNumber(node.x0 + INSET)}
-                      y={svgNumber(node.y0 + INSET + 24)}
-                      dominant-baseline="central"
-                      {...css.attrs(treemapChartStyles.value, chartSvgStyles.noPointer)}
-                      {...treemapChartPart('value')}
+                      {...chartNode<'text'>(
+                        treemapChartPart('value'),
+                        [treemapChartStyles.value, chartSvgStyles.noPointer],
+                        itemPart(propsValue, node),
+                        {
+                          x: svgNumber(node.x0 + INSET),
+                          y: svgNumber(node.y0 + INSET + 24),
+                          'dominant-baseline': 'central',
+                        },
+                      )}
                     >
                       {amount}
                     </text>
