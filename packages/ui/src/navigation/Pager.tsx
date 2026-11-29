@@ -16,6 +16,7 @@ import { useRouterLink } from '../utils/dom/link';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import { focusRingStyles } from '../utils/style/styles';
 import { interactionTransitions } from '../utils/style/transitions';
+import { useComponent } from '../config/components';
 
 /** 一侧的链接 */
 export interface PagerLink {
@@ -35,52 +36,72 @@ export interface PagerProps extends PartProps<'nav'> {
   propsLink?: PartProps<'a'>;
 }
 
-/** Pager 的样式：root、link、next、hint、label、arrow */
+/**
+ * 上一篇 / 下一篇的配方：部件 root（nav）、link（两个链接）、hint（“上一篇”和箭头）、label（文章标题）、arrow。
+ * 下一篇靠结束边的样子叠在后面（pagerStyles.next）
+ */
+export const pagerRecipe = css.recipe({
+  name: 'Pager',
+  parts: ['root', 'link', 'hint', 'label', 'arrow'],
+  base: {
+    // 够宽时两列；只有下一篇时它仍在结束边那一列
+    root: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))',
+      gap: '_md',
+    },
+    link: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_xs',
+      padding: '_md',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: { default: '_border', _hover: '_accent' },
+      borderRadius: '_md',
+      color: '_text',
+      textDecoration: 'none',
+    },
+    hint: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '_xs',
+      color: '_textMuted',
+      fontSize: '_sm',
+    },
+    label: { color: '_accentText', fontWeight: '_medium' },
+    // 从右到左排版时“上一篇”在右边：箭头跟着掉头
+    arrow: { scale: { default: null, _rtl: '-1 1' } },
+  },
+});
+
+/** 上一篇 / 下一篇的部件（createUi / Provider 的 components.Pager.styles 按它定制） */
+export type PagerPart = (typeof pagerRecipe.parts)[number];
+
+/** 下一篇：靠结束边那一列、文字靠右 */
 const pagerStyles = css.create({
-  // 够宽时两列；只有下一篇时它仍在结束边那一列
-  root: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))',
-    gap: '_md',
-  },
-  link: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_xs',
-    padding: '_md',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: { default: '_border', _hover: '_accent' },
-    borderRadius: '_md',
-    color: '_text',
-    textDecoration: 'none',
-  },
   next: { gridColumnEnd: '-1', alignItems: 'flex-end', textAlign: 'end' },
-  hint: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '_xs',
-    color: '_textMuted',
-    fontSize: '_sm',
-  },
-  label: { color: '_accentText', fontWeight: '_medium' },
-  // 从右到左排版时“上一篇”在右边：箭头跟着掉头
-  arrow: { scale: { default: null, _rtl: '-1 1' } },
 });
 
 /** 翻页导航（nav）：上一篇、下一篇 */
 export const Pager = _component(({ previous, next, propsLink, ...rest }: PagerProps) => {
   const lang = useLang();
   const router = useRouterLink();
+  const ui = useComponent(pagerRecipe, () => ({}));
 
-  function renderLink(link: PagerLink, direction: 'prev' | 'next') {
+  function renderLink(
+    s: ReturnType<typeof ui>['parts'],
+    link: PagerLink,
+    direction: 'prev' | 'next',
+  ) {
     const isNext = direction === 'next';
     return (
       <a
         {...mergeAttrs<'a'>(
           {
+            ...s.link,
             sx: [
-              pagerStyles.link,
+              s.link.sx,
               isNext && pagerStyles.next,
               focusRingStyles.visible,
               interactionTransitions.colors,
@@ -94,20 +115,23 @@ export const Pager = _component(({ previous, next, propsLink, ...rest }: PagerPr
           },
         )}
       >
-        <span {...mergeAttrs<'span'>({ sx: pagerStyles.hint })}>
-          {!isNext && <Icon icon={ArrowLeft} sx={pagerStyles.arrow} />}
+        <span {...mergeAttrs<'span'>(s.hint)}>
+          {!isNext && <Icon {...s.arrow} icon={ArrowLeft} />}
           {isNext ? lang.pagerNext : lang.pagerPrevious}
-          {isNext && <Icon icon={ArrowRight} sx={pagerStyles.arrow} />}
+          {isNext && <Icon {...s.arrow} icon={ArrowRight} />}
         </span>
-        <span {...mergeAttrs<'span'>({ sx: pagerStyles.label })}>{link.label}</span>
+        <span {...mergeAttrs<'span'>(s.label)}>{link.label}</span>
       </a>
     );
   }
 
-  return () => (
-    <nav {...mergeAttrs<'nav'>({ sx: pagerStyles.root, 'aria-label': lang.pagerLabel }, rest)}>
-      {previous && renderLink(previous, 'prev')}
-      {next && renderLink(next, 'next')}
-    </nav>
-  );
+  return () => {
+    const s = ui().parts;
+    return (
+      <nav {...mergeAttrs<'nav'>({ ...s.root, 'aria-label': lang.pagerLabel }, rest)}>
+        {previous && renderLink(s, previous, 'prev')}
+        {next && renderLink(s, next, 'next')}
+      </nav>
+    );
+  };
 });

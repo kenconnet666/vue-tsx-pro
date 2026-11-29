@@ -50,6 +50,10 @@ import type { CommandPalettePart } from '../overlay/CommandPalette';
 import type { LightboxPart } from '../overlay/Lightbox';
 import type { BreadcrumbsOptions, BreadcrumbsPart } from '../navigation/Breadcrumbs';
 import type { PaginationOptions, PaginationPart } from '../navigation/Pagination';
+import type { PaginationBarOptions, PaginationBarPart } from '../navigation/PaginationBar';
+import type { PageJumpOptions, PageJumpPart } from '../navigation/PageJump';
+import type { PagerPart } from '../navigation/Pager';
+import type { PageSizeSelectOptions, PageSizeSelectPart } from '../navigation/PageSizeSelect';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -195,6 +199,14 @@ export interface UiComponents {
   Breadcrumbs: ComponentConfig<BreadcrumbsPart, BreadcrumbsOptions>;
   /** Pagination（分页栏里的页码也是它） */
   Pagination: ComponentConfig<PaginationPart, PaginationOptions>;
+  /** PaginationBar */
+  PaginationBar: ComponentConfig<PaginationBarPart, PaginationBarOptions>;
+  /** PageJump */
+  PageJump: ComponentConfig<PageJumpPart, PageJumpOptions>;
+  /** Pager */
+  Pager: ComponentConfig<PagerPart, Record<never, never>>;
+  /** PageSizeSelect */
+  PageSizeSelect: ComponentConfig<PageSizeSelectPart, PageSizeSelectOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

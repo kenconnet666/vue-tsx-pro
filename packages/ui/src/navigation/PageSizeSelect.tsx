@@ -16,20 +16,22 @@ import { useLang } from '../config/context';
 import { Select, type SelectProps } from '../input/select/Select';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import type { SingleSelectionProps } from '../utils/data/selection';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 单选的 Select 属性 */
 type SingleSelectProps = Extract<SelectProps, SingleSelectionProps>;
 
-/** 未声明的属性落到 Select 上 */
-export interface PageSizeSelectProps extends Omit<
-  Partial<SelectProps>,
-  '_value' | 'items' | 'selectionMode'
-> {
-  /** 每页条数：父级写 _value={size} */
-  _value?: number;
+/** PageSizeSelect 的选项：可以在 createUi / Provider 的 components.PageSizeSelect.defaults 里统一设置 */
+export interface PageSizeSelectOptions {
   /** 可选的条数，默认 [10, 20, 50, 100] */
   options?: readonly number[];
+}
+
+/** 未声明的属性落到 Select 上 */
+export interface PageSizeSelectProps
+  extends Omit<Partial<SelectProps>, '_value' | 'items' | 'selectionMode'>, PageSizeSelectOptions {
+  /** 每页条数：父级写 _value={size} */
+  _value?: number;
   /** 用户换了条数后调用（通常把页码回到第 1 页） */
   onSizeChange?: (size: number) => void;
   /** 触发按钮里叠在一格的各档文字外层的部件属性 */
@@ -38,14 +40,24 @@ export interface PageSizeSelectProps extends Omit<
   propsOption?: PartProps<'span'> | ((size: number) => PartProps<'span'>);
 }
 
-/** 部件的标记（data-scope="page-size-select"） */
-const pageSizeSelectPart = (part: string) => partAttrs({ name: 'PageSizeSelect' }, part);
+/**
+ * 每页条数选择的配方：部件 stack（触发按钮里叠在一格的各档文字）、option（每一档）。
+ * 所有选项的文字叠在同一格，按最宽的那个撑开，只显示选中的：换档时按钮不变宽。下拉本身跟着下拉选择的定制
+ */
+export const pageSizeSelectRecipe = css.recipe({
+  name: 'PageSizeSelect',
+  parts: ['stack', 'option'],
+  base: {
+    stack: { display: 'inline-grid' },
+    option: { gridArea: '1 / 1' },
+  },
+});
 
-/** PageSizeSelect 的样式：stack、option、hidden */
+/** 每页条数选择的部件（createUi / Provider 的 components.PageSizeSelect.styles 按它定制） */
+export type PageSizeSelectPart = (typeof pageSizeSelectRecipe.parts)[number];
+
+/** 没选中的那几档：占位不显示 */
 const pageSizeSelectStyles = css.create({
-  // 所有选项的文字叠在同一格，按最宽的那个撑开，只显示选中的
-  stack: { display: 'inline-grid' },
-  option: { gridArea: '1 / 1' },
   hidden: { visibility: 'hidden' },
 });
 
@@ -53,13 +65,16 @@ const pageSizeSelectStyles = css.create({
 export const PageSizeSelect = _component(
   ({
     _value: value = _bindable(10),
-    options = [10, 20, 50, 100],
+    options: ownOptions,
     onSizeChange,
     propsStack,
     propsOption,
     ...rest
   }: PageSizeSelectProps) => {
     const lang = useLang();
+    const ui = useComponent(pageSizeSelectRecipe, () => ({ options: ownOptions }), {
+      options: [10, 20, 50, 100],
+    });
     // Select 的值是字符串：本地一份，与数字的 value 互相同步
     let selected = _state(String(_untrack(value)));
     watch(
@@ -76,49 +91,47 @@ export const PageSizeSelect = _component(
       },
     );
 
-    return () => (
-      <Select
-        {...mergePartProps<SingleSelectProps>(
-          {
-            items: options.map((size) => ({
-              value: String(size),
-              label: lang.pageSizeOption(size),
-            })),
-            selectionMode: 'single',
-            'aria-label': lang.pageSizeLabel,
-            size: 'sm',
-            renderValue: () => (
-              <span
-                {...mergeAttrs<'span'>(
-                  { sx: pageSizeSelectStyles.stack, ...pageSizeSelectPart('stack') },
-                  propsStack,
-                )}
-              >
-                {options.map((size) => (
-                  <span
-                    key={size}
-                    aria-hidden={size !== value || undefined}
-                    {...mergeAttrs<'span'>(
-                      {
-                        sx: [
-                          pageSizeSelectStyles.option,
-                          size !== value && pageSizeSelectStyles.hidden,
-                        ],
-                        ...pageSizeSelectPart('option'),
-                      },
-                      typeof propsOption === 'function' ? propsOption(size) : propsOption,
-                    )}
-                  >
-                    {lang.pageSizeOption(size)}
-                  </span>
-                ))}
-              </span>
-            ),
-          },
-          rest,
-        )}
-        _value={selected}
-      />
-    );
+    return () => {
+      const {
+        options: { options },
+        parts: s,
+      } = ui();
+      return (
+        <Select
+          {...mergePartProps<SingleSelectProps>(
+            {
+              items: options.map((size) => ({
+                value: String(size),
+                label: lang.pageSizeOption(size),
+              })),
+              selectionMode: 'single',
+              'aria-label': lang.pageSizeLabel,
+              size: 'sm',
+              renderValue: () => (
+                <span {...mergeAttrs<'span'>(s.stack, propsStack)}>
+                  {options.map((size) => (
+                    <span
+                      key={size}
+                      aria-hidden={size !== value || undefined}
+                      {...mergeAttrs<'span'>(
+                        {
+                          ...s.option,
+                          sx: [s.option.sx, size !== value && pageSizeSelectStyles.hidden],
+                        },
+                        typeof propsOption === 'function' ? propsOption(size) : propsOption,
+                      )}
+                    >
+                      {lang.pageSizeOption(size)}
+                    </span>
+                  ))}
+                </span>
+              ),
+            },
+            rest,
+          )}
+          _value={selected}
+        />
+      );
+    };
   },
 );

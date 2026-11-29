@@ -33,6 +33,10 @@ import { commandPaletteRecipe } from '../../overlay/CommandPalette';
 import { lightboxRecipe } from '../../overlay/Lightbox';
 import { breadcrumbsRecipe } from '../../navigation/Breadcrumbs';
 import { paginationRecipe } from '../../navigation/Pagination';
+import { paginationBarRecipe } from '../../navigation/PaginationBar';
+import { pageJumpRecipe } from '../../navigation/PageJump';
+import { pagerRecipe } from '../../navigation/Pager';
+import { pageSizeSelectRecipe } from '../../navigation/PageSizeSelect';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -119,6 +123,10 @@ describe('components', () => {
       Lightbox: lightboxRecipe,
       Breadcrumbs: breadcrumbsRecipe,
       Pagination: paginationRecipe,
+      PaginationBar: paginationBarRecipe,
+      PageJump: pageJumpRecipe,
+      Pager: pagerRecipe,
+      PageSizeSelect: pageSizeSelectRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
