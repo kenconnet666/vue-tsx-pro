@@ -1236,6 +1236,10 @@ export type CSSProperties = Readonly<{
   textAlign?: all | textAlign;
   textAlignLast?: all | textAlignLast;
   textAnchor?: all | textAnchor;
+  // text-box：按字形的度量裁掉行框上下多余的部分（徽标、按钮里的文字视觉居中）
+  textBox?: all | 'normal' | string;
+  textBoxEdge?: all | 'auto' | string;
+  textBoxTrim?: all | 'none' | 'trim-start' | 'trim-end' | 'trim-both';
   textCombineUpright?: all | textCombineUpright;
   textDecoration?: all | textDecoration;
   textDecorationColor?: all | textDecorationColor;

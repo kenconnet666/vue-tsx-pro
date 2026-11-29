@@ -456,6 +456,9 @@
     "textAlign": "设置块容器中行内内容的水平或逻辑方向对齐。",
     "textAlignLast": "设置段落最后一行或强制换行前一行的对齐方式。",
     "textAnchor": "设置 SVG 文本片段相对于定位点的锚定方式。",
+    "textBox": "同时设置是否裁掉行框上下多余的部分及裁到哪里（text-box-trim 与 text-box-edge）；trim-both cap alphabetic 按大写字母高度与基线裁，按钮、徽标里的文字视觉居中。",
+    "textBoxEdge": "设置裁行框时上、下边各裁到字形的哪条度量线（text、cap、ex、alphabetic 等）。",
+    "textBoxTrim": "设置是否裁掉块里第一行的上方、最后一行的下方多余的空白（半行距与字体内置的留白）。",
     "textCombineUpright": "设置竖排文字中多个字符是否合成为一个横排字形单元。",
     "textDecoration": "集中设置文本装饰线的位置、线型、颜色及粗细。",
     "textDecorationColor": "设置文本装饰线颜色。",
@@ -2533,6 +2536,26 @@
       "end": "文本片段的终点位于锚点处，文字向锚点之前延伸。",
       "middle": "文本片段的中点位于锚点处，文字向两侧均分延伸。",
       "start": "文本片段的起点位于锚点处，文字沿书写方向向后延伸。"
+    },
+    "textBox": {
+      "normal": "不裁行框（同 text-box-trim: none、text-box-edge: auto）。"
+    },
+    "textBoxEdge": {
+      "auto": "按行高的文字框裁；在水平书写里同 text。"
+    },
+    "textBoxTrim": {
+      "none": "不裁。",
+      "trim-start": "只裁第一行上方多余的部分。",
+      "trim-end": "只裁最后一行下方多余的部分。",
+      "trim-both": "第一行上方与最后一行下方都裁：文字在框里的上下留白只剩内边距。"
+    },
+    "<text-edge>": {
+      "text": "字体的文字上、下边缘（字体度量里的上伸与下伸）。",
+      "cap": "大写字母高度：上边裁到大写字母的顶，数字、大写字母正好居中。",
+      "ex": "小写字母 x 的高度：上边裁到小写字母主体的顶。",
+      "ideographic": "表意字（汉字）的字面框边缘。",
+      "ideographic-ink": "表意字墨迹的边缘，比字面框内收一点。",
+      "alphabetic": "字母基线：下边裁到基线，不留下伸部分的空间。"
     },
     "textCombineUpright": {
       "none": "不组合，竖排中的字符按常规方向排布。",

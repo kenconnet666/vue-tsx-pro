@@ -7264,6 +7264,48 @@ export interface DocumentedStyles {
    */
   textAnchor?: StyleValue<KeywordValue<TextAnchorValues, CSSProperties['textAnchor']>>;
   /**
+   * 同时设置是否裁掉行框上下多余的部分及裁到哪里（text-box-trim 与 text-box-edge）；trim-both cap alphabetic 按大写字母高度与基线裁，按钮、徽标里的文字视觉居中。（text-box）
+   *
+   * 常用值：
+   * - `normal`：不裁行框（同 text-box-trim: none、text-box-edge: auto）。
+   *
+   * 初始值 `normal`；不继承；Baseline：2026 年起新近可用。
+   */
+  textBox?: StyleValue<
+    | OpenValue<CSSProperties['textBox']>
+    | keyof CssWideKeywords
+    | keyof TextBoxKeywords
+    | keyof TextBoxTrimKeywords
+    | keyof TextBoxEdgeKeywords
+    | keyof CssTextEdge
+  >;
+  /**
+   * 设置裁行框时上、下边各裁到字形的哪条度量线（text、cap、ex、alphabetic 等）。（text-box-edge）
+   *
+   * 常用值：
+   * - `auto`：按行高的文字框裁；在水平书写里同 text。
+   *
+   * 初始值 `auto`；不继承；Baseline：2026 年起新近可用。
+   */
+  textBoxEdge?: StyleValue<
+    | OpenValue<CSSProperties['textBoxEdge']>
+    | keyof CssWideKeywords
+    | keyof TextBoxEdgeKeywords
+    | keyof CssTextEdge
+  >;
+  /**
+   * 设置是否裁掉块里第一行的上方、最后一行的下方多余的空白（半行距与字体内置的留白）。（text-box-trim）
+   *
+   * 常用值：
+   * - `none`：不裁。
+   * - `trim-start`：只裁第一行上方多余的部分。
+   * - `trim-end`：只裁最后一行下方多余的部分。
+   * - `trim-both`：第一行上方与最后一行下方都裁：文字在框里的上下留白只剩内边距。
+   *
+   * 初始值 `none`；不继承；Baseline：2026 年起新近可用。
+   */
+  textBoxTrim?: StyleValue<KeywordValue<TextBoxTrimValues, CSSProperties['textBoxTrim']>>;
+  /**
    * 设置竖排文字中多个字符是否合成为一个横排字形单元。（text-combine-upright）
    *
    * 常用值：
@@ -12146,6 +12188,33 @@ interface CssSystemFamilyName {
   'status-bar': unknown;
 }
 
+interface CssTextEdge {
+  /**
+   * `text`：字体的文字上、下边缘（字体度量里的上伸与下伸）。
+   */
+  text: unknown;
+  /**
+   * `cap`：大写字母高度：上边裁到大写字母的顶，数字、大写字母正好居中。
+   */
+  cap: unknown;
+  /**
+   * `ex`：小写字母 x 的高度：上边裁到小写字母主体的顶。
+   */
+  ex: unknown;
+  /**
+   * `ideographic`：表意字（汉字）的字面框边缘。
+   */
+  ideographic: unknown;
+  /**
+   * `ideographic-ink`：表意字墨迹的边缘，比字面框内收一点。
+   */
+  'ideographic-ink': unknown;
+  /**
+   * `alphabetic`：字母基线：下边裁到基线，不留下伸部分的空间。
+   */
+  alphabetic: unknown;
+}
+
 interface CssTimelineRangeName {
   /**
    * `cover`：覆盖整个可见过程：从主体刚开始进入滚动容器可视区域，到完全离开为止。
@@ -16167,6 +16236,70 @@ interface TextAnchorValues {
    * `start`：文本片段的起点位于锚点处，文字沿书写方向向后延伸。
    */
   start: unknown;
+  /**
+   * `unset`：可继承的属性按 `inherit` 处理，不可继承的属性按 `initial` 处理。
+   */
+  unset: unknown;
+}
+
+interface TextBoxEdgeKeywords {
+  /**
+   * `auto`：按行高的文字框裁；在水平书写里同 text。
+   */
+  auto: unknown;
+}
+
+interface TextBoxKeywords {
+  /**
+   * `normal`：不裁行框（同 text-box-trim: none、text-box-edge: auto）。
+   */
+  normal: unknown;
+}
+
+interface TextBoxTrimKeywords {
+  /**
+   * `none`：不裁。
+   */
+  none: unknown;
+  /**
+   * `trim-start`：只裁第一行上方多余的部分。
+   */
+  'trim-start': unknown;
+  /**
+   * `trim-end`：只裁最后一行下方多余的部分。
+   */
+  'trim-end': unknown;
+  /**
+   * `trim-both`：第一行上方与最后一行下方都裁：文字在框里的上下留白只剩内边距。
+   */
+  'trim-both': unknown;
+}
+
+interface TextBoxTrimValues {
+  /**
+   * `inherit`：继承父元素该属性的计算值。
+   */
+  inherit: unknown;
+  /**
+   * `initial`：使用该属性的初始值，无论它本身是否可继承。
+   */
+  initial: unknown;
+  /**
+   * `none`：不裁。
+   */
+  none: unknown;
+  /**
+   * `trim-both`：第一行上方与最后一行下方都裁：文字在框里的上下留白只剩内边距。
+   */
+  'trim-both': unknown;
+  /**
+   * `trim-end`：只裁最后一行下方多余的部分。
+   */
+  'trim-end': unknown;
+  /**
+   * `trim-start`：只裁第一行上方多余的部分。
+   */
+  'trim-start': unknown;
   /**
    * `unset`：可继承的属性按 `inherit` 处理，不可继承的属性按 `initial` 处理。
    */
