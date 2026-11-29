@@ -51,7 +51,14 @@ import {
 } from './geo/topojson';
 import { partAttrs } from '../config/styles';
 import { placeLabels, rectsOverlap, type LabelRect } from './label-layout';
-import { ChartTooltipBox, chartSvgStyles, pointerIn, usePlotArea, type ChartTip } from './plot';
+import {
+  ChartTooltipBox,
+  chartSvgStyles,
+  pointerIn,
+  usePlotArea,
+  type ChartTip,
+  type ChartTooltipParts,
+} from './plot';
 import { resolveColor, type ChartColor } from './series';
 import { estimateTextWidth } from './text-size';
 
@@ -114,7 +121,8 @@ export interface MapProjections {
 }
 
 /** 未声明的属性落到外层 div（role="figure"）上；aria-label 是图表的名称 */
-export interface MapChartProps extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+export interface MapChartProps
+  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
   /** 地理数据（TopoJSON），如 `@zerodep-dev/vue-tsx-pro-ui/maps` 的 chinaProvinces、worldCountries */
   topology: MapTopology;
   /** 画哪一组要素（TopoJSON 的 objects 里的名字），如中国省份是 'provinces'、世界是 'countries' */

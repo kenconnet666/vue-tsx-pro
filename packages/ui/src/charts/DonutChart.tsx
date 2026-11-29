@@ -19,13 +19,20 @@ import { partAttrs } from '../config/styles';
 import { t } from '../config/theme/tokens';
 import { svgNumber } from '../utils/data/number';
 import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } from './frame';
-import { ChartTooltipBox, chartSvgStyles, pointerIn, usePlotArea, type ChartTip } from './plot';
+import {
+  ChartTooltipBox,
+  chartSvgStyles,
+  pointerIn,
+  usePlotArea,
+  type ChartTip,
+  type ChartTooltipParts,
+} from './plot';
 import { arcPath } from './shape';
 import { resolveColor, seriesValue, type ChartColor, type NumericKey } from './series';
 
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface DonutChartProps<T extends object>
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
   /** 数据：每一行一个扇区 */
   data: readonly T[];
   /** 名称字段：图例、提示框、数据表里显示，也是隐藏一项时记的 key */

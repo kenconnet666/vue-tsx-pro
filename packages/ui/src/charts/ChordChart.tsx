@@ -20,13 +20,21 @@ import type { PartProps } from '../utils/props';
 import { flowData, resolveFlowNodes, type FlowLink, type FlowNode } from './flow';
 import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } from './frame';
 import { chordLayout } from './layout/chord';
-import { ChartTooltipBox, chartSvgStyles, pointerIn, usePlotArea, type ChartTip } from './plot';
+import {
+  ChartTooltipBox,
+  chartSvgStyles,
+  pointerIn,
+  usePlotArea,
+  type ChartTip,
+  type ChartTooltipParts,
+} from './plot';
 import { arcPath, polarPoint, ribbonPath } from './shape';
 import { estimateTextWidth } from './text-size';
 import { partAttrs } from '../config/styles';
 
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
-export interface ChordChartProps extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+export interface ChordChartProps
+  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
   /** 节点 */
   nodes: readonly FlowNode[];
   /** 流向 */

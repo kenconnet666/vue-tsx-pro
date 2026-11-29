@@ -16,7 +16,14 @@ import { ButtonBase, type ButtonBaseProps } from '../base/ButtonBase';
 import { IconButton } from '../base/IconButton';
 import { Menu, MenuItem } from '../overlay/Menu';
 import { exportChartData, exportChartImage } from './export';
-import { chartPart } from './plot';
+import {
+  chartNode,
+  chartPart,
+  provideChartTooltipParts,
+  useChartTooltipParts,
+  type ChartSwatchParts,
+  type ChartTooltipParts,
+} from './plot';
 import { visuallyHiddenStyles } from '../base/VisuallyHidden';
 import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
@@ -44,7 +51,7 @@ export interface ChartTable {
 }
 
 /** 各种图表共有的选项与部件属性 */
-export interface ChartFrameParts {
+export interface ChartFrameParts extends ChartSwatchParts {
   /** 右上角的导出菜单：绘图区存成 PNG 图片、数据表存成 CSV */
   exportable?: boolean;
   /** 导出的文件名（不含扩展名）；不写时用图表的名称（aria-label） */
@@ -57,8 +64,10 @@ export interface ChartFrameParts {
   propsLegend?: PartProps<'div', 'role'>;
   /** 图例每一项（按钮）的部件属性 */
   propsLegendItem?: Omit<Partial<ButtonBaseProps>, 'aria-pressed' | 'onClick'>;
-  /** 绘图区（SVG 画在这里）的部件属性 */
+  /** 绘图区（SVG 画在这里；加载中、没有数据时是骨架、空状态）的部件属性 */
   propsPlot?: PartProps<'div', 'aria-hidden'>;
+  /** 没有数据时绘图区里居中的空状态那一层的部件属性 */
+  propsState?: PartProps<'div'>;
   /** 给读屏的数据表的部件属性 */
   propsTable?: PartProps<'table'>;
 }
@@ -139,31 +148,63 @@ export interface ChartTooltipItem {
   value: string;
 }
 
+/** 提示框的内容（从 ChartFrame 取使用方给的 propsTooltipXxx）；各图表用 chartTooltip 生成 */
+const ChartTooltipContent = _component(
+  ({ title, items }: { title: string; items: readonly ChartTooltipItem[] }) => {
+    const parts = useChartTooltipParts();
+    return () => {
+      const p = parts();
+      return (
+        <div {...chartNode<'div'>('tooltipContent', chartStyles.tooltip, p.propsTooltipContent)}>
+          {title && (
+            <div
+              {...chartNode<'div'>('tooltipTitle', chartStyles.tooltipTitle, p.propsTooltipTitle)}
+            >
+              {title}
+            </div>
+          )}
+          {items.map((item) => (
+            <div
+              key={item.label}
+              {...chartNode<'div'>('tooltipRow', chartStyles.tooltipRow, p.propsTooltipRow)}
+            >
+              {/* transparent 也画：透明的色块占位，各行的名字对齐 */}
+              <span
+                {...chartNode<'span'>(
+                  'swatch',
+                  [chartStyles.swatch, chartStyles.swatchColor(item.color)],
+                  p.propsSwatch,
+                )}
+              />
+              <span
+                {...chartNode<'span'>(
+                  'tooltipLabel',
+                  chartStyles.tooltipLabel,
+                  p.propsTooltipLabel,
+                )}
+              >
+                {item.label}
+              </span>
+              <span
+                {...chartNode<'span'>(
+                  'tooltipValue',
+                  chartStyles.tooltipValue,
+                  p.propsTooltipValue,
+                )}
+              >
+                {item.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      );
+    };
+  },
+);
+
 /** 提示框的内容：标题（类目、扇区名）+ 每个系列一行；放进 ChartTooltipBox 跟着指针显示 */
 export function chartTooltip(title: string, items: readonly ChartTooltipItem[]) {
-  return (
-    <div {...css.attrs(chartStyles.tooltip)} {...chartPart('tooltipContent')}>
-      {title && (
-        <div {...css.attrs(chartStyles.tooltipTitle)} {...chartPart('tooltipTitle')}>
-          {title}
-        </div>
-      )}
-      {items.map((item) => (
-        <div key={item.label} {...css.attrs(chartStyles.tooltipRow)} {...chartPart('tooltipRow')}>
-          <span
-            {...css.attrs(chartStyles.swatch, chartStyles.swatchColor(item.color))}
-            {...chartPart('swatch')}
-          />
-          <span {...css.attrs(chartStyles.tooltipLabel)} {...chartPart('tooltipLabel')}>
-            {item.label}
-          </span>
-          <span {...css.attrs(chartStyles.tooltipValue)} {...chartPart('tooltipValue')}>
-            {item.value}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
+  return <ChartTooltipContent title={title} items={items} />;
 }
 
 /**
@@ -181,7 +222,8 @@ export function useChartValueText(read: () => { valueFormat?: NumericFormat; uni
 }
 
 /** ChartFrame 的属性：未声明的属性落到外层 div（role="figure"）上 */
-export interface ChartFrameProps extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+export interface ChartFrameProps
+  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
   /** 单位：显示在左上方 */
   unit?: string;
   /** 第二数值轴的单位：显示在右上方（组合图） */
@@ -243,11 +285,29 @@ export const ChartFrame = _component(
     propsLegend,
     propsLegendItem,
     propsPlot,
+    propsState,
     propsTable,
+    propsSwatch,
+    propsTooltip,
+    propsTooltipContent,
+    propsTooltipTitle,
+    propsTooltipRow,
+    propsTooltipLabel,
+    propsTooltipValue,
     exportable = false,
     exportName,
     ...rest
   }: ChartFrameProps) => {
+    // 提示框画在绘图区里（各图表自己放的 ChartTooltipBox）：部件属性从这里交给它
+    provideChartTooltipParts(() => ({
+      propsSwatch,
+      propsTooltip,
+      propsTooltipContent,
+      propsTooltipTitle,
+      propsTooltipRow,
+      propsTooltipLabel,
+      propsTooltipValue,
+    }));
     const lang = useLang();
     const format = useFormat();
     let plotElement: HTMLElement | null = null;
@@ -294,7 +354,7 @@ export const ChartFrame = _component(
       const body = loading ? (
         skeleton
       ) : isEmpty ? (
-        <div {...css.attrs(chartStyles.center)} {...chartPart('state')}>
+        <div {...chartNode<'div'>('state', chartStyles.center, propsState)}>
           {empty ?? <Empty size="sm" title={lang.chartEmpty} />}
         </div>
       ) : null;
@@ -343,13 +403,16 @@ export const ChartFrame = _component(
                         )}
                       >
                         <span
-                          {...css.attrs(
-                            chartStyles.swatch,
-                            off
-                              ? chartStyles.swatchHidden(item.color)
-                              : chartStyles.swatchColor(item.color),
+                          {...chartNode<'span'>(
+                            'swatch',
+                            [
+                              chartStyles.swatch,
+                              off
+                                ? chartStyles.swatchHidden(item.color)
+                                : chartStyles.swatchColor(item.color),
+                            ],
+                            propsSwatch,
                           )}
-                          {...chartPart('swatch')}
                         />
                         {item.label}
                       </ButtonBase>
@@ -375,8 +438,11 @@ export const ChartFrame = _component(
           {body ? (
             <div
               key="state"
-              {...css.attrs(chartStyles.plot, chartStyles.plotHeight(plotHeight))}
-              {...chartPart('plot')}
+              {...chartNode<'div'>(
+                'plot',
+                [chartStyles.plot, chartStyles.plotHeight(plotHeight)],
+                propsPlot,
+              )}
             >
               {body}
             </div>

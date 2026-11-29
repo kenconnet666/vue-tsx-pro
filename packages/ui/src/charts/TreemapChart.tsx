@@ -25,14 +25,21 @@ import { colors, t } from '../config/theme/tokens';
 import { svgNumber } from '../utils/data/number';
 import { chartTooltip, ChartFrame, useChartValueText, type ChartFrameParts } from './frame';
 import { groupTree, treemapLayout, type TreemapNode } from './layout/treemap';
-import { ChartTooltipBox, chartSvgStyles, pointerIn, usePlotArea, type ChartTip } from './plot';
+import {
+  ChartTooltipBox,
+  chartSvgStyles,
+  pointerIn,
+  usePlotArea,
+  type ChartTip,
+  type ChartTooltipParts,
+} from './plot';
 import { resolveColor, seriesValue, type NumericKey } from './series';
 import { estimateTextWidth, truncateText } from './text-size';
 import { partAttrs } from '../config/styles';
 
 /** 未声明的属性落到外层 div（role="figure"）上；aria-label 是图表的名称 */
 export interface TreemapChartProps<T extends object>
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
   /** 明细 */
   data: readonly T[];
   /** 分组的字段，从外到内（区域、供应商） */

@@ -10,9 +10,11 @@
  * 颜色、字号都是主题 tokens（切换主题不用重画）；动画的时长是 durations（“减少动态效果”时为 0）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
-import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
-import { shallowRef, watch, type VNodeChild } from 'vue';
+import type { JSX } from '@zerodep-dev/vue-tsx-pro-tsx/jsx-runtime';
+import { css, type SxStyles } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { inject, provide, shallowRef, watch, type InjectionKey, type VNodeChild } from 'vue';
 import { partAttrs } from '../config/styles';
+import { elementProps, mergeAttrs, type PartProps } from '../utils/props';
 import { t } from '../config/theme/tokens';
 import { useEventListener } from '../utils/dom/event-listener';
 import { useIntersectionObserver } from '../utils/dom/intersection';
@@ -129,6 +131,91 @@ const enter = `${t.durations.lg} ${t.easings.standard}`;
 /** 图表共用部分（外框、绘图区、标记、XY 图）的部件标记（data-scope="chart"）；各图自己的部分用自己的名字 @internal */
 export const chartPart = (part: string) => partAttrs({ name: 'Chart' }, part);
 
+/**
+ * 按项给的部件属性：固定的一份，或者按这一项（哪个系列、第几行……）返回一份：
+ *   propsBar={({ series, index }) => index === best && { sx: styles.highlight }}
+ */
+export type ChartItemPart<Tag extends keyof JSX.IntrinsicElements, Item> =
+  PartProps<Tag> | ((item: Item) => PartProps<Tag> | false | null | undefined);
+
+/** 取出这一项的部件属性 @internal */
+export function itemPart<Tag extends keyof JSX.IntrinsicElements, Item>(
+  part: ChartItemPart<Tag, Item> | undefined,
+  item: Item,
+): PartProps<Tag> | undefined {
+  return (typeof part === 'function' ? part(item) : part) || undefined;
+}
+
+/**
+ * 图表里一个内部节点的属性：组件自己的样式与部件标记在底层，使用方的部件属性（propsXxx）盖在上面，
+ * managed 是组件算出来的几何（坐标、尺寸、路径）——使用方能加 class、sx、事件、aria，挪不动图形。
+ * 没有部件属性时不走合并：散点、地图一画上万个节点，和原来直接展开一样快 @internal
+ */
+export function chartNode<Tag extends keyof JSX.IntrinsicElements>(
+  part: string,
+  sx: SxStyles,
+  user?: PartProps<Tag>,
+  managed?: Record<string, unknown>,
+): Record<string, unknown> {
+  if (!user) return elementProps({ sx, ...chartPart(part), ...managed });
+  // 标签是泛型时 mergeAttrs 的层类型推不出来：这里只合并、不关心具体标签，按 never 交进去
+  return mergeAttrs<Tag>(
+    { sx, ...chartPart(part) } as never,
+    user as never,
+    managed as never,
+  ) as Record<string, unknown>;
+}
+
+/** 坐标轴的部件属性（直角坐标图表、时间轴图） */
+export interface ChartAxisParts {
+  /** 网格线的部件属性 */
+  propsGrid?: PartProps<'line'>;
+  /** 刻度文字的部件属性 */
+  propsTick?: PartProps<'text'>;
+  /** 坐标轴标题的部件属性 */
+  propsAxisTitle?: PartProps<'text'>;
+  /** 零线（数值轴有负数时）的部件属性 */
+  propsBaseline?: PartProps<'line'>;
+}
+
+/** 提示框的部件属性 */
+export interface ChartTooltipParts {
+  /** 提示框（跟着指针的浮层）的部件属性 */
+  propsTooltip?: PartProps<'div'>;
+  /** 提示框内容（标题与各行的外层）的部件属性 */
+  propsTooltipContent?: PartProps<'div'>;
+  /** 提示框标题（类目、扇区名）的部件属性 */
+  propsTooltipTitle?: PartProps<'div'>;
+  /** 提示框里一行（色块、名字、数值）的部件属性 */
+  propsTooltipRow?: PartProps<'div'>;
+  /** 提示框里名字的部件属性 */
+  propsTooltipLabel?: PartProps<'span'>;
+  /** 提示框里数值的部件属性 */
+  propsTooltipValue?: PartProps<'span'>;
+}
+
+/** 色块（图例、提示框里代表系列颜色的小方块）的部件属性：所有图表都有（图例） */
+export interface ChartSwatchParts {
+  /** 色块（图例、提示框里代表系列颜色的小方块）的部件属性 */
+  propsSwatch?: PartProps<'span'>;
+}
+
+/** ChartFrame 交给绘图区里的提示框的部件属性 */
+type ProvidedTooltipParts = ChartTooltipParts & ChartSwatchParts;
+
+/** ChartFrame 把提示框的部件属性交给绘图区里的提示框（各图表不用一个个转交） */
+const tooltipPartsKey: InjectionKey<() => ProvidedTooltipParts> = Symbol('chart-tooltip-parts');
+
+/** ChartFrame 里调用：绘图区里的提示框从这里取部件属性 @internal */
+export function provideChartTooltipParts(read: () => ProvidedTooltipParts) {
+  provide(tooltipPartsKey, read);
+}
+
+/** 提示框的部件属性（没有 ChartFrame 在外层时是空的） @internal */
+export function useChartTooltipParts(): () => ProvidedTooltipParts {
+  return inject(tooltipPartsKey, () => ({}));
+}
+
 /** 图表 SVG 的共用样式（组件之间共用，不进入口） @internal */
 export const chartSvgStyles = css.create({
   // 坐标是物理方向（时间从左到右）：从右到左的页面里不镜像，不然 text-anchor 的 start / end 左右对调
@@ -196,6 +283,8 @@ export interface ChartAxisOptions {
   grid?: boolean;
   /** 刻度文字与绘图区的距离，默认 8 */
   gap?: number;
+  /** 使用方给的网格线、刻度文字的部件属性 */
+  parts?: ChartAxisParts;
 }
 
 /** 坐标轴：刻度文字，可带网格线（键是位置，更新时文字原地换） */
@@ -205,6 +294,7 @@ export function chartAxis({
   plot,
   grid = false,
   gap = 8,
+  parts = {},
 }: ChartAxisOptions): VNodeChild {
   const right = plot.left + plot.width;
   const bottom = plot.top + plot.height;
@@ -213,55 +303,42 @@ export function chartAxis({
       {grid &&
         ticks.map((tick) => {
           const p = Math.round(tick.position) + 0.5;
-          return side === 'bottom' ? (
+          const line =
+            side === 'bottom'
+              ? { x1: p, x2: p, y1: plot.top, y2: bottom }
+              : { x1: plot.left, x2: right, y1: p, y2: p };
+          return (
             <line
               key={`g${tick.position}`}
-              x1={p}
-              x2={p}
-              y1={plot.top}
-              y2={bottom}
-              {...css.attrs(chartSvgStyles.grid)}
-              {...chartPart('grid')}
-            />
-          ) : (
-            <line
-              key={`g${tick.position}`}
-              x1={plot.left}
-              x2={right}
-              y1={p}
-              y2={p}
-              {...css.attrs(chartSvgStyles.grid)}
-              {...chartPart('grid')}
+              {...chartNode<'line'>('grid', chartSvgStyles.grid, parts.propsGrid, line)}
             />
           );
         })}
-      {ticks.map((tick) =>
-        tick.label === '' ? null : side === 'bottom' ? (
+      {ticks.map((tick) => {
+        if (tick.label === '') return null;
+        const place =
+          side === 'bottom'
+            ? {
+                x: svgNumber(tick.position),
+                y: bottom + gap,
+                'text-anchor': 'middle',
+                'dominant-baseline': 'hanging',
+              }
+            : {
+                x: side === 'left' ? plot.left - gap : right + gap,
+                y: svgNumber(tick.position),
+                'text-anchor': side === 'left' ? 'end' : 'start',
+                'dominant-baseline': 'central',
+              };
+        return (
           <text
             key={`t${tick.position}`}
-            x={svgNumber(tick.position)}
-            y={bottom + gap}
-            text-anchor="middle"
-            dominant-baseline="hanging"
-            {...css.attrs(chartSvgStyles.tick)}
-            {...chartPart('tick')}
+            {...chartNode<'text'>('tick', chartSvgStyles.tick, parts.propsTick, place)}
           >
             {tick.label}
           </text>
-        ) : (
-          <text
-            key={`t${tick.position}`}
-            x={side === 'left' ? plot.left - gap : right + gap}
-            y={svgNumber(tick.position)}
-            text-anchor={side === 'left' ? 'end' : 'start'}
-            dominant-baseline="central"
-            {...css.attrs(chartSvgStyles.tick)}
-            {...chartPart('tick')}
-          >
-            {tick.label}
-          </text>
-        ),
-      )}
+        );
+      })}
     </g>
   );
 }
@@ -307,6 +384,7 @@ const chartTooltipStyles = css.create({
  */
 export const ChartTooltipBox = _component(
   ({ tip, width }: { tip: ChartTip | null; width: number }) => {
+    const parts = useChartTooltipParts();
     let last: ChartTip | null = null;
     return () => {
       if (tip) last = tip;
@@ -314,13 +392,16 @@ export const ChartTooltipBox = _component(
       if (!shown) return null;
       const flip = shown.x > width / 2;
       const left = flip ? shown.x - 14 : shown.x + 14;
+      // 位置是组件算的（受管）；使用方的 style 排在前面，可以加别的属性但盖不掉 transform
+      const transform = `translate(${Math.round(left)}px, ${Math.round(shown.y)}px) translate(${flip ? '-100%' : '0'}, -50%)`;
       return (
         <div
-          {...css.attrs(chartTooltipStyles.box, !tip && chartTooltipStyles.hidden)}
-          {...chartPart('tooltip')}
-          style={{
-            transform: `translate(${Math.round(left)}px, ${Math.round(shown.y)}px) translate(${flip ? '-100%' : '0'}, -50%)`,
-          }}
+          {...chartNode<'div'>(
+            'tooltip',
+            [chartTooltipStyles.box, !tip && chartTooltipStyles.hidden],
+            parts().propsTooltip,
+            { style: { transform } },
+          )}
         >
           {shown.content}
         </div>

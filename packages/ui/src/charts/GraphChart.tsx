@@ -25,7 +25,14 @@ import { usePanZoom } from '../utils/dom/pan-zoom';
 import type { PartProps } from '../utils/props';
 import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } from './frame';
 import { graphLayout } from './layout/graph';
-import { ChartTooltipBox, chartSvgStyles, pointerIn, usePlotArea, type ChartTip } from './plot';
+import {
+  ChartTooltipBox,
+  chartSvgStyles,
+  pointerIn,
+  usePlotArea,
+  type ChartTip,
+  type ChartTooltipParts,
+} from './plot';
 import { resolveColor, type ChartColor } from './series';
 import { estimateTextWidth, truncateText } from './text-size';
 import { partAttrs } from '../config/styles';
@@ -101,7 +108,8 @@ export interface GraphChartGroup {
 }
 
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
-export interface GraphChartProps extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+export interface GraphChartProps
+  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
   /** 节点 */
   nodes: readonly GraphChartNode[];
   /** 连线 */

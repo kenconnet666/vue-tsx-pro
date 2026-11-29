@@ -20,7 +20,14 @@ import { flowData, resolveFlowNodes, type FlowLink, type FlowNode } from './flow
 import { svgNumber } from '../utils/data/number';
 import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } from './frame';
 import { sankeyLayout } from './layout/sankey';
-import { ChartTooltipBox, chartSvgStyles, pointerIn, usePlotArea, type ChartTip } from './plot';
+import {
+  ChartTooltipBox,
+  chartSvgStyles,
+  pointerIn,
+  usePlotArea,
+  type ChartTip,
+  type ChartTooltipParts,
+} from './plot';
 import { horizontalLinkPath } from './shape';
 import { partAttrs } from '../config/styles';
 
@@ -37,7 +44,8 @@ export interface SankeyAligns {
 }
 
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
-export interface SankeyChartProps extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+export interface SankeyChartProps
+  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
   /** 节点 */
   nodes: readonly FlowNode[];
   /** 流向 */

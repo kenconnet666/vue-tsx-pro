@@ -33,7 +33,9 @@ import {
   chartSvgStyles,
   pointerIn,
   usePlotArea,
+  type ChartAxisParts,
   type ChartTip,
+  type ChartTooltipParts,
 } from './plot';
 import { linearScale, timeTicks } from './scale';
 import { resolveColor, type ChartColor } from './series';
@@ -87,7 +89,11 @@ export interface TimelineChartMarker {
 
 /** 未声明的属性落到外层 div（role="figure"）上；aria-label 是图表的名称 */
 export interface TimelineChartProps
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+  extends
+    PartProps<'div', 'role' | 'aria-busy'>,
+    ChartFrameParts,
+    ChartTooltipParts,
+    Pick<ChartAxisParts, 'propsGrid' | 'propsTick'> {
   /** 各段时间条 */
   items: readonly TimelineChartItem[];
   /** 系列：颜色、图例与画法；不写时所有条同一个颜色 */
@@ -178,6 +184,8 @@ export const TimelineChart = _component(
     _hiddenSeries: hiddenSeries = _bindable<string[]>([]),
     empty,
     tooltip = true,
+    propsGrid,
+    propsTick,
     ...rest
   }: TimelineChartProps) => {
     const lang = useLang();
@@ -301,6 +309,7 @@ export const TimelineChart = _component(
             })),
             plot,
             grid: true,
+            parts: { propsGrid, propsTick },
           })}
           {rowOrder.map((row, position) => (
             <text

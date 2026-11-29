@@ -10,7 +10,7 @@
 import { css, type SxStyles } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { t } from '../config/theme/tokens';
-import { chartSvgStyles, chartPart } from './plot';
+import { chartNode, chartPart, chartSvgStyles, itemPart, type ChartItemPart } from './plot';
 import type { ResolvedSeries } from './series';
 import {
   areaPath,
@@ -24,6 +24,28 @@ import { stackValues, type StackSegment } from './stack';
 import type { XYChartContext } from './XYChart';
 
 const enter = `${t.durations.lg} ${t.easings.standard}`;
+
+/** 系列图形里的一项（一根柱、一个点）：哪个系列、哪一行 */
+export interface ChartMarkItem<T> {
+  /** 系列的 key */
+  series: string;
+  /** 这一行的数据 */
+  row: T;
+  /** 在画的行里的位置（缩放时是选中的一段里的位置） */
+  index: number;
+}
+
+/** 系列图形的部件属性：柱、点可以按项给，线、面积可以按系列给 */
+export interface ChartMarkParts<T> {
+  /** 柱的部件属性；写成函数时按这根柱（系列、行）返回，比如突出最高的一根 */
+  propsBar?: ChartItemPart<'path', ChartMarkItem<T>>;
+  /** 线（折线、面积的上沿）的部件属性；写成函数时按系列返回 */
+  propsLine?: ChartItemPart<'path', { series: string }>;
+  /** 面积的部件属性；写成函数时按系列返回 */
+  propsArea?: ChartItemPart<'path', { series: string }>;
+  /** 数据点的部件属性；写成函数时按这个点（系列、行）返回 */
+  propsDot?: ChartItemPart<'circle', ChartMarkItem<T>>;
+}
 
 /** 图形的样式（组件之间共用，不进入口） @internal */
 export const chartMarkStyles = css.create({
@@ -188,10 +210,12 @@ export function chartBars<T extends object>(
           return (
             <path
               key={`${item.key}:${index}`}
-              data-index={index}
-              d={d}
-              {...css.attrs(chartMarkStyles.bar, grow, chartSvgStyles.fill(item.color))}
-              {...chartPart('bar')}
+              {...chartNode<'path'>(
+                'bar',
+                [chartMarkStyles.bar, grow, chartSvgStyles.fill(item.color)],
+                itemPart(context.parts.propsBar, { series: item.key, row, index }),
+                { d, 'data-index': index },
+              )}
             />
           );
         });
@@ -229,14 +253,16 @@ export function chartLines<T extends object>(
         return d ? (
           <path
             key={item.key}
-            d={d}
-            pathLength={1}
-            {...css.attrs(
-              chartMarkStyles.line,
-              chartSvgStyles.stroke(item.color),
-              chartMarkStyles.lineWidth(width),
+            {...chartNode<'path'>(
+              'line',
+              [
+                chartMarkStyles.line,
+                chartSvgStyles.stroke(item.color),
+                chartMarkStyles.lineWidth(width),
+              ],
+              itemPart(context.parts.propsLine, { series: item.key }),
+              { d, pathLength: 1 },
             )}
-            {...chartPart('line')}
           />
         ) : null;
       })}
@@ -294,23 +320,28 @@ export function chartAreas<T extends object>(
         return (
           <g key={item.key}>
             <path
-              d={area}
-              {...css.attrs(
-                chartMarkStyles.area,
-                chartSvgStyles.fill(item.color),
-                chartMarkStyles.fillOpacity(opacity),
+              {...chartNode<'path'>(
+                'area',
+                [
+                  chartMarkStyles.area,
+                  chartSvgStyles.fill(item.color),
+                  chartMarkStyles.fillOpacity(opacity),
+                ],
+                itemPart(context.parts.propsArea, { series: item.key }),
+                { d: area },
               )}
-              {...chartPart('area')}
             />
             <path
-              d={top}
-              pathLength={1}
-              {...css.attrs(
-                chartMarkStyles.line,
-                chartSvgStyles.stroke(item.color),
-                chartMarkStyles.lineWidth(2),
+              {...chartNode<'path'>(
+                'line',
+                [
+                  chartMarkStyles.line,
+                  chartSvgStyles.stroke(item.color),
+                  chartMarkStyles.lineWidth(2),
+                ],
+                itemPart(context.parts.propsLine, { series: item.key }),
+                { d: top, pathLength: 1 },
               )}
-              {...chartPart('line')}
             />
           </g>
         );
@@ -335,16 +366,17 @@ export function chartDots<T extends object>(
           return (
             <circle
               key={`${item.key}:${index}`}
-              cx={x}
-              cy={y}
-              r={variant === 'hollow' ? 3.5 : 4}
-              {...css.attrs(
-                chartMarkStyles.dot,
-                variant === 'hollow'
-                  ? [chartMarkStyles.hollowDot, chartSvgStyles.stroke(item.color)]
-                  : [chartMarkStyles.filledDot, chartSvgStyles.fill(item.color)],
+              {...chartNode<'circle'>(
+                'dot',
+                [
+                  chartMarkStyles.dot,
+                  variant === 'hollow'
+                    ? [chartMarkStyles.hollowDot, chartSvgStyles.stroke(item.color)]
+                    : [chartMarkStyles.filledDot, chartSvgStyles.fill(item.color)],
+                ],
+                itemPart(context.parts.propsDot, { series: item.key, row, index }),
+                { cx: x, cy: y, r: variant === 'hollow' ? 3.5 : 4 },
               )}
-              {...chartPart('dot')}
             />
           );
         }),

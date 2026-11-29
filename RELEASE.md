@@ -28,6 +28,7 @@
 - **破坏性**：`Countdown` 的 `variant` 改名 `type`（`<Countdown type="blocks" />`），`components.Countdown` 里的默认值、按档位追加的样式同样改叫 `type`。`variant` 只表示外观（solid、outline……），而这里变的是结构（一串文字 / 一格一格的数字块），和 `ComboChart`、`TimelineChart` 的 `type` 一致。把 `variant="blocks"` 换成 `type="blocks"` 即可。
 - `Checklist`：勾选按钮、正文、负责人、日期都是部件，能用 `propsToggle`、`propsBody`、`propsOwner`、`propsDate` 传属性、用 `components.Checklist.styles` 按部件改样式；完成、跳过、逾期写在 `data-status` 上（自定义样式写 `'[data-status="done"]'`）。勾选按钮、`Ellipsis` 的展开按钮、`Image` 的操作按钮和其他按钮一样有焦点环、不可用时的样子。
 - `Cascader`：列里直接按字母跳到以它开头的项（反复按同一个字母轮换），和 `Listbox`、`Tree`、`Menu` 一样。
+- 图表绘图区里的节点也能单独定制：直角坐标图（柱状、折线、面积、组合、瀑布、散点）有 `propsBar`、`propsLine`、`propsArea`、`propsDot`（柱和点可以写成函数，按系列、行给，比如突出最高的一根）、`propsGrid`、`propsTick`、`propsAxisTitle`、`propsBaseline`、`propsTargetLine`、`propsEventLine`、`propsBandFill`、`propsMarkDot`、`propsLabel`（可以按标注的种类给）、`propsCrosshairLine`、`propsCrosshairDot`、`propsHoverBand`、`propsSvg`、`propsZoom`；带提示框的图表有 `propsTooltip`、`propsTooltipContent`、`propsTooltipTitle`、`propsTooltipRow`、`propsTooltipLabel`、`propsTooltipValue`；所有图表有 `propsSwatch`（图例与提示框的色块）、`propsState`（空状态）。坐标、尺寸仍由图表计算。
 
 ## 临时版
 

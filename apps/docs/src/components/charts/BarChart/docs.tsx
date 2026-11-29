@@ -11,6 +11,7 @@ import Horizontal from './demo/Horizontal.tsx?demo';
 import Legend from './demo/Legend.tsx?demo';
 import Options from './demo/Options.tsx?demo';
 import Parts from './demo/Parts.tsx?demo';
+import PlotParts from './demo/PlotParts.tsx?demo';
 import Stacked from './demo/Stacked.tsx?demo';
 import Targets from './demo/Targets.tsx?demo';
 import States from './demo/States.tsx?demo';
@@ -79,6 +80,15 @@ export default _component(() => () => (
           （图例的每个按钮）、
           <Code>propsPlot</Code>（绘图区）、<Code>propsTable</Code>
           （给读屏的数据表）。这里图例挪到左边做成胶囊，单位做成右边的小标签，绘图区上沿加一条虚线。所有图表（包括漏斗图、地图）都有这几个部件属性。
+        </Example>
+        <Example id="plot-parts" title="图形的部件属性" demo={PlotParts}>
+          绘图区里的节点也是部件：<Code>propsBar</Code>、<Code>propsLine</Code>、
+          <Code>propsArea</Code>、<Code>propsDot</Code>（系列图形），<Code>propsGrid</Code>、
+          <Code>propsTick</Code>、<Code>propsBaseline</Code>（坐标轴），<Code>propsTargetLine</Code>、
+          <Code>propsEventLine</Code>、<Code>propsBandFill</Code>、<Code>propsLabel</Code>（标注），
+          <Code>propsCrosshairLine</Code>、<Code>propsHoverBand</Code>（悬停），还有提示框的{' '}
+          <Code>propsTooltip</Code>、<Code>propsTooltipValue</Code> 等。柱、点、标注文字可以写成函数，按这一项（系列、行、哪一种标注）返回：
+          这里只留最高的月份是原色。坐标、尺寸由图表算，部件属性改不了。折线图、面积图、组合图、瀑布图同样支持。
         </Example>
       </ExampleColumn>
     </Examples>

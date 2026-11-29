@@ -32,16 +32,22 @@ import {
   type ChartTable,
   type ChartTooltipItem,
 } from './frame';
+import type { ChartMarkParts } from './marks';
 import {
   ChartTooltipBox,
   chartAxis,
+  chartNode,
+  chartPart,
   chartSvgStyles,
+  itemPart,
   pointerIn,
   usePlotArea,
   type AxisTick,
+  type ChartAxisParts,
+  type ChartItemPart,
   type ChartTip,
+  type ChartTooltipParts,
   type PlotRect,
-  chartPart,
 } from './plot';
 import { linearScale, linearTicks, niceDomain } from './scale';
 import {
@@ -110,9 +116,47 @@ export interface ChartSkeletons {
   block: unknown;
 }
 
+/** 标注文字是哪一种、第几个（propsLabel 写成函数时的参数） */
+export interface ChartAnnotationLabel {
+  /** 区间（bands）、目标线（targets）、事件竖线或圈出的值（annotations） */
+  kind: 'band' | 'target' | 'event' | 'mark';
+  /** 在各自数组（bands、targets、annotations）里的位置 */
+  position: number;
+}
+
+/** 直角坐标图表自己的部件属性（坐标轴、提示框、系列图形之外的） */
+export interface XYChartParts {
+  /** 绘图区里的 SVG 的部件属性 */
+  propsSvg?: PartProps<'svg'>;
+  /** 悬停的类目铺的一层浅底（柱状图）的部件属性 */
+  propsHoverBand?: PartProps<'rect'>;
+  /** 十字线（悬停的类目的竖线）的部件属性 */
+  propsCrosshairLine?: PartProps<'line'>;
+  /** 十字线上各系列的圆点的部件属性 */
+  propsCrosshairDot?: PartProps<'circle'>;
+  /** 区间（bands）浅色带的部件属性 */
+  propsBandFill?: PartProps<'rect'>;
+  /** 目标线（targets）的部件属性 */
+  propsTargetLine?: PartProps<'line'>;
+  /** 事件竖线（annotations 里没有 series 的）的部件属性 */
+  propsEventLine?: PartProps<'line'>;
+  /** 圈出系列值的空心圈（annotations 里有 series 的）的部件属性 */
+  propsMarkDot?: PartProps<'circle'>;
+  /** 标注文字（区间、目标线、事件、圈出的值）的部件属性；写成函数时按是哪一种、第几个返回 */
+  propsLabel?: ChartItemPart<'text', ChartAnnotationLabel>;
+  /** 缩放条（绘图区下面的区间滑块与“显示全部”）的部件属性 */
+  propsZoom?: PartProps<'div'>;
+}
+
 /** 直角坐标图表共有的属性；未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface XYChartProps<T extends object>
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+  extends
+    PartProps<'div', 'role' | 'aria-busy'>,
+    ChartFrameParts,
+    ChartAxisParts,
+    ChartTooltipParts,
+    ChartMarkParts<T>,
+    XYChartParts {
   /** 数据：每一行是类目轴上的一项（一个月、一个项目） */
   data: readonly T[];
   /** 类目字段：类目轴的刻度、提示框的标题、数据表的第一列 */
@@ -201,6 +245,8 @@ export interface XYChartContext<T extends object> {
   point: (category: number, value: number) => [number, number];
   /** 指针所在的那一行（在 rows 里的位置），没有时为 null */
   hovered: number | null;
+  /** 使用方给系列图形的部件属性（propsBar、propsLine、propsArea、propsDot） */
+  parts: ChartMarkParts<T>;
 }
 
 /** 一种图：画什么，以及与坐标轴、十字线有关的差别 */
@@ -344,9 +390,39 @@ export const XYChart = _component(
     zoom = false,
     _zoomRange: zoomRange = _bindable<[number, number] | null>(null),
     propsZoomReset,
+    propsGrid,
+    propsTick,
+    propsAxisTitle,
+    propsBaseline,
+    propsBar,
+    propsLine,
+    propsArea,
+    propsDot,
+    propsSvg,
+    propsHoverBand,
+    propsCrosshairLine,
+    propsCrosshairDot,
+    propsBandFill,
+    propsTargetLine,
+    propsEventLine,
+    propsMarkDot,
+    propsLabel,
+    propsZoom,
     kind,
     ...rest
   }: XYChartProps<T> & { kind: XYChartKind<T> }) => {
+    const axisParts = (): ChartAxisParts => ({
+      propsGrid,
+      propsTick,
+      propsAxisTitle,
+      propsBaseline,
+    });
+    /** 标注文字：样式、位置由组件定，使用方的 propsLabel 按哪一种、第几个取 */
+    const labelAttrs = (
+      sx: Parameters<typeof chartNode>[1],
+      which: ChartAnnotationLabel,
+      place: Record<string, unknown>,
+    ) => chartNode<'text'>('label', sx, itemPart(propsLabel, which), place);
     const lang = useLang();
     const format = useFormat();
     const area = usePlotArea();
@@ -390,7 +466,7 @@ export const XYChart = _component(
     const zoomBar = () => {
       const last = data.length - 1;
       return (
-        <div {...css.attrs(xyChartStyles.zoom)} {...chartPart('zoom')}>
+        <div {...chartNode<'div'>('zoom', xyChartStyles.zoom, propsZoom)}>
           <Slider
             _value={zoomRange ?? [0, last]}
             onUpdate:_value={(next: [number, number]) =>
@@ -767,17 +843,24 @@ export const XYChart = _component(
         return (
           <g key={`band-${position}`} {...chartPart('band')}>
             <rect
-              {...rect}
-              {...css.attrs(xyChartStyles.bandFill(color), chartSvgStyles.noPointer)}
-              {...chartPart('bandFill')}
+              {...chartNode<'rect'>(
+                'bandFill',
+                [xyChartStyles.bandFill(color), chartSvgStyles.noPointer],
+                propsBandFill,
+                rect,
+              )}
             />
             {band.label && (
               <text
-                x={rect.x + 6}
-                y={onIndex && !horizontal ? rect.y + rect.height - 6 : rect.y + 6}
-                dominant-baseline={onIndex && !horizontal ? 'auto' : 'hanging'}
-                {...css.attrs(chartSvgStyles.labelMuted, chartSvgStyles.noPointer)}
-                {...chartPart('label')}
+                {...labelAttrs(
+                  [chartSvgStyles.labelMuted, chartSvgStyles.noPointer],
+                  { kind: 'band', position },
+                  {
+                    x: rect.x + 6,
+                    y: onIndex && !horizontal ? rect.y + rect.height - 6 : rect.y + 6,
+                    'dominant-baseline': onIndex && !horizontal ? 'auto' : 'hanging',
+                  },
+                )}
               >
                 {band.label}
               </text>
@@ -800,87 +883,72 @@ export const XYChart = _component(
           : valueText(target.value);
         return (
           <g key={`target-${position}`} {...chartPart('target')}>
-            {horizontal ? (
-              <line
-                x1={at}
-                x2={at}
-                y1={plot.top}
-                y2={bottom}
-                {...css.attrs(xyChartStyles.targetLine, chartSvgStyles.stroke(color))}
-                {...chartPart('targetLine')}
-              />
-            ) : (
-              <line
-                x1={plot.left}
-                x2={right}
-                y1={at}
-                y2={at}
-                {...css.attrs(xyChartStyles.targetLine, chartSvgStyles.stroke(color))}
-                {...chartPart('targetLine')}
-              />
-            )}
-            <text
-              x={horizontal ? at + 4 : plot.left + 4}
-              y={horizontal ? plot.top + 4 : at - 5}
-              dominant-baseline={horizontal ? 'hanging' : 'auto'}
-              {...css.attrs(
-                chartSvgStyles.labelMuted,
-                chartSvgStyles.halo,
-                xyChartStyles.textFill(color),
-                chartSvgStyles.noPointer,
+            <line
+              {...chartNode<'line'>(
+                'targetLine',
+                [xyChartStyles.targetLine, chartSvgStyles.stroke(color)],
+                propsTargetLine,
+                horizontal
+                  ? { x1: at, x2: at, y1: plot.top, y2: bottom }
+                  : { x1: plot.left, x2: right, y1: at, y2: at },
               )}
-              {...chartPart('label')}
+            />
+            <text
+              {...labelAttrs(
+                [
+                  chartSvgStyles.labelMuted,
+                  chartSvgStyles.halo,
+                  xyChartStyles.textFill(color),
+                  chartSvgStyles.noPointer,
+                ],
+                { kind: 'target', position },
+                {
+                  x: horizontal ? at + 4 : plot.left + 4,
+                  y: horizontal ? plot.top + 4 : at - 5,
+                  'dominant-baseline': horizontal ? 'hanging' : 'auto',
+                },
+              )}
             >
               {label}
             </text>
           </g>
         );
       });
-      const events = (annotations ?? [])
-        .filter((item) => item.series === undefined)
-        .map((item, position) => {
-          const at = positionOf(item.at);
-          if (at === undefined) return null;
-          const color = resolveColor(item.color ?? 'neutral', 0);
-          const p = svgNumber(at);
-          return (
-            <g key={`event-${position}`} {...chartPart('event')}>
-              {horizontal ? (
-                <line
-                  x1={plot.left}
-                  x2={right}
-                  y1={p}
-                  y2={p}
-                  {...css.attrs(xyChartStyles.eventLine, chartSvgStyles.stroke(color))}
-                  {...chartPart('eventLine')}
-                />
-              ) : (
-                <line
-                  x1={p}
-                  x2={p}
-                  y1={plot.top}
-                  y2={bottom}
-                  {...css.attrs(xyChartStyles.eventLine, chartSvgStyles.stroke(color))}
-                  {...chartPart('eventLine')}
-                />
+      const events = (annotations ?? []).map((item, position) => {
+        if (item.series !== undefined) return null;
+        const at = positionOf(item.at);
+        if (at === undefined) return null;
+        const color = resolveColor(item.color ?? 'neutral', 0);
+        const p = svgNumber(at);
+        return (
+          <g key={`event-${position}`} {...chartPart('event')}>
+            <line
+              {...chartNode<'line'>(
+                'eventLine',
+                [xyChartStyles.eventLine, chartSvgStyles.stroke(color)],
+                propsEventLine,
+                horizontal
+                  ? { x1: plot.left, x2: right, y1: p, y2: p }
+                  : { x1: p, x2: p, y1: plot.top, y2: bottom },
               )}
-              <text
-                x={horizontal ? right - 4 : p + 4}
-                y={horizontal ? p - 4 : plot.top + 4}
-                text-anchor={horizontal ? 'end' : 'start'}
-                dominant-baseline={horizontal ? 'auto' : 'hanging'}
-                {...css.attrs(
-                  chartSvgStyles.labelMuted,
-                  chartSvgStyles.halo,
-                  chartSvgStyles.noPointer,
-                )}
-                {...chartPart('label')}
-              >
-                {item.label}
-              </text>
-            </g>
-          );
-        });
+            />
+            <text
+              {...labelAttrs(
+                [chartSvgStyles.labelMuted, chartSvgStyles.halo, chartSvgStyles.noPointer],
+                { kind: 'event', position },
+                {
+                  x: horizontal ? right - 4 : p + 4,
+                  y: horizontal ? p - 4 : plot.top + 4,
+                  'text-anchor': horizontal ? 'end' : 'start',
+                  'dominant-baseline': horizontal ? 'auto' : 'hanging',
+                },
+              )}
+            >
+              {item.label}
+            </text>
+          </g>
+        );
+      });
       return [...targetLines, ...events];
     }
 
@@ -899,48 +967,48 @@ export const XYChart = _component(
     /** 标注圈出的值：空心圈，文字在上方 */
     function renderMarks() {
       if (layout.horizontal) return null;
-      return (annotations ?? [])
-        .filter((item) => item.series !== undefined)
-        .map((item, position) => {
-          const series = layout.shown.find((entry) => entry.key === item.series);
-          const rowIndex = kind.continuousX
-            ? layout.rows.findIndex((row) => kind.continuousX!.value(row) === Number(item.at))
-            : layout.rows.findIndex((row) => row[index] === item.at);
-          const row = layout.rows[rowIndex];
-          if (!series || row === undefined) return null;
-          const value = valuePosition(series, row, rowIndex);
-          if (value === undefined) return null;
-          const [x, y] = [
-            svgNumber(layout.category(row, rowIndex)),
-            svgNumber(layout.valueScale(value)),
-          ];
-          const color = item.color ? resolveColor(item.color, 0) : series.color;
-          // 文字居中在圈的上方；靠近绘图区两端时改成对齐圈的外沿，不伸出去
-          const half = estimateTextWidth(item.label, TICK_FONT) / 2;
-          const { left, width } = layout.plot;
-          const anchor = x + half > left + width ? 'end' : x - half < left ? 'start' : 'middle';
-          const textX = anchor === 'end' ? x + 8 : anchor === 'start' ? x - 8 : x;
-          return (
-            <g key={`mark-${position}`} {...chartPart('mark')}>
-              <circle
-                cx={x}
-                cy={y}
-                r={8}
-                {...css.attrs(xyChartStyles.mark, chartSvgStyles.stroke(color))}
-                {...chartPart('markDot')}
-              />
-              <text
-                x={textX}
-                y={y - 14}
-                text-anchor={anchor}
-                {...css.attrs(chartSvgStyles.label, chartSvgStyles.halo, chartSvgStyles.noPointer)}
-                {...chartPart('label')}
-              >
-                {item.label}
-              </text>
-            </g>
-          );
-        });
+      return (annotations ?? []).map((item, position) => {
+        if (item.series === undefined) return null;
+        const series = layout.shown.find((entry) => entry.key === item.series);
+        const rowIndex = kind.continuousX
+          ? layout.rows.findIndex((row) => kind.continuousX!.value(row) === Number(item.at))
+          : layout.rows.findIndex((row) => row[index] === item.at);
+        const row = layout.rows[rowIndex];
+        if (!series || row === undefined) return null;
+        const value = valuePosition(series, row, rowIndex);
+        if (value === undefined) return null;
+        const [x, y] = [
+          svgNumber(layout.category(row, rowIndex)),
+          svgNumber(layout.valueScale(value)),
+        ];
+        const color = item.color ? resolveColor(item.color, 0) : series.color;
+        // 文字居中在圈的上方；靠近绘图区两端时改成对齐圈的外沿，不伸出去
+        const half = estimateTextWidth(item.label, TICK_FONT) / 2;
+        const { left, width } = layout.plot;
+        const anchor = x + half > left + width ? 'end' : x - half < left ? 'start' : 'middle';
+        const textX = anchor === 'end' ? x + 8 : anchor === 'start' ? x - 8 : x;
+        return (
+          <g key={`mark-${position}`} {...chartPart('mark')}>
+            <circle
+              {...chartNode<'circle'>(
+                'markDot',
+                [xyChartStyles.mark, chartSvgStyles.stroke(color)],
+                propsMarkDot,
+                { cx: x, cy: y, r: 8 },
+              )}
+            />
+            <text
+              {...labelAttrs(
+                [chartSvgStyles.label, chartSvgStyles.halo, chartSvgStyles.noPointer],
+                { kind: 'mark', position },
+                { x: textX, y: y - 14, 'text-anchor': anchor },
+              )}
+            >
+              {item.label}
+            </text>
+          </g>
+        );
+      });
     }
 
     /** 十字线：悬停的类目一条竖线，线上给各系列画圆点；柱状图铺一层浅底 */
@@ -954,23 +1022,16 @@ export const XYChart = _component(
       if (!front) {
         if (kind.crosshairDots && !kind.band) return null;
         const half = Math.max(step / 2, 1);
-        return horizontal ? (
+        return (
           <rect
-            x={plot.left}
-            y={center - half}
-            width={plot.width}
-            height={half * 2}
-            {...css.attrs(chartSvgStyles.hoverBand)}
-            {...chartPart('hoverBand')}
-          />
-        ) : (
-          <rect
-            x={center - half}
-            y={plot.top}
-            width={half * 2}
-            height={plot.height}
-            {...css.attrs(chartSvgStyles.hoverBand)}
-            {...chartPart('hoverBand')}
+            {...chartNode<'rect'>(
+              'hoverBand',
+              chartSvgStyles.hoverBand,
+              propsHoverBand,
+              horizontal
+                ? { x: plot.left, y: center - half, width: plot.width, height: half * 2 }
+                : { x: center - half, y: plot.top, width: half * 2, height: plot.height },
+            )}
           />
         );
       }
@@ -983,12 +1044,12 @@ export const XYChart = _component(
         <g {...chartPart('crosshair')}>
           {!kind.band && (
             <line
-              x1={p}
-              x2={p}
-              y1={plot.top}
-              y2={plot.top + plot.height}
-              {...css.attrs(chartSvgStyles.crosshair)}
-              {...chartPart('crosshairLine')}
+              {...chartNode<'line'>('crosshairLine', chartSvgStyles.crosshair, propsCrosshairLine, {
+                x1: p,
+                x2: p,
+                y1: plot.top,
+                y2: plot.top + plot.height,
+              })}
             />
           )}
           {dotted.map((item) => {
@@ -997,11 +1058,12 @@ export const XYChart = _component(
             return (
               <circle
                 key={item.key}
-                cx={svgNumber(center)}
-                cy={svgNumber(valueScale(value))}
-                r={4.5}
-                {...css.attrs(xyChartStyles.crosshairDot, chartSvgStyles.fill(item.color))}
-                {...chartPart('crosshairDot')}
+                {...chartNode<'circle'>(
+                  'crosshairDot',
+                  [xyChartStyles.crosshairDot, chartSvgStyles.fill(item.color)],
+                  propsCrosshairDot,
+                  { cx: svgNumber(center), cy: svgNumber(valueScale(value)), r: 4.5 },
+                )}
               />
             );
           })}
@@ -1026,18 +1088,19 @@ export const XYChart = _component(
         stacks,
         point: (c, v) => (horizontal ? [v, c] : [c, v]),
         hovered: hover?.index ?? null,
+        parts: { propsBar, propsLine, propsArea, propsDot },
       };
       const zero = valueScale(0);
       const showZero = domain[0] < 0 && domain[1] > 0;
       return (
         <svg
-          width={area.width}
-          height={area.height}
-          {...css.attrs(chartSvgStyles.svg, xyChartStyles.svg)}
-          {...chartPart('svg')}
-          onPointermove={onPointermove}
-          onPointerleave={() => (hover = null)}
-          onClick={onClick}
+          {...chartNode<'svg'>('svg', [chartSvgStyles.svg, xyChartStyles.svg], propsSvg, {
+            width: area.width,
+            height: area.height,
+            onPointermove,
+            onPointerleave: () => (hover = null),
+            onClick,
+          })}
         >
           {renderBands()}
           {chartAxis({
@@ -1045,46 +1108,50 @@ export const XYChart = _component(
             ticks: layout.valueTicks,
             plot,
             grid,
+            parts: axisParts(),
           })}
           {chartAxis({
             side: horizontal ? 'left' : 'bottom',
             ticks: layout.categoryTicks,
             plot,
             grid: kind.continuousX ? grid : false,
+            parts: axisParts(),
           })}
           {layout.secondaryTicks.length > 0 &&
-            chartAxis({ side: 'right', ticks: layout.secondaryTicks, plot })}
+            chartAxis({ side: 'right', ticks: layout.secondaryTicks, plot, parts: axisParts() })}
           {kind.continuousX?.title && (
             <text
-              x={plot.left + plot.width / 2}
-              y={area.height - 2}
-              text-anchor="middle"
-              {...css.attrs(chartSvgStyles.axisTitle)}
-              {...chartPart('axisTitle')}
+              {...chartNode<'text'>('axisTitle', chartSvgStyles.axisTitle, propsAxisTitle, {
+                x: plot.left + plot.width / 2,
+                y: area.height - 2,
+                'text-anchor': 'middle',
+              })}
             >
               {kind.continuousX.title}
             </text>
           )}
-          {showZero &&
-            (horizontal ? (
-              <line
-                x1={Math.round(zero) + 0.5}
-                x2={Math.round(zero) + 0.5}
-                y1={plot.top}
-                y2={plot.top + plot.height}
-                {...css.attrs(chartSvgStyles.baseline)}
-                {...chartPart('baseline')}
-              />
-            ) : (
-              <line
-                x1={plot.left}
-                x2={plot.left + plot.width}
-                y1={Math.round(zero) + 0.5}
-                y2={Math.round(zero) + 0.5}
-                {...css.attrs(chartSvgStyles.baseline)}
-                {...chartPart('baseline')}
-              />
-            ))}
+          {showZero && (
+            <line
+              {...chartNode<'line'>(
+                'baseline',
+                chartSvgStyles.baseline,
+                propsBaseline,
+                horizontal
+                  ? {
+                      x1: Math.round(zero) + 0.5,
+                      x2: Math.round(zero) + 0.5,
+                      y1: plot.top,
+                      y2: plot.top + plot.height,
+                    }
+                  : {
+                      x1: plot.left,
+                      x2: plot.left + plot.width,
+                      y1: Math.round(zero) + 0.5,
+                      y2: Math.round(zero) + 0.5,
+                    },
+              )}
+            />
+          )}
           {renderCrosshair(false)}
           {kind.render(context)}
           {renderLines()}
