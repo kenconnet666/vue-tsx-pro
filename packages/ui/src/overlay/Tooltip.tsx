@@ -10,6 +10,7 @@
  * - 提示是对触发器的补充说明（aria-describedby）：触发器自己要有名称，提示里不放可交互的内容。
  *
  * 用 popover="manual" 渲染在顶层：它不是 auto，不会关掉正打开的菜单或弹出框。开关、定位、Esc 见 useHoverLayer（与 HoverCard 共用）。
+ * 部件见 tooltipRecipe（createUi / Provider 的 components.Tooltip 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -22,7 +23,8 @@ import {
 import { createHoverGroup } from '../utils/dom/hover-intent';
 import { openSetter, type OpenChangeProps } from '../utils/dom/open-change';
 import { useHoverLayer } from '../utils/dom/hover-layer';
-import { mergeAttrs, type PartProps } from '../utils/props';
+import { mergeAttrs, mergeProps, type PartProps } from '../utils/props';
+import { useComponent } from '../config/components';
 import { transitions } from '../utils/style/transitions';
 import { useMounted } from '../utils/dom/mounted';
 
@@ -44,22 +46,33 @@ export interface TooltipTriggerProps {
   onBlur: (event: FocusEvent) => void;
 }
 
+/** Tooltip 的选项：可以在 createUi / Provider 的 components.Tooltip.defaults 里统一设置 */
+export interface TooltipOptions {
+  /**
+   * 显示位置；空间不够时自动翻转
+   * @default 'top'
+   */
+  placement?: FloatingPlacement;
+  /**
+   * 指针停留多久后显示（毫秒）
+   * @default 500
+   */
+  delay?: number;
+  /** 显示指向触发器的箭头 */
+  arrow?: boolean;
+}
+
 /** 未声明的属性落到提示的 div 上 */
 export interface TooltipProps
   extends
     PartProps<'div', 'id' | 'popover' | 'role'>,
     Pick<FloatingOptions, 'offset'>,
-    OpenChangeProps {
+    OpenChangeProps,
+    TooltipOptions {
   /** 是否显示：父级可以写 _open={x} 控制或得知；一般不需要 */
   _open?: boolean;
-  /** 显示位置，默认 top；空间不够时自动翻转 */
-  placement?: FloatingPlacement;
-  /** 指针停留多久后显示（毫秒），默认 500 */
-  delay?: number;
   /** 不显示（触发器照常渲染） */
   disabled?: boolean;
-  /** 显示指向触发器的箭头 */
-  arrow?: boolean;
   /** 触发器：`(props) => <IconButton {...props} … />` */
   trigger: (props: TooltipTriggerProps) => VNodeChild;
   /** 箭头的部件属性 */
@@ -74,33 +87,50 @@ const CLOSE_DELAY = 100;
 /** 所有提示一组：同一时间只显示一个，刚关掉一个时下一个不用等 delay */
 const tooltips = createHoverGroup();
 
-/** Tooltip 的样式：panel */
-const tooltipStyles = css.create({
-  panel: {
-    boxSizing: 'border-box',
-    maxWidth: 'min(20em, calc(100vw - 2em))',
-    paddingBlock: '_xs',
-    paddingInline: '_sm',
-    borderWidth: 0,
-    borderRadius: '_sm',
-    backgroundColor: '_inverseSurface',
-    color: '_inverseText',
-    fontSize: '_sm',
-    lineHeight: '_normal',
-    overflowWrap: 'break-word',
+/**
+ * 文字提示的配方：部件 root（提示）、arrow（箭头，定位与形状由浮层给）；档位：有没有箭头
+ */
+export const tooltipRecipe = css.recipe({
+  name: 'Tooltip',
+  parts: ['root', 'arrow'],
+  base: {
+    root: [
+      floatingStyles.anchored,
+      transitions.fade,
+      {
+        boxSizing: 'border-box',
+        maxWidth: 'min(20em, calc(100vw - 2em))',
+        paddingBlock: '_xs',
+        paddingInline: '_sm',
+        borderWidth: 0,
+        borderRadius: '_sm',
+        backgroundColor: '_inverseSurface',
+        color: '_inverseText',
+        fontSize: '_sm',
+        lineHeight: '_normal',
+        overflowWrap: 'break-word',
+      },
+    ],
+    arrow: {},
+  },
+  variants: {
+    arrow: { true: { root: [floatingStyles.withArrow] } },
   },
 });
+
+/** 文字提示的部件（createUi / Provider 的 components.Tooltip.styles 按它定制） */
+export type TooltipPart = (typeof tooltipRecipe.parts)[number];
 
 /** 文字提示：悬停或键盘聚焦时显示在触发器旁边 */
 export const Tooltip = _component(
   ({
     _open: open = _bindable(false),
     onOpenChange,
-    placement = 'top',
+    placement,
     offset,
-    delay = 500,
+    delay,
     disabled = false,
-    arrow = false,
+    arrow,
     trigger,
     propsArrow,
     children,
@@ -108,9 +138,17 @@ export const Tooltip = _component(
   }: TooltipProps) => {
     // 面板挂载后才渲染：关着时本来就看不见；服务端渲染时也不输出，触发器在 <p> 里时 <div> 不会把段落提前截断，水合对得上
     const mounted = useMounted();
+    const ui = useComponent(tooltipRecipe, () => ({ placement, delay, arrow }), {
+      placement: 'top',
+      delay: 500,
+      arrow: false,
+    });
     const layer = useHoverLayer(
       tooltips,
-      () => ({ open, disabled, placement, offset, delay, closeDelay: CLOSE_DELAY }),
+      () => {
+        const { placement, delay } = ui().options;
+        return { open, disabled, placement, offset, delay, closeDelay: CLOSE_DELAY };
+      },
       openSetter(
         () => open,
         (next) => (open = next),
@@ -118,41 +156,35 @@ export const Tooltip = _component(
       ),
     );
 
-    return () => (
-      <>
-        {trigger({
-          ref: layer.anchorRef,
-          'aria-describedby': layer.id,
-          ...layer.hover.trigger,
-        })}
-        {mounted.value && (
-          <div
-            {...mergeAttrs<'div'>(
-              {
-                sx: [
-                  floatingStyles.anchored,
-                  tooltipStyles.panel,
-                  transitions.fade,
-                  arrow && floatingStyles.withArrow,
-                ],
-              },
-              rest,
-              {
+    return () => {
+      const { options, parts: s } = ui();
+      return (
+        <>
+          {trigger({
+            ref: layer.anchorRef,
+            'aria-describedby': layer.id,
+            ...layer.hover.trigger,
+          })}
+          {mounted.value && (
+            <div
+              {...mergeAttrs<'div'>(s.root, rest, {
                 ref: layer.panelRef,
                 id: layer.id,
                 popover: 'manual',
                 role: 'tooltip',
                 // 指针移到提示上不消失，离开提示后再隐藏
                 ...layer.hover.panel,
-              },
-            )}
-            data-state={open && !disabled ? 'open' : 'closed'}
-          >
-            {children}
-            {arrow && <span {...layer.arrowProps(propsArrow)} />}
-          </div>
-        )}
-      </>
-    );
+              })}
+              data-state={open && !disabled ? 'open' : 'closed'}
+            >
+              {children}
+              {options.arrow && (
+                <span {...layer.arrowProps(mergeProps<'span'>(s.arrow, propsArrow))} />
+              )}
+            </div>
+          )}
+        </>
+      );
+    };
   },
 );

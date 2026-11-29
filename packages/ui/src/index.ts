@@ -515,7 +515,14 @@ export {
   type DrawerProps,
   type DrawerSides,
 } from './overlay/Drawer';
-export { HoverCard, type HoverCardProps, type HoverCardTriggerProps } from './overlay/HoverCard';
+export {
+  HoverCard,
+  hoverCardRecipe,
+  type HoverCardOptions,
+  type HoverCardPart,
+  type HoverCardProps,
+  type HoverCardTriggerProps,
+} from './overlay/HoverCard';
 export { Lightbox, type LightboxItem, type LightboxProps } from './overlay/Lightbox';
 export {
   Menu,
@@ -577,7 +584,14 @@ export {
   type PopoverProps,
   type PopoverTriggerProps,
 } from './overlay/Popover';
-export { Tooltip, type TooltipProps, type TooltipTriggerProps } from './overlay/Tooltip';
+export {
+  Tooltip,
+  tooltipRecipe,
+  type TooltipOptions,
+  type TooltipPart,
+  type TooltipProps,
+  type TooltipTriggerProps,
+} from './overlay/Tooltip';
 export {
   Tour,
   tourRecipe,

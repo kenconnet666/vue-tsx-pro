@@ -44,6 +44,8 @@ import type { ConditionBuilderPart } from '../input/ConditionBuilder';
 import type { TrackTimelineOptions, TrackTimelinePart } from '../input/TrackTimeline';
 import type { PopoverOptions, PopoverPart } from '../overlay/Popover';
 import type { PopconfirmOptions, PopconfirmPart } from '../overlay/Popconfirm';
+import type { TooltipOptions, TooltipPart } from '../overlay/Tooltip';
+import type { HoverCardOptions, HoverCardPart } from '../overlay/HoverCard';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -177,6 +179,10 @@ export interface UiComponents {
   Popover: ComponentConfig<PopoverPart, PopoverOptions>;
   /** Popconfirm：问题、说明与按钮行 */
   Popconfirm: ComponentConfig<PopconfirmPart, PopconfirmOptions>;
+  /** Tooltip */
+  Tooltip: ComponentConfig<TooltipPart, TooltipOptions>;
+  /** HoverCard */
+  HoverCard: ComponentConfig<HoverCardPart, HoverCardOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

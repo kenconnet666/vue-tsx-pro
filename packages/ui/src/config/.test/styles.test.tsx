@@ -27,6 +27,8 @@ import { conditionBuilderRecipe } from '../../input/ConditionBuilder';
 import { trackTimelineRecipe } from '../../input/TrackTimeline';
 import { popoverRecipe } from '../../overlay/Popover';
 import { popconfirmRecipe } from '../../overlay/Popconfirm';
+import { tooltipRecipe } from '../../overlay/Tooltip';
+import { hoverCardRecipe } from '../../overlay/HoverCard';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -107,6 +109,8 @@ describe('components', () => {
       TrackTimeline: trackTimelineRecipe,
       Popover: popoverRecipe,
       Popconfirm: popconfirmRecipe,
+      Tooltip: tooltipRecipe,
+      HoverCard: hoverCardRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
