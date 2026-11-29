@@ -19,10 +19,12 @@ export {
 export {
   AppShell,
   AppShellBrand,
+  appShellBrandRecipe,
   AppShellContext,
   appShellFullscreenOffset,
   appShellOffset,
   appShellRecipe,
+  type AppShellBrandPart,
   type AppShellBrandProps,
   type AppShellOptions,
   type AppShellPart,

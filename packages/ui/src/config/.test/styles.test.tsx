@@ -127,7 +127,7 @@ import { userButtonRecipe } from '../../display/UserButton';
 import { menuRecipe } from '../../overlay/Menu';
 import { navListRecipe } from '../../navigation/NavList';
 import { toasterRecipe } from '../../feedback/Toast';
-import { appShellRecipe } from '../../patterns/AppShell';
+import { appShellBrandRecipe, appShellRecipe } from '../../patterns/AppShell';
 import { transferRecipe } from '../../input/select/Transfer';
 import { filterBarRecipe } from '../../patterns/FilterBar';
 import { uploadRecipe } from '../../input/media/Upload';
@@ -264,6 +264,7 @@ describe('components', () => {
       NavList: navListRecipe,
       Toaster: toasterRecipe,
       AppShell: appShellRecipe,
+      AppShellBrand: appShellBrandRecipe,
       Transfer: transferRecipe,
       FilterBar: filterBarRecipe,
       Upload: uploadRecipe,

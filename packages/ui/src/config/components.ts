@@ -18,7 +18,7 @@
 import type { PartStyles, Recipe, RecipeExtension } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { AlertOptions, AlertPart } from '../feedback/Alert';
 import type { AvatarOptions, AvatarPart } from '../display/media/Avatar';
-import type { AppShellOptions, AppShellPart } from '../patterns/AppShell';
+import type { AppShellBrandPart, AppShellOptions, AppShellPart } from '../patterns/AppShell';
 import type { FilterBarOptions, FilterBarPart } from '../patterns/FilterBar';
 import type { NotificationCenterPart, NotificationListPart } from '../patterns/NotificationCenter';
 import type { BadgeOptions, BadgePart } from '../base/badge-styles';
@@ -233,6 +233,8 @@ export interface UiComponents {
   Toaster: ComponentConfig<ToasterPart, ToasterOptions>;
   /** AppShell（patterns） */
   AppShell: ComponentConfig<AppShellPart, AppShellOptions>;
+  /** AppShellBrand */
+  AppShellBrand: ComponentConfig<AppShellBrandPart, Record<never, never>>;
   /** Transfer、TreeTransfer */
   Transfer: ComponentConfig<TransferPart, TransferOptions>;
   /** NotificationList（patterns；NotificationCenter 面板里的也是它） */

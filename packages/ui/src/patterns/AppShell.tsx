@@ -54,7 +54,7 @@ import { breakpoints } from '../config/theme/tokens';
 import { focusRingStyles } from '../utils/style/styles';
 import { layoutVars } from '../utils/style/vars';
 import { useComponent } from '../config/components';
-import { partAttrs, type PartLayer } from '../config/styles';
+import type { PartLayer } from '../config/styles';
 
 /** 顶栏高度：也是两侧栏粘住的位置、标题跳转时让开的距离 */
 const HEADER_HEIGHT = '3rem';
@@ -704,21 +704,31 @@ export interface AppShellBrandProps extends PartProps<'a', 'href'> {
   children?: VNodeChild;
 }
 
-/** AppShellBrand 的样式：root、mark */
-const appShellBrandStyles = css.create({
-  root: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '_sm',
-    flexShrink: 0,
-    color: '_text',
-    textDecoration: 'none',
-    fontWeight: '_semibold',
-    fontSize: '_lg',
-    borderRadius: '_sm',
+/** 外壳品牌的配方：部件 root（链接）、mark（标志的图标） */
+export const appShellBrandRecipe = css.recipe({
+  name: 'AppShellBrand',
+  parts: ['root', 'mark'],
+  base: {
+    root: [
+      focusRingStyles.visible,
+      {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '_sm',
+        flexShrink: 0,
+        color: '_text',
+        textDecoration: 'none',
+        fontWeight: '_semibold',
+        fontSize: '_lg',
+        borderRadius: '_sm',
+      },
+    ],
+    mark: { color: '_accentText' },
   },
-  mark: { color: '_accentText' },
 });
+
+/** 外壳品牌的部件（createUi / Provider 的 components.AppShellBrand.styles 按它定制） */
+export type AppShellBrandPart = (typeof appShellBrandRecipe.parts)[number];
 
 /**
  * 外壳顶栏的品牌：品牌色的标志（装饰，对读屏隐藏）与产品名，名字就是链接的名称，点了回首页（走路由适配）。
@@ -727,28 +737,21 @@ const appShellBrandStyles = css.create({
 export const AppShellBrand = _component(
   ({ href, icon, logo, propsIcon, children, ...rest }: AppShellBrandProps) => {
     const router = useRouterLink();
-    return () => (
-      <a
-        {...mergeAttrs<'a'>(
-          {
-            sx: [appShellBrandStyles.root, focusRingStyles.visible],
-            ...partAttrs({ name: 'AppShellBrand' }, 'root'),
-          },
-          rest,
-          {
+    const ui = useComponent(appShellBrandRecipe, () => ({}));
+    return () => {
+      const s = ui().parts;
+      return (
+        <a
+          {...mergeAttrs<'a'>(s.root, rest, {
             href: router.href(href),
             onClick: (event: MouseEvent) => router.onClick(event, href),
-          },
-        )}
-      >
-        {logo ??
-          (icon && (
-            <Icon
-              {...mergePartProps<IconProps>({ icon, sx: appShellBrandStyles.mark }, propsIcon)}
-            />
-          ))}
-        {children}
-      </a>
-    );
+          })}
+        >
+          {logo ??
+            (icon && <Icon {...mergePartProps<IconProps>({ ...s.mark, icon }, propsIcon)} />)}
+          {children}
+        </a>
+      );
+    };
   },
 );

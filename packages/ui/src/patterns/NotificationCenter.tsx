@@ -202,15 +202,14 @@ export const notificationListRecipe = css.recipe({
     },
     empty: { paddingBlock: '_lg' },
   },
+  variants: {
+    // 未读的标题加粗（按条取）
+    unread: { true: { itemTitle: { fontWeight: '_semibold' } }, false: {} },
+  },
 });
 
 /** NotificationList 的部件（createUi / Provider 的 components.NotificationList.styles 按它定制） */
 export type NotificationListPart = (typeof notificationListRecipe.parts)[number];
-
-/** 按条变的样式，追加在部件层之后：未读的标题加粗 */
-const notificationListStateStyles = css.create({
-  unread: { fontWeight: '_semibold' },
-});
 
 /** 通知列表：标题行、筛选、通知（新的在前）、底部；直接放在页面、抽屉里，或由 NotificationCenter 放进弹出层 */
 export const NotificationList = _component(
@@ -343,12 +342,7 @@ export const NotificationList = _component(
                         {!item.read && <StatusDot tone={item.tone ?? 'accent'} />}
                       </span>
                       <span {...mergeAttrs<'span'>(s.body)}>
-                        <span
-                          {...mergeAttrs<'span'>({
-                            ...s.itemTitle,
-                            sx: [s.itemTitle.sx, !item.read && notificationListStateStyles.unread],
-                          })}
-                        >
+                        <span {...mergeAttrs<'span'>(ui({ unread: !item.read }).parts.itemTitle)}>
                           {!item.read && (
                             <VisuallyHidden>{messages.notificationUnreadMark} </VisuallyHidden>
                           )}

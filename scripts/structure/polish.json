@@ -768,5 +768,100 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "布局原件：属性直接映射样式，没有部件、挂载最频繁，不接 components"
+  },
+  "ActionBar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ActionBar 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "AppShell": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "AppShell 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "AppShellBrand": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "AppShellBrand 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "AuthLayout": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "AuthLayout 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "CommentComposer": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "CommentComposer 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "CommentThread": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "CommentThread 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DataImport": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DataImport 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "FilterBar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "FilterBar 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "KanbanBoard": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "KanbanBoard 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "NotificationList": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "NotificationList 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "NotificationCenter": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "NotificationCenter 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "PageHeader": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "PageHeader 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "QueryTable": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "QueryTable 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "SlideCaptcha": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "SlideCaptcha 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "StepsForm": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "StepsForm 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "Workbench": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "Workbench 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DeadlineBadge": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DeadlineBadge 只由基础组件拼成、没有自己的样式，不接 components；文档已核"
+  },
+  "FormDialog": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "FormDialog 只由基础组件拼成、没有自己的样式，不接 components；文档已核"
+  },
+  "ThemeSwitcher": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ThemeSwitcher 只由基础组件拼成、没有自己的样式，不接 components；文档已核"
   }
 }
