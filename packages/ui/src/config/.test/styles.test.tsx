@@ -11,6 +11,9 @@ import { Button } from '../../base/Button';
 import { buttonRecipe } from '../../base/button-core';
 import { cardRecipe } from '../../display/Card';
 import { choiceRecipe } from '../../input/choice/choice-styles';
+import { ratingRecipe } from '../../input/choice/Rating';
+import { toggleGroupRecipe } from '../../input/choice/ToggleGroup';
+import { sliderRecipe } from '../../input/choice/Slider';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
 import { dialogRecipe } from '../../overlay/Dialog';
@@ -74,6 +77,9 @@ describe('components', () => {
       Drawer: drawerRecipe,
       Input: inputRecipe,
       Choice: choiceRecipe,
+      Rating: ratingRecipe,
+      ToggleGroup: toggleGroupRecipe,
+      Slider: sliderRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
       Toolbar: toolbarRecipe,

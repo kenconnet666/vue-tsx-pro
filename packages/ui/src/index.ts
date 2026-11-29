@@ -809,13 +809,22 @@ export {
   type RadioManaged,
   type RadioProps,
 } from './input/choice/Radio';
-export { Rating, type RatingManaged, type RatingProps } from './input/choice/Rating';
+export {
+  Rating,
+  ratingRecipe,
+  type RatingManaged,
+  type RatingOptions,
+  type RatingPart,
+  type RatingProps,
+} from './input/choice/Rating';
 export {
   Slider,
-  sliderStyles,
+  sliderRecipe,
   type SliderManaged,
   type SliderMark,
+  type SliderOptions,
   type SliderOrientations,
+  type SliderPart,
   type SliderProps,
   type SliderValue,
 } from './input/choice/Slider';
@@ -823,11 +832,14 @@ export { Switch, switchStyles, type SwitchManaged, type SwitchProps } from './in
 export {
   ToggleGroup,
   ToggleGroupContext,
+  toggleGroupRecipe,
   ToggleItem,
   type ToggleGroupBaseProps,
   type ToggleGroupItemManaged,
   type ToggleGroupManaged,
+  type ToggleGroupOptions,
   type ToggleGroupOrientations,
+  type ToggleGroupPart,
   type ToggleGroupProps,
   type ToggleGroupState,
   type ToggleItemProps,

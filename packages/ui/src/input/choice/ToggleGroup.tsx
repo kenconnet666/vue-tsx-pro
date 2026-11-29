@@ -8,6 +8,9 @@
  *     <ToggleItem value="grid" icon={LayoutGrid} aria-label="网格" />
  *   </ToggleGroup>
  *   <ToggleGroup selectionMode="multiple" _value={marks} aria-label="格式">…</ToggleGroup>
+ *
+ * 组的部件（root、indicator）见 toggleGroupRecipe，createUi / Provider 的 components.ToggleGroup 按它定制；
+ * 项是按钮（ghost / surface），跟着 components.Button 的定制。
  */
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -27,6 +30,7 @@ import { rovingFocus } from '../../utils/dom/roving-focus';
 import { ToolbarContext } from '../../navigation/Toolbar';
 import { selectedValues, toggleSelection, type SelectionProps } from '../../utils/data/selection';
 import { useFieldControl } from '../../form/Field';
+import { useComponent } from '../../config/components';
 import type { TextSize } from '../../utils/style/typography';
 
 /** ToggleGroup 交给组内 ToggleGroupItem 的状态 */
@@ -61,20 +65,28 @@ export interface ToggleGroupOrientations {
 /** 角色由组件管理（role="group" 不允许 aria-orientation，方向只写在 data-orientation 上） */
 export type ToggleGroupManaged = 'role';
 
+/** ToggleGroup 的外观选项：可以在 createUi / Provider 的 components.ToggleGroup.defaults 里统一设置 */
+export interface ToggleGroupOptions {
+  /**
+   * 方向
+   * @default 'horizontal'
+   */
+  orientation?: keyof ToggleGroupOrientations;
+  /** 字号档位，按钮随之缩放 */
+  size?: TextSize;
+  /** 一行放不下时折行（类别、标签这类项多的筛选）；默认不折行 */
+  wrap?: boolean;
+}
+
 /** 两种选择方式共有的选项；未声明的属性落到 role="group" 的 div 上，aria-label 是这组的名称 */
-export interface ToggleGroupBaseProps extends PartProps<'div', ToggleGroupManaged> {
+export interface ToggleGroupBaseProps
+  extends PartProps<'div', ToggleGroupManaged>, ToggleGroupOptions {
   /** 必须有选中项：最后一项不能取消（分段控件通常要求）；在必填的 Field 里默认开启 */
   required?: boolean;
   /** 整组不可用 */
   disabled?: boolean;
   /** 整组只读：选中项照常显示、按钮能聚焦，点了不切换（查看详情、审批时） */
   readonly?: boolean;
-  /** 方向，默认 horizontal */
-  orientation?: keyof ToggleGroupOrientations;
-  /** 字号档位，按钮随之缩放 */
-  size?: TextSize;
-  /** 一行放不下时折行（类别、标签这类项多的筛选）；默认不折行 */
-  wrap?: boolean;
   /** 按下时的波纹；不写时沿用全局配置 */
   ripple?: boolean;
   /** 单选时选中项下面的滑块（切换时滑过去）的部件属性 */
@@ -85,40 +97,55 @@ export interface ToggleGroupBaseProps extends PartProps<'div', ToggleGroupManage
 /** 单选或多选 */
 export type ToggleGroupProps = ToggleGroupBaseProps & SelectionProps;
 
-/** ToggleGroup 的样式：root、vertical、wrap、indicator */
-const toggleGroupStyles = css.create({
-  root: {
-    // 滑块按项的 offsetLeft / offsetTop 定位；isolation 让 zIndex: -1 的滑块压在项下、组的底色之上
-    position: 'relative',
-    isolation: 'isolate',
-    display: 'inline-flex',
-    // 放在竖排的弹性容器里（Field 的控件列）时不被拉满整行
-    width: 'fit-content',
-    gap: '_xs',
-    padding: '_xs',
-    borderRadius: '_md',
-    backgroundColor: '_fill',
+/**
+ * 切换按钮组的配方：部件 root（组的底）、indicator（单选时选中项下面滑动的块）；档位是方向与折行。
+ * 项是按钮，跟着 components.Button
+ */
+export const toggleGroupRecipe = css.recipe({
+  name: 'ToggleGroup',
+  parts: ['root', 'indicator'],
+  base: {
+    root: {
+      // 滑块按项的 offsetLeft / offsetTop 定位；isolation 让 zIndex: -1 的滑块压在项下、组的底色之上
+      position: 'relative',
+      isolation: 'isolate',
+      display: 'inline-flex',
+      // 放在竖排的弹性容器里（Field 的控件列）时不被拉满整行
+      width: 'fit-content',
+      gap: '_xs',
+      padding: '_xs',
+      borderRadius: '_md',
+      backgroundColor: '_fill',
+    },
+    // 同按钮的 surface 外观；位置与宽高由脚本写（useActiveIndicator）。脚本按 offsetLeft / offsetTop（物理坐标）平移，
+    // 起点用物理的 top / left，从右到左时也对得上
+    indicator: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      zIndex: -1,
+      boxSizing: 'border-box',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_accentBorder',
+      borderRadius: '_sm',
+      backgroundColor: '_accentSoft',
+      pointerEvents: 'none',
+    },
   },
-  vertical: { flexDirection: 'column' },
-  // 折行时滑块照样按项的 offsetLeft / offsetTop 落在选中项上
-  wrap: { flexWrap: 'wrap' },
-  // 只读、没选中的项：不像能点（悬停也不出底色）
-  readonlyItem: { cursor: 'default', backgroundColor: 'transparent' },
-  // 同按钮的 surface 外观；位置与宽高由脚本写（useActiveIndicator）。脚本按 offsetLeft / offsetTop（物理坐标）平移，
-  // 起点用物理的 top / left，从右到左时也对得上
-  indicator: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    zIndex: -1,
-    boxSizing: 'border-box',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_accentBorder',
-    borderRadius: '_sm',
-    backgroundColor: '_accentSoft',
-    pointerEvents: 'none',
+  variants: {
+    orientation: { horizontal: {}, vertical: { root: { flexDirection: 'column' } } },
+    // 折行时滑块照样按项的 offsetLeft / offsetTop 落在选中项上
+    wrap: { true: { root: { flexWrap: 'wrap' } } },
   },
+});
+
+/** 切换按钮组的部件（createUi / Provider 的 components.ToggleGroup.styles 按它定制） */
+export type ToggleGroupPart = (typeof toggleGroupRecipe.parts)[number];
+
+/** 只读、没选中的项：不像能点（悬停也不出底色） */
+const toggleItemStyles = css.create({
+  readonly: { cursor: 'default', backgroundColor: 'transparent' },
 });
 
 /** 切换按钮组：单选或多选，整组一个 Tab 位置 */
@@ -129,9 +156,9 @@ export const ToggleGroup = _component(
     required,
     disabled,
     readonly,
-    orientation = 'horizontal',
+    orientation,
     size,
-    wrap = false,
+    wrap,
     ripple,
     propsIndicator,
     children,
@@ -140,12 +167,16 @@ export const ToggleGroup = _component(
   }: ToggleGroupProps) => {
     // 在 Field 里时：标签作为组的名称、关联说明与错误、沿用不可用与只读
     const control = useFieldControl(() => ({ id, disabled, readonly, required }));
+    const ui = useComponent(toggleGroupRecipe, () => ({ orientation, size, wrap }), {
+      orientation: 'horizontal',
+      wrap: false,
+    });
     let root = _state.raw<HTMLElement | null>(null);
     // 在工具栏里时焦点交给工具栏：整栏一个 Tab 位置，方向键跨过组内外的按钮（WAI-ARIA Toolbar 模式）
     const inToolbar = ToolbarContext.inject(null) != null;
     _effect(() =>
       root && !inToolbar
-        ? rovingFocus(root, { items: 'button', orientation, loop: true })
+        ? rovingFocus(root, { items: 'button', orientation: ui().options.orientation, loop: true })
         : undefined,
     );
     const selected = _derived(selectedValues(value));
@@ -163,7 +194,7 @@ export const ToggleGroup = _component(
         return selected;
       },
       get size() {
-        return size;
+        return ui().options.size;
       },
       get disabled() {
         return control().disabled;
@@ -190,32 +221,23 @@ export const ToggleGroup = _component(
 
     return () => {
       const field = control();
+      const { options, parts: s } = ui();
       return (
         <div
-          {...mergeAttrs<'div'>(
-            {
-              sx: [
-                toggleGroupStyles.root,
-                orientation === 'vertical' && toggleGroupStyles.vertical,
-                wrap && toggleGroupStyles.wrap,
-              ],
-            },
-            rest,
-            {
-              ref: _toRef(root),
-              id: field.id,
-              role: 'group',
-              'aria-labelledby': defaultLabelledBy(rest, field.labelledBy),
-              'aria-describedby': field.describedBy,
-            },
-          )}
-          data-orientation={orientation}
+          {...mergeAttrs<'div'>(s.root, rest, {
+            ref: _toRef(root),
+            id: field.id,
+            role: 'group',
+            'aria-labelledby': defaultLabelledBy(rest, field.labelledBy),
+            'aria-describedby': field.describedBy,
+          })}
+          data-orientation={options.orientation}
           data-disabled={field.disabled || undefined}
           data-readonly={field.readonly || undefined}
         >
           {selectionMode === 'single' && selected.length > 0 && (
             <span
-              {...mergeAttrs<'span'>({ sx: toggleGroupStyles.indicator }, propsIndicator, {
+              {...mergeAttrs<'span'>(s.indicator, propsIndicator, {
                 ref: _toRef(indicator),
                 'aria-hidden': true,
               })}
@@ -290,7 +312,7 @@ export const ToggleItem = _component(
               ...buttonPart,
               sx: [
                 buttonSx(look, { square: children == null }),
-                group.readonly && !pressed && toggleGroupStyles.readonlyItem,
+                group.readonly && !pressed && toggleItemStyles.readonly,
               ],
             },
             rest,

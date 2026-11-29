@@ -28,6 +28,9 @@ import type { CardOptions, CardPart } from '../display/Card';
 import type { CodeBlockOptions, CodeBlockPart } from '../base/CodeBlock';
 import type { CountdownOptions, CountdownPart } from '../date/Countdown';
 import type { ChoiceOptions, ChoicePart } from '../input/choice/choice-styles';
+import type { RatingOptions, RatingPart } from '../input/choice/Rating';
+import type { ToggleGroupOptions, ToggleGroupPart } from '../input/choice/ToggleGroup';
+import type { SliderOptions, SliderPart } from '../input/choice/Slider';
 import type { ControlOptions, InputPart } from '../input/control';
 import type { DataTableOptions, DataTablePart } from '../table/table-styles';
 import type { DialogOptions, DialogPart } from '../overlay/Dialog';
@@ -155,6 +158,12 @@ export interface UiComponents {
   Input: ComponentConfig<InputPart, ControlOptions>;
   /** Checkbox、Radio、Switch 与复选组、单选组共用 */
   Choice: ComponentConfig<ChoicePart, ChoiceOptions>;
+  /** Rating */
+  Rating: ComponentConfig<RatingPart, RatingOptions>;
+  /** ToggleGroup（组的底与滑块；项跟着 Button） */
+  ToggleGroup: ComponentConfig<ToggleGroupPart, ToggleGroupOptions>;
+  /** Slider */
+  Slider: ComponentConfig<SliderPart, SliderOptions>;
   /** DataTable、TreeDataTable 共用 */
   DataTable: ComponentConfig<DataTablePart, DataTableOptions>;
   /** 静态表格 Table 及其行、单元格 */

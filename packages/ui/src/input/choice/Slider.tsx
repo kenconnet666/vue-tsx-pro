@@ -9,6 +9,7 @@
  *
  * value 是数组 [低, 高] 时是范围选择：两个滑块各自可聚焦、可拖动，不能交叉；点击轨道移动离得近的那个。
  * 两个滑块的名称在 aria-label（或 Field 的标签）后面加上“最小值”“最大值”，取值范围互相限制（同 WAI-ARIA 多滑块）。
+ * 部件见 sliderRecipe（createUi / Provider 的 components.Slider 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -17,7 +18,8 @@ import { VisuallyHidden } from '../../base/VisuallyHidden';
 import { useLang } from '../../config/context';
 import { startMove } from '../../utils/dom/move';
 import { defaultLabelledBy, mergeAttrs, type PartProps } from '../../utils/props';
-import { focusRingStyles } from '../../utils/style/styles';
+import { focusRingStyles, variantOf } from '../../utils/style/styles';
+import { useComponent } from '../../config/components';
 import { toneFillStyles, type StatusTone } from '../../utils/style/tone-styles';
 import { fontSizeStyles, type TextSize } from '../../utils/style/typography';
 import { clamp, snapToStep } from '../../utils/data/number';
@@ -56,11 +58,25 @@ export type SliderManaged =
   | 'aria-orientation'
   | 'aria-disabled';
 
+/** Slider 的外观选项：可以在 createUi / Provider 的 components.Slider.defaults 里统一设置 */
+export interface SliderOptions {
+  /**
+   * 方向
+   * @default 'horizontal'
+   */
+  orientation?: keyof SliderOrientations;
+  /** 字号档位，滑块与轨道随之缩放；不写时继承 */
+  size?: TextSize;
+  /**
+   * 已选范围与滑块描边的色调（与 Button、Badge 等同一套）
+   * @default 'accent'
+   */
+  tone?: StatusTone;
+}
+
 /** 未声明的属性落到滑块（role="slider" 的主元素，范围时两个都有）上，名称写 aria-label；外层用 propsRoot */
-export interface SliderProps<V extends SliderValue = number> extends PartProps<
-  'div',
-  SliderManaged
-> {
+export interface SliderProps<V extends SliderValue = number>
+  extends PartProps<'div', SliderManaged>, SliderOptions {
   /** 当前值：父级写 _value={x} 双向绑定，拖动中实时写回；数组 [低, 高] 时是范围选择 */
   _value?: V;
   /** 最小值，默认 0 */
@@ -71,16 +87,10 @@ export interface SliderProps<V extends SliderValue = number> extends PartProps<
   step?: number;
   /** Page Up / Page Down 的步长，默认为范围的十分之一（至少一个 step） */
   bigStep?: number;
-  /** 方向，默认 horizontal */
-  orientation?: keyof SliderOrientations;
   /** 不可用 */
   disabled?: boolean;
   /** 只读：滑块能聚焦、读屏念“只读”，拖动与方向键不改值（查看详情、审批时）；外观照常 */
   readonly?: boolean;
-  /** 字号档位，滑块与轨道随之缩放；不写时继承 */
-  size?: TextSize;
-  /** 已选范围与滑块描边的色调（与 Button、Badge 等同一套），默认 accent */
-  tone?: StatusTone;
   /** 刻度：数字或带文字的 { value, label }；有文字时滑块下方（纵向时右侧）留出位置 */
   marks?: readonly (number | SliderMark)[];
   /** 读屏念的取值文字（aria-valuetext），如 `(v) => \`${v}%\``；不写时念数字 */
@@ -101,88 +111,115 @@ export interface SliderProps<V extends SliderValue = number> extends PartProps<
   propsMarkLabel?: PartProps<'span'> | ((mark: SliderMark) => PartProps<'span'>);
 }
 
-/** Slider 的样式：root、horizontal、vertical、disabled、readonly、track、range、thumb、mark、markLabel 等 */
-export const sliderStyles = css.create({
-  root: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-    // 触摸拖动不触发页面滚动
-    touchAction: 'none',
-    userSelect: 'none',
-    cursor: 'pointer',
+/** 滑块的直径：两端留出半个、中心对准取值都按它算 */
+const THUMB = `(${t.space.lg} + ${t.space.xs})`;
+
+/**
+ * 滑块的配方：部件 root（轨道与滑块的容器）、track（轨道）、range（已选范围）、thumb（滑块，主元素）、
+ * mark（刻度点）、markLabel（刻度文字）。档位是方向、色调、字号、不可用与只读；
+ * createUi / Provider 的 components.Slider 能改默认值、追加样式、改某个档位
+ */
+export const sliderRecipe = css.recipe({
+  name: 'Slider',
+  parts: ['root', 'track', 'range', 'thumb', 'mark', 'markLabel'],
+  base: {
+    root: {
+      position: 'relative',
+      display: 'flex',
+      alignItems: 'center',
+      // 触摸拖动不触发页面滚动
+      touchAction: 'none',
+      userSelect: 'none',
+      cursor: 'pointer',
+    },
+    track: {
+      position: 'relative',
+      flexGrow: 1,
+      borderRadius: '_full',
+      backgroundColor: '_fill',
+      overflow: 'hidden',
+    },
+    range: { position: 'absolute', backgroundColor: 'var(--tone-fill)' },
+    thumb: {
+      position: 'absolute',
+      boxSizing: 'border-box',
+      width: `calc${THUMB}`,
+      height: `calc${THUMB}`,
+      borderWidth: '_sm',
+      borderStyle: 'solid',
+      borderColor: 'var(--tone-fill)',
+      borderRadius: '_full',
+      backgroundColor: '_surface',
+      boxShadow: '_sm',
+      cursor: 'grab',
+    },
+    // 轨道里的小圆点；在已选范围里时换成反色（sliderStateStyles.markActive）
+    mark: {
+      position: 'absolute',
+      width: '_space.xs',
+      height: '_space.xs',
+      borderRadius: '_full',
+      backgroundColor: '_borderStrong',
+      pointerEvents: 'none',
+    },
+    markLabel: {
+      position: 'absolute',
+      fontSize: '_sm',
+      lineHeight: '_tight',
+      color: '_textMuted',
+      whiteSpace: 'nowrap',
+      pointerEvents: 'none',
+    },
   },
-  // 点击区域至少 24px（WCAG 2.5.8）。滑块的中心对准取值，两端各留半个滑块的外边距：
-  // 滑块在最小、最大值时不伸出组件的盒子，不压到旁边的控件
-  horizontal: {
-    width: `calc(100% - ${t.space.lg} - ${t.space.xs})`,
-    marginInline: `calc((${t.space.lg} + ${t.space.xs}) / 2)`,
-    minHeight: '_minTarget',
+  variants: {
+    orientation: {
+      // 点击区域至少 24px（WCAG 2.5.8）。滑块的中心对准取值，两端各留半个滑块的外边距：
+      // 滑块在最小、最大值时不伸出组件的盒子，不压到旁边的控件。
+      // 滑块用逻辑方向的外边距把中心对准取值位置：从右到左排版时也对
+      horizontal: {
+        root: {
+          width: `calc(100% - ${t.space.lg} - ${t.space.xs})`,
+          marginInline: `calc(${THUMB} / 2)`,
+          minHeight: '_minTarget',
+        },
+        track: { height: `calc(${t.space.xs} * 1.5)` },
+        range: { insetBlock: 0 },
+        thumb: { marginInlineStart: `calc(${THUMB} / -2)` },
+        mark: { top: '50%', translate: { default: '-50% -50%', _rtl: '50% -50%' } },
+        markLabel: {
+          top: `calc(50% + ${t.space.sm})`,
+          translate: { default: '-50% -0.75em', _rtl: '50% -0.75em' },
+        },
+      },
+      vertical: {
+        root: {
+          flexDirection: 'column',
+          height: '10em',
+          marginBlock: `calc(${THUMB} / 2)`,
+          minWidth: '_minTarget',
+        },
+        track: { width: `calc(${t.space.xs} * 1.5)` },
+        range: { insetInline: 0 },
+        thumb: { marginBottom: `calc(${THUMB} / -2)` },
+        mark: { left: '50%', translate: '-50% 50%' },
+        markLabel: { left: `calc(50% + ${t.space.md})`, translate: '0 50%' },
+      },
+    },
+    tone: variantOf(toneFillStyles, 'root'),
+    size: variantOf(fontSizeStyles, 'root'),
+    readonly: { true: { root: { cursor: 'default' } } },
+    disabled: { true: { root: { opacity: '_disabled', cursor: 'not-allowed' } } },
   },
-  vertical: {
-    flexDirection: 'column',
-    height: '10em',
-    marginBlock: `calc((${t.space.lg} + ${t.space.xs}) / 2)`,
-    minWidth: '_minTarget',
-  },
-  // 刻度文字放在轨道下方（纵向时右侧），给它留出位置
+});
+
+/** 滑块的部件（createUi / Provider 的 components.Slider.styles 按它定制） */
+export type SliderPart = (typeof sliderRecipe.parts)[number];
+
+/** 随状态变的样式：有刻度文字时给它留出位置（轨道下方、纵向时右侧），已选范围里的刻度点反色 */
+const sliderStateStyles = css.create({
   labelledHorizontal: { paddingBlockEnd: '1.5em' },
   labelledVertical: { paddingInlineEnd: '3em' },
-  disabled: { opacity: '_disabled', cursor: 'not-allowed' },
-  readonly: { cursor: 'default' },
-  track: {
-    position: 'relative',
-    flexGrow: 1,
-    borderRadius: '_full',
-    backgroundColor: '_fill',
-    overflow: 'hidden',
-  },
-  trackHorizontal: { height: `calc(${t.space.xs} * 1.5)` },
-  trackVertical: { width: `calc(${t.space.xs} * 1.5)` },
-  range: { position: 'absolute', backgroundColor: 'var(--tone-fill)' },
-  rangeHorizontal: { insetBlock: 0 },
-  rangeVertical: { insetInline: 0 },
-  thumb: {
-    position: 'absolute',
-    boxSizing: 'border-box',
-    width: `calc(${t.space.lg} + ${t.space.xs})`,
-    height: `calc(${t.space.lg} + ${t.space.xs})`,
-    borderWidth: '_sm',
-    borderStyle: 'solid',
-    borderColor: 'var(--tone-fill)',
-    borderRadius: '_full',
-    backgroundColor: '_surface',
-    boxShadow: '_sm',
-    cursor: 'grab',
-  },
-  // 用逻辑方向的外边距把滑块的中心对准取值位置：从右到左排版时也对
-  thumbHorizontal: { marginInlineStart: `calc((${t.space.lg} + ${t.space.xs}) / -2)` },
-  thumbVertical: { marginBottom: `calc((${t.space.lg} + ${t.space.xs}) / -2)` },
-  // 轨道里的小圆点；在已选范围里时换成反色
-  mark: {
-    position: 'absolute',
-    width: '_space.xs',
-    height: '_space.xs',
-    borderRadius: '_full',
-    backgroundColor: '_borderStrong',
-    pointerEvents: 'none',
-  },
-  markHorizontal: { top: '50%', translate: { default: '-50% -50%', _rtl: '50% -50%' } },
-  markVertical: { left: '50%', translate: '-50% 50%' },
   markActive: { backgroundColor: 'var(--tone-on-fill)' },
-  markLabel: {
-    position: 'absolute',
-    fontSize: '_sm',
-    lineHeight: '_tight',
-    color: '_textMuted',
-    whiteSpace: 'nowrap',
-    pointerEvents: 'none',
-  },
-  markLabelHorizontal: {
-    top: `calc(50% + ${t.space.sm})`,
-    translate: { default: '-50% -0.75em', _rtl: '50% -0.75em' },
-  },
-  markLabelVertical: { left: `calc(50% + ${t.space.md})`, translate: '0 50%' },
 });
 
 // 位置是任意值，用动态样式（编译为 CSS 变量）；单独一个 create，见 COMPONENTS.md §4
@@ -202,11 +239,11 @@ export const Slider = _component(
     max = 100,
     step = 1,
     bigStep,
-    orientation = 'horizontal',
+    orientation,
     disabled,
     readonly,
     size,
-    tone = 'accent',
+    tone,
     marks,
     valueText,
     name,
@@ -222,6 +259,12 @@ export const Slider = _component(
     const lang = useLang();
     // 在 Field 里时：标签作为名称、关联说明与错误、沿用不可用与只读
     const control = useFieldControl(() => ({ id, disabled, readonly }));
+    const ui = useComponent(sliderRecipe, () => ({ orientation, size, tone }), {
+      orientation: 'horizontal',
+      tone: 'accent',
+    });
+    /** 合并后的方向（显式写的 > components.Slider.defaults > 横向） */
+    const direction = () => ui().options.orientation;
     /** 不接受改值：不可用或只读 */
     const off = () => control().disabled || control().readonly;
     const labelId = useId();
@@ -233,7 +276,7 @@ export const Slider = _component(
     const values = (): number[] => (Array.isArray(value) ? [...value] : [value as number]);
     /** 夹在范围内并对齐到步长 */
     const snap = (raw: number) => snapToStep(raw, step, min, max);
-    const rtl = () => orientation === 'horizontal' && !!track && isRtl(track);
+    const rtl = () => direction() === 'horizontal' && !!track && isRtl(track);
 
     /** 第 index 个滑块能取的范围：范围选择时不能越过另一个 */
     function bounds(index: number): [number, number] {
@@ -259,7 +302,7 @@ export const Slider = _component(
     function valueAt(clientX: number, clientY: number) {
       const rect = track!.getBoundingClientRect();
       let ratio =
-        orientation === 'vertical'
+        direction() === 'vertical'
           ? (rect.bottom - clientY) / rect.height
           : (clientX - rect.left) / rect.width;
       if (rtl()) ratio = 1 - ratio;
@@ -315,8 +358,9 @@ export const Slider = _component(
       max > min ? ((clamp(number, min, max) - min) / (max - min)) * 100 : 0;
 
     return () => {
-      const vertical = orientation === 'vertical';
       const field = control();
+      const { options, parts: s } = ui({ readonly: field.readonly, disabled: field.disabled });
+      const vertical = options.orientation === 'vertical';
       const range = isRange();
       // 父级传入超出范围的值时按范围内显示（不改父级的值），滑块不会跑出轨道
       const shown = values().map((number) => clamp(number, min, max));
@@ -343,12 +387,8 @@ export const Slider = _component(
             key={index}
             {...mergeAttrs<'div'>(
               {
-                sx: [
-                  sliderStyles.thumb,
-                  focusRingStyles.visible,
-                  vertical ? sliderStyles.thumbVertical : sliderStyles.thumbHorizontal,
-                  position(percentOf(number)),
-                ],
+                ...s.thumb,
+                sx: [s.thumb.sx, focusRingStyles.visible, position(percentOf(number))],
               },
               rest,
               {
@@ -360,7 +400,7 @@ export const Slider = _component(
                 'aria-valuemax': upper,
                 'aria-valuenow': number,
                 'aria-valuetext': valueText?.(number),
-                'aria-orientation': orientation,
+                'aria-orientation': options.orientation,
                 'aria-disabled': field.disabled || undefined,
                 'aria-readonly': field.readonly || undefined,
                 'aria-label': part && ownLabel != null ? `${ownLabel} ${part}` : ownLabel,
@@ -384,59 +424,33 @@ export const Slider = _component(
         <div
           {...mergeAttrs<'div'>(
             {
+              ...s.root,
               sx: [
-                sliderStyles.root,
-                vertical ? sliderStyles.vertical : sliderStyles.horizontal,
+                s.root.sx,
                 labelled &&
-                  (vertical ? sliderStyles.labelledVertical : sliderStyles.labelledHorizontal),
-                toneFillStyles[tone],
-                size && fontSizeStyles[size],
+                  (vertical
+                    ? sliderStateStyles.labelledVertical
+                    : sliderStateStyles.labelledHorizontal),
               ],
             },
             propsRoot,
-            {
-              sx: [
-                field.readonly && sliderStyles.readonly,
-                field.disabled && sliderStyles.disabled,
-              ],
-              onPointerdown: grab,
-            },
+            { onPointerdown: grab },
           )}
           data-disabled={field.disabled || undefined}
           data-readonly={field.readonly || undefined}
-          data-orientation={orientation}
+          data-orientation={options.orientation}
           data-range={range || undefined}
         >
-          <div
-            {...mergeAttrs<'div'>(
-              {
-                sx: [
-                  sliderStyles.track,
-                  vertical ? sliderStyles.trackVertical : sliderStyles.trackHorizontal,
-                ],
-              },
-              propsTrack,
-              { ref: _toRef(track) },
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.track, propsTrack, { ref: _toRef(track) })}>
             <div
-              {...mergeAttrs<'div'>(
-                {
-                  sx: [
-                    sliderStyles.range,
-                    vertical ? sliderStyles.rangeVertical : sliderStyles.rangeHorizontal,
-                  ],
-                },
-                propsRange,
-                {
-                  sx: [
-                    position(start),
-                    vertical
-                      ? sliderPositionStyles.height(`${end - start}%`)
-                      : sliderPositionStyles.width(`${end - start}%`),
-                  ],
-                },
-              )}
+              {...mergeAttrs<'div'>(s.range, propsRange, {
+                sx: [
+                  position(start),
+                  vertical
+                    ? sliderPositionStyles.height(`${end - start}%`)
+                    : sliderPositionStyles.width(`${end - start}%`),
+                ],
+              })}
             />
             {normalized.map((mark) => {
               const percent = percentOf(mark.value);
@@ -446,10 +460,10 @@ export const Slider = _component(
                   key={mark.value}
                   {...mergeAttrs<'span'>(
                     {
+                      ...s.mark,
                       sx: [
-                        sliderStyles.mark,
-                        vertical ? sliderStyles.markVertical : sliderStyles.markHorizontal,
-                        percent >= start && percent <= end && sliderStyles.markActive,
+                        s.mark.sx,
+                        percent >= start && percent <= end && sliderStateStyles.markActive,
                       ],
                     },
                     own,
@@ -467,16 +481,10 @@ export const Slider = _component(
             return (
               <span
                 key={mark.value}
-                {...mergeAttrs<'span'>(
-                  {
-                    sx: [
-                      sliderStyles.markLabel,
-                      vertical ? sliderStyles.markLabelVertical : sliderStyles.markLabelHorizontal,
-                    ],
-                  },
-                  own,
-                  { sx: position(percentOf(mark.value)), 'aria-hidden': true },
-                )}
+                {...mergeAttrs<'span'>(s.markLabel, own, {
+                  sx: position(percentOf(mark.value)),
+                  'aria-hidden': true,
+                })}
               >
                 {mark.label}
               </span>
