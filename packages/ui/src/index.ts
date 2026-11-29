@@ -980,10 +980,12 @@ export {
 } from './input/media/FileDrop';
 export {
   ImageCropper,
-  imageCropperStyles,
+  imageCropperRecipe,
   type ImageCropFormat,
   type ImageCropOutput,
   type ImageCropperHandle,
+  type ImageCropperOptions,
+  type ImageCropperPart,
   type ImageCropperProps,
   type ImageCropShapes,
 } from './input/media/ImageCropper';

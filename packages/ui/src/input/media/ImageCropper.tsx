@@ -21,7 +21,7 @@ import { usePanZoom, type PanZoomRegion } from '../../utils/dom/pan-zoom';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
 import { Slider } from '../choice/Slider';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 
 /** 输出的选项：像素大小（只写一边时按宽高比算另一边；都不写时按图片原本的像素） */
 export interface ImageCropOutput {
@@ -59,8 +59,27 @@ export interface ImageCropShapes {
   round: unknown;
 }
 
+/** ImageCropper 的选项：可以在 createUi / Provider 的 components.ImageCropper.defaults 里统一设置 */
+export interface ImageCropperOptions {
+  /**
+   * 最多放大到盖满裁剪框时的几倍
+   * @default 4
+   */
+  maxZoom?: number;
+  /**
+   * 区域的高度；宽度占满
+   * @default '18rem'
+   */
+  height?: string;
+  /**
+   * 裁剪框离区域边缘至少多远（px）
+   * @default 24
+   */
+  padding?: number;
+}
+
 /** 未声明的属性落到根元素（div）上；aria-label 是区域的名称 */
-export interface ImageCropperProps extends PartProps<'div'> {
+export interface ImageCropperProps extends PartProps<'div'>, ImageCropperOptions {
   /** 裁剪框的部件属性 */
   propsFrame?: PartProps<'div'>;
   /** 图片地址（URL.createObjectURL(file) 或 data URL；别的域名的图要允许跨域，canvas 才能导出） */
@@ -69,12 +88,6 @@ export interface ImageCropperProps extends PartProps<'div'> {
   aspect?: number;
   /** 裁剪框的形状，默认 rect */
   shape?: keyof ImageCropShapes;
-  /** 最多放大到盖满裁剪框时的几倍，默认 4 */
-  maxZoom?: number;
-  /** 区域的高度，默认 18rem；宽度占满 */
-  height?: string;
-  /** 裁剪框离区域边缘至少多远（px），默认 24 */
-  padding?: number;
   /** 拿到导出的方法 */
   handle?: (cropper: ImageCropperHandle) => void;
   /** 区域的部件属性 */
@@ -87,41 +100,50 @@ export interface ImageCropperProps extends PartProps<'div'> {
   propsButton?: Partial<IconButtonProps>;
 }
 
-/** 部件的标记（data-scope="image-cropper"） */
-const imageCropperPart = (part: string) => partAttrs({ name: 'ImageCropper' }, part);
-
-/** ImageCropper 的样式：root、viewport、image、frame、round、toolbar、slider */
-export const imageCropperStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
-  viewport: {
-    position: 'relative',
-    overflow: 'hidden',
-    borderRadius: '_md',
-    backgroundColor: '_surfaceMuted',
-    cursor: { default: 'grab', _active: 'grabbing' },
-    userSelect: 'none',
+/**
+ * 裁剪图片的配方：部件 root、viewport（拖动、缩放的区域）、image、frame（裁剪框）、toolbar、zoom（缩放滑块的外层）。
+ * 档位：裁剪框的形状（shape）。工具条的按钮、滑块跟着各自的 components.X
+ */
+export const imageCropperRecipe = css.recipe({
+  name: 'ImageCropper',
+  parts: ['root', 'viewport', 'image', 'frame', 'toolbar', 'zoom'],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
+    viewport: {
+      position: 'relative',
+      overflow: 'hidden',
+      borderRadius: '_md',
+      backgroundColor: '_surfaceMuted',
+      cursor: { default: 'grab', _active: 'grabbing' },
+      userSelect: 'none',
+    },
+    image: {
+      position: 'absolute',
+      insetBlockStart: 0,
+      left: 0,
+      maxWidth: 'none',
+      transformOrigin: '0 0',
+      pointerEvents: 'none',
+    },
+    // 裁剪框：四周用很大的阴影压暗，框本身留一条细边
+    frame: {
+      position: 'absolute',
+      boxShadow: '0 0 0 9999px rgb(0 0 0 / 0.5)',
+      outlineWidth: '_xs',
+      outlineStyle: 'solid',
+      outlineColor: 'rgb(255 255 255 / 0.8)',
+      pointerEvents: 'none',
+    },
+    toolbar: { display: 'flex', alignItems: 'center', gap: '_xs' },
+    zoom: { flexGrow: 1, minWidth: 0 },
   },
-  image: {
-    position: 'absolute',
-    insetBlockStart: 0,
-    left: 0,
-    maxWidth: 'none',
-    transformOrigin: '0 0',
-    pointerEvents: 'none',
+  variants: {
+    shape: { rect: {}, round: { frame: { borderRadius: '50%' } } },
   },
-  // 裁剪框：四周用很大的阴影压暗，框本身留一条细边
-  frame: {
-    position: 'absolute',
-    boxShadow: '0 0 0 9999px rgb(0 0 0 / 0.5)',
-    outlineWidth: '_xs',
-    outlineStyle: 'solid',
-    outlineColor: 'rgb(255 255 255 / 0.8)',
-    pointerEvents: 'none',
-  },
-  round: { borderRadius: '50%' },
-  toolbar: { display: 'flex', alignItems: 'center', gap: '_xs' },
-  slider: { flexGrow: 1, minWidth: 0 },
 });
+
+/** 裁剪图片的部件（createUi / Provider 的 components.ImageCropper.styles 按它定制） */
+export type ImageCropperPart = (typeof imageCropperRecipe.parts)[number];
 
 /** 动态样式（任意值，单独一个 create，见 COMPONENTS.md §4） */
 const imageCropperSizeStyles = css.create({
@@ -140,9 +162,9 @@ export const ImageCropper = _component(
     src,
     aspect = 1,
     shape = 'rect',
-    maxZoom = 4,
-    height = '18rem',
-    padding = 24,
+    maxZoom,
+    height,
+    padding,
     handle,
     propsViewport,
     propsImage,
@@ -154,6 +176,13 @@ export const ImageCropper = _component(
   }: ImageCropperProps) => {
     const lang = useLang();
     const hintId = useId();
+    const ui = useComponent(imageCropperRecipe, () => ({ maxZoom, height, padding }), {
+      maxZoom: 4,
+      height: '18rem',
+      padding: 24,
+    });
+    /** 合并后的选项（显式写的 > components.ImageCropper.defaults > 默认） */
+    const options = () => ui().options;
     let viewport = _state.raw<HTMLElement | null>(null);
     let image = _state.raw<HTMLImageElement | null>(null);
     /** 图片原本的像素大小；加载好之前 undefined */
@@ -162,6 +191,7 @@ export const ImageCropper = _component(
 
     /** 裁剪框：按宽高比放进区域中间，四周留 padding */
     const frame = (): Required<PanZoomRegion> => {
+      const { padding } = options();
       const roomWidth = Math.max(size.width - padding * 2, 1);
       const roomHeight = Math.max(size.height - padding * 2, 1);
       const width = Math.min(roomWidth, roomHeight * aspect);
@@ -186,7 +216,7 @@ export const ImageCropper = _component(
       frame,
       cover: true,
       min: coverScale,
-      max: () => coverScale() * maxZoom,
+      max: () => coverScale() * options().maxZoom,
       step: 1.1,
       // 初始：盖满裁剪框、居中
       initial: () => {
@@ -288,19 +318,17 @@ export const ImageCropper = _component(
     return () => {
       const box = frame();
       const zoom = view.scale / coverScale();
+      const {
+        options: { height, maxZoom },
+        parts: s,
+      } = ui({ shape });
       return (
-        <div
-          {...mergeAttrs<'div'>({ sx: imageCropperStyles.root, ...imageCropperPart('root') }, rest)}
-        >
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
           <div
             {...mergeAttrs<'div'>(
               {
-                sx: [
-                  imageCropperStyles.viewport,
-                  imageCropperSizeStyles.height(height),
-                  focusRingStyles.visible,
-                ],
-                ...imageCropperPart('viewport'),
+                ...s.viewport,
+                sx: [s.viewport.sx, imageCropperSizeStyles.height(height), focusRingStyles.visible],
               },
               propsViewport,
               {
@@ -314,36 +342,27 @@ export const ImageCropper = _component(
             )}
           >
             <img
-              {...mergeAttrs<'img'>(
-                {
-                  sx: imageCropperStyles.image,
-                  crossorigin: 'anonymous',
-                  ...imageCropperPart('image'),
+              {...mergeAttrs<'img'>({ ...s.image, crossorigin: 'anonymous' }, propsImage, {
+                ref: _toRef(image),
+                src,
+                alt: '',
+                draggable: false,
+                onLoad: (event: Event) => {
+                  const element = event.target as HTMLImageElement;
+                  natural = { width: element.naturalWidth, height: element.naturalHeight };
                 },
-                propsImage,
-                {
-                  ref: _toRef(image),
-                  src,
-                  alt: '',
-                  draggable: false,
-                  onLoad: (event: Event) => {
-                    const element = event.target as HTMLImageElement;
-                    natural = { width: element.naturalWidth, height: element.naturalHeight };
-                  },
-                },
-              )}
+              })}
               style={{ transform: view.transform }}
             />
             <div
               aria-hidden="true"
               {...mergeAttrs<'div'>(
                 {
+                  ...s.frame,
                   sx: [
-                    imageCropperStyles.frame,
-                    shape === 'round' && imageCropperStyles.round,
+                    s.frame.sx,
                     imageCropperSizeStyles.frame(box.x, box.y, box.width, box.height),
                   ],
-                  ...imageCropperPart('frame'),
                 },
                 propsFrame,
               )}
@@ -352,12 +371,7 @@ export const ImageCropper = _component(
           <span id={hintId} hidden>
             {lang.cropHint}
           </span>
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: imageCropperStyles.toolbar, ...imageCropperPart('toolbar') },
-              propsToolbar,
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.toolbar, propsToolbar)}>
             <IconButton
               {...mergePartProps<IconButtonProps>(
                 {
@@ -379,7 +393,8 @@ export const ImageCropper = _component(
               size="sm"
               aria-label={lang.cropZoom}
               valueText={(value) => `${Math.round(value * 100)}%`}
-              sx={imageCropperStyles.slider}
+              // 未声明的属性落在滑块把手上：占满剩余宽度要写在外层
+              propsRoot={s.zoom as PartProps<'div'>}
               onUpdate:_value={(value: number) => view.zoomTo(coverScale() * value)}
             />
             <IconButton

@@ -36,6 +36,7 @@ import type { ColorPickerOptions, ColorPickerPart } from '../input/color/ColorPi
 import type { GradientFieldOptions, GradientFieldPart } from '../input/color/GradientField';
 import type { FileDropPart } from '../input/media/FileDrop';
 import type { SignaturePadOptions, SignaturePadPart } from '../input/media/SignaturePad';
+import type { ImageCropperOptions, ImageCropperPart } from '../input/media/ImageCropper';
 import type { ControlOptions, InputPart } from '../input/control';
 import type { DataTableOptions, DataTablePart } from '../table/table-styles';
 import type { DialogOptions, DialogPart } from '../overlay/Dialog';
@@ -179,6 +180,8 @@ export interface UiComponents {
   FileDrop: ComponentConfig<FileDropPart, Record<never, never>>;
   /** SignaturePad（外壳跟着 Input） */
   SignaturePad: ComponentConfig<SignaturePadPart, SignaturePadOptions>;
+  /** ImageCropper */
+  ImageCropper: ComponentConfig<ImageCropperPart, ImageCropperOptions>;
   /** DataTable、TreeDataTable 共用 */
   DataTable: ComponentConfig<DataTablePart, DataTableOptions>;
   /** 静态表格 Table 及其行、单元格 */
