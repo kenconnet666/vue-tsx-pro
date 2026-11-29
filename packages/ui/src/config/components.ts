@@ -85,6 +85,7 @@ import type { MarqueeOptions, MarqueePart } from '../display/Marquee';
 import type { SelectionBarPart } from '../table/SelectionBar';
 import type { ColumnSettingsPart } from '../table/ColumnSettings';
 import type { ColumnHeaderActionsPart } from '../table/ColumnHeaderActions';
+import type { FieldOptions, FieldPart, LabelPart } from '../form/Field';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -301,6 +302,10 @@ export interface UiComponents {
   ColumnSettings: ComponentConfig<ColumnSettingsPart, Record<never, never>>;
   /** ColumnFilterButton、ColumnMenuButton */
   ColumnHeaderActions: ComponentConfig<ColumnHeaderActionsPart, Record<never, never>>;
+  /** Field */
+  Field: ComponentConfig<FieldPart, FieldOptions>;
+  /** Label */
+  Label: ComponentConfig<LabelPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

@@ -15,8 +15,8 @@
  * 标签可以放在起始边（`labelPlacement="start"`）：标签一列、控件一列，标签与控件的第一行文字按基线对齐，
  * 多行文本框、勾选组也对得齐。通常在 Form、FormSection 上统一设置（见 field-layout），整组的只读、不可用同样从那里来。
  *
- * 部件：Root（div）、Label（Label）、Control（div，标签在起始边时包住控件、说明与错误）、
- * Description（Text）、Error（Text，带警示图标）。
+ * 部件见 fieldRecipe、labelRecipe（createUi / Provider 的 components.Field、components.Label 按它们定制）。
+ * 标签的位置、宽度、对齐按「字段上写的 → 所在 Form、FormSection 的 → components.Field.defaults → 默认」取。
  */
 import { Asterisk } from '@lucide/icons';
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -46,6 +46,7 @@ import {
 } from './field-layout';
 import { FormContext } from './Form';
 import type { FieldConstraints } from './form-constraints';
+import { useComponent } from '../config/components';
 
 const NO_CONSTRAINTS: FieldConstraints = Object.freeze({});
 
@@ -186,21 +187,30 @@ export interface LabelProps extends PartProps<'label'> {
   children?: VNodeChild;
 }
 
-/** Field 的样式：root、disabled、required */
-const labelStyles = css.create({
-  root: {
-    display: 'inline-flex',
-    alignItems: 'baseline',
-    gap: '_xs',
-    // 标签与控件里的文字一样大、字重高一档；说明文字（fieldStyles.hint）小一档、弱化色，层级不只靠颜色
-    fontSize: '_md',
-    fontWeight: '_medium',
-    lineHeight: '_tight',
-    color: '_text',
+/** 表单标签的配方：部件 root（label）、required（必填的星号）；档位：disabled */
+export const labelRecipe = css.recipe({
+  name: 'Label',
+  parts: ['root', 'required'],
+  base: {
+    root: {
+      display: 'inline-flex',
+      alignItems: 'baseline',
+      gap: '_xs',
+      // 标签与控件里的文字一样大、字重高一档；说明文字（Field 的 description）小一档、弱化色，层级不只靠颜色
+      fontSize: '_md',
+      fontWeight: '_medium',
+      lineHeight: '_tight',
+      color: '_text',
+    },
+    required: { alignSelf: 'flex-start', width: '0.7em', height: '0.7em', color: '_dangerText' },
   },
-  disabled: { opacity: '_disabled' },
-  required: { alignSelf: 'flex-start', width: '0.7em', height: '0.7em', color: '_dangerText' },
+  variants: {
+    disabled: { true: { root: { opacity: '_disabled' } }, false: {} },
+  },
 });
+
+/** 表单标签的部件（createUi / Provider 的 components.Label.styles 按它定制） */
+export type LabelPart = (typeof labelRecipe.parts)[number];
 
 /**
  * for 指向的不是原生能被标签关联的元素（单选组、滑块组、日期分段这类 role="group"）时，点标签浏览器什么也不做：
@@ -215,31 +225,51 @@ function focusGroupControl(event: MouseEvent) {
 
 /** 表单标签（label）：for 指向控件；Field 里自动关联，单独使用时自己写 for */
 export const Label = _component(
-  ({ required = false, disabled = false, propsRequired, children, ...rest }: LabelProps) =>
-    () => (
-      <label
-        {...mergeAttrs<'label'>(
-          { sx: [labelStyles.root, disabled && labelStyles.disabled] },
-          rest,
-          { onClick: focusGroupControl },
-        )}
-        data-disabled={disabled || undefined}
-      >
-        {children}
-        {required && (
-          <Icon
-            {...mergePartProps<IconProps>(
-              { icon: Asterisk, sx: labelStyles.required },
-              propsRequired,
-            )}
-          />
-        )}
-      </label>
-    ),
+  ({ required = false, disabled = false, propsRequired, children, ...rest }: LabelProps) => {
+    const ui = useComponent(labelRecipe, () => ({}));
+    return () => {
+      const s = ui({ disabled }).parts;
+      return (
+        <label
+          {...mergeAttrs<'label'>(s.root, rest, { onClick: focusGroupControl })}
+          data-disabled={disabled || undefined}
+        >
+          {children}
+          {required && (
+            <Icon
+              {...mergePartProps<IconProps>({ icon: Asterisk, ...s.required }, propsRequired)}
+            />
+          )}
+        </label>
+      );
+    };
+  },
 );
 
+/**
+ * Field 的选项：可以在 createUi / Provider 的 components.Field.defaults 里统一设置
+ * （所在 Form、FormSection 上写的优先于它）
+ */
+export interface FieldOptions {
+  /**
+   * 标签放在哪
+   * @default 'top'
+   */
+  labelPlacement?: keyof FieldLabelPlacements;
+  /**
+   * 标签在起始边时标签列的宽度：数字是 px，也可以写 CSS 长度
+   * @default '8em'
+   */
+  labelWidth?: number | string;
+  /**
+   * 标签在起始边时文字的对齐（end 贴着控件）
+   * @default 'end'
+   */
+  labelAlign?: keyof FieldLabelAligns;
+}
+
 /** 未声明的属性落到外层 div 上 */
-export interface FieldProps extends PartProps<'div'> {
+export interface FieldProps extends PartProps<'div'>, FieldOptions {
   /** 在 Form 里对应的字段路径（如 `email`、`address.city`）：错误取自表单控制器，只有一个控件时自动绑定它的值 */
   name?: string;
   /**
@@ -260,12 +290,6 @@ export interface FieldProps extends PartProps<'div'> {
   disabled?: boolean;
   /** 只读；不写时取所在 Form、FormSection 的 */
   readonly?: boolean;
-  /** 标签放在哪；不写时取所在 Form、FormSection 的，都没写时在上方 */
-  labelPlacement?: keyof FieldLabelPlacements;
-  /** 标签在起始边时标签列的宽度：数字是 px，也可以写 CSS 长度；默认 `'8em'` */
-  labelWidth?: number | string;
-  /** 标签在起始边时文字的对齐，默认 end（贴着控件） */
-  labelAlign?: keyof FieldLabelAligns;
   /**
    * 标签只给读屏：视觉上隐藏，仍是控件的名称（表格式的重复行只在第一行显示列名、紧凑的筛选条）；
    * 这时不占标签列，控件单独一列
@@ -297,28 +321,42 @@ function soleControl(children: VNodeChild): VNode | undefined {
   return node;
 }
 
-/** 标签在起始边时默认的标签列宽度：放得下七八个汉字 */
-const DEFAULT_LABEL_WIDTH = '8em';
+/** 说明与错误信息：比标签小一档 */
+const hint = { fontSize: '_sm', lineHeight: '_normal' } as const;
 
-/** Field 的样式：root、start、label…、control、hint、error、errorIcon */
-export const fieldStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
-  // 标签一列、控件一列；第一行按基线对齐：标签与输入框里的文字、勾选项的文字在同一条线上
-  start: {
-    display: 'grid',
-    columnGap: '_md',
-    rowGap: '_xs',
-    alignItems: 'baseline',
+/**
+ * 表单字段的配方：部件 root、label（Label）、control（标签在起始边时包住控件、说明与错误）、description、
+ * error（错误信息）、errorIcon。档位：labelPlacement；标签在起始边时的 align（标签文字对齐）与 hasLabel
+ */
+export const fieldRecipe = css.recipe({
+  name: 'Field',
+  parts: ['root', 'label', 'control', 'description', 'error', 'errorIcon'],
+  base: {
+    root: { minWidth: 0 },
+    label: {},
+    control: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
+    description: hint,
+    error: { ...hint, display: 'inline-flex', alignItems: 'flex-start', gap: '_xs' },
+    errorIcon: { flexShrink: 0, marginBlock: '0.25em' },
   },
-  labelStart: { justifySelf: 'start', textAlign: 'start' },
-  labelEnd: { justifySelf: 'end', textAlign: 'end' },
-  // 没有标签时控件仍放在第二列，与上下的字段对齐
-  controlWithoutLabel: { gridColumnStart: '2' },
-  control: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
-  hint: { fontSize: '_sm', lineHeight: '_normal' },
-  error: { display: 'inline-flex', alignItems: 'flex-start', gap: '_xs' },
-  errorIcon: { flexShrink: 0, marginBlock: '0.25em' },
+  variants: {
+    labelPlacement: {
+      top: { root: { display: 'flex', flexDirection: 'column', gap: '_xs' } },
+      // 标签一列、控件一列；第一行按基线对齐：标签与输入框里的文字、勾选项的文字在同一条线上
+      start: { root: { display: 'grid', columnGap: '_md', rowGap: '_xs', alignItems: 'baseline' } },
+    },
+    align: {
+      none: {},
+      start: { label: { justifySelf: 'start', textAlign: 'start' } },
+      end: { label: { justifySelf: 'end', textAlign: 'end' } },
+    },
+    // 没有标签时控件仍放在第二列，与上下的字段对齐
+    hasLabel: { true: {}, false: { control: { gridColumnStart: '2' } } },
+  },
 });
+
+/** 表单字段的部件（createUi / Provider 的 components.Field.styles 按它定制） */
+export type FieldPart = (typeof fieldRecipe.parts)[number];
 
 /** Field 的动态样式：标签列的宽度 */
 const fieldColumnStyles = css.create({
@@ -357,6 +395,17 @@ export const Field = _component(
     };
     const form = FormContext.inject(null);
     const layout = FieldLayoutContext.inject(null);
+    // 字段上写的优先，其次所在 Form、FormSection 的，再是 components.Field.defaults
+    const ui = useComponent(
+      fieldRecipe,
+      () => ({
+        labelPlacement: labelPlacement ?? layout?.labelPlacement,
+        labelWidth: labelWidth ?? layout?.labelWidth,
+        labelAlign: labelAlign ?? layout?.labelAlign,
+      }),
+      // 标签列默认放得下七八个汉字
+      { labelPlacement: 'top', labelWidth: '8em', labelAlign: 'end' },
+    );
     // error={cond && '…'} 条件不成立时是 false：当作没写，用表单的错误
     const message = () =>
       hasContent(error) ? error : name != null ? form?.visibleError(name) : undefined;
@@ -437,33 +486,33 @@ export const Field = _component(
     }
 
     return () => {
-      const placement = labelPlacement ?? layout?.labelPlacement ?? 'top';
+      const { options } = ui();
+      const placement = options.labelPlacement;
       const start = placement === 'start' && !labelHidden;
-      const width = labelWidth ?? layout?.labelWidth ?? DEFAULT_LABEL_WIDTH;
-      const align = labelAlign ?? layout?.labelAlign ?? 'end';
+      const width = options.labelWidth;
+      // 标签只给读屏时不占标签列：按上方排（标签视觉上隐藏）
+      const s = ui({
+        labelPlacement: start ? 'start' : 'top',
+        align: start ? options.labelAlign : 'none',
+        hasLabel: hasContent(label),
+      }).parts;
       const hints = [
         hasContent(description) && (
           <Text
-            {...mergePartProps<TextProps>(
-              { tone: 'muted', sx: fieldStyles.hint },
-              propsDescription,
-              {
-                id: ids.description,
-              },
-            )}
+            {...mergePartProps<TextProps>({ tone: 'muted', ...s.description }, propsDescription, {
+              id: ids.description,
+            })}
           >
             {description}
           </Text>
         ),
         showError() && (
           <Text
-            {...mergePartProps<TextProps>(
-              { tone: 'danger', sx: [fieldStyles.hint, fieldStyles.error] },
-              propsError,
-              { id: ids.error },
-            )}
+            {...mergePartProps<TextProps>({ tone: 'danger', ...s.error }, propsError, {
+              id: ids.error,
+            })}
           >
-            <Icon icon={statusIcons.danger} sx={fieldStyles.errorIcon} />
+            <Icon {...s.errorIcon} icon={statusIcons.danger} />
             {message()}
           </Text>
         ),
@@ -472,12 +521,12 @@ export const Field = _component(
         <div
           {...mergeAttrs<'div'>(
             {
-              sx: start
-                ? [
-                    fieldStyles.start,
-                    fieldColumnStyles.columns(typeof width === 'number' ? `${width}px` : width),
-                  ]
-                : fieldStyles.root,
+              ...s.root,
+              sx: [
+                s.root.sx,
+                start &&
+                  fieldColumnStyles.columns(typeof width === 'number' ? `${width}px` : width),
+              ],
             },
             rest,
             { onFocusout },
@@ -492,9 +541,8 @@ export const Field = _component(
                 {
                   required: isRequired(),
                   disabled: isDisabled(),
-                  sx: labelHidden
-                    ? visuallyHiddenStyles.hidden
-                    : start && (align === 'end' ? fieldStyles.labelEnd : fieldStyles.labelStart),
+                  ...s.label,
+                  sx: [s.label.sx, labelHidden && visuallyHiddenStyles.hidden],
                 },
                 propsLabel,
                 { id: ids.label, for: controlId() },
@@ -504,14 +552,7 @@ export const Field = _component(
             </Label>
           )}
           {start ? (
-            <div
-              {...mergeAttrs<'div'>(
-                {
-                  sx: [fieldStyles.control, !hasContent(label) && fieldStyles.controlWithoutLabel],
-                },
-                propsControl,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.control, propsControl)}>
               {bindValue(children)}
               {hints}
             </div>

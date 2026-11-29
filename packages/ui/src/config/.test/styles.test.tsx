@@ -68,6 +68,7 @@ import { marqueeRecipe } from '../../display/Marquee';
 import { selectionBarRecipe } from '../../table/SelectionBar';
 import { columnSettingsRecipe } from '../../table/ColumnSettings';
 import { columnHeaderActionsRecipe } from '../../table/ColumnHeaderActions';
+import { fieldRecipe, labelRecipe } from '../../form/Field';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -190,6 +191,8 @@ describe('components', () => {
       SelectionBar: selectionBarRecipe,
       ColumnSettings: columnSettingsRecipe,
       ColumnHeaderActions: columnHeaderActionsRecipe,
+      Field: fieldRecipe,
+      Label: labelRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

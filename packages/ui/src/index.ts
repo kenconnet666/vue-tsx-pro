@@ -1370,15 +1370,19 @@ export {
 export {
   Field,
   FieldContext,
-  fieldStyles,
+  fieldRecipe,
   Label,
+  labelRecipe,
   useFieldControl,
   useFormReset,
   type FieldControl,
   type FieldControlOptions,
   type FieldControlUse,
+  type FieldOptions,
+  type FieldPart,
   type FieldProps,
   type FieldState,
+  type LabelPart,
   type LabelProps,
 } from './form/Field';
 export { Form, FormContext, type FormProps } from './form/Form';
