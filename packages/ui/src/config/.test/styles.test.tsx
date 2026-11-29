@@ -92,6 +92,8 @@ import { actionBarRecipe } from '../../patterns/ActionBar';
 import { authLayoutRecipe } from '../../patterns/AuthLayout';
 import { pageHeaderRecipe } from '../../patterns/PageHeader';
 import { stepsFormRecipe } from '../../patterns/StepsForm';
+import { queryTableRecipe } from '../../patterns/QueryTable';
+import { kanbanBoardRecipe } from '../../patterns/KanbanBoard';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -239,6 +241,8 @@ describe('components', () => {
       AuthLayout: authLayoutRecipe,
       PageHeader: pageHeaderRecipe,
       StepsForm: stepsFormRecipe,
+      QueryTable: queryTableRecipe,
+      KanbanBoard: kanbanBoardRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

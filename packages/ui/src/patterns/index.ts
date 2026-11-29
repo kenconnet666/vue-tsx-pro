@@ -58,6 +58,9 @@ export {
 export { FormDialog, type FormDialogProps } from './FormDialog';
 export {
   KanbanBoard,
+  kanbanBoardRecipe,
+  type KanbanBoardOptions,
+  type KanbanBoardPart,
   type KanbanBoardProps,
   type KanbanCardState,
   type KanbanColumn,
@@ -82,7 +85,13 @@ export {
   type PageHeaderPart,
   type PageHeaderProps,
 } from './PageHeader';
-export { QueryTable, type QueryTableManaged, type QueryTableProps } from './QueryTable';
+export {
+  QueryTable,
+  queryTableRecipe,
+  type QueryTableManaged,
+  type QueryTablePart,
+  type QueryTableProps,
+} from './QueryTable';
 export {
   SlideCaptcha,
   type SlideCaptchaProps,

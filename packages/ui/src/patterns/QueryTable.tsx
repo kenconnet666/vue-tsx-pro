@@ -47,7 +47,7 @@ import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { errorMessage } from '../utils/request/error-message';
 import { FilterBar, type FilterBarProps } from './FilterBar';
 import { patternsMessages } from './messages';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** QueryTable 接到查询上的 DataTable 属性：propsTable 里不能写 */
 export type QueryTableManaged =
@@ -130,39 +130,50 @@ export interface QueryTableProps<T, Filters extends object> extends PartProps<'d
   propsRetry?: Partial<ButtonProps>;
 }
 
-/** 部件的标记（data-scope="query-table"） */
-const queryTablePart = (part: string) => partAttrs({ name: 'QueryTable' }, part);
-
-/** QueryTable 的样式：root、rootFill、panel、panelFullscreen、panelFill、toolbarRow、toolbar、title、tools */
-const queryTableStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_md', minWidth: 0 },
-  panel: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_sm',
-    minWidth: 0,
-    backgroundColor: '_surface',
+/**
+ * 查询表格的配方：部件 root、panel（表格那一块，全屏的就是它）、toolbarRow（表格上方单独的一行）、
+ * toolbar（自己的按钮与内置按钮）、title、tools（刷新、行高、列设置、全屏）。档位：fill、fullscreen
+ */
+export const queryTableRecipe = css.recipe({
+  name: 'QueryTable',
+  parts: ['root', 'panel', 'toolbarRow', 'toolbar', 'title', 'tools'],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '_md', minWidth: 0 },
+    panel: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_sm',
+      minWidth: 0,
+      backgroundColor: '_surface',
+    },
+    // 没有查询栏或全屏时，表格上方单独一行：标题在起始边，按钮在结束边
+    toolbarRow: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '_sm' },
+    // 自己的按钮与内置按钮：在查询栏第一排的按钮区里（查询后面），或在单独那一行的结束边
+    toolbar: {
+      display: 'flex',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: '_sm',
+      minWidth: 0,
+      maxWidth: '100%',
+      marginInlineStart: 'auto',
+    },
+    title: { minWidth: 0, fontWeight: '_semibold', fontSize: '_lg' },
+    tools: { display: 'flex', alignItems: 'center', gap: '_xs' },
   },
-  // 全屏时铺满屏幕、四周留白，表格占满剩下的高度
-  panelFullscreen: { padding: '_lg', overflow: 'hidden' },
-  // fill 时外面的高度定了，整块与区域可以压矮，压不下的在表格里滚动
-  rootFill: { flexGrow: 1, minHeight: 0 },
-  panelFill: { minHeight: 0 },
-  // 没有查询栏或全屏时，表格上方单独一行：标题在起始边，按钮在结束边
-  toolbarRow: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '_sm' },
-  // 自己的按钮与内置按钮：在查询栏第一排的按钮区里（查询后面），或在单独那一行的结束边
-  toolbar: {
-    display: 'flex',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: '_sm',
-    minWidth: 0,
-    maxWidth: '100%',
-    marginInlineStart: 'auto',
+  variants: {
+    // fill 时外面的高度定了，整块与区域可以压矮，压不下的在表格里滚动
+    fill: {
+      true: { root: { flexGrow: 1, minHeight: 0 }, panel: { minHeight: 0 } },
+      false: {},
+    },
+    // 全屏时铺满屏幕、四周留白，表格占满剩下的高度
+    fullscreen: { true: { panel: { padding: '_lg', overflow: 'hidden' } }, false: {} },
   },
-  title: { minWidth: 0, fontWeight: '_semibold', fontSize: '_lg' },
-  tools: { display: 'flex', alignItems: 'center', gap: '_xs' },
 });
+
+/** 查询表格的部件（createUi / Provider 的 components.QueryTable.styles 按它定制） */
+export type QueryTablePart = (typeof queryTableRecipe.parts)[number];
 
 /** 存在浏览器里（给了 persistKey）或只在这次打开里有效的状态 */
 function settingRef<V>(key: string | undefined, name: string, initial: V): Ref<V> {
@@ -215,6 +226,8 @@ export const QueryTable = _component(
     let density = _fromRef(settingRef<keyof DataTableDensities>(key, 'density', 'standard'));
     let panel = _state.raw<HTMLElement | null>(null);
     const fullscreen = useFullscreen(() => panel);
+    const ui = useComponent(queryTableRecipe, () => ({}));
+    const parts = () => ui({ fill, fullscreen: fullscreen.active }).parts;
 
     function search() {
       query.search(cloneValue(draft) as Filters);
@@ -235,12 +248,7 @@ export const QueryTable = _component(
     /** 工具栏：自己的按钮，再是刷新、行高、列设置、全屏 */
     function renderToolbar() {
       return (
-        <div
-          {...mergeAttrs<'div'>(
-            { sx: queryTableStyles.toolbar, ...queryTablePart('toolbar') },
-            propsToolbar,
-          )}
-        >
+        <div {...mergeAttrs<'div'>(parts().toolbar, propsToolbar)}>
           {toolbar}
           {renderTools()}
         </div>
@@ -249,12 +257,7 @@ export const QueryTable = _component(
 
     function renderTools() {
       return (
-        <div
-          {...mergeAttrs<'div'>(
-            { sx: queryTableStyles.tools, ...queryTablePart('tools') },
-            propsTools,
-          )}
-        >
+        <div {...mergeAttrs<'div'>(parts().tools, propsTools)}>
           <IconButton
             {...toolButton({
               icon: RefreshCw,
@@ -322,16 +325,9 @@ export const QueryTable = _component(
     };
 
     function renderRoot() {
+      const s = parts();
       return (
-        <div
-          {...mergeAttrs<'div'>(
-            {
-              sx: [queryTableStyles.root, fill && queryTableStyles.rootFill],
-              ...queryTablePart('root'),
-            },
-            rest,
-          )}
-        >
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
           {filters && (
             <FilterBar
               {...mergePartProps<Partial<FilterBarProps>>(
@@ -344,14 +340,7 @@ export const QueryTable = _component(
                   more: moreFilters?.(draft),
                   // 全屏的只有表格那一块（查询栏不在里面）：那时工具栏回到表格上方
                   start: fullscreen.active ? undefined : (
-                    <div
-                      {...mergeAttrs<'div'>(
-                        { sx: queryTableStyles.title, ...queryTablePart('title') },
-                        propsTitle,
-                      )}
-                    >
-                      {title}
-                    </div>
+                    <div {...mergeAttrs<'div'>(s.title, propsTitle)}>{title}</div>
                   ),
                   end: fullscreen.active ? undefined : renderToolbar(),
                 },
@@ -360,35 +349,10 @@ export const QueryTable = _component(
               {filters(draft)}
             </FilterBar>
           )}
-          <div
-            {...mergeAttrs<'div'>(
-              {
-                sx: [
-                  queryTableStyles.panel,
-                  fill && queryTableStyles.panelFill,
-                  fullscreen.active && queryTableStyles.panelFullscreen,
-                ],
-                ...queryTablePart('panel'),
-              },
-              propsPanel,
-              { ref: _toRef(panel) },
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.panel, propsPanel, { ref: _toRef(panel) })}>
             {(!filters || fullscreen.active) && (
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: queryTableStyles.toolbarRow, ...queryTablePart('toolbarRow') },
-                  propsToolbarRow,
-                )}
-              >
-                <div
-                  {...mergeAttrs<'div'>(
-                    { sx: queryTableStyles.title, ...queryTablePart('title') },
-                    propsTitle,
-                  )}
-                >
-                  {title}
-                </div>
+              <div {...mergeAttrs<'div'>(s.toolbarRow, propsToolbarRow)}>
+                <div {...mergeAttrs<'div'>(s.title, propsTitle)}>{title}</div>
                 {renderToolbar()}
               </div>
             )}
