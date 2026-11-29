@@ -11,6 +11,7 @@ export { BarChart, type BarChartOrientations, type BarChartProps } from './BarCh
 export {
   ChordChart,
   chordLayout,
+  type ChordChartParts,
   type ChordChartProps,
   type ChordGroup,
   type ChordInputLink,
@@ -104,6 +105,7 @@ export {
 export {
   flowData,
   resolveFlowNodes,
+  type FlowLayoutLink,
   type FlowLink,
   type FlowNode,
   type ResolvedFlowNode,

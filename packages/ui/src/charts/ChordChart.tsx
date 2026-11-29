@@ -17,13 +17,23 @@ import { t } from '../config/theme/tokens';
 import { Skeleton } from '../feedback/Skeleton';
 import { svgNumber } from '../utils/data/number';
 import type { PartProps } from '../utils/props';
-import { flowData, resolveFlowNodes, type FlowLink, type FlowNode } from './flow';
+import {
+  flowData,
+  resolveFlowNodes,
+  type FlowLayoutLink,
+  type FlowLink,
+  type FlowNode,
+  type ResolvedFlowNode,
+} from './flow';
 import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } from './frame';
 import {
   ChartTooltipBox,
   chartSvgStyles,
   chartHover,
+  chartNode,
+  itemPart,
   usePlotArea,
+  type ChartItemPart,
   type ChartTip,
   type ChartTooltipParts,
 } from './plot';
@@ -31,9 +41,25 @@ import { arcPath, polarPoint, ribbonPath } from './shape';
 import { estimateTextWidth } from './text-size';
 import { partAttrs } from '../config/styles';
 
+/** 弦图自己的部件属性：盖在组件的样式上，几何（路径、坐标）由组件算 */
+export interface ChordChartParts {
+  /** 绘图的 svg */
+  propsSvg?: PartProps<'svg'>;
+  /** 弦（两个节点之间的流向）；可以按流向给 */
+  propsLink?: ChartItemPart<'path', FlowLayoutLink>;
+  /** 节点的弧；可以按节点给 */
+  propsNode?: ChartItemPart<'path', ResolvedFlowNode>;
+  /** 弧外的名字（没有图例时）；可以按节点给 */
+  propsLabel?: ChartItemPart<'text', ResolvedFlowNode>;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface ChordChartProps
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
+  extends
+    PartProps<'div', 'role' | 'aria-busy'>,
+    ChartFrameParts,
+    ChartTooltipParts,
+    ChordChartParts {
   /** 节点 */
   nodes: readonly FlowNode[];
   /** 流向 */
@@ -203,6 +229,10 @@ export const ChordChart = _component(
     loading = false,
     _hiddenNodes: hiddenNodes = _bindable<string[]>([]),
     empty,
+    propsSvg,
+    propsLink,
+    propsNode,
+    propsLabel,
     ...rest
   }: ChordChartProps) => {
     const lang = useLang();
@@ -261,12 +291,12 @@ export const ChordChart = _component(
       const current = hovered;
       return (
         <svg
-          width={width}
-          height={plotHeight}
-          {...css.attrs(chartSvgStyles.svg)}
-          {...chordChartPart('svg')}
-          onPointermove={onPointermove}
-          onPointerleave={() => (hovered = null)}
+          {...chartNode<'svg'>(chordChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+            width,
+            height: plotHeight,
+            onPointermove,
+            onPointerleave: () => (hovered = null),
+          })}
         >
           <g
             transform={`translate(${svgNumber(width / 2)},${svgNumber(plotHeight / 2)})`}
@@ -276,19 +306,25 @@ export const ChordChart = _component(
             <g {...chordChartPart('links')}>
               {layout.chords.map((chord) => {
                 const state = chordState(chord.index);
-                const source = visible.get(layout.flows[chord.index]!.source)!;
+                const flow = layout.flows[chord.index]!;
+                const source = visible.get(flow.source)!;
                 return (
                   <path
                     key={chord.index}
-                    data-link={chord.index}
-                    d={ribbonPath(Math.max(0, inner - ARC_GAP), chord.source, chord.target)}
-                    {...css.attrs(
-                      chordChartStyles.link,
-                      chartSvgStyles.fill(source.color),
-                      state === true && chordChartStyles.linkActive,
-                      state === false && chordChartStyles.linkFaded,
+                    {...chartNode<'path'>(
+                      chordChartPart('link'),
+                      [
+                        chordChartStyles.link,
+                        chartSvgStyles.fill(source.color),
+                        state === true && chordChartStyles.linkActive,
+                        state === false && chordChartStyles.linkFaded,
+                      ],
+                      itemPart(propsLink, flow),
+                      {
+                        'data-link': chord.index,
+                        d: ribbonPath(Math.max(0, inner - ARC_GAP), chord.source, chord.target),
+                      },
                     )}
-                    {...chordChartPart('link')}
                   />
                 );
               })}
@@ -301,24 +337,35 @@ export const ChordChart = _component(
               return (
                 <g key={node.id}>
                   <path
-                    data-node={index}
-                    d={arcPath({ inner, outer, start: group.start, end: group.end, corner: 2 })}
-                    {...css.attrs(
-                      chordChartStyles.node,
-                      chartSvgStyles.fill(node.color),
-                      faded && chordChartStyles.nodeFaded,
+                    {...chartNode<'path'>(
+                      chordChartPart('node'),
+                      [
+                        chordChartStyles.node,
+                        chartSvgStyles.fill(node.color),
+                        faded && chordChartStyles.nodeFaded,
+                      ],
+                      itemPart(propsNode, node),
+                      {
+                        'data-node': index,
+                        d: arcPath({ inner, outer, start: group.start, end: group.end, corner: 2 }),
+                      },
                     )}
-                    {...chordChartPart('node')}
                   />
                   {!legend && (
                     <text
-                      x={svgNumber(x)}
-                      y={svgNumber(y)}
-                      // 名字横着写：右半圈左对齐、左半圈右对齐，上下两端居中
-                      text-anchor={Math.abs(x) < outer * 0.2 ? 'middle' : x > 0 ? 'start' : 'end'}
-                      dominant-baseline="central"
-                      {...css.attrs(chordChartStyles.label, chartSvgStyles.noPointer)}
-                      {...chordChartPart('label')}
+                      {...chartNode<'text'>(
+                        chordChartPart('label'),
+                        [chordChartStyles.label, chartSvgStyles.noPointer],
+                        itemPart(propsLabel, node),
+                        {
+                          x: svgNumber(x),
+                          y: svgNumber(y),
+                          // 名字横着写：右半圈左对齐、左半圈右对齐，上下两端居中
+                          'text-anchor':
+                            Math.abs(x) < outer * 0.2 ? 'middle' : x > 0 ? 'start' : 'end',
+                          'dominant-baseline': 'central',
+                        },
+                      )}
                     >
                       {node.label}
                     </text>

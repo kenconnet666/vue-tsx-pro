@@ -33,6 +33,11 @@ export interface ResolvedFlowNode extends FlowNode {
   color: string;
 }
 
+/** 布局用的一条流向：原来的流向加上转成 number 的流量（部件属性按项给时也是它） */
+export interface FlowLayoutLink extends FlowLink {
+  amount: number;
+}
+
 /** 节点的颜色与名字定下来；按 id 查 */
 export function resolveFlowNodes(nodes: readonly FlowNode[]): Map<string, ResolvedFlowNode> {
   return new Map(
@@ -51,6 +56,6 @@ export function flowData(nodes: ReadonlyMap<string, ResolvedFlowNode>, links: re
       .filter(
         (link) => nodes.has(link.source) && nodes.has(link.target) && toNumber(link.value) > 0,
       )
-      .map((link) => ({ ...link, amount: toNumber(link.value) })),
+      .map((link): FlowLayoutLink => ({ ...link, amount: toNumber(link.value) })),
   };
 }
