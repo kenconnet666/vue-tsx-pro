@@ -71,6 +71,8 @@ import type { GaugePart } from '../display/data/Gauge';
 import type { SparklineOptions, SparklinePart } from '../display/data/Sparkline';
 import type { FieldCompareOptions, FieldComparePart } from '../display/data/FieldCompare';
 import type { JsonViewerOptions, JsonViewerPart } from '../display/data/JsonViewer';
+import type { ChecklistOptions, ChecklistPart } from '../display/list/Checklist';
+import type { ItemListOptions, ItemListPart } from '../display/list/ItemList';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -258,6 +260,10 @@ export interface UiComponents {
   FieldCompare: ComponentConfig<FieldComparePart, FieldCompareOptions>;
   /** JsonViewer */
   JsonViewer: ComponentConfig<JsonViewerPart, JsonViewerOptions>;
+  /** Checklist */
+  Checklist: ComponentConfig<ChecklistPart, ChecklistOptions>;
+  /** ItemList、ItemListItem */
+  ItemList: ComponentConfig<ItemListPart, ItemListOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

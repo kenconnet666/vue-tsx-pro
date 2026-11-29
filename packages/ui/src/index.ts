@@ -386,8 +386,11 @@ export {
 // 展示：条目、虚拟列表、树、时间线、清单、排序
 export {
   Checklist,
+  checklistRecipe,
   type ChecklistItem,
   type ChecklistLayouts,
+  type ChecklistOptions,
+  type ChecklistPart,
   type ChecklistProps,
   type ChecklistStatuses,
   type ChecklistToggleManaged,
@@ -400,8 +403,11 @@ export {
 export {
   ItemList,
   ItemListItem,
+  itemListRecipe,
   type ItemListDensities,
   type ItemListItemProps,
+  type ItemListOptions,
+  type ItemListPart,
   type ItemListProps,
 } from './display/list/ItemList';
 export { Sortable, type SortableItemState, type SortableProps } from './display/list/Sortable';

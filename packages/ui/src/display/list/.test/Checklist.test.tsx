@@ -1,8 +1,8 @@
 // Checklist：各项的状态写给读屏、超时的日期用危险色、不适用的不算进汇总；可以勾选时状态是复选按钮；
 // inline 一行排开；icons 只有图标，整组一个说明
 import { describe, expect, it, vi } from 'vitest';
-import { hasStyles, mount } from '../../../utils/.test/mount';
-import { Checklist, checklistStyles, type ChecklistItem } from '../Checklist';
+import { mount } from '../../../utils/.test/mount';
+import { Checklist, type ChecklistItem } from '../Checklist';
 
 const items: ChecklistItem[] = [
   { label: '验收报告', status: 'done', date: '10-12', evidence: <a href="/r">验证报告.pdf</a> },
@@ -27,7 +27,11 @@ describe('Checklist', () => {
       (span) => span.textContent === '计划 10-20',
     )!;
     expect(late.dataset.status).toBe('overdue');
-    expect(hasStyles(late, checklistStyles.date)).toBe(true);
+    expect(late.dataset.part).toBe('date');
+    // 超时的日期与待办的日期样式不同（status 档位）
+    const plain = mount(() => <Checklist items={[{ label: 'x', date: '计划 10-20' }]} />)
+      .querySelector<HTMLElement>('[data-part="date"]')!;
+    expect(late.className).not.toBe(plain.className);
   });
 
   it('summary：已完成数 / 总数，不适用的不算', () => {

@@ -54,6 +54,8 @@ import { gaugeRecipe } from '../../display/data/Gauge';
 import { sparklineRecipe } from '../../display/data/Sparkline';
 import { fieldCompareRecipe } from '../../display/data/FieldCompare';
 import { jsonViewerRecipe } from '../../display/data/JsonViewer';
+import { checklistRecipe } from '../../display/list/Checklist';
+import { itemListRecipe } from '../../display/list/ItemList';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -161,6 +163,8 @@ describe('components', () => {
       Sparkline: sparklineRecipe,
       FieldCompare: fieldCompareRecipe,
       JsonViewer: jsonViewerRecipe,
+      Checklist: checklistRecipe,
+      ItemList: itemListRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
