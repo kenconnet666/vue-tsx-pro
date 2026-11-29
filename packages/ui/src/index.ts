@@ -261,8 +261,11 @@ export {
 } from './display/data/AnimatedNumber';
 export {
   Descriptions,
+  descriptionsRecipe,
   type DescriptionItem,
   type DescriptionsLayouts,
+  type DescriptionsOptions,
+  type DescriptionsPart,
   type DescriptionsProps,
 } from './display/data/Descriptions';
 export {

@@ -19,16 +19,16 @@ export default _component(() => () => (
   <DocPage wide meta={meta} imports="import { Descriptions } from '@zerodep-dev/vue-tsx-pro-ui';">
     <Examples>
       <ExampleColumn>
-        <Example id="basic" title="基础用法" demo={Basic}>
-          <Code>items</Code> 每项一个标签与值，值可以是任意内容；<Code>columns</Code> 分栏，
-          <Code>span</Code> 跨列。语义是 dl，读屏按“名称、值”念；容器窄于 32em 时自动排成一列。
-        </Example>
-      </ExampleColumn>
-      <ExampleColumn>
         <Example id="layouts" title="边框、竖排与尺寸" demo={Layouts}>
           <Code>bordered</Code> 是表格样式，<Code>layout="vertical"</Code> 标签在上，
           <Code>layout="inline"</Code> 各项一行排开、放不下换行（详情页页头里的编号、团队、主办），
           <Code>size</Code> 跟字号档位缩放。
+        </Example>
+      </ExampleColumn>
+      <ExampleColumn>
+        <Example id="basic" title="基础用法" demo={Basic}>
+          <Code>items</Code> 每项一个标签与值，值可以是任意内容；<Code>columns</Code> 分栏，
+          <Code>span</Code> 跨列。语义是 dl，读屏按“名称、值”念；容器窄于 32em 时自动排成一列。
         </Example>
       </ExampleColumn>
     </Examples>

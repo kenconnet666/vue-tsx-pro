@@ -48,6 +48,7 @@ import { collapseRecipe } from '../../display/disclosure/Collapse';
 import { accordionRecipe } from '../../display/disclosure/Accordion';
 import { ellipsisRecipe } from '../../display/disclosure/Ellipsis';
 import { animatedNumberRecipe } from '../../display/data/AnimatedNumber';
+import { descriptionsRecipe } from '../../display/data/Descriptions';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -149,6 +150,7 @@ describe('components', () => {
       Accordion: accordionRecipe,
       Ellipsis: ellipsisRecipe,
       AnimatedNumber: animatedNumberRecipe,
+      Descriptions: descriptionsRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,

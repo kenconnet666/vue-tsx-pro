@@ -29,8 +29,9 @@ import { plainText } from '../../utils/data/text';
 import { useResizeObserver } from '../../utils/dom/resize';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { fontSizeStyles, type TextSize } from '../../utils/style/typography';
+import { variantOf } from '../../utils/style/styles';
 import { t } from '../../config/theme/tokens';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 
 /** 描述列表里的一项 */
 export interface DescriptionItem {
@@ -58,24 +59,40 @@ export interface DescriptionsLayouts {
   inline: unknown;
 }
 
-/** 未声明的属性落到外层 div 上；原生的 title 属性（悬停提示）让给标题 */
-export interface DescriptionsProps extends PartProps<'div', 'title'> {
-  /** 各项 */
-  items: readonly DescriptionItem[];
-  /** 标题 */
-  title?: VNodeChild;
-  /** 分几栏，默认 1；'auto' 时按容器的宽度定（见 minItemWidth、maxColumns） */
+/** Descriptions 的选项：可以在 createUi / Provider 的 components.Descriptions.defaults 里统一设置 */
+export interface DescriptionsOptions {
+  /**
+   * 分几栏；'auto' 时按容器的宽度定（见 minItemWidth、maxColumns）
+   * @default 1
+   */
   columns?: number | 'auto';
-  /** columns 为 'auto' 时每栏的最小宽度（px），默认 240 */
+  /**
+   * columns 为 'auto' 时每栏的最小宽度（px）
+   * @default 240
+   */
   minItemWidth?: number;
-  /** columns 为 'auto' 时最多几栏，默认 4 */
+  /**
+   * columns 为 'auto' 时最多几栏
+   * @default 4
+   */
   maxColumns?: number;
-  /** 标签与值的排列，默认 horizontal */
+  /**
+   * 标签与值的排列
+   * @default 'horizontal'
+   */
   layout?: keyof DescriptionsLayouts;
   /** 带边框（表格样式）：标签有底色，各项之间有分隔线 */
   bordered?: boolean;
   /** 字号档位；不写时继承 */
   size?: TextSize;
+}
+
+/** 未声明的属性落到外层 div 上；原生的 title 属性（悬停提示）让给标题 */
+export interface DescriptionsProps extends PartProps<'div', 'title'>, DescriptionsOptions {
+  /** 各项 */
+  items: readonly DescriptionItem[];
+  /** 标题 */
+  title?: VNodeChild;
   /** 标题的部件属性 */
   propsTitle?: PartProps<'div'>;
   /** 列表（dl）的部件属性 */
@@ -90,59 +107,83 @@ export interface DescriptionsProps extends PartProps<'div', 'title'> {
   propsCopy?: Partial<CopyButtonProps>;
 }
 
-/** 部件的标记（data-scope="descriptions"） */
-const descriptionsPart = (part: string) => partAttrs({ name: 'Descriptions' }, part);
+/** 带边框时标签、值每格的内边距 */
+const cellBordered = { paddingBlock: '_sm', paddingInline: '_md' } as const;
 
-/** Descriptions 的样式：root、title、list、item、label、value 与各排列、边框 */
+/**
+ * 描述列表的配方：部件 root、title、list（dl）、item、label（dt）、value（dd）、copy（复制按钮）。
+ * 档位：排法（layout）、带边框（bordered）、字号。栏数与跨度是任意值，叠在后面
+ */
+export const descriptionsRecipe = css.recipe({
+  name: 'Descriptions',
+  parts: ['root', 'title', 'list', 'item', 'label', 'value', 'copy'],
+  base: {
+    // 容器查询的容器：dl 按它的宽度决定要不要排成一列
+    // 宽度写满：容器查询的尺寸收容让它的内容宽度按 0 算，放在按内容收缩的容器里（align=start 的 Flex、inline-flex、浮动）
+    // 会缩成 0 宽、两栏变一栏；百分比按所在的容器算，不受收缩影响
+    root: { containerType: 'inline-size', display: 'grid', gap: '_md', width: '_full' },
+    title: { fontWeight: '_medium', fontSize: '_md' },
+    list: {
+      display: 'grid',
+      columnGap: '_xl',
+      rowGap: '_md',
+      margin: 0,
+    },
+    item: { minWidth: 0 },
+    label: { flexShrink: 0, margin: 0, color: '_textMuted' },
+    // 占满标签后剩下的宽度：值是表格、可滚动的块时不被压到最窄
+    value: { flexGrow: 1, minWidth: 0, margin: 0, color: '_text', overflowWrap: 'anywhere' },
+    copy: { flexShrink: 0, marginBlock: '-0.25em' },
+  },
+  variants: {
+    layout: {
+      horizontal: { item: { display: 'flex', gap: '_md', alignItems: 'baseline' } },
+      vertical: { item: { display: 'grid', gap: '_xs' } },
+      // 行内：dl 改成换行的一行，项内标签与值挨着
+      inline: {
+        list: { display: 'flex', flexWrap: 'wrap', columnGap: '_xl', rowGap: '_xs' },
+        item: { display: 'flex', gap: '_xs', alignItems: 'baseline' },
+      },
+    },
+    bordered: {
+      true: {
+        // 用长写：长写优先于简写（引擎把简写排在前面），gap: 0 压不住 list 的 columnGap / rowGap
+        list: {
+          columnGap: 0,
+          rowGap: 0,
+          borderWidth: '_xs',
+          borderStyle: 'solid',
+          borderColor: '_borderMuted',
+          borderRadius: '_md',
+          overflow: 'hidden',
+        },
+        item: {
+          alignItems: 'stretch',
+          gap: 0,
+          // 每格的上、起始边画线，外框由 dl 画；第一行、第一列的线被 dl 的边框盖住
+          marginBlockStart: `calc(-1 * ${t.borderWidths.xs})`,
+          marginInlineStart: `calc(-1 * ${t.borderWidths.xs})`,
+          borderBlockStartWidth: '_xs',
+          borderInlineStartWidth: '_xs',
+          borderBlockStartStyle: 'solid',
+          borderInlineStartStyle: 'solid',
+          borderColor: '_borderMuted',
+        },
+        // 暗色主题的 surfaceMuted 与 surface 同色，标签格要在两种模式下都看得出来
+        label: { ...cellBordered, backgroundColor: '_fill', minWidth: '8em' },
+        value: cellBordered,
+      },
+    },
+    size: variantOf(fontSizeStyles, 'root'),
+  },
+});
+
+/** 描述列表的部件（createUi / Provider 的 components.Descriptions.styles 按它定制） */
+export type DescriptionsPart = (typeof descriptionsRecipe.parts)[number];
+
+/** 有复制按钮的值：按钮紧跟在文字后面，文字换行时按钮在第一行 */
 const descriptionsStyles = css.create({
-  // 容器查询的容器：dl 按它的宽度决定要不要排成一列
-  // 宽度写满：容器查询的尺寸收容让它的内容宽度按 0 算，放在按内容收缩的容器里（align=start 的 Flex、inline-flex、浮动）
-  // 会缩成 0 宽、两栏变一栏；百分比按所在的容器算，不受收缩影响
-  root: { containerType: 'inline-size', display: 'grid', gap: '_md', width: '_full' },
-  title: { fontWeight: '_medium', fontSize: '_md' },
-  list: {
-    display: 'grid',
-    columnGap: '_xl',
-    rowGap: '_md',
-    margin: 0,
-  },
-  // 用长写：长写优先于简写（引擎把简写排在前面），gap: 0 压不住 list 的 columnGap / rowGap
-  listBordered: {
-    columnGap: 0,
-    rowGap: 0,
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_borderMuted',
-    borderRadius: '_md',
-    overflow: 'hidden',
-  },
-  item: { minWidth: 0 },
-  itemHorizontal: { display: 'flex', gap: '_md', alignItems: 'baseline' },
-  itemVertical: { display: 'grid', gap: '_xs' },
-  // 行内：dl 改成换行的一行，项内标签与值挨着
-  listInline: { display: 'flex', flexWrap: 'wrap', columnGap: '_xl', rowGap: '_xs' },
-  itemInline: { display: 'flex', gap: '_xs', alignItems: 'baseline' },
-  itemBordered: {
-    alignItems: 'stretch',
-    gap: 0,
-    // 每格的上、起始边画线，外框由 dl 画；第一行、第一列的线被 dl 的边框盖住
-    marginBlockStart: `calc(-1 * ${t.borderWidths.xs})`,
-    marginInlineStart: `calc(-1 * ${t.borderWidths.xs})`,
-    borderBlockStartWidth: '_xs',
-    borderInlineStartWidth: '_xs',
-    borderBlockStartStyle: 'solid',
-    borderInlineStartStyle: 'solid',
-    borderColor: '_borderMuted',
-  },
-  label: { flexShrink: 0, margin: 0, color: '_textMuted' },
-  cellBordered: { paddingBlock: '_sm', paddingInline: '_md' },
-  // 暗色主题的 surfaceMuted 与 surface 同色，标签格要在两种模式下都看得出来
-  labelBordered: { backgroundColor: '_fill', minWidth: '8em' },
-  // 占满标签后剩下的宽度：值是表格、可滚动的块时不被压到最窄
-  value: { flexGrow: 1, minWidth: 0, margin: 0, color: '_text', overflowWrap: 'anywhere' },
-  // 有复制按钮的值：按钮紧跟在文字后面，文字换行时按钮在第一行
   valueCopyable: { display: 'flex', alignItems: 'baseline', gap: '_xs' },
-  copy: { flexShrink: 0, marginBlock: '-0.25em' },
 });
 
 // 栏数与跨度是任意值，用动态样式；单独一个 create，见 COMPONENTS.md §4
@@ -168,11 +209,11 @@ export const Descriptions = _component(
   ({
     items,
     title,
-    columns = 1,
-    minItemWidth = 240,
-    maxColumns = 4,
-    layout = 'horizontal',
-    bordered = false,
+    columns,
+    minItemWidth,
+    maxColumns,
+    layout,
+    bordered,
     size,
     propsTitle,
     propsList,
@@ -185,6 +226,11 @@ export const Descriptions = _component(
     // 界面里的链接（指标的操作、附件、值）悬停才有下划线
     LinkUnderlineContext.provide(() => 'hover');
     const lang = useLang();
+    const ui = useComponent(
+      descriptionsRecipe,
+      () => ({ columns, minItemWidth, maxColumns, layout, bordered, size }),
+      { columns: 1, minItemWidth: 240, maxColumns: 4, layout: 'horizontal', bordered: false },
+    );
     let list = _state.raw<HTMLElement | null>(null);
     // columns="auto"：按列表的宽度算栏数
     let width = _state(0);
@@ -192,131 +238,93 @@ export const Descriptions = _component(
       () => list,
       ([entry]) => (width = entry?.contentRect.width ?? 0),
     );
-    const auto = () => columns === 'auto';
-    const count = () =>
-      auto() ? clamp(Math.floor(width / minItemWidth), 1, maxColumns) : (columns as number);
+    const auto = () => ui().options.columns === 'auto';
+    const count = () => {
+      const { columns, minItemWidth, maxColumns } = ui().options;
+      return columns === 'auto' ? clamp(Math.floor(width / minItemWidth), 1, maxColumns) : columns;
+    };
 
     /** 复制的文字：copyText，否则值是文字或数字时就是它 */
     const copyTextOf = (item: DescriptionItem) =>
       item.copyText ??
       (typeof item.value === 'string' || typeof item.value === 'number' ? String(item.value) : '');
 
-    return () => (
-      <div
-        {...mergeAttrs<'div'>(
-          {
-            sx: [descriptionsStyles.root, size && fontSizeStyles[size]],
-            ...descriptionsPart('root'),
-          },
-          rest,
-        )}
-        data-layout={layout}
-      >
-        {hasContent(title) && (
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: descriptionsStyles.title, ...descriptionsPart('title') },
-              propsTitle,
+    return () => {
+      const {
+        options: { layout },
+        parts: s,
+      } = ui();
+      return (
+        <div {...mergeAttrs<'div'>(s.root, rest)} data-layout={layout}>
+          {hasContent(title) && <div {...mergeAttrs<'div'>(s.title, propsTitle)}>{title}</div>}
+          <dl
+            {...mergeAttrs<'dl'>(
+              {
+                ...s.list,
+                sx: [
+                  s.list.sx,
+                  layout !== 'inline' &&
+                    (auto()
+                      ? descriptionsGridStyles.autoColumns(count())
+                      : descriptionsGridStyles.columns(count())),
+                ],
+              },
+              propsList,
+              { ref: _toRef(list) },
             )}
           >
-            {title}
-          </div>
-        )}
-        <dl
-          {...mergeAttrs<'dl'>(
-            {
-              sx: [
-                descriptionsStyles.list,
-                layout === 'inline'
-                  ? descriptionsStyles.listInline
-                  : auto()
-                    ? descriptionsGridStyles.autoColumns(count())
-                    : descriptionsGridStyles.columns(count()),
-                bordered && descriptionsStyles.listBordered,
-              ],
-              ...descriptionsPart('list'),
-            },
-            propsList,
-            { ref: _toRef(list) },
-          )}
-        >
-          {items.map((item, index) => {
-            const own = typeof propsItem === 'function' ? propsItem(item, index) : propsItem;
-            const span = clamp(item.span ?? 1, 1, count());
-            return (
-              <div
-                key={item.key ?? (typeof item.label === 'string' ? item.label : index)}
-                {...mergeAttrs<'div'>(
-                  {
-                    sx: [
-                      layout === 'vertical'
-                        ? descriptionsStyles.itemVertical
-                        : layout === 'inline'
-                          ? descriptionsStyles.itemInline
-                          : descriptionsStyles.itemHorizontal,
-                      bordered && descriptionsStyles.itemBordered,
-                      descriptionsStyles.item,
-                      layout !== 'inline' &&
-                        span > 1 &&
-                        (auto()
-                          ? descriptionsGridStyles.autoSpan(span)
-                          : descriptionsGridStyles.span(span)),
-                    ],
-                    ...descriptionsPart('item'),
-                  },
-                  own,
-                )}
-              >
-                <dt
-                  {...mergeAttrs<'dt'>(
+            {items.map((item, index) => {
+              const own = typeof propsItem === 'function' ? propsItem(item, index) : propsItem;
+              const span = clamp(item.span ?? 1, 1, count());
+              return (
+                <div
+                  key={item.key ?? (typeof item.label === 'string' ? item.label : index)}
+                  {...mergeAttrs<'div'>(
                     {
+                      ...s.item,
                       sx: [
-                        descriptionsStyles.label,
-                        bordered && [
-                          descriptionsStyles.cellBordered,
-                          descriptionsStyles.labelBordered,
-                        ],
+                        s.item.sx,
+                        layout !== 'inline' &&
+                          span > 1 &&
+                          (auto()
+                            ? descriptionsGridStyles.autoSpan(span)
+                            : descriptionsGridStyles.span(span)),
                       ],
-                      ...descriptionsPart('label'),
                     },
-                    propsLabel,
+                    own,
                   )}
                 >
-                  {item.label}
-                </dt>
-                <dd
-                  {...mergeAttrs<'dd'>(
-                    {
-                      sx: [
-                        descriptionsStyles.value,
-                        bordered && descriptionsStyles.cellBordered,
-                        item.copyable && descriptionsStyles.valueCopyable,
-                      ],
-                      ...descriptionsPart('value'),
-                    },
-                    propsValue,
-                  )}
-                >
-                  {hasContent(item.value) ? item.value : lang.emptyValue}
-                  {item.copyable && (
-                    <CopyButton
-                      {...mergePartProps<Partial<CopyButtonProps>>(
-                        {
-                          size: 'xs',
-                          sx: descriptionsStyles.copy,
-                          'aria-label': lang.descriptionsCopy(plainText(item.label) ?? lang.copy),
-                        },
-                        propsCopy,
-                      )}
-                      value={() => copyTextOf(item)}
-                    />
-                  )}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      </div>
-    );
+                  <dt {...mergeAttrs<'dt'>(s.label, propsLabel)}>{item.label}</dt>
+                  <dd
+                    {...mergeAttrs<'dd'>(
+                      {
+                        ...s.value,
+                        sx: [s.value.sx, item.copyable && descriptionsStyles.valueCopyable],
+                      },
+                      propsValue,
+                    )}
+                  >
+                    {hasContent(item.value) ? item.value : lang.emptyValue}
+                    {item.copyable && (
+                      <CopyButton
+                        {...mergePartProps<Partial<CopyButtonProps>>(
+                          {
+                            ...s.copy,
+                            size: 'xs',
+                            'aria-label': lang.descriptionsCopy(plainText(item.label) ?? lang.copy),
+                          },
+                          propsCopy,
+                        )}
+                        value={() => copyTextOf(item)}
+                      />
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+      );
+    };
   },
 );

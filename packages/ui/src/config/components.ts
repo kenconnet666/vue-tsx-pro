@@ -65,6 +65,7 @@ import type { CollapsePart } from '../display/disclosure/Collapse';
 import type { AccordionOptions, AccordionPart } from '../display/disclosure/Accordion';
 import type { EllipsisOptions, EllipsisPart } from '../display/disclosure/Ellipsis';
 import type { AnimatedNumberOptions, AnimatedNumberPart } from '../display/data/AnimatedNumber';
+import type { DescriptionsOptions, DescriptionsPart } from '../display/data/Descriptions';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -240,6 +241,8 @@ export interface UiComponents {
   Ellipsis: ComponentConfig<EllipsisPart, EllipsisOptions>;
   /** AnimatedNumber */
   AnimatedNumber: ComponentConfig<AnimatedNumberPart, AnimatedNumberOptions>;
+  /** Descriptions */
+  Descriptions: ComponentConfig<DescriptionsPart, DescriptionsOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */
