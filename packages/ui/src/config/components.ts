@@ -38,6 +38,8 @@ import type { FileDropPart } from '../input/media/FileDrop';
 import type { SignaturePadOptions, SignaturePadPart } from '../input/media/SignaturePad';
 import type { ImageCropperOptions, ImageCropperPart } from '../input/media/ImageCropper';
 import type { ImageRegionsPart } from '../input/media/ImageRegions';
+import type { ControlGroupPart } from '../input/ControlGroup';
+import type { CurveFieldOptions, CurveFieldPart } from '../input/CurveField';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -189,6 +191,10 @@ export interface UiComponents {
   ImageCropper: ComponentConfig<ImageCropperPart, ImageCropperOptions>;
   /** ImageRegions */
   ImageRegions: ComponentConfig<ImageRegionsPart, Record<never, never>>;
+  /** ControlGroup */
+  ControlGroup: ComponentConfig<ControlGroupPart, Record<never, never>>;
+  /** CurveField */
+  CurveField: ComponentConfig<CurveFieldPart, CurveFieldOptions>;
   /** PeoplePickerPanel（也是 PeoplePicker 弹出的面板） */
   PeoplePickerPanel: ComponentConfig<PeoplePickerPanelPart, PeoplePickerPanelOptions>;
   /** DataTable、TreeDataTable 共用 */

@@ -19,12 +19,12 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { useLang } from '../config/context';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 import { useFieldControl } from '../form/Field';
 import { clamp } from '../utils/data/number';
 import { startMove } from '../utils/dom/move';
 import { mergeAttrs, type PartProps } from '../utils/props';
-import { focusRingStyles } from '../utils/style/styles';
+import { focusRingStyles, variantOf } from '../utils/style/styles';
 import { toneFillStyles, type StatusTone } from '../utils/style/tone-styles';
 
 /** 一个关键帧：横坐标 x（0 到 1）、纵坐标 y */
@@ -53,7 +53,7 @@ export type CurveKeyManaged =
   'role' | 'tabindex' | 'aria-roledescription' | 'aria-label' | 'aria-disabled';
 
 /** 未声明的属性落到外层 div 上，名称写 aria-label */
-export interface CurveFieldProps extends PartProps<'div', CurveFieldManaged> {
+export interface CurveFieldProps extends PartProps<'div', CurveFieldManaged>, CurveFieldOptions {
   /** 参考线（axis）的部件属性 */
   propsAxis?: PartProps<'line'>;
   /** 曲线的部件属性 */
@@ -82,8 +82,6 @@ export interface CurveFieldProps extends PartProps<'div', CurveFieldManaged> {
   disabled?: boolean;
   /** 只读：能聚焦、读屏念坐标，拖动与按键不改值 */
   readonly?: boolean;
-  /** 曲线与关键帧的色调，默认 accent */
-  tone?: StatusTone;
   /** 读屏念的一帧，如 `(key) => \`${key.x * 100}%：${key.y}\``；不写时念两个坐标 */
   valueText?: (key: CurveKey) => string;
   /** 一次操作结束（松开、按键、加删）时的关键帧 */
@@ -152,43 +150,62 @@ function niceStep(raw: number): number {
   return (mantissa < 1.5 ? 1 : mantissa < 3.5 ? 2 : mantissa < 7.5 ? 5 : 10) * power;
 }
 
-/** 部件的标记（data-scope="curve-field"） */
-const curvePart = (part: string) => partAttrs({ name: 'CurveField' }, part);
+/** CurveField 的选项：可以在 createUi / Provider 的 components.CurveField.defaults 里统一设置 */
+export interface CurveFieldOptions {
+  /**
+   * 曲线与关键帧的色调
+   * @default 'accent'
+   */
+  tone?: StatusTone;
+}
 
-/** CurveField 的样式：root、plot、line、axis、key 等 */
-export const curveFieldStyles = css.create({
-  root: {
-    position: 'relative',
-    width: '_full',
-    height: '6em',
-    borderRadius: '_md',
-    backgroundColor: '_fill',
-    touchAction: 'none',
-    userSelect: 'none',
-    cursor: 'crosshair',
+/**
+ * 曲线编辑的配方：部件 root、plot（画曲线的 svg）、axis（零线）、line（曲线）、key（关键帧）。
+ * 档位：色调、不可用、只读、锁定（不可用或只读，关键帧不像能拖）
+ */
+export const curveFieldRecipe = css.recipe({
+  name: 'CurveField',
+  parts: ['root', 'plot', 'axis', 'line', 'key'],
+  base: {
+    root: {
+      position: 'relative',
+      width: '_full',
+      height: '6em',
+      borderRadius: '_md',
+      backgroundColor: '_fill',
+      touchAction: 'none',
+      userSelect: 'none',
+      cursor: 'crosshair',
+    },
+    plot: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' },
+    line: { fill: 'none', stroke: 'var(--tone-fill)', strokeWidth: 2 },
+    axis: { stroke: '_border', strokeWidth: 1 },
+    key: {
+      position: 'absolute',
+      width: '0.75em',
+      height: '0.75em',
+      marginInlineStart: '-0.375em',
+      marginBlockStart: '-0.375em',
+      borderRadius: '_full',
+      backgroundColor: 'var(--tone-fill)',
+      borderWidth: 2,
+      borderStyle: 'solid',
+      borderColor: '_surface',
+      cursor: 'grab',
+      // 点击区域比画出来的大（WCAG 2.5.8 的 24px）
+      '::before': { content: '""', position: 'absolute', inset: '-0.5em' },
+    },
   },
-  disabled: { opacity: '_disabled', cursor: 'not-allowed' },
-  readonly: { cursor: 'default' },
-  plot: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' },
-  line: { fill: 'none', stroke: 'var(--tone-fill)', strokeWidth: 2 },
-  axis: { stroke: '_border', strokeWidth: 1 },
-  key: {
-    position: 'absolute',
-    width: '0.75em',
-    height: '0.75em',
-    marginInlineStart: '-0.375em',
-    marginBlockStart: '-0.375em',
-    borderRadius: '_full',
-    backgroundColor: 'var(--tone-fill)',
-    borderWidth: 2,
-    borderStyle: 'solid',
-    borderColor: '_surface',
-    cursor: 'grab',
-    // 点击区域比画出来的大（WCAG 2.5.8 的 24px）
-    '::before': { content: '""', position: 'absolute', inset: '-0.5em' },
+  variants: {
+    tone: variantOf(toneFillStyles, 'root'),
+    disabled: { true: { root: { opacity: '_disabled', cursor: 'not-allowed' } } },
+    readonly: { true: { root: { cursor: 'default' } } },
+    locked: { true: { key: { cursor: 'inherit' } } },
   },
-  keyOff: { cursor: 'inherit' },
 });
+
+/** 曲线编辑的部件（createUi / Provider 的 components.CurveField.styles 按它定制） */
+export type CurveFieldPart = (typeof curveFieldRecipe.parts)[number];
 
 const DEFAULT_KEYS: readonly CurveKey[] = [
   { x: 0, y: 1 },
@@ -206,7 +223,7 @@ export const CurveField = _component(
     yStep,
     disabled,
     readonly,
-    tone = 'accent',
+    tone,
     valueText,
     onValueCommit,
     id,
@@ -219,6 +236,7 @@ export const CurveField = _component(
     const lang = useLang();
     const control = useFieldControl(() => ({ id, disabled, readonly }));
     const off = () => control().disabled || control().readonly;
+    const ui = useComponent(curveFieldRecipe, () => ({ tone }), { tone: 'accent' });
     let root = _state.raw<HTMLElement | null>(null);
     const keyElements: (HTMLElement | null)[] = [];
     /** 拖动期间冻住的纵轴范围：自动范围跟着拖的点变，图会跳 */
@@ -341,43 +359,29 @@ export const CurveField = _component(
       const [low, high] = range();
       const state = control();
       const axis = low < 0 && high > 0 ? 1 - (0 - low) / (high - low) : undefined;
+      const s = ui({ disabled: state.disabled, readonly: state.readonly, locked: off() }).parts;
       return (
         <div
-          {...mergeAttrs<'div'>(
-            {
-              sx: [
-                curveFieldStyles.root,
-                toneFillStyles[tone],
-                state.disabled && curveFieldStyles.disabled,
-                state.readonly && curveFieldStyles.readonly,
-              ],
-              ...curvePart('root'),
+          {...mergeAttrs<'div'>(s.root, rest, {
+            role: 'group',
+            'aria-disabled': state.disabled || undefined,
+            'aria-readonly': state.readonly || undefined,
+            ref: (element: unknown) => (root = element as HTMLElement | null),
+            onDblclick: (event: MouseEvent) => {
+              if (event.target !== root && !(event.target as Element).closest?.('svg')) return;
+              add(at(event.clientX, event.clientY));
             },
-            rest,
-            {
-              role: 'group',
-              'aria-disabled': state.disabled || undefined,
-              'aria-readonly': state.readonly || undefined,
-              ref: (element: unknown) => (root = element as HTMLElement | null),
-              onDblclick: (event: MouseEvent) => {
-                if (event.target !== root && !(event.target as Element).closest?.('svg')) return;
-                add(at(event.clientX, event.clientY));
-              },
-            },
-          )}
+          })}
         >
           <svg
-            {...mergeAttrs<'svg'>({ sx: curveFieldStyles.plot, ...curvePart('plot') }, propsPlot)}
+            {...mergeAttrs<'svg'>(s.plot, propsPlot)}
             viewBox="0 0 1 1"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
             {axis !== undefined && (
               <line
-                {...mergeAttrs<'line'>(
-                  { sx: curveFieldStyles.axis, ...curvePart('axis') },
-                  propsAxis,
-                )}
+                {...mergeAttrs<'line'>(s.axis, propsAxis)}
                 vector-effect="non-scaling-stroke"
                 x1="0"
                 x2="1"
@@ -386,27 +390,16 @@ export const CurveField = _component(
               />
             )}
             <path
-              {...mergeAttrs<'path'>(
-                { sx: curveFieldStyles.line, ...curvePart('line') },
-                propsLine,
-                {
-                  d: path(),
-                },
-              )}
+              {...mergeAttrs<'path'>(s.line, propsLine, {
+                d: path(),
+              })}
               vector-effect="non-scaling-stroke"
             />
           </svg>
           {value.map((key, index) => (
             <span
               {...mergeAttrs<'span'>(
-                {
-                  sx: [
-                    curveFieldStyles.key,
-                    focusRingStyles.visible,
-                    off() && curveFieldStyles.keyOff,
-                  ],
-                  ...curvePart('key'),
-                },
+                { ...s.key, sx: [s.key.sx, focusRingStyles.visible] },
                 typeof propsKey === 'function' ? propsKey(key, index) : propsKey,
                 {
                   role: 'button',

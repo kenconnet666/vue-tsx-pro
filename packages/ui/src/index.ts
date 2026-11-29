@@ -676,14 +676,18 @@ export {
 } from './input/ConditionBuilder';
 export {
   ControlGroup,
+  controlGroupRecipe,
   type ControlGroupManaged,
+  type ControlGroupPart,
   type ControlGroupProps,
 } from './input/ControlGroup';
 export {
   CurveField,
-  curveFieldStyles,
+  curveFieldRecipe,
   evaluateCurve,
   type CurveFieldManaged,
+  type CurveFieldOptions,
+  type CurveFieldPart,
   type CurveFieldProps,
   type CurveInterpolations,
   type CurveKey,

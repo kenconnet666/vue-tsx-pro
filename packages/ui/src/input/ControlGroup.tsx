@@ -15,6 +15,7 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
+import { useComponent } from '../config/components';
 import { useFieldControl } from '../form/Field';
 import { provideFieldLayout } from '../form/field-layout';
 import { mergeAttrs, type PartProps } from '../utils/props';
@@ -36,19 +37,29 @@ export interface ControlGroupProps extends PartProps<'div', ControlGroupManaged>
   children?: VNodeChild;
 }
 
-/** ControlGroup 的样式：root、inline、vertical */
-const controlGroupStyles = css.create({
+/**
+ * 组合输入的配方：部件 root；档位是方向与行内。里面的输入框、按钮跟着各自的 components.X，相连的圆角、边框由它们各自处理
+ */
+export const controlGroupRecipe = css.recipe({
+  name: 'ControlGroup',
+  parts: ['root'],
   // 输入框外壳（:not(button)）分掉剩余宽度；按钮、选择框的触发器按内容宽
-  root: { display: 'flex', alignItems: 'stretch', width: '100%' },
-  inline: { display: 'inline-flex', width: 'auto' },
-  vertical: { flexDirection: 'column' },
+  base: { root: { display: 'flex', alignItems: 'stretch', width: '100%' } },
+  variants: {
+    orientation: { horizontal: {}, vertical: { root: { flexDirection: 'column' } } },
+    inline: { true: { root: { display: 'inline-flex', width: 'auto' } } },
+  },
 });
+
+/** 组合输入的部件（createUi / Provider 的 components.ControlGroup.styles 按它定制） */
+export type ControlGroupPart = (typeof controlGroupRecipe.parts)[number];
 
 /** 组合输入：相连的一排输入框与按钮 */
 export const ControlGroup = _component(
   ({ orientation = 'horizontal', inline = false, children, ...rest }: ControlGroupProps) => {
     // 组接 Field：里面的控件与 Field 隔开，不重复拿它的 id 与说明
     const field = useFieldControl(() => ({}));
+    const ui = useComponent(controlGroupRecipe, () => ({}));
     // 组把里面的控件与 Field 隔开了：Field 的不可用、只读另外交下去（同 Form、FormSection 的整组不可用）
     provideFieldLayout(() => ({ disabled: field().disabled, readonly: field().readonly }));
     AttachedContext.provide({
@@ -60,14 +71,10 @@ export const ControlGroup = _component(
       <div
         {...mergeAttrs<'div'>(
           {
+            ...ui({ orientation, inline }).parts.root,
             id: field().id,
             'aria-labelledby': field().labelledBy,
             'aria-describedby': field().describedBy,
-            sx: [
-              controlGroupStyles.root,
-              inline && controlGroupStyles.inline,
-              orientation === 'vertical' && controlGroupStyles.vertical,
-            ],
           },
           rest,
           { role: 'group' },

@@ -21,6 +21,8 @@ import { fileDropRecipe } from '../../input/media/FileDrop';
 import { signaturePadRecipe } from '../../input/media/SignaturePad';
 import { imageCropperRecipe } from '../../input/media/ImageCropper';
 import { imageRegionsRecipe } from '../../input/media/ImageRegions';
+import { controlGroupRecipe } from '../../input/ControlGroup';
+import { curveFieldRecipe } from '../../input/CurveField';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -95,6 +97,8 @@ describe('components', () => {
       SignaturePad: signaturePadRecipe,
       ImageCropper: imageCropperRecipe,
       ImageRegions: imageRegionsRecipe,
+      ControlGroup: controlGroupRecipe,
+      CurveField: curveFieldRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
