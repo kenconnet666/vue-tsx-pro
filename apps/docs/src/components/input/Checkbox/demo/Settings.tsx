@@ -47,7 +47,6 @@ export default _component(() => {
             _checked={dark}
             checkedContent={<Icon icon={Moon} />}
             uncheckedContent={<Icon icon={Sun} />}
-            size="lg"
             aria-label="暗色模式"
           />,
         )}

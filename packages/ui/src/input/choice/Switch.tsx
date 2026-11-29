@@ -17,7 +17,7 @@ import { useDelayedLoading } from '../../utils/motion/delayed-loading';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
 import type { StatusTone } from '../../utils/style/tone-styles';
-import type { TextSize } from '../../utils/style/typography';
+import { relativeFontSizes, type TextSize } from '../../utils/style/typography';
 import { choiceInputStyles, choiceParts, syncChecked, useChoiceAppearance } from './choice-styles';
 import { t } from '../../config/theme/tokens';
 
@@ -121,19 +121,20 @@ export const switchStyles = css.create({
     whiteSpace: 'nowrap',
     pointerEvents: 'none',
   },
-  // 文字在滑块的另一侧
+  // 文字在滑块的另一侧：滑块那侧正好让出滑块（0.875em）加边距（0.1875em），另一侧 0.3125em。
+  // 两边合起来 1.375em，一个图标（小一号字的 1em，即 0.86em）装得进标准的 2.25em 轨道，和不带内容的开关一样宽；文字更宽时才撑宽
   contentOn: {
-    paddingInlineStart: '0.5em',
-    paddingInlineEnd: '1.375em',
+    paddingInlineStart: '0.3125em',
+    paddingInlineEnd: '1.0625em',
     color: 'var(--tone-on-fill)',
   },
-  contentOff: { paddingInlineStart: '1.375em', paddingInlineEnd: '0.5em', color: '_text' },
+  contentOff: { paddingInlineStart: '1.0625em', paddingInlineEnd: '0.3125em', color: '_text' },
   contentHidden: { visibility: 'hidden' },
-  // 字号缩在里层：外层的内边距按开关的字号算，给滑块留的位置才够
+  // 字号缩在里层：外层的内边距按开关的字号算，给滑块留的位置才够；用相对字号，随开关的 size 一起缩放
   contentText: {
     display: 'flex',
     alignItems: 'center',
-    fontSize: '_xs',
+    fontSize: relativeFontSizes.xs,
     fontWeight: '_semibold',
     lineHeight: 1,
   },
