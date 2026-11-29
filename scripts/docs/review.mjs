@@ -5,6 +5,7 @@
 //   pnpm -C apps/docs review menu,date-picker        只看某几页（页名或地址前缀，逗号分隔）：其他页的截图与报告条目保留
 //   pnpm -C apps/docs review --themes=light,dark --no-shots
 //   pnpm -C apps/docs review --columns-only           只量两列示例齐不齐（之后 node scripts/docs/balance-columns.mjs --apply）
+//   pnpm -C apps/docs review --jobs=6                 同时量几页（默认 4）
 //   pnpm -C apps/docs review input,date --compact      紧凑密度（主题设置缩放到 0.9，同 docs:shot 的 --variant=compact）下量溢出、截图
 //
 // 溢出：示例区（[data-demo]）的内容比它宽（scrollWidth > clientWidth），或整页出现横向滚动条；手机宽度是 390px。
@@ -31,6 +32,8 @@ const origin = option('origin', 'http://localhost:5174');
 const shots = !args.includes('--no-shots');
 // --columns-only：只量两列齐不齐（balance-columns.mjs 用），不看控制台、溢出，不截图
 const columnsOnly = args.includes('--columns-only');
+// 同时量几页：开发服务器首次编译一页要等很久，并发时这些等待叠在一起
+const jobs = Math.max(1, Number(option('jobs', '4')));
 const dir = join(root, 'node_modules/.cache/docs-review');
 // 全量巡检从空目录开始；只看某几页时保留别的页，这几页的截图换新、报告条目替换
 if (!only) rmSync(dir, { recursive: true, force: true });
@@ -69,8 +72,10 @@ async function pagePaths() {
   return paths.filter((path) => prefixes.some((prefix) => path.startsWith(prefix)));
 }
 
-/** 打开一页、滚一遍让推迟渲染的示例都出来 */
-async function open(context, path) {
+/**
+ * 打开一页、滚一遍让推迟渲染的示例都出来；scroll=false 时不滚（视口高到装得下整页，示例一次全在视口里）
+ */
+async function open(context, path, scroll = true) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -82,14 +87,15 @@ async function open(context, path) {
       await page.waitForFunction(() => document.querySelector('main h1'), null, {
         timeout: 120_000,
       });
-      await page.evaluate(async () => {
-        for (let y = 0; y < document.body.scrollHeight; y += 600) {
-          window.scrollTo(0, y);
-          await new Promise((resolve) => setTimeout(resolve, 50));
-        }
-        window.scrollTo(0, 0);
-      });
-      await page.waitForTimeout(600);
+      if (scroll)
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += 600) {
+            window.scrollTo(0, y);
+            await new Promise((resolve) => setTimeout(resolve, 50));
+          }
+          window.scrollTo(0, 0);
+        });
+      await page.waitForTimeout(scroll ? 600 : 300);
       return { page, errors };
     } catch (error) {
       if (attempt >= 3 || !/context was destroyed|navigat/i.test(String(error))) throw error;
@@ -137,6 +143,11 @@ const columns = (page) =>
 
 const results = [];
 const paths = await pagePaths();
+// 写错页名（或 PowerShell 把逗号分隔的参数拆成了几个，要加引号）时说一声，不要闷声写一份空报告
+if (!paths.length) {
+  console.error(`没有匹配的组件页：${only ?? ''}（多页用逗号分隔；PowerShell 里要加引号）`);
+  process.exit(1);
+}
 /** 巡检一页：桌面（各主题）、1920 宽的两列、手机宽度 */
 async function reviewPage(path) {
   const name = path.replace('/components/', '');
@@ -171,9 +182,10 @@ async function reviewPage(path) {
     await context.close();
   }
   // 两列只在宽屏并排（内容区至少 54rem，去掉侧栏与本页目录）：按 1920 宽量
-  const wide = await newContext({ viewport: { width: 1920, height: 1080 } });
+  // 视口高到装得下整页：推迟渲染的示例一次都出来，不用滚（两列只看宽度，高度不影响排版）
+  const wide = await newContext({ viewport: { width: 1920, height: 12_000 } });
   // 不齐的才记下：两列的示例与建议的挪法（balance-columns.mjs 照着改代码）
-  result.columns = (await columns((await open(wide, path)).page))
+  result.columns = (await columns((await open(wide, path, false)).page))
     .map((pair) => ({ ...pair, move: bestMove(pair) }))
     .filter((pair) => pair.move);
   await wide.close();
@@ -203,9 +215,24 @@ async function reviewWithRetry(path) {
   }
 }
 
-for (const [index, path] of paths.entries()) {
-  const result = await reviewWithRetry(path);
-  results.push(result);
+// 几页并发；结果按侧栏顺序放，进度按完成的先后打
+let next = 0;
+let done = 0;
+const ordered = [];
+await Promise.all(
+  Array.from({ length: Math.min(jobs, paths.length) }, async () => {
+    while (next < paths.length) {
+      const index = next++;
+      const result = await reviewWithRetry(paths[index]);
+      ordered[index] = result;
+      report(++done, result);
+    }
+  }),
+);
+results.push(...ordered);
+
+function report(count, result) {
+  const { path } = result;
   const flags = [
     result.errors.length && `${result.errors.length} 个错误`,
     result.desktop?.examples.length && `桌面溢出 ${result.desktop.examples.join(',')}`,
@@ -213,9 +240,7 @@ for (const [index, path] of paths.entries()) {
     result.mobile?.page && '手机整页横滚',
     result.mobile?.examples.length && `手机溢出 ${result.mobile.examples.join(',')}`,
   ].filter(Boolean);
-  console.log(
-    `[${index + 1}/${paths.length}] ${path}${flags.length ? '  ⚠ ' + flags.join('；') : ''}`,
-  );
+  console.log(`[${count}/${paths.length}] ${path}${flags.length ? '  ⚠ ' + flags.join('；') : ''}`);
 }
 await browser.close();
 
