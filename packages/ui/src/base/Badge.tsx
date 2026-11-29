@@ -6,13 +6,13 @@
  *   <Badge tone="warning" dot>待审核</Badge>          文字前一个同色的圆点：表格里的状态
  *   <StatusBadge statuses={taskStatuses} value="verifying" />   名字与色调取自状态映射（createStatusMap）
  *
- * 部件：Root（span）、Icon、Dot（span，dot 时）。
+ * 部件：Root（span）、Icon、Dot（span，dot 时）、Label（span，文字）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { useComponent } from '../config/components';
 import type { VNodeChild } from 'vue';
 import type { StatusMap } from '../utils/data/status';
-import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
+import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { badgeRecipe, type BadgeOptions } from './badge-styles';
 import { Icon, type IconData, type IconProps } from './Icon';
 
@@ -26,10 +26,12 @@ export interface BadgeProps extends PartProps<'span'>, BadgeOptions {
   propsIcon?: Partial<IconProps>;
   /** 圆点的部件属性 */
   propsDot?: PartProps<'span', 'aria-hidden'>;
+  /** 文字的部件属性 */
+  propsLabel?: PartProps<'span'>;
   children?: VNodeChild;
 }
 
-/** 标记（span）：状态色调 × 样式，字号默认 xs */
+/** 标记（span）：状态色调 × 样式，字号默认 sm */
 export const Badge = _component(
   ({
     variant,
@@ -40,6 +42,7 @@ export const Badge = _component(
     dot = false,
     propsIcon,
     propsDot,
+    propsLabel,
     children,
     ...rest
   }: BadgeProps) => {
@@ -53,7 +56,9 @@ export const Badge = _component(
           ) : (
             dot && <span {...mergeAttrs<'span'>(styles.dot, propsDot, { 'aria-hidden': true })} />
           )}
-          {children}
+          {hasContent(children) && (
+            <span {...mergeAttrs<'span'>(styles.label, propsLabel)}>{children}</span>
+          )}
         </span>
       );
     };

@@ -19,7 +19,7 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { useLang } from '../config/context';
 import { useDismissible } from '../utils/motion/presence';
-import { mergeAttrs, mergePartProps, mergeProps, type PartProps } from '../utils/props';
+import { hasContent, mergeAttrs, mergePartProps, mergeProps, type PartProps } from '../utils/props';
 import { plainText } from '../utils/data/text';
 import { badgeRecipe, type BadgeOptions } from './badge-styles';
 import { ButtonBase, type ButtonBaseProps } from './ButtonBase';
@@ -42,6 +42,8 @@ export interface TagProps extends PartProps<'span'>, BadgeOptions {
   propsIcon?: Partial<IconProps>;
   /** 移除按钮的部件属性 */
   propsRemove?: Partial<PresetIconButtonProps>;
+  /** 文字的部件属性 */
+  propsLabel?: PartProps<'span'>;
   children?: VNodeChild;
 }
 
@@ -84,6 +86,7 @@ export const Tag = _component(
     removeLabel,
     propsIcon,
     propsRemove,
+    propsLabel,
     children,
     ...rest
   }: TagProps) => {
@@ -100,6 +103,11 @@ export const Tag = _component(
     );
     // 离场结束才交给使用方移除；使用方没移除（如拒绝删除）时标签重新出现
     const dismissible = useDismissible(() => onRemove?.());
+    // 文字包在 label 里：按大写字母高度裁掉行框多余的部分，视觉上居中（同 Badge）
+    const label = () =>
+      hasContent(children) && (
+        <span {...mergeAttrs<'span'>(ui().parts.label, propsLabel)}>{children}</span>
+      );
     return () => {
       if (selected !== undefined) {
         const root = ui().parts.root;
@@ -114,12 +122,12 @@ export const Tag = _component(
             {(selected || icon) && (
               <Icon {...mergePartProps<IconProps>({ icon: selected ? Check : icon! }, propsIcon)} />
             )}
-            {children}
+            {label()}
           </ButtonBase>
         );
       }
       const text = plainText(children);
-      const label = removeLabel ?? (text ? `${lang.remove} ${text}` : lang.remove);
+      const removeName = removeLabel ?? (text ? `${lang.remove} ${text}` : lang.remove);
       return (
         <span
           {...mergeAttrs<'span'>(
@@ -138,14 +146,14 @@ export const Tag = _component(
           data-state={dismissible.state}
         >
           {icon && <Icon {...mergePartProps<IconProps>({ icon }, propsIcon)} />}
-          {children}
+          {label()}
           {onRemove && (
             <CloseButton
               {...mergeProps<PresetIconButtonProps>(
                 // 悬停、按下的底色取标签的文字色：各色调的标签上都协调
                 {
                   sx: [tagStyles.remove, stateLayerStyles.ghost],
-                  'aria-label': label,
+                  'aria-label': removeName,
                   radius: 'full',
                 },
                 propsRemove,
