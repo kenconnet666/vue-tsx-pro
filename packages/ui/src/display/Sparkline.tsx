@@ -51,6 +51,16 @@ export interface SparklineProps extends PartProps<'span', SparklineManaged> {
   valueFormat?: NumericFormat;
   /** 名称：读屏先念它（“近 12 个月实际销售”） */
   label?: string;
+  /** svg 的部件属性 */
+  propsSvg?: PartProps<'svg'>;
+  /** 折线的部件属性 */
+  propsLine?: PartProps<'path'>;
+  /** 面积的部件属性 */
+  propsArea?: PartProps<'path'>;
+  /** 柱的部件属性，可以按值给（第几个、值） */
+  propsBar?: PartProps<'rect'> | ((value: number, index: number) => PartProps<'rect'>);
+  /** 最后一个点的部件属性 */
+  propsLast?: PartProps<'span'>;
 }
 
 /** 部件的标记（data-scope="sparkline"） */
@@ -99,6 +109,11 @@ export const Sparkline = _component(
     domain,
     valueFormat,
     label,
+    propsSvg,
+    propsLine,
+    propsArea,
+    propsBar,
+    propsLast,
     ...rest
   }: SparklineProps) => {
     const lang = useLang();
@@ -148,29 +163,36 @@ export const Sparkline = _component(
           )}
         >
           <svg
-            {...css.attrs(sparklineStyles.svg)}
-            {...sparklinePart('svg')}
-            viewBox={`0 0 ${width} 100`}
-            preserveAspectRatio="none"
-            aria-hidden="true"
+            {...mergeAttrs<'svg'>({ sx: sparklineStyles.svg, ...sparklinePart('svg') }, propsSvg, {
+              viewBox: `0 0 ${width} 100`,
+              preserveAspectRatio: 'none',
+              'aria-hidden': 'true',
+            })}
           >
             {bars
               ? values.map((value, position) =>
                   value === undefined ? null : (
                     <rect
                       key={position}
-                      x={position + 0.15}
-                      width={0.7}
-                      y={Math.min(yOf(value), yOf(Math.max(low, 0)))}
-                      height={Math.abs(yOf(value) - yOf(Math.max(low, 0)))}
-                      {...css.attrs(
-                        sparklineStyles.bar,
-                        showLast &&
-                          (position === lastIndex
-                            ? sparklineStyles.barLast
-                            : sparklineStyles.barBefore),
+                      {...mergeAttrs<'rect'>(
+                        {
+                          sx: [
+                            sparklineStyles.bar,
+                            showLast &&
+                              (position === lastIndex
+                                ? sparklineStyles.barLast
+                                : sparklineStyles.barBefore),
+                          ],
+                          ...sparklinePart('bar'),
+                        },
+                        typeof propsBar === 'function' ? propsBar(value, position) : propsBar,
+                        {
+                          x: position + 0.15,
+                          width: 0.7,
+                          y: Math.min(yOf(value), yOf(Math.max(low, 0))),
+                          height: Math.abs(yOf(value) - yOf(Math.max(low, 0))),
+                        },
                       )}
-                      {...sparklinePart('bar')}
                     />
                   ),
                 )
@@ -178,31 +200,41 @@ export const Sparkline = _component(
                   <g key={position}>
                     {type === 'area' && points.length > 1 && (
                       <path
-                        d={`${path(points)} L${points.at(-1)![0]} 100 L${points[0]![0]} 100 Z`}
-                        {...css.attrs(sparklineStyles.area)}
-                        {...sparklinePart('area')}
+                        {...mergeAttrs<'path'>(
+                          { sx: sparklineStyles.area, ...sparklinePart('area') },
+                          propsArea,
+                          {
+                            d: `${path(points)} L${points.at(-1)![0]} 100 L${points[0]![0]} 100 Z`,
+                          },
+                        )}
                       />
                     )}
                     <path
-                      d={path(points)}
-                      vector-effect="non-scaling-stroke"
-                      {...css.attrs(sparklineStyles.line)}
-                      {...sparklinePart('line')}
+                      {...mergeAttrs<'path'>(
+                        { sx: sparklineStyles.line, ...sparklinePart('line') },
+                        propsLine,
+                        { d: path(points), 'vector-effect': 'non-scaling-stroke' },
+                      )}
                     />
                   </g>
                 ))}
           </svg>
           {showLast && !bars && lastIndex >= 0 && (
             <span
-              aria-hidden="true"
-              {...css.attrs(
-                sparklineStyles.last,
-                sparklineStyles.position(
-                  `${(lastIndex / width) * 100}%`,
-                  `${yOf(values[lastIndex]!)}%`,
-                ),
+              {...mergeAttrs<'span'>(
+                {
+                  sx: [
+                    sparklineStyles.last,
+                    sparklineStyles.position(
+                      `${(lastIndex / width) * 100}%`,
+                      `${yOf(values[lastIndex]!)}%`,
+                    ),
+                  ],
+                  ...sparklinePart('last'),
+                },
+                propsLast,
+                { 'aria-hidden': 'true' },
               )}
-              {...sparklinePart('last')}
             />
           )}
         </span>
