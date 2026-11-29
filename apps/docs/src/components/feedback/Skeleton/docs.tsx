@@ -33,6 +33,10 @@ export default _component(() => () => (
           <Code>delay</Code> 让几块骨架依次扫过，连成一道波；间隔用 <Code>SHIMMER_STAGGER</Code>{' '}
           的倍数，与列表、表格的骨架行节奏一致。
         </Example>
+        <Example id="table" title="表格" demo={Table}>
+          DataTable
+          加载时（首次加载与刷新一样）表体换成骨架行，每列长短不一，光带一行接一行往下推；不另加进度条。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="layouts" title="常见布局" demo={Layouts}>
@@ -40,10 +44,6 @@ export default _component(() => () => (
           自带 <Code>loading</Code>；自己拼的骨架换成内容时给内容加{' '}
           <Code>shimmerStyles.reveal</Code> 淡入，不要硬切，并在整块区域上加 <Code>aria-busy</Code>
           。
-        </Example>
-        <Example id="table" title="表格" demo={Table}>
-          DataTable
-          加载时（首次加载与刷新一样）表体换成骨架行，每列长短不一，光带一行接一行往下推；不另加进度条。
         </Example>
       </ExampleColumn>
     </Examples>

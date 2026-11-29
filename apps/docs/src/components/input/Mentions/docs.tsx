@@ -34,13 +34,13 @@ export default _component(() => () => (
           在开头或前面不是字母数字时才弹出（邮箱不算），@ 与光标之间有空白就收起。显示留言时用{' '}
           <Code>MentionText</Code> 高亮提及，要自己排版时用 <Code>mentionSegments</Code> 拆分。
         </Example>
-      </ExampleColumn>
-      <ExampleColumn>
         <Example id="remote" title="远程搜索与自定义选项" demo={Remote}>
           <Code>load</Code> 按 @ 后面的文字搜索（停下 300 ms 后请求，只采用最后一次，被顶掉的请求经
           signal 中止），选项用 <Code>toOption</Code> 映射、<Code>children</Code>{' '}
           自己渲染。搜索换掉选项之后，提及过的人仍按见过的选项认出来。
         </Example>
+      </ExampleColumn>
+      <ExampleColumn>
         <Example id="prefix" title="换触发字符、字数与显示" demo={Topics}>
           <Code>prefix</Code> 换成别的触发字符（# 引用单据、话题），<Code>MentionText</Code> 与{' '}
           <Code>mentionSegments</Code> 要写同一个。<Code>empty</Code> 是没有匹配时列表里的一句话；

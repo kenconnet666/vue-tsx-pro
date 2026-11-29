@@ -1,6 +1,7 @@
 /** 指南：测试。在自己的测试里驱动组件库的复合控件：/testing 子路径的 harness */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
-import { Code, CodeBlock, H2, List, ListItem, Paragraph } from '@zerodep-dev/vue-tsx-pro-ui';
+import { Code, CodeBlock, List, ListItem, Paragraph } from '@zerodep-dev/vue-tsx-pro-ui';
+import { DocSection } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { DocPage } from '../../site/DocPage';
 
 const meta = {
@@ -60,47 +61,49 @@ const harnesses: [string, string][] = [
 ];
 
 export default _component(() => () => (
-  <DocPage meta={meta}>
-    <Paragraph>
-      {'测试自己的页面时，复合控件（下拉、级联、日期、树、表格）不能像原生 '}
-      <Code>{'<select>'}</Code>
-      {' 那样直接改值。'}
-      <Code>@zerodep-dev/vue-tsx-pro-ui/testing</Code>
-      {
-        ' 按用户的操作驱动它们（同 Angular CDK 的 component harness）：只认读屏用的语义（role、aria-*）与部件标记（data-part），组件内部的结构、样式改了，测试不用跟着改。'
-      }
-    </Paragraph>
-    <H2 id="setup" size="xl" anchor>
-      准备
-    </H2>
-    <CodeBlock title="test/setup.ts" code={setup} lang="ts" />
-    <H2 id="usage" size="xl" anchor>
-      写法
-    </H2>
-    <Paragraph>
-      <Code>getControl(容器, 名称)</Code>
-      {
-        ' 按标签文字找控件（Field 的标签、aria-label、aria-labelledby；找不到时报出容器里有哪些名称），交给对应的 harness；方法都等渲染完才返回。挂载后先 '
-      }
-      <Code>await settle()</Code>
-      {'：虚拟滚动的树、表格在第一次测量后才有行。'}
-    </Paragraph>
-    <CodeBlock title="OrderForm.test.ts" code={example} lang="ts" />
-    <H2 id="harnesses" size="xl" anchor>
-      有哪些
-    </H2>
-    <List>
-      {harnesses.map(([name, text]) => (
-        <ListItem key={name}>
-          <Code>{name}</Code>
-          {`：${text}`}
-        </ListItem>
-      ))}
-    </List>
-    <Paragraph>
-      {'底层的 '}
-      <Code>click</Code>、<Code>press</Code>、<Code>typeText</Code>、<Code>settle</Code>
-      {' 也导出了，自己写别的控件的驱动时用。'}
-    </Paragraph>
+  <DocPage
+    meta={meta}
+    columns
+    lead={
+      <Paragraph>
+        {'测试自己的页面时，复合控件（下拉、级联、日期、树、表格）不能像原生 '}
+        <Code>{'<select>'}</Code>
+        {' 那样直接改值。'}
+        <Code>@zerodep-dev/vue-tsx-pro-ui/testing</Code>
+        {
+          ' 按用户的操作驱动它们（同 Angular CDK 的 component harness）：只认读屏用的语义（role、aria-*）与部件标记（data-part），组件内部的结构、样式改了，测试不用跟着改。'
+        }
+      </Paragraph>
+    }
+  >
+    <DocSection id="setup" title="准备">
+      <CodeBlock title="test/setup.ts" code={setup} lang="ts" />
+    </DocSection>
+    <DocSection id="usage" title="写法">
+      <Paragraph>
+        <Code>getControl(容器, 名称)</Code>
+        {
+          ' 按标签文字找控件（Field 的标签、aria-label、aria-labelledby；找不到时报出容器里有哪些名称），交给对应的 harness；方法都等渲染完才返回。挂载后先 '
+        }
+        <Code>await settle()</Code>
+        {'：虚拟滚动的树、表格在第一次测量后才有行。'}
+      </Paragraph>
+      <CodeBlock title="OrderForm.test.ts" code={example} lang="ts" />
+    </DocSection>
+    <DocSection id="harnesses" title="有哪些">
+      <List>
+        {harnesses.map(([name, text]) => (
+          <ListItem key={name}>
+            <Code>{name}</Code>
+            {`：${text}`}
+          </ListItem>
+        ))}
+      </List>
+      <Paragraph>
+        {'底层的 '}
+        <Code>click</Code>、<Code>press</Code>、<Code>typeText</Code>、<Code>settle</Code>
+        {' 也导出了，自己写别的控件的驱动时用。'}
+      </Paragraph>
+    </DocSection>
   </DocPage>
 ));

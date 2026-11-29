@@ -54,6 +54,13 @@ export default _component(() => () => (
           <Code>renderValue</Code> 自定义触发框里的已选内容（这里是头像叠放加名字），返回 null
           时显示占位文字；分组来自选项的 <Code>group</Code>。
         </Example>
+        <Example id="paged" title="远程搜索与分页" demo={Suppliers}>
+          选项太多、要分页取时，<Code>load</Code> 的第三个参数是第几页（从 1 开始），返回{' '}
+          <Code>{'{ items, next }'}</Code>
+          ：滚到列表末尾时带着 next 取下一页，已有的选项留着、骨架接在后面；没有更多时不给
+          next。换了搜索词从第一页重来，翻页时重复的项不会出现两次。和{' '}
+          <Link href="/guide/data#infinite-list">useInfiniteList</Link> 是同一套。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="searchable" title="可搜索" demo={Searchable}>
@@ -66,13 +73,6 @@ export default _component(() => () => (
           换成了另一页的搜索结果时，触发框里照样显示它的文字。远程搜索给 <Code>load</Code>{' '}
           （见下一个示例）；自己管请求时用 <Code>_search={'{keyword}'}</Code> 拿到搜索词、
           <Code>filter={'{false}'}</Code> 关掉本地过滤。
-        </Example>
-        <Example id="paged" title="远程搜索与分页" demo={Suppliers}>
-          选项太多、要分页取时，<Code>load</Code> 的第三个参数是第几页（从 1 开始），返回{' '}
-          <Code>{'{ items, next }'}</Code>
-          ：滚到列表末尾时带着 next 取下一页，已有的选项留着、骨架接在后面；没有更多时不给
-          next。换了搜索词从第一页重来，翻页时重复的项不会出现两次。和{' '}
-          <Link href="/guide/data#infinite-list">useInfiniteList</Link> 是同一套。
         </Example>
         <Example id="native" title="原生下拉框" demo={Native}>
           <Code>NativeSelect</Code> 是原生的 select

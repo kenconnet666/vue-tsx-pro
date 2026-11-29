@@ -56,13 +56,13 @@ export default _component(() => () => (
           <Code>aria-busy</Code>；没有数据时显示“暂无数据”，<Code>empty</Code>{' '}
           可以换成自己的内容（如带操作按钮的 Empty）。
         </Example>
-      </ExampleColumn>
-      <ExampleColumn>
         <Example id="colors" title="颜色" demo={Colors}>
           系列默认按顺序取主题的图表色板（<Code>chart1</Code>–<Code>chart8</Code>
           ，第一个跟随品牌色）；
           <Code>color</Code> 可以指定色板里的一个，或任意 CSS 颜色，如表示“支出”的危险色。
         </Example>
+      </ExampleColumn>
+      <ExampleColumn>
         <Example id="legend" title="图例" demo={Legend}>
           点图例隐藏、恢复系列；<Code>_hiddenSeries</Code> 可以用 <Code>_bind</Code>{' '}
           双向绑定，记住用户的选择或由外部控制。多于一个系列时才显示图例，<Code>legend</Code>{' '}

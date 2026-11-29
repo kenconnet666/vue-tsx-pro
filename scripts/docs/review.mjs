@@ -227,7 +227,7 @@ for (const r of results) {
     ...(r.desktop?.examples ?? []).map((id) => `- 桌面：示例 ${id} 横向溢出`),
     ...(r.columns ?? []).map(
       ({ move }) =>
-        `- 两列不齐：差 ${Math.round(move.before)} px；把 ${move.ids.join('、')}（${move.from === 'left' ? '左' : '右'}列）挪到另一列末尾后差 ${Math.round(move.after)} px`,
+        `- 两列不齐（默认左列不短于右列）：左列减右列 ${move.before} px；把 ${move.ids.join('、')}（${move.from === 'left' ? '左' : '右'}列）挪到另一列末尾后 ${move.after} px`,
     ),
     ...(r.mobile?.page ? ['- 手机：整页横向滚动'] : []),
     ...(r.mobile?.examples ?? []).map((id) => `- 手机：示例 ${id} 横向溢出`),

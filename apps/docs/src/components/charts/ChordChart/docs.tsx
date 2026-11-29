@@ -28,15 +28,15 @@ export default _component(() => () => (
           数据同 SankeyChart：<Code>nodes</Code> 是节点，<Code>links</Code>{' '}
           是流向。弧的长短是节点的总量，弦取起点节点的颜色；悬停弧看总量，悬停弦看两个节点之间的量。
         </Example>
+        <Example id="options" title="图例与状态" demo={Options}>
+          <Code>legend</Code>、<Code>tooltip</Code> 可以关掉。加载中（<Code>loading</Code>
+          ）显示骨架，没有数据时显示 <Code>empty</Code>（默认“暂无数据”）。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="migration" title="隐藏节点" demo={Migration}>
           点图例隐藏一个节点，连同它的弦；<Code>hiddenNodes</Code> 存隐藏的 id，可以用{' '}
           <Code>_bind</Code> 双向绑定。往返两个方向的流向各画一根弦。
-        </Example>
-        <Example id="options" title="图例与状态" demo={Options}>
-          <Code>legend</Code>、<Code>tooltip</Code> 可以关掉。加载中（<Code>loading</Code>
-          ）显示骨架，没有数据时显示 <Code>empty</Code>（默认“暂无数据”）。
         </Example>
       </ExampleColumn>
     </Examples>

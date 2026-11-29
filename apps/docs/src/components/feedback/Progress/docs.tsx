@@ -59,12 +59,12 @@ export default _component(() => () => (
           80%”。分段的占比（各部门、各状态）用{' '}
           <Link href="/components/sparkline#proportion-bar">ProportionBar</Link>。
         </Example>
-      </ExampleColumn>
-      <ExampleColumn>
         <Example id="spinner" title="旋转指示" demo={Spinners}>
           <Code>Spinner</Code> 默认跟随所在文字的大小与颜色，旁边有文字时是装饰；单独出现时写{' '}
           <Code>label</Code>（role="status"）。按钮的加载用 Button 的 <Code>loading</Code>。
         </Example>
+      </ExampleColumn>
+      <ExampleColumn>
         <Example id="overlay" title="加载遮罩" demo={Overlay}>
           <Code>LoadingOverlay</Code> 盖住一块区域，内容保留在下面，外层带
           aria-busy；很快完成时不出现，出现后至少显示一会儿，淡入淡出。<Code>blur</Code>{' '}

@@ -1,6 +1,7 @@
 /** 指南：无障碍。组件库在键盘、读屏、视觉、动效、从右到左上做了什么，怎样检查，使用方要做的事 */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
-import { Code, CodeBlock, Flex, H2, List, ListItem, Paragraph } from '@zerodep-dev/vue-tsx-pro-ui';
+import { Code, CodeBlock, List, ListItem, Paragraph } from '@zerodep-dev/vue-tsx-pro-ui';
+import { DocSection } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { DocPage } from '../../site/DocPage';
 
 const meta = {
@@ -95,29 +96,28 @@ const sections: { id: string; title: string; intro: string; items: string[] }[] 
 ];
 
 export default _component(() => () => (
-  <DocPage meta={meta}>
-    <Paragraph>
-      {
-        '无障碍不是最后补上的一层：组件按 WAI-ARIA 的设计模式做，键盘与读屏的行为写在每个组件页底部，文档站的每个示例都在真实浏览器里过一遍 axe-core。下面是组件库默认做到的，以及使用方要补上的部分。'
-      }
-    </Paragraph>
+  <DocPage
+    meta={meta}
+    columns
+    lead={
+      <Paragraph>
+        {
+          '无障碍不是最后补上的一层：组件按 WAI-ARIA 的设计模式做，键盘与读屏的行为写在每个组件页底部，文档站的每个示例都在真实浏览器里过一遍 axe-core。下面是组件库默认做到的，以及使用方要补上的部分。'
+        }
+      </Paragraph>
+    }
+  >
     {sections.map((section) => (
-      <Flex key={section.id} direction="column" gap="md">
-        <H2 id={section.id} size="xl" anchor>
-          {section.title}
-        </H2>
+      <DocSection key={section.id} id={section.id} title={section.title}>
         <Paragraph>{section.intro}</Paragraph>
         <List>
           {section.items.map((item) => (
             <ListItem key={item}>{item}</ListItem>
           ))}
         </List>
-      </Flex>
+      </DocSection>
     ))}
-    <Flex direction="column" gap="md">
-      <H2 id="your-part" size="xl" anchor>
-        使用方要做的
-      </H2>
+    <DocSection id="your-part" title="使用方要做的">
       <Paragraph>
         {
           '组件不知道一个只有图标的按钮是做什么的、一张表格装的是什么：名称要由使用方给。有可见的标签时用 Field，没有时写 aria-label；图片写 alt，纯装饰的写空的 alt。'
@@ -131,11 +131,8 @@ export default _component(() => () => (
         }
       </Paragraph>
       <CodeBlock title="播报" code={announcing} lang="ts" />
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="testing" size="xl" anchor>
-        怎样检查
-      </H2>
+    </DocSection>
+    <DocSection id="testing" title="怎样检查">
       <List>
         <ListItem>
           {
@@ -158,6 +155,6 @@ export default _component(() => () => (
           }
         </ListItem>
       </List>
-    </Flex>
+    </DocSection>
   </DocPage>
 ));

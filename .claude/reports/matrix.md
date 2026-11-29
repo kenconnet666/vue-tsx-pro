@@ -1,6 +1,6 @@
 # 组件达标矩阵（scripts/structure/matrix.mjs 生成）
 
-✗ 是脚本查出的缺项（部件一列写缺的部件名），✓ 是人看过的项（polish.json，ROADMAP 阶段 27.0）。已打磨 0 / 287。
+✗ 是脚本查出的缺项（部件一列写缺的部件名），✓ 是人看过的项（polish.json，ROADMAP 阶段 27.0）。已打磨 0 / 288。
 
 ## three/model（打磨 0 / 1）
 
@@ -162,55 +162,85 @@
 | Splitter | Splitter.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | ViewportFill | ViewportFill.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-## input（打磨 0 / 45）
+## input（打磨 0 / 4）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ConditionBuilder | ConditionBuilder.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| ControlGroup | ControlGroup.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| CurveField | CurveField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| TrackTimeline | TrackTimeline.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## input/text（打磨 0 / 10）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CharacterCount | CharacterCount.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| MentionText | Mentions.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Mentions | Mentions.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| NumberField | NumberField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| NumberRangeField | NumberRangeField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OtpField | OtpField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| SearchField | SearchField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| TagsInput | TagsInput.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Textarea | Textarea.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| TextField | TextField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## input/select（打磨 0 / 12）
 
 | 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Autocomplete | Autocomplete.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Cascader | Cascader.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| CharacterCount | CharacterCount.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Checkbox | Checkbox.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| CheckboxGroup | Checkbox.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ColorField | ColorField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ColorPicker | ColorPicker.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Combobox | Combobox.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ConditionBuilder | ConditionBuilder.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ControlGroup | ControlGroup.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| CurveField | CurveField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| FileDrop | FileDrop.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| GradientField | GradientField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ImageCropper | ImageCropper.tsx | ✗ |  |  |  |  |  |  |  |  |  |  |  |  |
-| ImageRegions | ImageRegions.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | ListboxView | Listbox.tsx | ✗ |  |  |  | ✗ |  |  |  |  |  |  |  |  |
 | Listbox | Listbox.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | ListPopover | ListPopover.tsx | ✗ |  |  |  | ✗ |  |  |  |  |  |  |  |  |
-| MentionText | Mentions.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Mentions | Mentions.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | NativeSelect | NativeSelect.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| NumberField | NumberField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| NumberRangeField | NumberRangeField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OtpField | OtpField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| PeoplePicker | PeoplePicker.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| PeoplePickerPanel | PeoplePickerPanel.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| RadioGroup | Radio.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Radio | Radio.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Rating | Rating.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| SearchField | SearchField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Select | Select.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | SelectedTags | SelectedTags.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| SignaturePad | SignaturePad.tsx | ✗ |  |  |  |  |  |  |  |  |  |  |  |  |
-| Slider | Slider.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Switch | Switch.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| TagsInput | TagsInput.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Textarea | Textarea.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| TextField | TextField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ToggleGroup | ToggleGroup.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ToggleItem | ToggleGroup.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| TrackTimeline | TrackTimeline.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Transfer | Transfer.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | TreeTransfer | Transfer.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | TreeSelect | TreeSelect.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## input/people（打磨 0 / 2）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PeoplePicker | PeoplePicker.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| PeoplePickerPanel | PeoplePickerPanel.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## input/media（打磨 0 / 5）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| FileDrop | FileDrop.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| ImageCropper | ImageCropper.tsx | ✗ |  |  |  |  |  |  |  |  |  |  |  |  |
+| ImageRegions | ImageRegions.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| SignaturePad | SignaturePad.tsx | ✗ |  |  |  |  |  |  |  |  |  |  |  |  |
 | Upload | Upload.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## input/color（打磨 0 / 3）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ColorField | ColorField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| ColorPicker | ColorPicker.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| GradientField | GradientField.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## input/choice（打磨 0 / 9）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Checkbox | Checkbox.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| CheckboxGroup | Checkbox.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| RadioGroup | Radio.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Radio | Radio.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Rating | Rating.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Slider | Slider.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Switch | Switch.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| ToggleGroup | ToggleGroup.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| ToggleItem | ToggleGroup.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 ## form（打磨 0 / 11）
 
@@ -245,7 +275,7 @@
 | ToastItem | Toast.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Toaster | Toast.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-## docs-kit（打磨 0 / 7）
+## docs-kit（打磨 0 / 8）
 
 | 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -253,50 +283,71 @@
 | CodePreview | CodePreview.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | ColorSwatch | ColorSwatch.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | DocArticle | DocArticle.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| DocRow | DocArticle.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | DocSection | DocArticle.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | PropsTable | PropsTable.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | TextTable | TextTable.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
-## display（打磨 0 / 36）
+## display（打磨 0 / 3）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Card | Card.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Marquee | Marquee.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UserButton | UserButton.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## display/media（打磨 0 / 10）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Avatar | Avatar.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| AvatarGroup | AvatarGroup.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Carousel | Carousel.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Embed | Embed.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Figure | Figure.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Image | Image.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| ImageGroup | Image.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| QRCode | QRCode.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Video | Video.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Watermark | Watermark.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## display/list（打磨 0 / 8）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Checklist | Checklist.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| InfiniteListStatus | InfiniteListStatus.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| ItemList | ItemList.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| ItemListItem | ItemList.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Sortable | Sortable.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Timeline | Timeline.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Tree | Tree.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| VirtualList | VirtualList.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## display/disclosure（打磨 0 / 5）
 
 | 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Accordion | Accordion.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | AccordionItem | Accordion.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| AnimatedNumber | AnimatedNumber.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Avatar | Avatar.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| AvatarGroup | AvatarGroup.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Card | Card.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Carousel | Carousel.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Checklist | Checklist.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Collapse | Collapse.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Collapsible | Collapsible.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Descriptions | Descriptions.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Ellipsis | Ellipsis.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Embed | Embed.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## display/data（打磨 0 / 10）
+
+| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AnimatedNumber | AnimatedNumber.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Descriptions | Descriptions.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | FieldCompare | FieldCompare.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Figure | Figure.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Gauge | Gauge.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Image | Image.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ImageGroup | Image.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| InfiniteListStatus | InfiniteListStatus.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ItemList | ItemList.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| ItemListItem | ItemList.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | JsonViewer | JsonViewer.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Marquee | Marquee.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | ProportionBar | ProportionBar.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| QRCode | QRCode.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Sortable | Sortable.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Sparkline | Sparkline.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Stat | Stat.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | StatGroup | Stat.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Timeline | Timeline.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Tree | Tree.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UserButton | UserButton.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | ValueChange | ValueChange.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Video | Video.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| VirtualList | VirtualList.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Watermark | Watermark.tsx |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 ## diagram（打磨 0 / 6）
 

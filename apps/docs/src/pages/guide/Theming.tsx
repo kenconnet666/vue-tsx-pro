@@ -5,7 +5,8 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { breakpoints } from '@zerodep-dev/vue-tsx-pro-ui/tokens';
-import { Code, H2, ScrollArea } from '@zerodep-dev/vue-tsx-pro-ui';
+import { Code, ScrollArea } from '@zerodep-dev/vue-tsx-pro-ui';
+import { DocSection } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { ThemeCustomizer } from '@zerodep-dev/vue-tsx-pro-ui/theme-customize';
 import CustomBrand from '../demo/CustomBrand.tsx?demo';
 import FollowSystem from '../demo/FollowSystem.tsx?demo';
@@ -48,20 +49,19 @@ const styles = css.create({
 
 export default _component(() => () => (
   <DocPage wide meta={meta}>
-    <H2 id="customize" size="xl" anchor>
-      调整
-    </H2>
-    <div {...css.attrs(styles.layout)}>
-      <ScrollArea sx={styles.controls} propsViewport={{ 'aria-label': '主题调整' }}>
-        <div {...css.attrs(styles.controlsInner)}>
-          <StartingPoint />
-          <ThemeCustomizer _settings={themeSettings.value} base={preference.theme} />
+    <DocSection id="customize" title="调整">
+      <div {...css.attrs(styles.layout)}>
+        <ScrollArea sx={styles.controls} propsViewport={{ 'aria-label': '主题调整' }}>
+          <div {...css.attrs(styles.controlsInner)}>
+            <StartingPoint />
+            <ThemeCustomizer _settings={themeSettings.value} base={preference.theme} />
+          </div>
+        </ScrollArea>
+        <div {...css.attrs(styles.preview)}>
+          <Preview />
         </div>
-      </ScrollArea>
-      <div {...css.attrs(styles.preview)}>
-        <Preview />
       </div>
-    </div>
+    </DocSection>
     <Example id="builtin" title="内置主题" demo={ThemeGallery}>
       十六套内置主题都在 <Code>builtinThemes</Code>{' '}
       里：亮色（默认）、暗色、纸张（米黄纸色与衬线标题）、午夜（深海军蓝与青色）、高对比（亮、暗两套，文字到

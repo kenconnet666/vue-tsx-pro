@@ -7,14 +7,13 @@ import {
   Alert,
   Code,
   CodeBlock,
-  Flex,
-  H2,
   Link,
   List,
   ListItem,
   Paragraph,
   Provider,
 } from '@zerodep-dev/vue-tsx-pro-ui';
+import { DocSection } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { CodePreview } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { h } from 'vue';
 import { DocPage } from '../../site/DocPage';
@@ -107,11 +106,8 @@ try {
 const form = useForm({ schema, initial, onSubmit: (values) => http.post('/tasks', values) });`;
 
 export default _component(() => () => (
-  <DocPage meta={meta}>
-    <Flex direction="column" gap="md">
-      <H2 id="client" size="xl" anchor>
-        配置请求客户端
-      </H2>
+  <DocPage meta={meta} columns>
+    <DocSection id="client" title="配置请求客户端">
       <Paragraph>
         远程选项、上传、列表查询这些组件都通过 <Code>useHttp()</Code> 拿到请求客户端，客户端在{' '}
         <Code>createUi</Code>（或局部的 <Code>Provider</Code>）的 <Code>http</Code> 里给出。默认实现{' '}
@@ -131,21 +127,15 @@ export default _component(() => () => (
         时按普通 JSON。<Code>toWire</Code>、<Code>fromWire</Code>、<Code>wireText</Code>{' '}
         也可以单独用。
       </Paragraph>
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="adapter" size="xl" anchor>
-        换成 axios、ky
-      </H2>
+    </DocSection>
+    <DocSection id="adapter" title="换成 axios、ky">
       <Paragraph>
         项目里已经有请求库、拦截器时不必换：<Code>HttpClient</Code> 只有一个 <Code>request</Code>
         ，包一层交给 createUi 即可，令牌、拆包照旧写在原来的拦截器里。
       </Paragraph>
       <CodeBlock title="http.ts" code={adapter} lang="ts" />
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="use-request" size="xl" anchor>
-        请求的状态：useRequest
-      </H2>
+    </DocSection>
+    <DocSection id="use-request" title="请求的状态：useRequest">
       <Paragraph>
         <Code>useRequest(fetcher, {'{ params, debounce }'})</Code> 管一个请求的数据、出错与加载：
       </Paragraph>
@@ -178,11 +168,8 @@ export default _component(() => () => (
       <CodePreview code={SupplierSearch.source}>
         {h(Provider, { http: demoHttp }, () => h(SupplierSearch.component))}
       </CodePreview>
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="table-query" size="xl" anchor>
-        服务端分页：useTableQuery
-      </H2>
+    </DocSection>
+    <DocSection id="table-query" title="服务端分页：useTableQuery">
       <Paragraph>
         列表页的页码、每页条数、排序、已应用的筛选条件、总数、加载与出错交给{' '}
         <Code>useTableQuery</Code>
@@ -217,11 +204,8 @@ export default _component(() => () => (
       <CodePreview code={SupplierTable.source}>
         {h(Provider, { http: demoHttp }, () => h(SupplierTable.component))}
       </CodePreview>
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="infinite-list" size="xl" anchor>
-        滚动加载：useInfiniteList
-      </H2>
+    </DocSection>
+    <DocSection id="infinite-list" title="滚动加载：useInfiniteList">
       <Paragraph>
         动态、日志、长列表往下滚接着取的那种列表交给 <Code>useInfiniteList</Code>
         ：一页一页取、接在已有的后面，按 <Code>key</Code>{' '}
@@ -257,11 +241,8 @@ export default _component(() => () => (
         页第一次失败，试试重试）与{' '}
         <Link href="/components/data-table#infinite">DataTable 的滚动加载</Link>。
       </Paragraph>
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="errors" size="xl" anchor>
-        出错与取消
-      </H2>
+    </DocSection>
+    <DocSection id="errors" title="出错与取消">
       <Paragraph>
         <Code>HttpError</Code> 带着 <Code>code</Code>（后端回的业务错误码，或请求层的{' '}
         <Code>http.network</Code>、<Code>http.timeout</Code>、<Code>http.status</Code>、
@@ -275,6 +256,6 @@ export default _component(() => () => (
         加载失败时在表格上方说明原因并给重试，远程选项的列表、上传失败的文件、表单提交都一样；语言包里没有这个码时用后端给的
         message。HttpError 自己的 message 是给开发者看的（带着请求方法与地址）。
       </Alert>
-    </Flex>
+    </DocSection>
   </DocPage>
 ));

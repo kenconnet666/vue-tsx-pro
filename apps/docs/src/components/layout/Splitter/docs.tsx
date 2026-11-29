@@ -32,12 +32,12 @@ export default _component(() => () => (
           <Code>collapsible</Code>{' '}
           让一侧可以收起：分隔条中间有小按钮，收起的一栏隐藏、另一栏占满；拖动或用键盘调比例时自动展开。两栏各自滚动，外层要给高度。
         </Example>
-      </ExampleColumn>
-      <ExampleColumn>
         <Example id="vertical" title="上下排列" demo={Vertical}>
           <Code>orientation="vertical"</Code> 上下排，分隔条横着、用 ↑ / ↓；<Code>minSize</Code>、
           <Code>maxSize</Code> 限定比例的范围。
         </Example>
+      </ExampleColumn>
+      <ExampleColumn>
         <Example id="resize-handle" title="只拖宽一个元素：ResizeHandle" demo={ResizeHandle}>
           <Code>ResizeHandle</Code> 是贴着元素结束边的一条细线（DataTable
           的列宽就是它）：放在要调整的元素里（它要有 <Code>position: relative</Code>），

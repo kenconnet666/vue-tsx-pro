@@ -33,6 +33,12 @@ export default _component(() => () => (
           是三级（或两级、一级）的树，<Code>{'{...areaAccessors}'}</Code> 给出三个取值函数，
           <Code>areaNames(路径)</Code> 把存下来的代码换回名称；约 100 KB，用不到的应用不打包。
         </Example>
+        <Example id="lazy" title="按级取回" demo={Lazy}>
+          <Code>hasChildren</Code> 声明有下一级，进入时 <Code>loadChildren</Code>{' '}
+          取回来放进数据里（数据要是响应式的），期间那一列显示转圈、带
+          aria-busy。编辑页把已选的那一枝放进初始数据（随表单返回），触发框一开始就显示得出文字；没放的级按
+          key 显示，打开时沿着已选的路径逐级取回来。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="change-on-select" title="选到任意一级" demo={Category}>
@@ -45,12 +51,6 @@ export default _component(() => () => (
           <Code>filter</Code> 决定搜索时一条路径算不算匹配，参数是路径上的节点与输入。
           <Code>variant</Code>、<Code>radius</Code> 与必填、只读、不可用同其他输入框，可以写在外面的
           Field 上。
-        </Example>
-        <Example id="lazy" title="按级取回" demo={Lazy}>
-          <Code>hasChildren</Code> 声明有下一级，进入时 <Code>loadChildren</Code>{' '}
-          取回来放进数据里（数据要是响应式的），期间那一列显示转圈、带
-          aria-busy。编辑页把已选的那一枝放进初始数据（随表单返回），触发框一开始就显示得出文字；没放的级按
-          key 显示，打开时沿着已选的路径逐级取回来。
         </Example>
       </ExampleColumn>
     </Examples>

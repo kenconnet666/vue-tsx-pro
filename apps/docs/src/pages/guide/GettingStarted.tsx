@@ -4,13 +4,12 @@ import {
   Alert,
   Code,
   CodeBlock,
-  Flex,
-  H2,
   Link,
   List,
   ListItem,
   Paragraph,
 } from '@zerodep-dev/vue-tsx-pro-ui';
+import { DocSection } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { CodePreview } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { h } from 'vue';
 import Counter from '../demo/Counter.tsx?demo';
@@ -56,32 +55,23 @@ npm install
 npm run dev`;
 
 export default _component(() => () => (
-  <DocPage meta={meta}>
-    <Flex direction="column" gap="md">
-      <H2 id="create" size="xl" anchor>
-        从模板起步
-      </H2>
+  <DocPage meta={meta} columns>
+    <DocSection id="create" title="从模板起步">
       <Paragraph>
         {
           '新项目可以直接用模板：一个后台骨架——AppShell 的顶栏与侧边导航、vue-router、列表页（QueryTable）、详情页（Descriptions）、编辑页（按 zod schema 生成的 SchemaForm），数据是 src/api 里的假接口，换成真的接口就能用。已有的项目照下面几步接入。'
         }
       </Paragraph>
       <CodeBlock code={scaffold} lang="bash" />
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="install" size="xl" anchor>
-        安装
-      </H2>
+    </DocSection>
+    <DocSection id="install" title="安装">
       <Paragraph>
         要求 Vue 3.5+、Vite 8。<Code>@lucide/icons</Code> 是组件用的图标数据，<Code>zod</Code>{' '}
         是表单的校验库。
       </Paragraph>
       <CodeBlock code={install} lang="bash" />
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="vite" size="xl" anchor>
-        配置 Vite 与 TypeScript
-      </H2>
+    </DocSection>
+    <DocSection id="vite" title="配置 Vite 与 TypeScript">
       <CodeBlock title="vite.config.ts" code={viteConfig} lang="ts" />
       <CodeBlock title="tsconfig.json" code={tsconfig} lang="json" />
       <Alert tone="info">
@@ -89,18 +79,12 @@ export default _component(() => () => (
         <Code>@vitejs/plugin-vue-jsx</Code>，预设已经包含。样式由运行时引擎在页面里生成，不需要 CSS
         插件。
       </Alert>
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="create-ui" size="xl" anchor>
-        装上组件库
-      </H2>
+    </DocSection>
+    <DocSection id="create-ui" title="装上组件库">
       <Paragraph>在应用入口调用 createUi：主题、语言、路由适配、代码高亮都在这里配置。</Paragraph>
       <CodeBlock title="main.ts" code={entry} lang="ts" />
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="first-page" size="xl" anchor>
-        第一个页面
-      </H2>
+    </DocSection>
+    <DocSection id="first-page" title="第一个页面">
       <Paragraph>
         <Code>_state</Code> 声明的变量像普通变量一样读写，界面跟着变；<Code>_derived</Code>{' '}
         是由它算出来的值。
@@ -113,11 +97,8 @@ export default _component(() => () => (
       >
         {h(Counter.component)}
       </CodePreview>
-    </Flex>
-    <Flex direction="column" gap="md">
-      <H2 id="support" size="xl" anchor>
-        浏览器与环境
-      </H2>
+    </DocSection>
+    <DocSection id="support" title="浏览器与环境">
       <Paragraph>
         {
           '浏览器：Chrome、Edge 123 以上，Firefox 125 以上，Safari 17.5 以上（含 iOS）。下限由用到的平台能力定：浮层、菜单、提示、通知用原生的 popover；二维码、手写签名的“纸面”用 '
@@ -155,6 +136,6 @@ export default _component(() => () => (
           {' 的结果与服务端不同时，水合会对不上那一处，版式尽量交给 CSS 媒体查询。'}
         </ListItem>
       </List>
-    </Flex>
+    </DocSection>
   </DocPage>
 ));

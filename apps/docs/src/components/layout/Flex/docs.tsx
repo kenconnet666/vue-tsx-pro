@@ -1,5 +1,7 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { Code } from '@zerodep-dev/vue-tsx-pro-ui';
+import columnsApi from 'virtual:api/ColumnsProps';
+import columnsItemApi from 'virtual:api/ColumnsItemProps';
 import containerApi from 'virtual:api/ContainerProps';
 import flexApi from 'virtual:api/FlexProps';
 import gridItemApi from 'virtual:api/GridItemProps';
@@ -13,6 +15,7 @@ import AutoGrid from './demo/AutoGrid.tsx?demo';
 import Containers from './demo/Containers.tsx?demo';
 import Dashboard from './demo/Dashboard.tsx?demo';
 import LabelledSeparators from './demo/LabelledSeparators.tsx?demo';
+import Masonry from './demo/Masonry.tsx?demo';
 import Playground from './demo/Playground.tsx?demo';
 import Separators from './demo/Separators.tsx?demo';
 import Grow from './demo/Grow.tsx?demo';
@@ -20,7 +23,7 @@ import Grow from './demo/Grow.tsx?demo';
 export const meta = {
   title: 'Flex 弹性与网格布局',
   description:
-    '一维的 Flex、二维的 Grid，加上列表语义的 FlexList / GridList、限宽居中的 Container 与分隔线 Separator：间距都取主题的五档。',
+    '一维的 Flex、二维的 Grid、各栏各自往下排的 Columns，加上列表语义的 FlexList / GridList、限宽居中的 Container 与分隔线 Separator：间距都取主题的五档。',
   order: 1,
 };
 
@@ -28,7 +31,7 @@ export default _component(() => () => (
   <DocPage
     wide
     meta={meta}
-    imports="import { Container, Flex, FlexList, Grid, GridItem, GridList, Separator } from '@zerodep-dev/vue-tsx-pro-ui';"
+    imports="import { Columns, ColumnsItem, Container, Flex, FlexList, Grid, GridItem, GridList, Separator } from '@zerodep-dev/vue-tsx-pro-ui';"
   >
     <Examples>
       <ExampleColumn>
@@ -45,6 +48,13 @@ export default _component(() => () => (
           }
           <Code>balanced</Code> 按项数取列数，最后一行最多空一格（4 项不排成 3 + 1，6 项不排成 4 +
           2）。
+        </Example>
+        <Example id="columns" title="多栏：各栏各自往下排" demo={Masonry}>
+          高矮不一的卡片、文档的各节用 Columns：排满一栏再排下一栏，一项不拆开，不像 Grid
+          那样按行对齐、留下大块空白。
+          <Code>minColumnWidth</Code> 是每栏的最小宽度，放得下几栏就排几栏，<Code>maxColumns</Code>{' '}
+          限制最多几栏；各项包在 <Code>ColumnsItem</Code> 里，<Code>span="all"</Code>{' '}
+          跨所有栏。读的顺序是先左栏再右栏， 要按行读的内容（商品、指标）仍用 Grid。
         </Example>
         <Example id="labelled-separator" title="带文字的分隔线" demo={LabelledSeparators}>
           Separator 里写文字：默认居中，两边各一段线；<Code>labelAlign="start"</Code>{' '}
@@ -65,8 +75,8 @@ export default _component(() => () => (
         </Example>
         <Example id="container" title="Container" demo={Containers}>
           限制最大宽度并水平居中：xs 30rem（登录）、sm 40rem（表单、设置）、md 48rem（文章）、lg
-          64rem（默认）、xl 80rem（仪表盘）。<Code>createContainer('main', 'Page')</Code>{' '}
-          生成其他语义标签的容器。
+          64rem（默认）、xl 80rem（仪表盘）、xxl 96rem（宽屏上分栏的页面）。
+          <Code>createContainer('main', 'Page')</Code> 生成其他语义标签的容器。
         </Example>
         <Example id="grow" title="伸展、行内与行列间距" demo={Grow}>
           <Code>grow</Code> 让 Flex 在父级的 flex
@@ -76,6 +86,8 @@ export default _component(() => () => (
         </Example>
       </ExampleColumn>
     </Examples>
-    <ApiReference api={[flexApi, gridApi, gridItemApi, containerApi, separatorApi]} />
+    <ApiReference
+      api={[flexApi, gridApi, gridItemApi, columnsApi, columnsItemApi, containerApi, separatorApi]}
+    />
   </DocPage>
 ));

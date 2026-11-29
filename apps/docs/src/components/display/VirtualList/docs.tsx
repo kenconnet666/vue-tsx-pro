@@ -26,6 +26,12 @@ export default _component(() => () => (
           是估计的行高，渲染后按实际高度测量。数据会过滤、重排时给 <Code>getKey</Code>
           。没有数据时显示 <Code>empty</Code>；读屏念“第几项，共几项”，没渲染的也算在总数里。
         </Example>
+        <Example id="horizontal" title="横向与跳到指定项" demo={Horizontal}>
+          <Code>horizontal</Code> 横向排列与滚动（给宽度），<Code>estimateSize</Code> 是估计的宽度；
+          <Code>overscan</Code> 是可见范围前后多渲染几项。<Code>handle</Code> 拿到{' '}
+          <Code>scrollToIndex</Code> / <Code>scrollToOffset</Code>，<Code>align</Code>{' '}
+          控制停在开头、中间还是末尾。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="feed" title="滚动加载" demo={Feed}>
@@ -33,12 +39,6 @@ export default _component(() => () => (
           时只用骨架：没有数据时铺几行，已有数据（取下一页）时接在末尾。页码、去重、是否还有更多与失败重试交给{' '}
           <Code>useInfiniteList</Code>，列表下方的 <Code>InfiniteListStatus</Code>{' '}
           显示“重试”与“没有更多了”（这里第 3 页第一次会失败）。
-        </Example>
-        <Example id="horizontal" title="横向与跳到指定项" demo={Horizontal}>
-          <Code>horizontal</Code> 横向排列与滚动（给宽度），<Code>estimateSize</Code> 是估计的宽度；
-          <Code>overscan</Code> 是可见范围前后多渲染几项。<Code>handle</Code> 拿到{' '}
-          <Code>scrollToIndex</Code> / <Code>scrollToOffset</Code>，<Code>align</Code>{' '}
-          控制停在开头、中间还是末尾。
         </Example>
       </ExampleColumn>
     </Examples>

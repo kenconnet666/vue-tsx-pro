@@ -27,13 +27,13 @@ export default _component(() => () => (
           signal 中止；自己管请求时写 <Code>filter={'{false}'}</Code>，按 <Code>_inputValue</Code>{' '}
           换 <Code>items</Code>、配合 <Code>loading</Code>。
         </Example>
-      </ExampleColumn>
-      <ExampleColumn>
         <Example id="freeform" title="自由输入、图标与状态" demo={Freeform}>
           <Code>allowCustomValue</Code> 允许输入选项里没有的文字：失焦时保留，<Code>_value</Code> 为
           undefined、文字在 <Code>_inputValue</Code> 里。<Code>icon</Code>、<Code>variant</Code>、
           <Code>radius</Code> 与只读、不可用同其他输入框。
         </Example>
+      </ExampleColumn>
+      <ExampleColumn>
         <Example id="submit" title="表单提交与自定义匹配" demo={Submit}>
           写了 <Code>name</Code> 就随原生表单提交：提交的是选中项的值（隐藏的
           input），不是输入框里显示的文字。

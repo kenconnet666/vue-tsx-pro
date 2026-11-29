@@ -25,12 +25,12 @@ export default _component(() => () => (
           列表、表格、搜索结果没有内容时用 <Code>Empty</Code>：说清楚为什么空、接下来能做什么；
           <Code>size</Code> 跟字号档位缩放，下拉选项里用 sm。
         </Example>
-      </ExampleColumn>
-      <ExampleColumn>
         <Example id="result" title="结果" demo={Results}>
           <Code>Result</Code> 是提交、支付这类操作后的整块反馈：<Code>tone</Code>{' '}
           决定图标与颜色，图标挂载时一笔画出（<Code>draw</Code>），减少动态效果时直接显示。
         </Example>
+      </ExampleColumn>
+      <ExampleColumn>
         <Example id="status" title="403、404、500" demo={Statuses}>
           <Code>status</Code> 给出常见出错页的图标、色调与状态码，标题、说明取语言包（
           <Code>lang.resultStatus</Code>），显式写的优先：403

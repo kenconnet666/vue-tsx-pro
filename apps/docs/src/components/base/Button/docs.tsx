@@ -68,6 +68,11 @@ export default _component(() => () => (
           <Code>ripple={'{false}'}</Code> 关掉单个按钮的点击波纹，全局默认由 <Code>createUi</Code>{' '}
           的 <Code>ripple</Code> 决定。
         </Example>
+        <Example id="disabled" title="不可用" demo={Disabled}>
+          <Code>disabled</Code> 是原生的不可用，按钮不能聚焦；需要说明原因时加{' '}
+          <Code>focusableWhenDisabled</Code>
+          ，按钮仍能聚焦，悬停或聚焦时提示照常显示。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="icons" title="图标" demo={WithIcon}>
@@ -108,11 +113,6 @@ export default _component(() => () => (
           ButtonGroup 把相关的按钮连成一条：拆分按钮、翻页、缩放、对齐方式。组上写的{' '}
           <Code>variant</Code>、<Code>tone</Code>、<Code>size</Code> 是组里按钮的默认值；
           <Code>orientation="vertical"</Code> 竖排。
-        </Example>
-        <Example id="disabled" title="不可用" demo={Disabled}>
-          <Code>disabled</Code> 是原生的不可用，按钮不能聚焦；需要说明原因时加{' '}
-          <Code>focusableWhenDisabled</Code>
-          ，按钮仍能聚焦，悬停或聚焦时提示照常显示。
         </Example>
       </ExampleColumn>
     </Examples>

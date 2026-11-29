@@ -43,6 +43,12 @@ export default _component(() => () => (
           <Code>sandbox</Code>，只放开需要的权限；<Code>allow</Code>、<Code>srcdoc</Code>{' '}
           这些原生属性照常落到 iframe 上。
         </Example>
+        <Example id="ratio" title="固定宽高比" demo={Ratio}>
+          <Code>AspectRatio</Code> 的宽度跟着容器，高度按比例算，里面的元素铺满它（图片、视频按
+          cover 裁切）。封面、地图、播放器在加载前就占好位置，加载完不把下面的内容顶开。
+          <Code>ratio</Code> 接受数（<Code>{'{16 / 9}'}</Code>）或 CSS 的写法（
+          <Code>"4 / 3"</Code>）。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="video" title="视频" demo={Clip}>
@@ -55,12 +61,6 @@ export default _component(() => () => (
           <Code>controls="custom"</Code> 换成跟主题走的控制条：播放 /
           暂停、时间与进度、静音与音量、字幕（有 <Code>tracks</Code> 时）、倍速（<Code>speeds</Code>
           ）、全屏。播放中鼠标离开画面、或几秒不动就收起，暂停、移动鼠标、键盘聚焦、菜单开着时留着；点画面切换播放。各家浏览器的原生控制条长得不一样，要统一外观时用它；只要能播，默认的原生控制条更稳。
-        </Example>
-        <Example id="ratio" title="固定宽高比" demo={Ratio}>
-          <Code>AspectRatio</Code> 的宽度跟着容器，高度按比例算，里面的元素铺满它（图片、视频按
-          cover 裁切）。封面、地图、播放器在加载前就占好位置，加载完不把下面的内容顶开。
-          <Code>ratio</Code> 接受数（<Code>{'{16 / 9}'}</Code>）或 CSS 的写法（
-          <Code>"4 / 3"</Code>）。
         </Example>
       </ExampleColumn>
     </Examples>

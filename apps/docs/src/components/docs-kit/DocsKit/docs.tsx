@@ -4,6 +4,7 @@ import api from 'virtual:api/DocArticleProps';
 import groupApi from 'virtual:api/CodeGroupProps';
 import previewApi from 'virtual:api/CodePreviewProps';
 import propsTableApi from 'virtual:api/PropsTableProps';
+import rowApi from 'virtual:api/DocRowProps';
 import sectionApi from 'virtual:api/DocSectionProps';
 import swatchApi from 'virtual:api/ColorSwatchProps';
 import tableApi from 'virtual:api/TextTableProps';
@@ -28,7 +29,7 @@ export default _component(() => () => (
   <DocPage
     wide
     meta={meta}
-    imports="import { CodeGroup, CodePreview, ColorSwatch, DocArticle, DocSection, PropsTable, TextTable } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';"
+    imports="import { CodeGroup, CodePreview, ColorSwatch, DocArticle, DocRow, DocSection, PropsTable, TextTable } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';"
   >
     <Example id="article" title="一篇文档" demo={Article}>
       {'docs-kit 是单独的子路径：业务界面用不到，不放在主入口；文案自带中英文。'}
@@ -73,7 +74,7 @@ export default _component(() => () => (
       <Code>variant</Code>、<Code>striped</Code> 照常可用。
     </Example>
     <ApiReference
-      api={[api, sectionApi, tableApi, previewApi, groupApi, propsTableApi, swatchApi]}
+      api={[api, sectionApi, rowApi, tableApi, previewApi, groupApi, propsTableApi, swatchApi]}
     />
   </DocPage>
 ));

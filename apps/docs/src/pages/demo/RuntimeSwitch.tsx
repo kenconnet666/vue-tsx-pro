@@ -21,8 +21,10 @@ import { ThemeThumbnail } from '@zerodep-dev/vue-tsx-pro-ui/theme-customize';
 import { ThemeSwitcher } from '@zerodep-dev/vue-tsx-pro-ui/patterns';
 
 const styles = css.create({
-  // 主题卡片排成网格：宽屏一行六张
+  // 主题卡片排成网格：宽屏一行六张。ToggleGroup 本身是 fit-content（字段里不拉满），这里要占满整行
+  // TODO(阶段 27 输入族)：“一组可选的卡片排成网格”由组件库提供，不在示例里手写网格
   options: {
+    width: '100%',
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(7em, 1fr))',
     gap: '_xs',

@@ -3,11 +3,11 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import {
   ColumnTable,
   Flex,
-  H2,
   Link,
   Paragraph,
   type DataTableColumn,
 } from '@zerodep-dev/vue-tsx-pro-ui';
+import { DocSection } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { DocPage } from '../../site/DocPage';
 
 const meta = {
@@ -353,17 +353,19 @@ const sections: { id: string; title: string; intro: string; rows: Choice[] }[] =
 ];
 
 export default _component(() => () => (
-  <DocPage meta={meta}>
-    <Paragraph>
-      {
-        '相近的组件常常都能用，差别在交互的轻重、数据量、要不要一眼看见。下面按要做的事分组，每一行写清楚和相近的组件差在哪；拿不准时先选更轻的那个。'
-      }
-    </Paragraph>
+  <DocPage
+    meta={meta}
+    columns
+    lead={
+      <Paragraph>
+        {
+          '相近的组件常常都能用，差别在交互的轻重、数据量、要不要一眼看见。下面按要做的事分组，每一行写清楚和相近的组件差在哪；拿不准时先选更轻的那个。'
+        }
+      </Paragraph>
+    }
+  >
     {sections.map((section) => (
-      <Flex key={section.id} direction="column" gap="md">
-        <H2 id={section.id} size="xl" anchor>
-          {section.title}
-        </H2>
+      <DocSection key={section.id} id={section.id} title={section.title}>
         <Paragraph>{section.intro}</Paragraph>
         <ColumnTable
           rows={section.rows}
@@ -371,7 +373,7 @@ export default _component(() => () => (
           getKey={(row) => row.need}
           aria-label={section.title}
         />
-      </Flex>
+      </DocSection>
     ))}
   </DocPage>
 ));

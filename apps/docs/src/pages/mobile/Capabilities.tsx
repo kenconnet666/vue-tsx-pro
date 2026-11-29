@@ -5,7 +5,6 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import {
   Code,
   CodeBlock,
-  H2,
   List,
   ListItem,
   Paragraph,
@@ -16,6 +15,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@zerodep-dev/vue-tsx-pro-ui';
+import { DocSection } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { DocPage } from '../../site/DocPage';
 import { PhoneStage } from './Section';
 
@@ -86,105 +86,101 @@ export default _component(() => () => (
   <DocPage
     meta={meta}
     imports="import { useHost, usePermission, useStorage } from '@zerodep-dev/vue-tsx-pro-mobile';"
-    wide
+    columns
+    lead={<PhoneStage demo="capabilities" title={meta.title} />}
   >
-    <PhoneStage demo="capabilities" title={meta.title} />
-
-    <H2 id="permissions" size="xl" anchor>
-      设备权限与存储
-    </H2>
-    <CodeBlock code={permissionCode} lang="tsx" />
-    <Table aria-label="设备权限在三端对应的授权">
-      <TableHead>
-        <TableRow>
-          <TableHeaderCell>权限</TableHeaderCell>
-          <TableHeaderCell>微信（scope）</TableHeaderCell>
-          <TableHeaderCell>支付宝（authSetting）</TableHeaderCell>
-          <TableHeaderCell>H5</TableHeaderCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {PERMISSIONS.map((row) => (
+    <DocSection id="permissions" title="设备权限与存储">
+      <CodeBlock code={permissionCode} lang="tsx" />
+      <Table aria-label="设备权限在三端对应的授权">
+        <TableHead>
           <TableRow>
-            {row.map((cell) => (
-              <TableCell>{cell}</TableCell>
-            ))}
+            <TableHeaderCell>权限</TableHeaderCell>
+            <TableHeaderCell>微信（scope）</TableHeaderCell>
+            <TableHeaderCell>支付宝（authSetting）</TableHeaderCell>
+            <TableHeaderCell>H5</TableHeaderCell>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-    <List>
-      <ListItem>
-        拒绝过的授权平台不会再弹窗，只能去设置页打开：<Code>usePermission</Code>{' '}
-        弹对话框问要不要去。
-      </ListItem>
-      <ListItem>
+        </TableHead>
+        <TableBody>
+          {PERMISSIONS.map((row) => (
+            <TableRow>
+              {row.map((cell) => (
+                <TableCell>{cell}</TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <List>
+        <ListItem>
+          拒绝过的授权平台不会再弹窗，只能去设置页打开：<Code>usePermission</Code>{' '}
+          弹对话框问要不要去。
+        </ListItem>
+        <ListItem>
+          {
+            '支付宝没有提前申请的接口：申请位置时调一次定位、申请蓝牙时开关一次适配器，让授权弹出来；相机、相册、麦克风没有不打开界面的调用，申请后仍是 prompt，request() 返回 true，照常去用，用到时由支付宝询问。'
+          }
+        </ListItem>
+        <ListItem>
+          存储三端都是同步接口，值按 JSON 存取；H5 的隐私模式下写不进去时静默忽略。
+        </ListItem>
+      </List>
+    </DocSection>
+
+    <DocSection id="account" title="登录、手机号、头像">
+      <CodeBlock code={accountCode} lang="tsx" />
+      <Paragraph>
+        手机号、头像、隐私协议的同意都只能由用户点原生按钮触发：Button 的 <Code>openType</Code>
+        在小程序里换成原生 button（外观仍是组件的），结果从 <Code>onOpenType</Code> 拿到；H5
+        里不起作用。
+      </Paragraph>
+      <CodeBlock title="H5 的登录" code={h5Code} lang="tsx" />
+    </DocSection>
+
+    <DocSection id="privacy" title="隐私协议（微信）">
+      <Paragraph>
         {
-          '支付宝没有提前申请的接口：申请位置时调一次定位、申请蓝牙时开关一次适配器，让授权弹出来；相机、相册、麦克风没有不打开界面的调用，申请后仍是 prompt，request() 返回 true，照常去用，用到时由支付宝询问。'
+          '微信要求用户先同意隐私保护指引，才放行位置、相册、剪贴板这类接口。平台拦下接口时，ConfigProvider 里自动渲染的 '
         }
-      </ListItem>
-      <ListItem>存储三端都是同步接口，值按 JSON 存取；H5 的隐私模式下写不进去时静默忽略。</ListItem>
-    </List>
+        <Code>PrivacyPrompt</Code>
+        {
+          '从底部弹出，用户点同意后被拦下的接口继续执行。小程序后台要先填好《用户隐私保护指引》，没声明的接口会直接被禁用。'
+        }
+      </Paragraph>
+    </DocSection>
 
-    <H2 id="account" size="xl" anchor>
-      登录、手机号、头像
-    </H2>
-    <CodeBlock code={accountCode} lang="tsx" />
-    <Paragraph>
-      手机号、头像、隐私协议的同意都只能由用户点原生按钮触发：Button 的 <Code>openType</Code>
-      在小程序里换成原生 button（外观仍是组件的），结果从 <Code>onOpenType</Code> 拿到；H5
-      里不起作用。
-    </Paragraph>
-    <CodeBlock title="H5 的登录" code={h5Code} lang="tsx" />
-
-    <H2 id="privacy" size="xl" anchor>
-      隐私协议（微信）
-    </H2>
-    <Paragraph>
-      {
-        '微信要求用户先同意隐私保护指引，才放行位置、相册、剪贴板这类接口。平台拦下接口时，ConfigProvider 里自动渲染的 '
-      }
-      <Code>PrivacyPrompt</Code>
-      {
-        '从底部弹出，用户点同意后被拦下的接口继续执行。小程序后台要先填好《用户隐私保护指引》，没声明的接口会直接被禁用。'
-      }
-    </Paragraph>
-
-    <H2 id="payment" size="xl" anchor>
-      支付
-    </H2>
-    <CodeBlock code={payCode} lang="ts" />
-    <Table aria-label="支付结果的映射">
-      <TableHead>
-        <TableRow>
-          <TableHeaderCell>结果</TableHeaderCell>
-          <TableHeaderCell>微信</TableHeaderCell>
-          <TableHeaderCell>支付宝</TableHeaderCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {PAYMENTS.map((row) => (
+    <DocSection id="payment" title="支付">
+      <CodeBlock code={payCode} lang="ts" />
+      <Table aria-label="支付结果的映射">
+        <TableHead>
           <TableRow>
-            {row.map((cell) => (
-              <TableCell>{cell}</TableCell>
-            ))}
+            <TableHeaderCell>结果</TableHeaderCell>
+            <TableHeaderCell>微信</TableHeaderCell>
+            <TableHeaderCell>支付宝</TableHeaderCell>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-    <Paragraph>
-      组件库不碰密钥、不签名；前端看到的成功也要以后端查单为准。订阅消息用{' '}
-      <Code>useHost().subscribe(templateIds)</Code>：一次最多 3 个模板，要在用户点按的回调里调用。
-    </Paragraph>
+        </TableHead>
+        <TableBody>
+          {PAYMENTS.map((row) => (
+            <TableRow>
+              {row.map((cell) => (
+                <TableCell>{cell}</TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <Paragraph>
+        组件库不碰密钥、不签名；前端看到的成功也要以后端查单为准。订阅消息用{' '}
+        <Code>useHost().subscribe(templateIds)</Code>：一次最多 3 个模板，要在用户点按的回调里调用。
+      </Paragraph>
+    </DocSection>
 
-    <H2 id="config" size="xl" anchor>
-      构建声明与后台开通
-    </H2>
-    <CodeBlock code={configCode} lang="ts" />
-    <List>
-      <ListItem>微信支付、手机号、模糊定位要在小程序后台开通，测试号与个人主体拿不到。</ListItem>
-      <ListItem>隐私保护指引要在后台声明用到的每类信息（位置、相册、蓝牙……）。</ListItem>
-      <ListItem>支付宝的手机号、会员信息要在开放平台签约对应的能力。</ListItem>
-    </List>
+    <DocSection id="config" title="构建声明与后台开通">
+      <CodeBlock code={configCode} lang="ts" />
+      <List>
+        <ListItem>微信支付、手机号、模糊定位要在小程序后台开通，测试号与个人主体拿不到。</ListItem>
+        <ListItem>隐私保护指引要在后台声明用到的每类信息（位置、相册、蓝牙……）。</ListItem>
+        <ListItem>支付宝的手机号、会员信息要在开放平台签约对应的能力。</ListItem>
+      </List>
+    </DocSection>
   </DocPage>
 ));

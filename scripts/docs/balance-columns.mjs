@@ -67,7 +67,7 @@ for (const page of report) {
     const lineStart = text.lastIndexOf('\n', close) + 1;
     text = text.slice(0, lineStart) + moved + text.slice(lineStart);
     console.log(
-      `${page.path}：${move.ids.join('、')} 从${move.from === 'left' ? '左' : '右'}列挪到另一列（底边差 ${Math.round(move.before)} → ${Math.round(move.after)} px）`,
+      `${page.path}：${move.ids.join('、')} 从${move.from === 'left' ? '左' : '右'}列挪到另一列（左列减右列 ${move.before} → ${move.after} px）`,
     );
     changed++;
   }

@@ -147,17 +147,17 @@ export default _component(() => () => (
           与类型的默认格式合并，金额按万元显示写 <Code>{'{ scale: 10_000 }'}</Code>
           ，单位放在表头里。
         </Example>
+        <Example id="single" title="单选：选一家报价" demo={Pick}>
+          <Code>selectionMode="single"</Code> 时每行是同一组的单选框（同一个
+          name）：点击或方向键选中，选中的行带 aria-selected 并整行高亮；没有全选，取消选择用
+          SelectionBar 的清空或把 <Code>_selected</Code> 设为空数组。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="states" title="加载、空状态与外观" demo={States}>
           <Code>loading</Code> 时表体换成骨架行（首次加载与刷新一样，不另加进度条），表格带
           aria-busy；没有数据显示 <Code>empty</Code>。<Code>density</Code>、<Code>variant</Code>、
           <Code>striped</Code> 与静态表格相同。
-        </Example>
-        <Example id="single" title="单选：选一家报价" demo={Pick}>
-          <Code>selectionMode="single"</Code> 时每行是同一组的单选框（同一个
-          name）：点击或方向键选中，选中的行带 aria-selected 并整行高亮；没有全选，取消选择用
-          SelectionBar 的清空或把 <Code>_selected</Code> 设为空数组。
         </Example>
         <Example id="infinite" title="滚动加载" demo={Infinite}>
           <Code>onRangeChange</Code>{' '}
