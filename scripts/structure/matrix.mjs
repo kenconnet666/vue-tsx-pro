@@ -5,8 +5,13 @@
  *   - keyboard：组件自己处理按键（onKeydown）时，列它的文档页有键盘一节（KeyboardReference）
  *   - browser：组件自己处理按键时，有浏览器测试（文档站、宿主示例的 *.browser.test）用到它
  *   - types：泛型组件（_component(<T…>)）有类型测试（*.test-d.tsx）用到它
+ *   - parts：组件里打了部件标记（xxxPart('name')、partAttrs(…, 'name')）的节点都有 propsName（根元素、接使用方 rest 的不算）
  * 已知的缺项记在 matrix-baseline.json：出现基线里没有的缺项时报错（新组件要达标）；基线里的缺项补上了也报，
  * 提示用 --write 收紧基线。
+ *
+ * 要人看的项（ROADMAP 阶段 27.0：api、states、variants、perf、docs 的打磨）记在 polish.json：
+ *   { "Button": { "date": "2026-11-29", "checked": ["api", "states", …], "notes": "遗留…" } }
+ * 不影响检查结果，只进报告（按目录分组，看打磨到哪了）。
  *
  * 用法：node scripts/structure/matrix.mjs [--write] [--report]
  *   --write   按现状重写基线
@@ -18,6 +23,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const BASELINE = join(root, 'scripts/structure/matrix-baseline.json');
+const POLISH = join(root, 'scripts/structure/polish.json');
+/** 人看的打磨项（阶段 27.0） */
+const POLISH_ITEMS = ['api', 'states', 'variants', 'perf', 'docs'];
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const files = (pattern) =>
   globSync(pattern, { cwd: root }).map((path) => path.split('\\').join('/'));
@@ -28,6 +36,30 @@ const exported = new Set(
     [...read(path).matchAll(/\b([A-Z]\w*)\b/g)].map((match) => match[1]),
   ),
 );
+
+/**
+ * 组件源码里打了部件标记、却没有对应 propsXxx 的部件名。propsXxx 在整个文件里找（属性接口可能写在组件前面、
+ * 内部小组件以 xxxPart 之类的名字接收）；根元素（root）与合并使用方 rest 的节点本来就接未声明的属性，不算。
+ */
+function bareParts(body, file) {
+  const declared = new Set(
+    [...file.matchAll(/\b(?:props([A-Z]\w*)|(\w+)Part)\??\s*[:,=]/g)].map((m) =>
+      (m[1] ?? m[2]).toLowerCase(),
+    ),
+  );
+  const missing = new Set();
+  const re = /\b\w*[pP]art\(\s*'([A-Za-z]+)'\s*\)|partAttrs\([^,()]+,\s*'([A-Za-z]+)'\s*\)/g;
+  for (const match of body.matchAll(re)) {
+    const part = match[1] ?? match[2];
+    if (part === 'root' || declared.has(part.toLowerCase())) continue;
+    // 同一个 mergeAttrs / mergePartProps 里下一层是 rest：这个节点就是组件对外的主元素
+    const tail = body.slice(match.index + match[0].length, match.index + 400);
+    const next = tail.search(/[pP]art\(\s*'/);
+    if (/\},\s*rest\b/.test(next < 0 ? tail : tail.slice(0, next))) continue;
+    missing.add(part);
+  }
+  return [...missing];
+}
 
 /** 组件：名字、所在文件、自己那一段源码（到下一个组件为止） */
 const components = files('packages/ui/src/**/*.tsx')
@@ -44,6 +76,7 @@ const components = files('packages/ui/src/**/*.tsx')
           path,
           generic: /^export const \w+ = _component\(\s*</.test(body),
           keyboard: /onKeydown|handle\w*Keydown/.test(body),
+          bareParts: bareParts(body, text),
         };
       });
   });
@@ -67,7 +100,7 @@ const pagesOf = (name) =>
   docPages.filter((text) => new RegExp(`virtual:api/${name}(Base)?Props['"]`).test(text));
 
 const gaps = Object.fromEntries(
-  components.map(({ name, generic, keyboard }) => {
+  components.map(({ name, generic, keyboard, bareParts: bare }) => {
     const pages = pagesOf(name);
     const missing = [];
     if (!mentions(unitTests, name)) missing.push('unit');
@@ -78,6 +111,7 @@ const gaps = Object.fromEntries(
       missing.push('keyboard');
     if (keyboard && !mentions(browserTests, name)) missing.push('browser');
     if (generic && !mentions(typeTests, name)) missing.push('types');
+    if (bare.length) missing.push('parts');
     return [name, missing];
   }),
 );
@@ -85,15 +119,32 @@ const gaps = Object.fromEntries(
 const args = process.argv.slice(2);
 
 if (args.includes('--report')) {
-  const rows = components.map(({ name, path }) => {
-    const missing = gaps[name];
-    const cell = (item) => (missing.includes(item) ? '✗' : '');
-    return `| ${name} | ${path.replace('packages/ui/src/', '')} | ${['unit', 'docs', 'keyboard', 'browser', 'types'].map(cell).join(' | ')} |`;
+  const polish = JSON.parse(readFileSync(POLISH, 'utf8'));
+  const auto = ['unit', 'docs', 'keyboard', 'browser', 'types', 'parts'];
+  // 按目录分组（目录就是组件族），每组前面一行进度
+  const groups = Map.groupBy(components, ({ path }) =>
+    dirname(path.replace('packages/ui/src/', '')),
+  );
+  const sections = [...groups].map(([dir, list]) => {
+    const done = list.filter(({ name }) => polish[name]).length;
+    const rows = list.map(({ name, path, bareParts: bare }) => {
+      const missing = gaps[name];
+      const cell = (item) =>
+        missing.includes(item) ? (item === 'parts' ? bare.join(' ') : '✗') : '';
+      const record = polish[name];
+      const manual = POLISH_ITEMS.map((item) => (record?.checked?.includes(item) ? '✓' : '')).join(
+        ' | ',
+      );
+      return `| ${name} | ${path.split('/').pop()} | ${auto.map(cell).join(' | ')} | ${manual} | ${record?.date ?? ''} | ${record?.notes ?? ''} |`;
+    });
+    return `## ${dir}（打磨 ${done} / ${list.length}）\n\n| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 | 部件 | API | 状态 | 变体 | 性能 | 文档页 | 打磨日期 | 遗留 |\n| ${Array(15).fill('---').join(' | ')} |\n${rows.join('\n')}`;
   });
+  const polished = components.filter(({ name }) => polish[name]).length;
   writeFileSync(
     join(root, '.claude/reports/matrix.md'),
-    `# 组件达标矩阵（scripts/structure/matrix.mjs 生成）\n\n✗ 是缺的项。\n\n| 组件 | 文件 | 单元测试 | 文档 | 键盘一节 | 浏览器测试 | 类型测试 |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}\n`,
+    `# 组件达标矩阵（scripts/structure/matrix.mjs 生成）\n\n✗ 是脚本查出的缺项（部件一列写缺的部件名），✓ 是人看过的项（polish.json，ROADMAP 阶段 27.0）。已打磨 ${polished} / ${components.length}。\n\n${sections.join('\n\n')}\n`,
   );
+  console.log(`报告写到 .claude/reports/matrix.md：已打磨 ${polished} / ${components.length}`);
 }
 
 const current = Object.fromEntries(
