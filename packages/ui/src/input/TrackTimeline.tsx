@@ -109,7 +109,31 @@ export interface TrackTimelineProps extends PartProps<'div', TrackTimelineManage
   propsLane?: PartProps<'div'>;
   /** 播放头的部件属性 */
   propsPlayhead?: PartProps<'span'>;
+  /** 轨道名那一列的部件属性 */
+  propsLabels?: PartProps<'div'>;
+  /** 轨道区（时间尺与各行）的部件属性 */
+  propsLanes?: PartProps<'div'>;
+  /** 时间尺的部件属性 */
+  propsRuler?: PartProps<'div'>;
+  /** 时间尺上刻度的部件属性 */
+  propsTick?: PartProps<'span'>;
+  /** detail 换掉轨道区时装它的那一格的部件属性 */
+  propsDetail?: PartProps<'div'>;
+  /** 关键帧的部件属性，可以按项给；选中状态（data-state）由组件管理 */
+  propsKey?: TrackTimelineItemPart<'key'>;
+  /** 片段的部件属性，可以按项给 */
+  propsClip?: TrackTimelineItemPart<'clip'>;
+  /** 标记的部件属性，可以按项给 */
+  propsMarker?: TrackTimelineItemPart<'marker'>;
 }
+
+/** 轨道上一种项的部件属性：固定的一份，或者按项（和它所在的轨道）给 */
+export type TrackTimelineItemPart<K extends TrackTimelineItem['kind']> =
+  | PartProps<'span', 'data-state'>
+  | ((
+      item: Extract<TrackTimelineItem, { kind: K }>,
+      track: TrackTimelineTrack,
+    ) => PartProps<'span', 'data-state'>);
 
 /** 部件的标记（data-scope="track-timeline"） */
 const timelinePart = (part: string) => partAttrs({ name: 'TrackTimeline' }, part);
@@ -234,8 +258,22 @@ export const TrackTimeline = _component(
     propsLabel,
     propsLane,
     propsPlayhead,
+    propsLabels,
+    propsLanes,
+    propsRuler,
+    propsTick,
+    propsDetail,
+    propsKey,
+    propsClip,
+    propsMarker,
     ...rest
   }: TrackTimelineProps) => {
+    /** 按项取部件属性 */
+    const forItem = <K extends TrackTimelineItem['kind']>(
+      part: TrackTimelineItemPart<K> | undefined,
+      item: Extract<TrackTimelineItem, { kind: K }>,
+      track: TrackTimelineTrack,
+    ) => (typeof part === 'function' ? part(item, track) : part);
     let lanes = _state.raw<HTMLElement | null>(null);
     let root = _state.raw<HTMLElement | null>(null);
     const percent = (seconds: number) => (duration > 0 ? (seconds / duration) * 100 : 0);
@@ -324,33 +362,43 @@ export const TrackTimeline = _component(
           return (
             <span
               key={entry.id}
-              {...css.attrs(
-                trackTimelineStyles.key,
-                entry.movable === false && trackTimelineStyles.fixedKey,
-                active && trackTimelineStyles.selectedKey,
-                trackTimelinePositionStyles.at(percent(entry.time)),
+              {...mergeAttrs<'span'>(
+                {
+                  sx: [
+                    trackTimelineStyles.key,
+                    entry.movable === false && trackTimelineStyles.fixedKey,
+                    active && trackTimelineStyles.selectedKey,
+                    trackTimelinePositionStyles.at(percent(entry.time)),
+                  ],
+                  ...timelinePart('key'),
+                  title: entry.label ?? `${entry.time.toFixed(2)} s`,
+                },
+                forItem(propsKey, entry, track),
+                { onPointerdown: (event: PointerEvent) => grabKey(event, track.id, entry) },
               )}
-              {...timelinePart('key')}
               data-state={state}
-              title={entry.label ?? `${entry.time.toFixed(2)} s`}
-              onPointerdown={(event: PointerEvent) => grabKey(event, track.id, entry)}
             />
           );
         case 'clip':
           return (
             <span
               key={entry.id}
-              {...css.attrs(
-                trackTimelineStyles.clip,
-                active && trackTimelineStyles.selectedItem,
-                trackTimelinePositionStyles.at(percent(entry.start)),
-                entry.end !== undefined &&
-                  trackTimelinePositionStyles.span(percent(entry.end - entry.start)),
+              {...mergeAttrs<'span'>(
+                {
+                  sx: [
+                    trackTimelineStyles.clip,
+                    active && trackTimelineStyles.selectedItem,
+                    trackTimelinePositionStyles.at(percent(entry.start)),
+                    entry.end !== undefined &&
+                      trackTimelinePositionStyles.span(percent(entry.end - entry.start)),
+                  ],
+                  ...timelinePart('clip'),
+                  title: entry.label,
+                },
+                forItem(propsClip, entry, track),
+                { onPointerdown: (event: PointerEvent) => select(event, track.id, entry.id) },
               )}
-              {...timelinePart('clip')}
               data-state={state}
-              title={entry.label}
-              onPointerdown={(event: PointerEvent) => select(event, track.id, entry.id)}
             >
               {entry.label}
             </span>
@@ -359,15 +407,20 @@ export const TrackTimeline = _component(
           return (
             <span
               key={entry.id}
-              {...css.attrs(
-                trackTimelineStyles.marker,
-                active && trackTimelineStyles.selectedItem,
-                trackTimelinePositionStyles.at(percent(entry.time)),
+              {...mergeAttrs<'span'>(
+                {
+                  sx: [
+                    trackTimelineStyles.marker,
+                    active && trackTimelineStyles.selectedItem,
+                    trackTimelinePositionStyles.at(percent(entry.time)),
+                  ],
+                  ...timelinePart('marker'),
+                  title: entry.label,
+                },
+                forItem(propsMarker, entry, track),
+                { onPointerdown: (event: PointerEvent) => select(event, track.id, entry.id) },
               )}
-              {...timelinePart('marker')}
               data-state={state}
-              title={entry.label}
-              onPointerdown={(event: PointerEvent) => select(event, track.id, entry.id)}
             >
               {entry.label}
             </span>
@@ -394,7 +447,12 @@ export const TrackTimeline = _component(
           )}
           data-time={time}
         >
-          <div {...css.attrs(trackTimelineStyles.labels)} {...timelinePart('labels')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: trackTimelineStyles.labels, ...timelinePart('labels') },
+              propsLabels,
+            )}
+          >
             <div {...css.attrs(trackTimelineStyles.cell)} aria-hidden="true" />
             {tracks.map((track) => (
               <div
@@ -419,30 +477,43 @@ export const TrackTimeline = _component(
             ))}
           </div>
           <div
-            {...css.attrs(trackTimelineStyles.lanes)}
-            {...timelinePart('lanes')}
-            ref={_toRef(lanes)}
-            onPointerdown={seek}
+            {...mergeAttrs<'div'>(
+              { sx: trackTimelineStyles.lanes, ...timelinePart('lanes') },
+              propsLanes,
+              { ref: _toRef(lanes), onPointerdown: seek },
+            )}
           >
             <div
-              {...css.attrs(trackTimelineStyles.cell, trackTimelineStyles.ruler)}
-              {...timelinePart('ruler')}
+              {...mergeAttrs<'div'>(
+                {
+                  sx: [trackTimelineStyles.cell, trackTimelineStyles.ruler],
+                  ...timelinePart('ruler'),
+                },
+                propsRuler,
+              )}
             >
               {ticks.map((tick) => (
                 <span
                   key={tick}
-                  {...css.attrs(
-                    trackTimelineStyles.tick,
-                    trackTimelinePositionStyles.at(percent(tick)),
+                  {...mergeAttrs<'span'>(
+                    {
+                      sx: [trackTimelineStyles.tick, trackTimelinePositionStyles.at(percent(tick))],
+                      ...timelinePart('tick'),
+                    },
+                    propsTick,
                   )}
-                  {...timelinePart('tick')}
                 >
                   {tick}s
                 </span>
               ))}
             </div>
             {detail != null && detail !== false ? (
-              <div {...css.attrs(trackTimelineStyles.detail)} {...timelinePart('detail')}>
+              <div
+                {...mergeAttrs<'div'>(
+                  { sx: trackTimelineStyles.detail, ...timelinePart('detail') },
+                  propsDetail,
+                )}
+              >
                 {detail}
               </div>
             ) : (
