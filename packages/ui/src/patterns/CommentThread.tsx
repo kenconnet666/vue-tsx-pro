@@ -14,10 +14,8 @@
  * 时间写成相对现在（3 分钟前），悬停看完整时间。actions 给每条留言加操作（编辑、删除、标为已解决）。
  *
  * 单独的输入框用 CommentComposer（协商回复、审批意见）。
- * 部件（data-scope="comment-thread"）：Root（div）、List（ul）、Item（li，可以按条计算）、Avatar、Body（article）、Header、Author、
- * Meta（时间、已编辑、附件大小）、Content、Attachments（ul）、Actions、Replies（ul）、Empty、Composer（CommentComposer）。
- * CommentComposer 的部件（data-scope="comment-composer"）：Root、Main、Mentions、Upload、Error、Footer、Tools（两组按钮）、
- * Hint、Attach、Cancel、Send（Button）。
+ * 部件见 commentThreadRecipe、commentComposerRecipe（createUi / Provider 的 components.CommentThread、
+ * components.CommentComposer 按它们定制）；提及输入框、附件上传、按钮是基础组件，用对应的 propsXxx 改。
  */
 import { Paperclip } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -28,7 +26,8 @@ import { Link, type LinkProps } from '../base/Link';
 import { Button, type ButtonProps } from '../base/Button';
 import { useFormat } from '../config/lang/format';
 import { useMessages } from '../config/lang/messages';
-import { partAttrs } from '../config/styles';
+import type { PartLayer } from '../config/styles';
+import { useComponent } from '../config/components';
 import { RelativeTime, type RelativeTimeProps } from '../date/RelativeTime';
 import { Avatar, initials, type AvatarProps } from '../display/media/Avatar';
 import { Empty, type EmptyProps } from '../feedback/Empty';
@@ -145,81 +144,134 @@ export interface CommentComposerProps extends PartProps<'div'> {
   propsSend?: Partial<ButtonProps>;
 }
 
-/** CommentThread、CommentComposer 的样式 */
-const commentStyles = css.create({
-  root: { display: 'grid', gap: '_lg' },
-  list: { display: 'grid', gap: '_lg', margin: 0, padding: 0, listStyle: 'none' },
-  // 头像一列、内容一列
-  item: { display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: '_sm', alignItems: 'start' },
-  body: { display: 'grid', gap: '_xs', minWidth: 0 },
-  header: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: '_sm',
-    rowGap: '_xs',
+/** 留言旁的小字：时间、“已编辑”、附件大小 */
+const meta = { fontSize: '_sm', color: '_textMuted' } as const;
+
+/** 头像一列、内容一列 */
+const avatarColumns = {
+  display: 'grid',
+  gridTemplateColumns: 'auto 1fr',
+  columnGap: '_sm',
+  alignItems: 'start',
+} as const;
+
+/**
+ * 留言串的配方：部件 root、list、empty、item（一条留言）、avatar、body（article）、header（作者、身份、时间）、author、
+ * time、meta（“已编辑”、附件大小）、content（MentionText）、attachments、attachment、actions、replies（回复列表）
+ */
+export const commentThreadRecipe = css.recipe({
+  name: 'CommentThread',
+  parts: [
+    'root',
+    'list',
+    'empty',
+    'item',
+    'avatar',
+    'body',
+    'header',
+    'author',
+    'time',
+    'meta',
+    'content',
+    'attachments',
+    'attachment',
+    'actions',
+    'replies',
+  ],
+  base: {
+    root: { display: 'grid', gap: '_lg' },
+    empty: {},
+    avatar: {},
+    time: meta,
+    list: { display: 'grid', gap: '_lg', margin: 0, padding: 0, listStyle: 'none' },
+    item: avatarColumns,
+    body: { display: 'grid', gap: '_xs', minWidth: 0 },
+    header: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      columnGap: '_sm',
+      rowGap: '_xs',
+    },
+    author: { fontWeight: '_medium', color: '_text' },
+    meta,
+    content: { color: '_text' },
+    attachments: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      columnGap: '_md',
+      rowGap: '_xs',
+      margin: 0,
+      padding: 0,
+      listStyle: 'none',
+      fontSize: '_sm',
+    },
+    attachment: { display: 'inline-flex', alignItems: 'center', gap: '0.25em' },
+    actions: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: '_sm',
+      fontSize: '_sm',
+    },
+    // 回复：缩进在内容列里，左边一条竖线
+    replies: {
+      display: 'grid',
+      gap: '_md',
+      margin: 0,
+      marginBlockStart: '_xs',
+      paddingInlineStart: '_md',
+      listStyle: 'none',
+      borderInlineStartWidth: '_sm',
+      borderInlineStartStyle: 'solid',
+      borderInlineStartColor: '_borderMuted',
+    },
   },
-  author: { fontWeight: '_medium', color: '_text' },
-  meta: { fontSize: '_sm', color: '_textMuted' },
-  content: { color: '_text' },
-  attachments: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    columnGap: '_md',
-    rowGap: '_xs',
-    margin: 0,
-    padding: 0,
-    listStyle: 'none',
-    fontSize: '_sm',
-  },
-  attachment: { display: 'inline-flex', alignItems: 'center', gap: '0.25em' },
-  actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '_sm', fontSize: '_sm' },
-  // 回复：缩进在内容列里，左边一条竖线
-  replies: {
-    display: 'grid',
-    gap: '_md',
-    margin: 0,
-    marginBlockStart: '_xs',
-    paddingInlineStart: '_md',
-    listStyle: 'none',
-    borderInlineStartWidth: '_sm',
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: '_borderMuted',
-  },
-  composer: {
-    display: 'grid',
-    gridTemplateColumns: 'auto 1fr',
-    columnGap: '_sm',
-    alignItems: 'start',
-  },
-  composerNoAvatar: { gridTemplateColumns: '1fr' },
-  composerMain: { display: 'grid', gap: '_xs', minWidth: 0 },
-  composerFooter: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '_xs',
-  },
-  composerTools: { display: 'flex', alignItems: 'center', gap: '_sm' },
-  hint: { fontSize: '_xs', color: '_textMuted' },
-  error: { fontSize: '_sm', color: '_dangerText' },
 });
 
-/** 部件的标记 */
-const threadPart = (part: string) => partAttrs({ name: 'CommentThread' }, part);
-const composerPart = (part: string) => partAttrs({ name: 'CommentComposer' }, part);
+/** 留言串的部件（createUi / Provider 的 components.CommentThread.styles 按它定制） */
+export type CommentThreadPart = (typeof commentThreadRecipe.parts)[number];
+
+/**
+ * 写留言输入框的配方：部件 root、avatar、main（头像右边那一列）、error（发送失败）、footer（底部那一行）、
+ * tools（底部两端的按钮组）、hint（发送的快捷键提示）；档位：hasAvatar
+ */
+export const commentComposerRecipe = css.recipe({
+  name: 'CommentComposer',
+  parts: ['root', 'avatar', 'main', 'error', 'footer', 'tools', 'hint'],
+  base: {
+    root: avatarColumns,
+    avatar: {},
+    main: { display: 'grid', gap: '_xs', minWidth: 0 },
+    error: { fontSize: '_sm', color: '_dangerText' },
+    footer: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '_xs',
+    },
+    tools: { display: 'flex', alignItems: 'center', gap: '_sm' },
+    hint: { fontSize: '_xs', color: '_textMuted' },
+  },
+  variants: {
+    hasAvatar: { true: {}, false: { root: { gridTemplateColumns: '1fr' } } },
+  },
+});
+
+/** 写留言输入框的部件（createUi / Provider 的 components.CommentComposer.styles 按它定制） */
+export type CommentComposerPart = (typeof commentComposerRecipe.parts)[number];
 
 /** 头像：有图片用图片，没有时是名字的首字母（名字就在旁边，头像只是装饰） */
 const authorAvatar = (
   name: string,
   avatar: string | undefined,
-  marker: ReturnType<typeof threadPart>,
+  layer: PartLayer,
   part: Partial<AvatarProps> | undefined,
 ) => (
   <Avatar
     {...mergePartProps<AvatarProps>(
-      { src: avatar, fallback: initials(name), size: 'sm', ...marker },
+      { src: avatar, fallback: initials(name), size: 'sm', ...layer },
       part,
     )}
   />
@@ -258,6 +310,7 @@ export const CommentComposer = _component(
     let sending = _state(false);
     let failed = _state(false);
     let root = _state.raw<HTMLElement | null>(null);
+    const ui = useComponent(commentComposerRecipe, () => ({}));
 
     onMounted(() => {
       if (!autofocus) return;
@@ -303,120 +356,81 @@ export const CommentComposer = _component(
       }
     }
 
-    return () => (
-      <div
-        {...mergeAttrs<'div'>(
-          {
-            sx: [commentStyles.composer, !author && commentStyles.composerNoAvatar],
-            ...composerPart('root'),
-          },
-          rest,
-          { ref: _toRef(root) },
-        )}
-      >
-        {author && authorAvatar(author.name, author.avatar, composerPart('avatar'), propsAvatar)}
-        <div
-          {...mergeAttrs<'div'>(
-            { sx: commentStyles.composerMain, ...composerPart('main') },
-            propsMain,
-          )}
-        >
-          <Mentions
-            {...mergePartProps<MentionsProps>(
-              {
-                rows: 2,
-                maxRows: 10,
-                placeholder: placeholder ?? messages.commentPlaceholder,
-                'aria-label': messages.comments,
-              },
-              propsMentions,
-              { items: people, onKeydown },
-            )}
-            _value={text}
-            _mentions={mentions}
-          />
-          {upload && attaching && (
-            <Upload
-              {...mergePartProps<UploadProps>({ multiple: true }, propsUpload, { upload })}
-              _value={files}
+    return () => {
+      const s = ui({ hasAvatar: !!author }).parts;
+      return (
+        <div {...mergeAttrs<'div'>(s.root, rest, { ref: _toRef(root) })}>
+          {author && authorAvatar(author.name, author.avatar, s.avatar, propsAvatar)}
+          <div {...mergeAttrs<'div'>(s.main, propsMain)}>
+            <Mentions
+              {...mergePartProps<MentionsProps>(
+                {
+                  rows: 2,
+                  maxRows: 10,
+                  placeholder: placeholder ?? messages.commentPlaceholder,
+                  'aria-label': messages.comments,
+                },
+                propsMentions,
+                { items: people, onKeydown },
+              )}
+              _value={text}
+              _mentions={mentions}
             />
-          )}
-          {failed && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: commentStyles.error, ...composerPart('error') },
-                propsError,
-                { role: 'alert' },
-              )}
-            >
-              {messages.commentSendFailed}
-            </div>
-          )}
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: commentStyles.composerFooter, ...composerPart('footer') },
-              propsFooter,
+            {upload && attaching && (
+              <Upload
+                {...mergePartProps<UploadProps>({ multiple: true }, propsUpload, { upload })}
+                _value={files}
+              />
             )}
-          >
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: commentStyles.composerTools, ...composerPart('tools') },
-                propsTools,
-              )}
-            >
-              {upload && (
-                <Button
-                  {...mergePartProps<ButtonProps>(
-                    { variant: 'ghost', tone: 'neutral', size: 'sm', icon: Paperclip },
-                    propsAttach,
-                    { 'aria-pressed': attaching, onClick: () => (attaching = !attaching) },
-                  )}
-                >
-                  {files.length > 0
-                    ? `${messages.commentAttach} ${files.length}`
-                    : messages.commentAttach}
-                </Button>
-              )}
-              <span
-                {...mergeAttrs<'span'>(
-                  { sx: commentStyles.hint, ...composerPart('hint') },
-                  propsHint,
+            {failed && (
+              <div {...mergeAttrs<'div'>(s.error, propsError, { role: 'alert' })}>
+                {messages.commentSendFailed}
+              </div>
+            )}
+            <div {...mergeAttrs<'div'>(s.footer, propsFooter)}>
+              <div {...mergeAttrs<'div'>(s.tools, propsTools)}>
+                {upload && (
+                  <Button
+                    {...mergePartProps<ButtonProps>(
+                      { variant: 'ghost', tone: 'neutral', size: 'sm', icon: Paperclip },
+                      propsAttach,
+                      { 'aria-pressed': attaching, onClick: () => (attaching = !attaching) },
+                    )}
+                  >
+                    {files.length > 0
+                      ? `${messages.commentAttach} ${files.length}`
+                      : messages.commentAttach}
+                  </Button>
                 )}
-              >
-                {messages.commentSendHint}
-              </span>
-            </div>
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: commentStyles.composerTools, ...composerPart('tools') },
-                propsTools,
-              )}
-            >
-              {onCancel && (
+                <span {...mergeAttrs<'span'>(s.hint, propsHint)}>{messages.commentSendHint}</span>
+              </div>
+              <div {...mergeAttrs<'div'>(s.tools, propsTools)}>
+                {onCancel && (
+                  <Button
+                    {...mergePartProps<ButtonProps>(
+                      { variant: 'ghost', tone: 'neutral', size: 'sm' },
+                      propsCancel,
+                      { onClick: onCancel },
+                    )}
+                  >
+                    {messages.commentCancel}
+                  </Button>
+                )}
                 <Button
-                  {...mergePartProps<ButtonProps>(
-                    { variant: 'ghost', tone: 'neutral', size: 'sm' },
-                    propsCancel,
-                    { onClick: onCancel },
-                  )}
+                  {...mergePartProps<ButtonProps>({ size: 'sm' }, propsSend, {
+                    loading: sending,
+                    disabled: !sendable(),
+                    onClick: () => void send(),
+                  })}
                 >
-                  {messages.commentCancel}
+                  {messages.commentSend}
                 </Button>
-              )}
-              <Button
-                {...mergePartProps<ButtonProps>({ size: 'sm' }, propsSend, {
-                  loading: sending,
-                  disabled: !sendable(),
-                  onClick: () => void send(),
-                })}
-              >
-                {messages.commentSend}
-              </Button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    );
+      );
+    };
   },
 );
 
@@ -505,61 +519,34 @@ export const CommentThread = _component(
     const format = useFormat();
     // 正在回复：哪一串（第一条的 id）与回复谁
     let replying = _state<{ thread: string; to: string } | null>(null);
+    const ui = useComponent(commentThreadRecipe, () => ({}));
 
     const item = (comment: CommentItem, thread: CommentItem): VNodeChild => {
       const own = typeof propsItem === 'function' ? propsItem(comment) : propsItem;
       const top = comment === thread;
+      const s = ui().parts;
       return (
-        <li
-          key={comment.id}
-          {...mergeAttrs<'li'>({ sx: commentStyles.item, ...threadPart('item') }, own)}
-        >
-          {authorAvatar(comment.author, comment.avatar, threadPart('avatar'), propsAvatar)}
-          <article
-            {...mergeAttrs<'article'>(
-              { sx: commentStyles.body, ...threadPart('body') },
-              propsBody,
-              { 'aria-label': comment.author },
-            )}
-          >
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: commentStyles.header, ...threadPart('header') },
-                propsHeader,
-              )}
-            >
-              <span
-                {...mergeAttrs<'span'>(
-                  { sx: commentStyles.author, ...threadPart('author') },
-                  propsAuthor,
-                )}
-              >
-                {comment.author}
-              </span>
+        <li key={comment.id} {...mergeAttrs<'li'>(s.item, own)}>
+          {authorAvatar(comment.author, comment.avatar, s.avatar, propsAvatar)}
+          <article {...mergeAttrs<'article'>(s.body, propsBody, { 'aria-label': comment.author })}>
+            <div {...mergeAttrs<'div'>(s.header, propsHeader)}>
+              <span {...mergeAttrs<'span'>(s.author, propsAuthor)}>{comment.author}</span>
               {comment.role}
               <RelativeTime
                 {...mergePartProps<RelativeTimeProps>(
-                  { sx: commentStyles.meta, ...threadPart('time'), value: comment.time },
+                  { ...s.time, value: comment.time },
                   propsTime,
                   { now },
                 )}
               />
               {comment.edited && (
-                <span
-                  {...mergeAttrs<'span'>(
-                    { sx: commentStyles.meta, ...threadPart('meta') },
-                    propsMeta,
-                  )}
-                >
-                  {messages.commentEdited}
-                </span>
+                <span {...mergeAttrs<'span'>(s.meta, propsMeta)}>{messages.commentEdited}</span>
               )}
             </div>
             <MentionText
               {...mergePartProps<MentionTextProps>(
                 {
-                  sx: commentStyles.content,
-                  ...threadPart('content'),
+                  ...s.content,
                   text: comment.content,
                   options: people,
                 },
@@ -568,18 +555,12 @@ export const CommentThread = _component(
             />
             {comment.attachments && comment.attachments.length > 0 && (
               <ul
-                {...mergeAttrs<'ul'>(
-                  { sx: commentStyles.attachments, ...threadPart('attachments') },
-                  propsAttachments,
-                  { 'aria-label': messages.commentAttachments },
-                )}
+                {...mergeAttrs<'ul'>(s.attachments, propsAttachments, {
+                  'aria-label': messages.commentAttachments,
+                })}
               >
                 {comment.attachments.map((file) => (
-                  <li
-                    key={file.name}
-                    {...css.attrs(commentStyles.attachment)}
-                    {...threadPart('attachment')}
-                  >
+                  <li key={file.name} {...mergeAttrs<'li'>(s.attachment)}>
                     <Icon icon={Paperclip} />
                     {file.url ? (
                       <Link
@@ -594,12 +575,7 @@ export const CommentThread = _component(
                       file.name
                     )}
                     {file.size != null && (
-                      <span
-                        {...mergeAttrs<'span'>(
-                          { sx: commentStyles.meta, ...threadPart('meta') },
-                          propsMeta,
-                        )}
-                      >
+                      <span {...mergeAttrs<'span'>(s.meta, propsMeta)}>
                         {format.fileSize(file.size)}
                       </span>
                     )}
@@ -609,12 +585,7 @@ export const CommentThread = _component(
             )}
             {comment.extra}
             {(onSend || actions) && (
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: commentStyles.actions, ...threadPart('actions') },
-                  propsActions,
-                )}
-              >
+              <div {...mergeAttrs<'div'>(s.actions, propsActions)}>
                 {onSend && (
                   <Button
                     {...mergePartProps<ButtonProps>(
@@ -644,11 +615,9 @@ export const CommentThread = _component(
         <>
           {list.length > 0 && (
             <ul
-              {...mergeAttrs<'ul'>(
-                { sx: commentStyles.replies, ...threadPart('replies') },
-                propsReplies,
-                { 'aria-label': messages.commentReplies(list.length) },
-              )}
+              {...mergeAttrs<'ul'>(ui().parts.replies, propsReplies, {
+                'aria-label': messages.commentReplies(list.length),
+              })}
             >
               {list.map((reply) => item(reply, thread))}
             </ul>
@@ -680,38 +649,41 @@ export const CommentThread = _component(
       );
     };
 
-    return () => (
-      <div {...mergeAttrs<'div'>({ sx: commentStyles.root, ...threadPart('root') }, rest)}>
-        {comments.length === 0 ? (
-          hasContent(empty) ? (
-            empty
+    return () => {
+      const s = ui().parts;
+      return (
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
+          {comments.length === 0 ? (
+            hasContent(empty) ? (
+              empty
+            ) : (
+              <Empty
+                {...mergePartProps<EmptyProps>(
+                  { size: 'sm', title: messages.commentsEmpty, ...s.empty },
+                  propsEmpty,
+                )}
+              />
+            )
           ) : (
-            <Empty
-              {...mergePartProps<EmptyProps>(
-                { size: 'sm', title: messages.commentsEmpty, ...threadPart('empty') },
-                propsEmpty,
+            <ul
+              {...mergeAttrs<'ul'>(s.list, propsList, {
+                'aria-label': messages.comments,
+              })}
+            >
+              {comments.map((comment) => item(comment, comment))}
+            </ul>
+          )}
+          {onSend && (
+            <CommentComposer
+              {...mergePartProps<Partial<CommentComposerProps>>(
+                { people, upload, author: currentUser },
+                propsComposer,
               )}
+              onSend={onSend}
             />
-          )
-        ) : (
-          <ul
-            {...mergeAttrs<'ul'>({ sx: commentStyles.list, ...threadPart('list') }, propsList, {
-              'aria-label': messages.comments,
-            })}
-          >
-            {comments.map((comment) => item(comment, comment))}
-          </ul>
-        )}
-        {onSend && (
-          <CommentComposer
-            {...mergePartProps<Partial<CommentComposerProps>>(
-              { people, upload, author: currentUser },
-              propsComposer,
-            )}
-            onSend={onSend}
-          />
-        )}
-      </div>
-    );
+          )}
+        </div>
+      );
+    };
   },
 );

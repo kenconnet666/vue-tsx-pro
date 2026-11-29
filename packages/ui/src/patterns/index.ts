@@ -37,15 +37,25 @@ export {
 } from './AuthLayout';
 export {
   CommentComposer,
+  commentComposerRecipe,
   CommentThread,
+  commentThreadRecipe,
   type CommentAttachment,
   type CommentAuthor,
+  type CommentComposerPart,
   type CommentComposerProps,
   type CommentDraft,
   type CommentItem,
+  type CommentThreadPart,
   type CommentThreadProps,
 } from './CommentThread';
-export { DataImport, type DataImportProps, type ImportField } from './DataImport';
+export {
+  DataImport,
+  dataImportRecipe,
+  type DataImportPart,
+  type DataImportProps,
+  type ImportField,
+} from './DataImport';
 export { DeadlineBadge, type DeadlineBadgeProps } from './DeadlineBadge';
 export {
   FilterBar,

@@ -111,6 +111,8 @@ import type { PageHeaderOptions, PageHeaderPart } from '../patterns/PageHeader';
 import type { StepsFormPart } from '../patterns/StepsForm';
 import type { QueryTablePart } from '../patterns/QueryTable';
 import type { KanbanBoardOptions, KanbanBoardPart } from '../patterns/KanbanBoard';
+import type { DataImportPart } from '../patterns/DataImport';
+import type { CommentComposerPart, CommentThreadPart } from '../patterns/CommentThread';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -381,6 +383,12 @@ export interface UiComponents {
   QueryTable: ComponentConfig<QueryTablePart, Record<never, never>>;
   /** KanbanBoard */
   KanbanBoard: ComponentConfig<KanbanBoardPart, KanbanBoardOptions>;
+  /** DataImport */
+  DataImport: ComponentConfig<DataImportPart, Record<never, never>>;
+  /** CommentThread */
+  CommentThread: ComponentConfig<CommentThreadPart, Record<never, never>>;
+  /** CommentComposer */
+  CommentComposer: ComponentConfig<CommentComposerPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

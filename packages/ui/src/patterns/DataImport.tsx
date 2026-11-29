@@ -16,7 +16,8 @@
  *   也可以写 validate。有错的格子可以直接改（表格就地编辑），改完重新校验；“只看有错的行”筛出要处理的。
  * - 导入：onImport 拿到通过校验的行（schema 解析后的值）；返回 Promise 时按钮加载中，完成后显示结果。
  *
- * 部件：Root（div）、Steps、Drop（FileDrop）、Mapping（ColumnTable）、Preview（DataTable）、Actions（Flex）。
+ * 部件见 dataImportRecipe（createUi / Provider 的 components.DataImport 按它定制）；步骤条、上传区、对列表、预览表、
+ * 按钮行是基础组件，用对应的 propsXxx 改。
  */
 import { CircleAlert, CircleCheck, Download } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -43,7 +44,7 @@ import { readCsvFile, type SheetTable, type SheetValue } from '../table/sheet';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { useErrorMessage } from '../utils/request/error-message';
 import { patternsMessages } from './messages';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 要导入的一个字段 */
 export interface ImportField {
@@ -115,18 +116,26 @@ export interface DataImportProps<Row> extends PartProps<'div'> {
   propsOnlyErrors?: Partial<SwitchProps>;
 }
 
-/** 部件的标记（data-scope="data-import"） */
-const dataImportPart = (part: string) => partAttrs({ name: 'DataImport' }, part);
-
-/** DataImport 的样式：root、previewTable、validIcon、invalidIcon */
-const dataImportStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_lg', minWidth: 0 },
-  // 换步后焦点在这里：不画焦点环（内容本身不是控件），读屏念出这一步的名称
-  panel: { minWidth: 0, outline: 'none' },
-  previewTable: { maxHeight: '24rem' },
-  validIcon: { color: '_successText' },
-  invalidIcon: { color: '_dangerText' },
+/**
+ * 数据导入的配方：部件 root、panel（这一步的内容）、required（对列表里“必填”的标记）、previewTable（预览表的外层）、
+ * validIcon、invalidIcon（预览里一行的校验结果图标）
+ */
+export const dataImportRecipe = css.recipe({
+  name: 'DataImport',
+  parts: ['root', 'panel', 'required', 'previewTable', 'validIcon', 'invalidIcon'],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '_lg', minWidth: 0 },
+    // 换步后焦点在这里：不画焦点环（内容本身不是控件），读屏念出这一步的名称
+    panel: { minWidth: 0, outline: 'none' },
+    required: {},
+    previewTable: { maxHeight: '24rem' },
+    validIcon: { color: '_successText' },
+    invalidIcon: { color: '_dangerText' },
+  },
 });
+
+/** 数据导入的部件（createUi / Provider 的 components.DataImport.styles 按它定制） */
+export type DataImportPart = (typeof dataImportRecipe.parts)[number];
 
 /** 文字规范化后比较：去掉空白、括号与大小写（“零件号 (必填)”也认作“零件号”） */
 const normalize = (text: string) =>
@@ -180,6 +189,7 @@ export const DataImport = _component(
     ...rest
   }: DataImportProps<Row>) => {
     const messages = useMessages('patterns', patternsMessages);
+    const ui = useComponent(dataImportRecipe, () => ({}));
     const lang = useLang();
     let step = _state(0);
     let sheets = _state.raw<SheetTable[]>([]);
@@ -327,12 +337,12 @@ export const DataImport = _component(
           const first = Object.values(row.errors)[0];
           return first ? (
             <Flex align="center" gap="xs">
-              <Icon icon={CircleAlert} sx={dataImportStyles.invalidIcon} />
+              <Icon {...ui().parts.invalidIcon} icon={CircleAlert} />
               <Small tone="danger">{first}</Small>
             </Flex>
           ) : (
             <Flex align="center" gap="xs">
-              <Icon icon={CircleCheck} sx={dataImportStyles.validIcon} />
+              <Icon {...ui().parts.validIcon} icon={CircleCheck} />
               <Small tone="muted">{messages.dataImportValid}</Small>
             </Flex>
           );
@@ -418,7 +428,7 @@ export const DataImport = _component(
                     {field.required && (
                       <Badge
                         {...mergePartProps<BadgeProps>(
-                          { tone: 'danger', ...dataImportPart('required') },
+                          { tone: 'danger', ...ui().parts.required },
                           propsRequired,
                         )}
                       >
@@ -483,7 +493,8 @@ export const DataImport = _component(
             {...mergePartProps<Partial<DataTableProps<ImportRow>>>(
               {
                 'aria-label': messages.dataImportPreview,
-                propsRoot: { sx: dataImportStyles.previewTable },
+                // 只叠样式：DataTable 自己的部件标记留着
+                propsRoot: { sx: ui().parts.previewTable.sx },
                 density: 'compact',
               },
               propsPreview,
@@ -503,7 +514,7 @@ export const DataImport = _component(
     return () => {
       const { valid } = counts();
       return (
-        <div {...mergeAttrs<'div'>({ sx: dataImportStyles.root }, rest)}>
+        <div {...mergeAttrs<'div'>(ui().parts.root, rest)}>
           <Steps
             {...mergePartProps<StepsProps>(
               { items: messages.dataImportSteps.map((title) => ({ title })) },
@@ -515,11 +526,10 @@ export const DataImport = _component(
           <div
             ref={_toRef(panel)}
             tabindex={-1}
-            {...mergeAttrs<'div'>(
-              { sx: dataImportStyles.panel, ...dataImportPart('panel') },
-              propsPanel,
-              { role: 'group', 'aria-label': messages.dataImportSteps[step] },
-            )}
+            {...mergeAttrs<'div'>(ui().parts.panel, propsPanel, {
+              role: 'group',
+              'aria-label': messages.dataImportSteps[step],
+            })}
           >
             {step === 0 && renderUpload()}
             {step === 1 && renderMapping()}
