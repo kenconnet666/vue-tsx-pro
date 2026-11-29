@@ -122,6 +122,14 @@ export interface ImageRegionsProps extends PartProps<'div', ImageRegionsManaged>
         region: ImageRegion,
         state: { selected: boolean },
       ) => PartProps<'rect', ImageRegionManaged>);
+  /** 选中区域的缩放把手的部件属性 */
+  propsHandle?: PartProps<'rect'>;
+  /** 选中区域的锚点的部件属性 */
+  propsAnchor?: PartProps<'circle'>;
+  /** 随平移缩放变换的内容层（图片和标注一起）的部件属性 */
+  propsContent?: PartProps<'div'>;
+  /** 画区域的 svg 的部件属性 */
+  propsOverlay?: PartProps<'svg'>;
 }
 
 /** 部件的标记（data-scope="image-regions"） */
@@ -202,6 +210,10 @@ export const ImageRegions = _component(
     controller,
     propsImage,
     propsRegion,
+    propsHandle,
+    propsAnchor,
+    propsContent,
+    propsOverlay,
     ...rest
   }: ImageRegionsProps) => {
     let viewport = _state.raw<HTMLElement | null>(null);
@@ -360,8 +372,10 @@ export const ImageRegions = _component(
             HANDLES.map(([grip, fx, fy]) => (
               <rect
                 key={grip}
-                {...css.attrs(imageRegionsStyles.handle)}
-                {...regionsPart('handle')}
+                {...mergeAttrs<'rect'>(
+                  { sx: imageRegionsStyles.handle, ...regionsPart('handle') },
+                  propsHandle,
+                )}
                 data-grip={grip}
                 x={region.x + region.width * fx - handle / 2}
                 y={region.y + region.height * fy - handle / 2}
@@ -373,8 +387,10 @@ export const ImageRegions = _component(
             ))}
           {active && anchors && (
             <circle
-              {...css.attrs(imageRegionsStyles.anchor)}
-              {...regionsPart('anchor')}
+              {...mergeAttrs<'circle'>(
+                { sx: imageRegionsStyles.anchor, ...regionsPart('anchor') },
+                propsAnchor,
+              )}
               data-grip="anchor"
               cx={anchor.x}
               cy={anchor.y}
@@ -415,8 +431,10 @@ export const ImageRegions = _component(
           )}
         >
           <div
-            {...css.attrs(imageRegionsStyles.content)}
-            {...regionsPart('content')}
+            {...mergeAttrs<'div'>(
+              { sx: imageRegionsStyles.content, ...regionsPart('content') },
+              propsContent,
+            )}
             style={{
               transform: view.transform,
               ...(size ? { width: `${size.width}px`, height: `${size.height}px` } : {}),
@@ -449,8 +467,10 @@ export const ImageRegions = _component(
             />
             {size && (
               <svg
-                {...css.attrs(imageRegionsStyles.overlay)}
-                {...regionsPart('overlay')}
+                {...mergeAttrs<'svg'>(
+                  { sx: imageRegionsStyles.overlay, ...regionsPart('overlay') },
+                  propsOverlay,
+                )}
                 width={size.width}
                 height={size.height}
                 viewBox={`0 0 ${size.width} ${size.height}`}
