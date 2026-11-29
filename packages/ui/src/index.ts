@@ -1245,7 +1245,10 @@ export {
 } from './date/Calendar';
 export {
   CalendarBoard,
+  calendarBoardRecipe,
   type CalendarBoardDayState,
+  type CalendarBoardOptions,
+  type CalendarBoardPart,
   type CalendarBoardProps,
 } from './date/CalendarBoard';
 export {
@@ -1286,7 +1289,9 @@ export {
 } from './date/DateRangePicker';
 export {
   DateSegmentGroup,
+  dateSegmentGroupRecipe,
   type DateSegmentGroupManaged,
+  type DateSegmentGroupPart,
   type DateSegmentGroupProps,
   type DateSegmentManaged,
 } from './date/DateSegmentGroup';

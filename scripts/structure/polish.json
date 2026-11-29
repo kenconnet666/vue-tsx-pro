@@ -558,5 +558,65 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.SchemaView"
+  },
+  "Calendar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Calendar"
+  },
+  "RangeCalendar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.RangeCalendar"
+  },
+  "QuarterCalendar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.QuarterCalendar"
+  },
+  "CalendarBoard": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.CalendarBoard"
+  },
+  "DateField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.DateField"
+  },
+  "TimeField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.TimeField"
+  },
+  "DatePicker": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.DatePicker"
+  },
+  "DateRangePicker": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.DateRangePicker"
+  },
+  "TimePicker": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.TimePicker"
+  },
+  "DateTime": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.DateTime"
+  },
+  "Countdown": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Countdown"
+  },
+  "DateSegmentGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.DateSegmentGroup"
   }
 }

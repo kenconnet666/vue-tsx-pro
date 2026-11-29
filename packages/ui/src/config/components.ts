@@ -92,6 +92,8 @@ import type { PropertyGridPart } from '../form/PropertyGrid';
 import type { SchemaFormPart } from '../form/SchemaForm';
 import type { SchemaViewPart } from '../form/SchemaView';
 import type { PickerPart } from '../date/picker-popover';
+import type { DateSegmentGroupPart } from '../date/DateSegmentGroup';
+import type { CalendarBoardOptions, CalendarBoardPart } from '../date/CalendarBoard';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -324,6 +326,10 @@ export interface UiComponents {
   SchemaView: ComponentConfig<SchemaViewPart, Record<never, never>>;
   /** DatePicker、DateRangePicker、TimePicker */
   DatePicker: ComponentConfig<PickerPart, Record<never, never>>;
+  /** DateSegmentGroup */
+  DateSegmentGroup: ComponentConfig<DateSegmentGroupPart, Record<never, never>>;
+  /** CalendarBoard */
+  CalendarBoard: ComponentConfig<CalendarBoardPart, CalendarBoardOptions>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

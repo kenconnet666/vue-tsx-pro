@@ -7,7 +7,7 @@
  * - 每段在 Tab 顺序里（同 React Aria），←→ 也能换段；输入满了自动跳到下一段，焦点跟过去；
  * - 读屏名称是“字段名 + 段名”（aria-labelledby 指向外部标签与这一段），没填的段取值念“未填写”。
  *
- * 部件：Root（div role="group"，主元素）、Segment（每段）、Literal（分隔符）。
+ * 部件见 dateSegmentGroupRecipe（createUi / Provider 的 components.DateSegmentGroup 按它定制，所有分段输入都用它）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -22,6 +22,7 @@ import {
 } from './date-segments';
 import { useLang } from '../config/context';
 import { coarsePointer } from '../utils/style/styles';
+import { useComponent } from '../config/components';
 
 /** 角色与状态由组件管理 */
 export type DateSegmentGroupManaged = 'role';
@@ -68,35 +69,50 @@ export interface DateSegmentGroupProps extends PartProps<'div', DateSegmentGroup
   propsLiteral?: PartProps<'span', 'aria-hidden'>;
 }
 
-/** DateSegmentGroup 的样式：root、segment、placeholder、literal */
-const dateSegmentStyles = css.create({
-  root: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    minWidth: 0,
-    paddingBlock: '_xs',
-    whiteSpace: 'nowrap',
-    fontVariantNumeric: 'tabular-nums',
-    // 每段是可编辑的（contenteditable）：触屏上整组字号不小于 16px，iOS 聚焦时才不放大整页（同 touchInputStyles）
-    fontSize: { default: 'inherit', [coarsePointer]: 'max(16px, 1em)' },
+/**
+ * 一组日期分段的配方：部件 root（role="group"）、segment（每段）、literal（分隔符）。
+ * 档位：每段的 placeholder（还没填）、disabled
+ */
+export const dateSegmentGroupRecipe = css.recipe({
+  name: 'DateSegmentGroup',
+  parts: ['root', 'segment', 'literal'],
+  base: {
+    root: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minWidth: 0,
+      paddingBlock: '_xs',
+      whiteSpace: 'nowrap',
+      fontVariantNumeric: 'tabular-nums',
+      // 每段是可编辑的（contenteditable）：触屏上整组字号不小于 16px，iOS 聚焦时才不放大整页（同 touchInputStyles）
+      fontSize: { default: 'inherit', [coarsePointer]: 'max(16px, 1em)' },
+    },
+    segment: {
+      boxSizing: 'content-box',
+      paddingInline: '0.1em',
+      borderRadius: '_xs',
+      // 光标与选区由组件画（整段高亮），不显示浏览器的插入符
+      caretColor: 'transparent',
+      outlineStyle: 'none',
+      textAlign: 'end',
+      backgroundColor: { default: 'transparent', _focus: '_accent' },
+      color: { default: 'inherit', _focus: '_accentContrast' },
+      cursor: 'text',
+    },
+    literal: { color: '_textMuted', whiteSpace: 'pre' },
   },
-  segment: {
-    boxSizing: 'content-box',
-    paddingInline: '0.1em',
-    borderRadius: '_xs',
-    // 光标与选区由组件画（整段高亮），不显示浏览器的插入符
-    caretColor: 'transparent',
-    outlineStyle: 'none',
-    textAlign: 'end',
-    backgroundColor: { default: 'transparent', _focus: '_accent' },
-    color: { default: 'inherit', _focus: '_accentContrast' },
-    cursor: 'text',
+  variants: {
+    // 占位文字是真正的文字（不是原生 placeholder），要满足 4.5:1：用 textMuted
+    placeholder: {
+      true: { segment: { color: { default: '_textMuted', _focus: '_accentContrast' } } },
+      false: {},
+    },
+    disabled: { true: { segment: { cursor: 'not-allowed' } }, false: {} },
   },
-  // 占位文字是真正的文字（不是原生 placeholder），要满足 4.5:1：用 textMuted
-  placeholder: { color: { default: '_textMuted', _focus: '_accentContrast' } },
-  literal: { color: '_textMuted', whiteSpace: 'pre' },
-  disabled: { cursor: 'not-allowed' },
 });
+
+/** 一组日期分段的部件（createUi / Provider 的 components.DateSegmentGroup.styles 按它定制） */
+export type DateSegmentGroupPart = (typeof dateSegmentGroupRecipe.parts)[number];
 
 /** 一组日期分段 */
 export const DateSegmentGroup = _component(
@@ -114,6 +130,7 @@ export const DateSegmentGroup = _component(
   }: DateSegmentGroupProps) => {
     const lang = useLang();
     const id = useId();
+    const ui = useComponent(dateSegmentGroupRecipe, () => ({}));
     const elements = new Map<DateSegmentType, HTMLElement>();
     let root = _state.raw<HTMLElement | null>(null);
     // 输入法组合会直接改掉段里的文字（beforeinput 拦不住）：结束后换个 key 重新渲染这一段
@@ -168,11 +185,12 @@ export const DateSegmentGroup = _component(
     }
 
     return () => {
+      const s = ui({ disabled }).parts;
       return (
         <div
           {...mergeAttrs<'div'>(
             {
-              sx: dateSegmentStyles.root,
+              ...s.root,
               'aria-labelledby': defaultLabelledBy(rest, labelledBy),
               'aria-describedby': describedBy,
             },
@@ -193,7 +211,7 @@ export const DateSegmentGroup = _component(
               return (
                 <span
                   key={`literal-${index}`}
-                  {...mergeAttrs<'span'>({ sx: dateSegmentStyles.literal }, propsLiteral)}
+                  {...mergeAttrs<'span'>(s.literal, propsLiteral)}
                   aria-hidden="true"
                 >
                   {segment.text}
@@ -208,11 +226,7 @@ export const DateSegmentGroup = _component(
                 key={`${type}-${composed}`}
                 {...mergeAttrs<'span'>(
                   {
-                    sx: [
-                      dateSegmentStyles.segment,
-                      segment.placeholder && dateSegmentStyles.placeholder,
-                      disabled && dateSegmentStyles.disabled,
-                    ],
+                    ...ui({ disabled, placeholder: !!segment.placeholder }).parts.segment,
                     'aria-describedby': describedBy,
                     spellcheck: false,
                     autocapitalize: 'off',

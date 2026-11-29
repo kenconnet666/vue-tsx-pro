@@ -75,6 +75,8 @@ import { propertyGridRecipe } from '../../form/PropertyGrid';
 import { schemaFormRecipe } from '../../form/SchemaForm';
 import { schemaViewRecipe } from '../../form/SchemaView';
 import { pickerRecipe } from '../../date/picker-popover';
+import { dateSegmentGroupRecipe } from '../../date/DateSegmentGroup';
+import { calendarBoardRecipe } from '../../date/CalendarBoard';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -205,6 +207,8 @@ describe('components', () => {
       SchemaForm: schemaFormRecipe,
       SchemaView: schemaViewRecipe,
       DatePicker: pickerRecipe,
+      DateSegmentGroup: dateSegmentGroupRecipe,
+      CalendarBoard: calendarBoardRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

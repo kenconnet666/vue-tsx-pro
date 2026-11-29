@@ -19,8 +19,7 @@
  *   格子里的日程可以是链接、按钮，Tab 照常进去。
  * - 页头：标题（翻页时播报）、toolbar（筛选、视图切换）、“今天”、上个月 / 下个月；month 可以双向绑定（翻页写回）。
  *
- * 部件（data-scope="calendar-board"）：Root（div，role="group"）、Header、Title、Today、Previous、Next、Grid（table）、
- * Weekday、Cell（td）、DayHead、DayButton（日期数字）、Note、Events（ul）、Event、More。
+ * 部件见 calendarBoardRecipe（createUi / Provider 的 components.CalendarBoard 按它定制）。
  */
 import { ChevronLeft, ChevronRight } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -32,7 +31,7 @@ import { buttonBaseStyles } from '../base/button-core';
 import { IconButton, type IconButtonProps } from '../base/IconButton';
 import { VisuallyHidden } from '../base/VisuallyHidden';
 import { useLang } from '../config/context';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 import { useFormat } from '../config/lang/format';
 import { t } from '../config/theme/tokens';
 import { isSameDate, monthGrid, weekdayNames } from '../utils/data/date';
@@ -58,8 +57,18 @@ export interface CalendarBoardDayState {
   disabled: boolean;
 }
 
+/** CalendarBoard 的选项：可以在 createUi / Provider 的 components.CalendarBoard.defaults 里统一设置 */
+export interface CalendarBoardOptions {
+  /**
+   * 每天最多显示几条，其余收成“还有 N 项”
+   * @default 3
+   */
+  maxEvents?: number;
+}
+
 /** 未声明的属性落到根元素上；aria-label 是整个月历的名称 */
-export interface CalendarBoardProps<T = unknown> extends PartProps<'div', 'role'>, DateLimitProps {
+export interface CalendarBoardProps<T = unknown>
+  extends PartProps<'div', 'role'>, DateLimitProps, CalendarBoardOptions {
   /** 每一天格子里日期那一行的部件属性 */
   propsDayHead?: PartProps<'div'>;
   /** 选中的那一天（ISO 日期）：父级写 _value={day}；没有时 null */
@@ -82,8 +91,6 @@ export interface CalendarBoardProps<T = unknown> extends PartProps<'div', 'role'
   getEventTone?: (event: T) => StatusTone;
   /** 自定义一条数据的显示 */
   renderEvent?: (event: T, date: string) => VNodeChild;
-  /** 每天最多显示几条，其余收成“还有 N 项”，默认 3 */
-  maxEvents?: number;
   /** 日期旁边的小字（节假日、“休”“班”、农历） */
   getDayNote?: (date: string) => VNodeChild;
   /** 往格子里加别的内容（排班、价格），放在日程下面 */
@@ -120,102 +127,137 @@ export interface CalendarBoardProps<T = unknown> extends PartProps<'div', 'role'
   propsMore?: PartProps<'button', 'type'>;
 }
 
-/** 部件的标记（data-scope="calendar-board"） */
-const boardPart = (part: string) => partAttrs({ name: 'CalendarBoard' }, part);
-
-/** CalendarBoard 的样式 */
-const calendarBoardStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
-  header: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '_sm' },
-  title: { fontSize: '_lg', fontWeight: '_semibold', marginInlineEnd: 'auto' },
-  grid: {
-    width: '_full',
-    tableLayout: 'fixed',
-    borderCollapse: 'collapse',
-    borderSpacing: 0,
-  },
-  weekday: {
-    paddingBlock: '_xs',
-    paddingInline: '_sm',
-    color: '_textMuted',
-    fontWeight: '_normal',
-    fontSize: '_sm',
-    textAlign: 'start',
-  },
-  cell: {
-    height: '7em',
-    padding: '_xs',
-    verticalAlign: 'top',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_borderMuted',
-    transition: `background-color ${t.durations.sm} ${t.easings.standard}`,
-    // 选中（aria-selected）、不可用（aria-disabled）跟着属性走；不可用的格子悬停也没有底色
-    cursor: { default: 'pointer', _disabled: 'not-allowed' },
-    opacity: { default: null, _disabled: '_disabled' },
-    backgroundColor: {
-      default: 'transparent',
-      _hover: '_fillHover',
-      _selected: { default: '_accentSoft', _hover: '_accentSoftHover' },
+/**
+ * 整页月历的配方：部件 root、header（页头）、title、today、previous、next、grid（table）、weekday（星期几）、
+ * cell（td）、dayHead（格子里日期那一行）、dayButton（日期数字）、note（日期旁的小字）、events（ul）、event、
+ * more（“还有 N 项”）。档位（按格）：weekend、outside（补齐的上下月）、readonly、today
+ */
+export const calendarBoardRecipe = css.recipe({
+  name: 'CalendarBoard',
+  parts: [
+    'root',
+    'header',
+    'title',
+    'today',
+    'previous',
+    'next',
+    'grid',
+    'weekday',
+    'cell',
+    'dayHead',
+    'dayButton',
+    'note',
+    'events',
+    'event',
+    'more',
+  ],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
+    header: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '_sm' },
+    title: { fontSize: '_lg', fontWeight: '_semibold', marginInlineEnd: 'auto' },
+    today: {},
+    previous: {},
+    next: {},
+    grid: {
+      width: '_full',
+      tableLayout: 'fixed',
+      borderCollapse: 'collapse',
+      borderSpacing: 0,
     },
-    boxShadow: {
-      default: null,
-      _selected: `inset 0 0 0 ${t.borderWidths.sm} ${t.colors.accentBorder}`,
+    weekday: {
+      paddingBlock: '_xs',
+      paddingInline: '_sm',
+      color: '_textMuted',
+      fontWeight: '_normal',
+      fontSize: '_sm',
+      textAlign: 'start',
+    },
+    cell: {
+      height: '7em',
+      padding: '_xs',
+      verticalAlign: 'top',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_borderMuted',
+      transition: `background-color ${t.durations.sm} ${t.easings.standard}`,
+      // 选中（aria-selected）、不可用（aria-disabled）跟着属性走；不可用的格子悬停也没有底色
+      cursor: { default: 'pointer', _disabled: 'not-allowed' },
+      opacity: { default: null, _disabled: '_disabled' },
+      backgroundColor: {
+        default: 'transparent',
+        _hover: '_fillHover',
+        _selected: { default: '_accentSoft', _hover: '_accentSoftHover' },
+      },
+      boxShadow: {
+        default: null,
+        _selected: `inset 0 0 0 ${t.borderWidths.sm} ${t.colors.accentBorder}`,
+      },
+    },
+    dayHead: { display: 'flex', alignItems: 'center', gap: '_xs', minWidth: 0 },
+    // 日期数字：可聚焦的按钮，焦点环画在它上面
+    dayButton: {
+      display: 'inline-grid',
+      placeItems: 'center',
+      flexShrink: 0,
+      minWidth: '1.75em',
+      height: '1.75em',
+      paddingInline: '_xs',
+      borderRadius: '_full',
+      fontVariantNumeric: 'tabular-nums',
+      fontWeight: '_medium',
+    },
+    note: {
+      minWidth: 0,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      fontSize: '_xs',
+      color: '_textMuted',
+    },
+    events: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_xxs',
+      marginBlock: '_xs',
+      marginInline: 0,
+      padding: 0,
+      listStyle: 'none',
+    },
+    event: {
+      display: 'block',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      paddingInline: '_xs',
+      borderRadius: '_sm',
+      fontSize: '_xs',
+      lineHeight: '1.6',
+    },
+    more: {
+      paddingInline: '_xs',
+      borderRadius: '_sm',
+      fontSize: '_xs',
+      color: '_textMuted',
+      backgroundColor: { default: 'transparent', _hover: '_fillHover' },
     },
   },
-  weekend: { backgroundColor: { default: '_surfaceMuted', _hover: '_fillHover' } },
-  outside: { color: '_textMuted' },
-  // 只读：格子不像能点
-  readonly: { cursor: 'default' },
-  dayHead: { display: 'flex', alignItems: 'center', gap: '_xs', minWidth: 0 },
-  // 日期数字：可聚焦的按钮，焦点环画在它上面
-  day: {
-    display: 'inline-grid',
-    placeItems: 'center',
-    flexShrink: 0,
-    minWidth: '1.75em',
-    height: '1.75em',
-    paddingInline: '_xs',
-    borderRadius: '_full',
-    fontVariantNumeric: 'tabular-nums',
-    fontWeight: '_medium',
-  },
-  today: { backgroundColor: '_accent', color: '_accentContrast' },
-  note: {
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    fontSize: '_xs',
-    color: '_textMuted',
-  },
-  events: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_xxs',
-    marginBlock: '_xs',
-    marginInline: 0,
-    padding: 0,
-    listStyle: 'none',
-  },
-  event: {
-    display: 'block',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    paddingInline: '_xs',
-    borderRadius: '_sm',
-    fontSize: '_xs',
-    lineHeight: '1.6',
-  },
-  more: {
-    paddingInline: '_xs',
-    borderRadius: '_sm',
-    fontSize: '_xs',
-    color: '_textMuted',
-    backgroundColor: { default: 'transparent', _hover: '_fillHover' },
+  variants: {
+    weekend: {
+      true: { cell: { backgroundColor: { default: '_surfaceMuted', _hover: '_fillHover' } } },
+      false: {},
+    },
+    outside: { true: { cell: { color: '_textMuted' } }, false: {} },
+    // 只读：格子不像能点
+    readonly: { true: { cell: { cursor: 'default' } }, false: {} },
+    today: {
+      true: { dayButton: { backgroundColor: '_accent', color: '_accentContrast' } },
+      false: {},
+    },
   },
 });
+
+/** 整页月历的部件（createUi / Provider 的 components.CalendarBoard.styles 按它定制） */
+export type CalendarBoardPart = (typeof calendarBoardRecipe.parts)[number];
 
 /** 整页的月历：每天一个大格子，放日程、排班、节假日 */
 export const CalendarBoard = _component(
@@ -233,7 +275,7 @@ export const CalendarBoard = _component(
     getEventLabel,
     getEventTone,
     renderEvent,
-    maxEvents = 3,
+    maxEvents,
     getDayNote,
     renderDay,
     toolbar,
@@ -258,6 +300,7 @@ export const CalendarBoard = _component(
     const format = useFormat();
     const locale = useDateLocale(() => ({ firstDayOfWeek }));
     const titleId = useId();
+    const ui = useComponent(calendarBoardRecipe, () => ({ maxEvents }), { maxEvents: 3 });
     let root = _state.raw<HTMLElement | null>(null);
     const limits = _derived(toDateLimits(locale, { min, max, isDateUnavailable }));
     const selected = _derived.by(() => {
@@ -334,53 +377,42 @@ export const CalendarBoard = _component(
         weekend: isWeekend(day, locale.locale),
         disabled: state.disabled,
       };
+      const { options, parts: s } = ui({
+        weekend: dayState.weekend,
+        outside: state.outside,
+        readonly,
+        today: state.today,
+      });
       const list = byDay.get(iso) ?? [];
-      const shown = list.slice(0, Math.max(0, maxEvents));
+      const shown = list.slice(0, Math.max(0, options.maxEvents));
       const own = typeof propsCell === 'function' ? propsCell(iso) : propsCell;
       const label = format.date(day, { dateStyle: 'full' });
       return (
         <td
           key={iso}
-          {...mergeAttrs<'td'>(
-            {
-              sx: [
-                calendarBoardStyles.cell,
-                dayState.weekend && calendarBoardStyles.weekend,
-                state.outside && calendarBoardStyles.outside,
-                readonly && calendarBoardStyles.readonly,
-              ],
-              ...boardPart('cell'),
-            },
-            own,
-            {
-              role: 'gridcell',
-              'aria-selected': state.selected,
-              'aria-disabled': state.disabled || undefined,
-              onClick: (event: MouseEvent) => onCellClick(event, day),
-              onPointerenter: () => calendar.hover(day),
-            },
-          )}
+          {...mergeAttrs<'td'>(s.cell, own, {
+            role: 'gridcell',
+            'aria-selected': state.selected,
+            'aria-disabled': state.disabled || undefined,
+            onClick: (event: MouseEvent) => onCellClick(event, day),
+            onPointerenter: () => calendar.hover(day),
+          })}
           data-date={iso}
           data-today={state.today || undefined}
           data-outside={state.outside || undefined}
         >
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: calendarBoardStyles.dayHead, ...boardPart('dayHead') },
-              propsDayHead,
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.dayHead, propsDayHead)}>
             <button
               {...mergeAttrs<'button'>(
                 {
+                  ...s.dayButton,
+                  // 去掉按钮外观的 buttonBaseStyles 排在最前面
                   sx: [
                     buttonBaseStyles.root,
                     interactionTransitions.colors,
-                    calendarBoardStyles.day,
+                    s.dayButton.sx,
                     focusRingStyles.tight,
-                    state.today && calendarBoardStyles.today,
                   ],
-                  ...boardPart('dayButton'),
                 },
                 propsDayButton,
                 {
@@ -408,23 +440,11 @@ export const CalendarBoard = _component(
               {locale.dayNumber(day)}
             </button>
             {getDayNote && (
-              <span
-                {...mergeAttrs<'span'>(
-                  { sx: calendarBoardStyles.note, ...boardPart('note') },
-                  propsNote,
-                )}
-              >
-                {getDayNote(iso)}
-              </span>
+              <span {...mergeAttrs<'span'>(s.note, propsNote)}>{getDayNote(iso)}</span>
             )}
           </div>
           {shown.length > 0 && (
-            <ul
-              {...mergeAttrs<'ul'>(
-                { sx: calendarBoardStyles.events, ...boardPart('events') },
-                propsEvents,
-              )}
-            >
+            <ul {...mergeAttrs<'ul'>(s.events, propsEvents)}>
               {shown.map((event, index) => (
                 <li key={getEventKey?.(event) ?? index}>
                   {renderEvent ? (
@@ -433,11 +453,8 @@ export const CalendarBoard = _component(
                     <span
                       {...mergeAttrs<'span'>(
                         {
-                          sx: [
-                            calendarBoardStyles.event,
-                            statusToneSx('soft', getEventTone?.(event) ?? 'accent'),
-                          ],
-                          ...boardPart('event'),
+                          ...s.event,
+                          sx: [s.event.sx, statusToneSx('soft', getEventTone?.(event) ?? 'accent')],
                         },
                         typeof propsEvent === 'function' ? propsEvent(event) : propsEvent,
                       )}
@@ -452,13 +469,13 @@ export const CalendarBoard = _component(
                   <button
                     {...mergeAttrs<'button'>(
                       {
+                        ...s.more,
                         sx: [
                           buttonBaseStyles.root,
                           interactionTransitions.colors,
-                          calendarBoardStyles.more,
+                          s.more.sx,
                           focusRingStyles.tight,
                         ],
-                        ...boardPart('more'),
                       },
                       propsMore,
                       {
@@ -489,33 +506,21 @@ export const CalendarBoard = _component(
         firstDayOfWeek: locale.week.firstDayOfWeek,
         format: 'short',
       });
+      const s = ui().parts;
       return (
         <div
-          {...mergeAttrs<'div'>({ sx: calendarBoardStyles.root, ...boardPart('root') }, rest, {
+          {...mergeAttrs<'div'>(s.root, rest, {
             ref: _toRef(root),
             role: 'group',
             ...locale.rootAttrs(),
           })}
         >
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: calendarBoardStyles.header, ...boardPart('header') },
-              propsHeader,
-            )}
-          >
-            <span
-              {...mergeAttrs<'span'>(
-                { sx: calendarBoardStyles.title, ...boardPart('title') },
-                propsTitle,
-                { id: titleId },
-              )}
-            >
-              {title}
-            </span>
+          <div {...mergeAttrs<'div'>(s.header, propsHeader)}>
+            <span {...mergeAttrs<'span'>(s.title, propsTitle, { id: titleId })}>{title}</span>
             {toolbar}
             <Button
               {...mergePartProps<ButtonProps>(
-                { size: 'sm', variant: 'soft', tone: 'neutral', ...boardPart('today') },
+                { size: 'sm', variant: 'soft', tone: 'neutral', ...s.today },
                 propsToday,
                 {
                   onClick: () => {
@@ -536,7 +541,7 @@ export const CalendarBoard = _component(
                   'aria-label': lang.calendarPreviousMonth,
                   propsIcon: { flipInRtl: true },
                   size: 'sm',
-                  ...boardPart('previous'),
+                  ...s.previous,
                 },
                 propsPrevious,
                 {
@@ -552,7 +557,7 @@ export const CalendarBoard = _component(
                   'aria-label': lang.calendarNextMonth,
                   propsIcon: { flipInRtl: true },
                   size: 'sm',
-                  ...boardPart('next'),
+                  ...s.next,
                 },
                 propsNext,
                 {
@@ -563,28 +568,17 @@ export const CalendarBoard = _component(
             />
           </div>
           <table
-            {...mergeAttrs<'table'>(
-              { sx: calendarBoardStyles.grid, ...boardPart('grid') },
-              propsGrid,
-              {
-                'aria-labelledby': titleId,
-                onKeydown,
-                onPointerleave: () => calendar.hover(null),
-              },
-            )}
+            {...mergeAttrs<'table'>(s.grid, propsGrid, {
+              'aria-labelledby': titleId,
+              onKeydown,
+              onPointerleave: () => calendar.hover(null),
+            })}
             role="grid"
           >
             <thead>
               <tr>
                 {names.map((name) => (
-                  <th
-                    key={name}
-                    {...mergeAttrs<'th'>(
-                      { sx: calendarBoardStyles.weekday, ...boardPart('weekday') },
-                      propsWeekday,
-                      { scope: 'col' },
-                    )}
-                  >
+                  <th key={name} {...mergeAttrs<'th'>(s.weekday, propsWeekday, { scope: 'col' })}>
                     {name}
                   </th>
                 ))}
