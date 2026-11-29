@@ -397,7 +397,8 @@ export {
 } from './display/list/Checklist';
 export {
   InfiniteListStatus,
-  infiniteListStatusStyles,
+  infiniteListStatusRecipe,
+  type InfiniteListStatusPart,
   type InfiniteListStatusProps,
 } from './display/list/InfiniteListStatus';
 export {
@@ -410,7 +411,14 @@ export {
   type ItemListPart,
   type ItemListProps,
 } from './display/list/ItemList';
-export { Sortable, type SortableItemState, type SortableProps } from './display/list/Sortable';
+export {
+  Sortable,
+  sortableRecipe,
+  type SortableItemState,
+  type SortableOptions,
+  type SortablePart,
+  type SortableProps,
+} from './display/list/Sortable';
 export {
   Timeline,
   timelineRecipe,
@@ -422,8 +430,11 @@ export {
 export { Tree, type TreeItemRenderState, type TreeMove, type TreeProps } from './display/list/Tree';
 export {
   VirtualList,
+  virtualListRecipe,
   type VirtualListHandle,
   type VirtualListManaged,
+  type VirtualListOptions,
+  type VirtualListPart,
   type VirtualListProps,
   type VirtualListScrolls,
 } from './display/list/VirtualList';
@@ -1946,10 +1957,10 @@ export {
   useSortable,
   type SortableGhost,
   type SortableGroups,
-  type SortableOptions,
   type SortableOrientations,
   type SortableState,
   type SortableTarget,
+  type UseSortableOptions,
 } from './utils/dom/sortable';
 export { usePersistentState, type PersistentStateOptions } from './utils/dom/storage';
 export { createTypeahead, type Typeahead } from './utils/dom/typeahead';

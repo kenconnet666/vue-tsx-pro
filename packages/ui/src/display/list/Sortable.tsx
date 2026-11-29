@@ -8,7 +8,7 @@
  * 拖动、键盘、读屏播报、自动滚动、布局动画见 useSortable（utils/dom/sortable.ts）。
  * 列表自己不滚动：项多时在外面包 ScrollArea（横排写 axis="x"），拖到边缘时自动滚动会找到它的视口，滚动条与整站一致。
  * 把手是按钮：名称“移动 项名”，操作说明经 aria-describedby 关联，拿起时 aria-pressed。
- * 部件：Root（ul）、Item（li）、Handle（button）、Content（div）。
+ * 部件见 sortableRecipe（createUi / Provider 的 components.Sortable 按它定制）。
  */
 import { GripVertical } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -23,6 +23,7 @@ import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { FlexList, type FlexProps } from '../../layout/Flex';
 import { toElement } from '../../utils/dom/element';
 import { t } from '../../config/theme/tokens';
+import { useComponent } from '../../config/components';
 
 /** 项的渲染状态 */
 export interface SortableItemState {
@@ -32,16 +33,23 @@ export interface SortableItemState {
   active: boolean;
 }
 
+/** Sortable 的选项：可以在 createUi / Provider 的 components.Sortable.defaults 里统一设置 */
+export interface SortableOptions {
+  /**
+   * 排列方向
+   * @default 'vertical'
+   */
+  orientation?: keyof SortableOrientations;
+}
+
 /** 未声明的属性落到 ul 上；aria-label 或 aria-labelledby 是列表的名称 */
-export interface SortableProps<T> extends PartProps<'ul'> {
+export interface SortableProps<T> extends PartProps<'ul'>, SortableOptions {
   /** 各项：父级写 _items={list}，顺序变了写回新的数组 */
   _items?: T[];
   /** 项的 key，同一列表里唯一 */
   getKey: (item: T) => string;
   /** 项的名称：把手的名称与读屏播报用它；默认是 key */
   getLabel?: (item: T) => string;
-  /** 排列方向，默认 vertical */
-  orientation?: keyof SortableOrientations;
   /** 不可用：不能拖动 */
   disabled?: boolean;
   /** 每项的内容 */
@@ -54,9 +62,16 @@ export interface SortableProps<T> extends PartProps<'ul'> {
   propsContent?: PartProps<'div'>;
 }
 
-/** Sortable 的样式：item、active、handle、content */
-const sortableStyles = css.create({
+/**
+ * 可排序列表的配方：部件 root（ul）、item（li）、handle（把手按钮）、content。
+ * 档位：排列方向；每项的 active（拿起时浮起来）
+ */
+export const sortableRecipe = css.recipe({
+  name: 'Sortable',
+  parts: ['root', 'item', 'handle', 'content'],
+  base: {
   // 方向、间距、去掉圆点由 FlexList 给
+  root: {},
   item: {
     position: 'relative',
     display: 'flex',
@@ -73,10 +88,6 @@ const sortableStyles = css.create({
     backgroundColor: '_surface',
     color: '_text',
   },
-  // 横排时项不收缩：放不下就溢出（外面包 ScrollArea 横向滚动），不把文字挤成一字一行
-  itemHorizontal: { flexShrink: 0 },
-  // 拿起时浮起来：阴影与品牌色边框，盖在其他项上面
-  active: { zIndex: 1, borderColor: '_accent', boxShadow: '_md' },
   // 去掉按钮默认外观、焦点环由 ButtonBase 给出
   handle: {
     display: 'grid',
@@ -93,7 +104,17 @@ const sortableStyles = css.create({
     touchAction: 'none',
   },
   content: { flexGrow: 1, minWidth: 0 },
+  },
+  variants: {
+    // 横排时项不收缩：放不下就溢出（外面包 ScrollArea 横向滚动），不把文字挤成一字一行
+    orientation: { vertical: {}, horizontal: { item: { flexShrink: 0 } } },
+    // 拿起时浮起来：阴影与品牌色边框，盖在其他项上面
+    active: { true: { item: { zIndex: 1, borderColor: '_accent', boxShadow: '_md' } }, false: {} },
+  },
 });
+
+/** 可排序列表的部件（createUi / Provider 的 components.Sortable.styles 按它定制） */
+export type SortablePart = (typeof sortableRecipe.parts)[number];
 
 /** 可拖动排序的列表：把手拖动或键盘移动 */
 export const Sortable = _component(
@@ -101,7 +122,7 @@ export const Sortable = _component(
     _items: items = _bindable<T[]>([]),
     getKey,
     getLabel,
-    orientation = 'vertical',
+    orientation,
     disabled = false,
     children,
     propsItem,
@@ -110,6 +131,7 @@ export const Sortable = _component(
     ...rest
   }: SortableProps<T>) => {
     const lang = useLang();
+    const ui = useComponent(sortableRecipe, () => ({ orientation }), { orientation: 'vertical' });
     let root = _state.raw<HTMLElement | null>(null);
     const sortable = useSortable<T>({
       items: () => items,
@@ -117,15 +139,19 @@ export const Sortable = _component(
       getLabel: (item) => getLabel?.(item) ?? getKey(item),
       onChange: (next) => (items = next),
       container: () => root,
-      orientation: () => orientation,
+      orientation: () => ui().options.orientation,
       disabled: () => disabled,
     });
 
-    return () => (
+    return () => {
+      const { options, parts: s } = ui();
+      const { orientation } = options;
+      return (
       <>
         <FlexList
           {...mergePartProps<FlexProps<'ul'>>(
             {
+              ...s.root,
               direction: orientation === 'horizontal' ? 'row' : 'column',
               gap: 'xs',
             },
@@ -142,13 +168,7 @@ export const Sortable = _component(
               <li
                 key={key}
                 {...mergeAttrs<'li'>(
-                  {
-                    sx: [
-                      sortableStyles.item,
-                      orientation === 'horizontal' && sortableStyles.itemHorizontal,
-                      state.active && sortableStyles.active,
-                    ],
-                  },
+                  ui({ active: state.active }).parts.item,
                   own,
                   sortable.itemProps(key),
                 )}
@@ -156,7 +176,7 @@ export const Sortable = _component(
                 <ButtonBase
                   {...mergePartProps<ButtonBaseProps>(
                     // 拖动的把手不出波纹
-                    { sx: sortableStyles.handle, ripple: false },
+                    { ...s.handle, ripple: false },
                     propsHandle,
                     {
                       disabled,
@@ -167,7 +187,7 @@ export const Sortable = _component(
                 >
                   <Icon icon={GripVertical} />
                 </ButtonBase>
-                <div {...mergeAttrs<'div'>({ sx: sortableStyles.content }, propsContent)}>
+                <div {...mergeAttrs<'div'>(s.content, propsContent)}>
                   {children?.(item, state)}
                 </div>
               </li>
@@ -177,7 +197,8 @@ export const Sortable = _component(
         <VisuallyHidden id={sortable.instructionsId}>{lang.sortableInstructions}</VisuallyHidden>
         <VisuallyHidden aria-live="assertive">{sortable.announcement}</VisuallyHidden>
       </>
-    );
+      );
+    };
   },
   { name: 'Sortable' },
 );

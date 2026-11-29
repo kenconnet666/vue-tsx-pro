@@ -8,6 +8,7 @@
  * 默认组件自己是滚动容器，高度由使用方给（sx、class 或 style）；scroll="window" 时随页面滚动。
  * 读屏：role="list"，每项带 aria-setsize / aria-posinset，未渲染的项也算在总数里；没有数据时是 role="group"（空状态、骨架不是列表项）。
  * loading：只用骨架行（按 estimateSize 的高度）：没有数据时铺满，已有数据（加载更多）时接在列表末尾，不另加进度条；带 aria-busy。
+ * 部件见 virtualListRecipe（createUi / Provider 的 components.VirtualList 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -26,7 +27,7 @@ import { ScrollArea } from '../../layout/ScrollArea';
 import { focusRingStyles } from '../../utils/style/styles';
 import { useVirtualizer } from '../../utils/dom/use-virtualizer';
 import type { VirtualScrollOptions, VisibleRange } from '../../utils/dom/virtualizer';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 
 /** 跟着谁滚动 */
 export interface VirtualListScrolls {
@@ -47,8 +48,23 @@ export interface VirtualListHandle {
 /** 受管属性：角色与可聚焦由组件决定 */
 export type VirtualListManaged = 'role' | 'tabindex';
 
+/** VirtualList 的选项：可以在 createUi / Provider 的 components.VirtualList.defaults 里统一设置 */
+export interface VirtualListOptions {
+  /**
+   * 可见范围前后各多渲染几项
+   * @default 4
+   */
+  overscan?: number;
+  /**
+   * 跟着谁滚动
+   * @default 'container'
+   */
+  scroll?: keyof VirtualListScrolls;
+}
+
 /** 未声明的属性落到外层元素（滚动容器）上；aria-label 写在这里就是列表的名称 */
-export interface VirtualListProps<T> extends PartProps<'div', VirtualListManaged> {
+export interface VirtualListProps<T>
+  extends PartProps<'div', VirtualListManaged>, VirtualListOptions {
   /** 加载时每一行骨架的部件属性 */
   propsSkeletonRow?: PartProps<'div'>;
   /** 数据 */
@@ -59,10 +75,6 @@ export interface VirtualListProps<T> extends PartProps<'div', VirtualListManaged
   getKey?: (item: T, index: number) => PropertyKey;
   /** 每项的估计大小（px），数字或按项计算；渲染后以实际大小为准，默认 40 */
   estimateSize?: number | ((item: T, index: number) => number);
-  /** 可见范围前后各多渲染几项，默认 4 */
-  overscan?: number;
-  /** 跟着谁滚动，默认 container */
-  scroll?: keyof VirtualListScrolls;
   /** 横向排列与滚动 */
   horizontal?: boolean;
   /** 没有数据时显示的内容 */
@@ -91,22 +103,30 @@ type ItemProps = PartProps<'div', 'role' | 'aria-setsize' | 'aria-posinset'>;
 const SKELETON_ROWS = 5;
 const MORE_SKELETON_ROWS = 2;
 
-/** 部件的标记（data-scope="virtual-list"） */
-const virtualListPart = (part: string) => partAttrs({ name: 'VirtualList' }, part);
-
-/** VirtualList 的样式：root、container、list、item、itemVertical、itemHorizontal 等 */
-const virtualListStyles = css.create({
-  // 自己调整滚动位置（见 virtualizer.ts），不要浏览器再按锚点调整一次
-  root: { overflowAnchor: 'none' },
-  // 容器模式：列表元素是 ScrollArea 的视口（浮层滚动条）
-  container: { overscrollBehavior: 'contain' },
-  list: { position: 'relative', overflowAnchor: 'none' },
-  item: { position: 'absolute', top: 0, left: 0, overflowAnchor: 'none' },
-  itemVertical: { width: '_full' },
-  itemHorizontal: { height: '_full' },
-  skeletonRow: { paddingBlock: '_xs' },
-  skeleton: { display: 'block', width: '_full' },
+/**
+ * 虚拟列表的配方：部件 root（滚动容器）、list（撑开总高度的列表层）、item（role="listitem"）、
+ * skeletonRow（加载中的一行）、skeleton。档位：跟着谁滚动、横向
+ */
+export const virtualListRecipe = css.recipe({
+  name: 'VirtualList',
+  parts: ['root', 'list', 'item', 'skeletonRow', 'skeleton'],
+  base: {
+    // 自己调整滚动位置（见 virtualizer.ts），不要浏览器再按锚点调整一次
+    root: { overflowAnchor: 'none' },
+    list: { position: 'relative', overflowAnchor: 'none' },
+    item: { position: 'absolute', top: 0, left: 0, overflowAnchor: 'none' },
+    skeletonRow: { paddingBlock: '_xs' },
+    skeleton: { display: 'block', width: '_full' },
+  },
+  variants: {
+    // 容器模式：列表元素是 ScrollArea 的视口（浮层滚动条）
+    scroll: { container: { root: { overscrollBehavior: 'contain' } }, window: {} },
+    horizontal: { true: { item: { height: '_full' } }, false: { item: { width: '_full' } } },
+  },
 });
+
+/** 虚拟列表的部件（createUi / Provider 的 components.VirtualList.styles 按它定制） */
+export type VirtualListPart = (typeof virtualListRecipe.parts)[number];
 
 // 总大小与位置是任意值，用动态样式（编译为 CSS 变量）；单独一个 create，见 COMPONENTS.md §4
 /** VirtualList 的样式：height、width、y、x、skeleton */
@@ -126,8 +146,8 @@ export const VirtualList = _component(
     children,
     getKey,
     estimateSize = 40,
-    overscan = 4,
-    scroll = 'container',
+    overscan,
+    scroll,
     horizontal = false,
     empty,
     loading = false,
@@ -141,23 +161,26 @@ export const VirtualList = _component(
   }: VirtualListProps<T>) => {
     // 骨架防闪烁；aria-busy 按真实的 loading
     const indicator = useDelayedLoading(() => loading);
+    const ui = useComponent(virtualListRecipe, () => ({ overscan, scroll }), {
+      overscan: 4,
+      scroll: 'container',
+    });
+    const parts = () => ui({ horizontal }).parts;
     let root = _state.raw<HTMLElement | null>(null);
     let list = _state.raw<HTMLElement | null>(null);
-    const skeletonRows = (count: number) =>
-      Array.from({ length: count }, (_, index) => (
+    const skeletonRows = (count: number) => {
+      const s = parts();
+      return Array.from({ length: count }, (_, index) => (
         <div
           key={`skeleton-${index}`}
           aria-hidden="true"
-          {...mergeAttrs<'div'>(
-            { sx: virtualListStyles.skeletonRow, ...virtualListPart('skeletonRow') },
-            propsSkeletonRow,
-          )}
+          {...mergeAttrs<'div'>(s.skeletonRow, propsSkeletonRow)}
         >
           <Skeleton
             {...mergePartProps<SkeletonProps>(
               {
                 sx: [
-                  virtualListStyles.skeleton,
+                  s.skeleton.sx,
                   virtualListSizeStyles.skeleton(
                     typeof estimateSize === 'number' ? estimateSize : 40,
                   ),
@@ -169,10 +192,12 @@ export const VirtualList = _component(
           />
         </div>
       ));
+    };
     const virtual = useVirtualizer(() => {
       const data = items;
       const estimate = estimateSize;
       const keyOf = getKey;
+      const { overscan, scroll } = ui().options;
       return {
         count: data.length,
         overscan,
@@ -202,15 +227,16 @@ export const VirtualList = _component(
     );
 
     return () => {
-      const isContainer = scroll === 'container';
+      const isContainer = ui().options.scroll === 'container';
       const hasItems = items.length > 0;
+      const s = parts();
+      // 容器模式下滚动的是 ScrollArea 的视口：样式与属性给视口，部件标记给 ScrollArea 外层（不盖掉视口自己的标记）
+      const { sx: rootSx, ...rootMarks } = s.root;
       const props = mergeProps<'div'>(
         {
-          sx: [
-            virtualListStyles.root,
-            // 容器模式下列表是滚动区域的视口，外面一圈会被裁掉：焦点环画在里面
-            isContainer && [virtualListStyles.container, focusRingStyles.inset],
-          ],
+          ...(isContainer ? {} : rootMarks),
+          // 容器模式下列表是滚动区域的视口，外面一圈会被裁掉：焦点环画在里面
+          sx: [rootSx, isContainer && focusRingStyles.inset],
         },
         rest,
         {
@@ -226,7 +252,7 @@ export const VirtualList = _component(
         <>
           {hasItems ? (
             <div
-              {...mergeAttrs<'div'>({ sx: virtualListStyles.list }, propsList, {
+              {...mergeAttrs<'div'>(s.list, propsList, {
                 sx: horizontal
                   ? virtualListSizeStyles.width(virtual.total)
                   : virtualListSizeStyles.height(virtual.total),
@@ -242,14 +268,7 @@ export const VirtualList = _component(
                   <div
                     key={item.key}
                     {...mergeAttrs<'div'>(
-                      {
-                        sx: [
-                          virtualListStyles.item,
-                          horizontal
-                            ? virtualListStyles.itemHorizontal
-                            : virtualListStyles.itemVertical,
-                        ],
-                      },
+                      s.item,
                       own,
                       {
                         sx: horizontal
@@ -280,6 +299,7 @@ export const VirtualList = _component(
       // 容器模式：列表元素就是 ScrollArea 的视口，滚动条是浮层的；跟着页面滚动时就是普通的 div
       return isContainer ? (
         <ScrollArea
+          {...rootMarks}
           axis={horizontal ? 'x' : 'y'}
           focusable={false}
           propsViewport={props as PartProps<'div'>}

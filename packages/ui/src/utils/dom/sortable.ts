@@ -53,7 +53,7 @@ export interface SortableGroups<T> {
 }
 
 /** useSortable 的选项 */
-export interface SortableOptions<T> {
+export interface UseSortableOptions<T> {
   /** 当前的各项（分组时是所有组的项） */
   items: () => readonly T[];
   /** 项的 key，同一列表里唯一 */
@@ -120,7 +120,7 @@ const EDGE = 40;
 const MAX_SCROLL_STEP = 16;
 
 /** 拖动排序的状态与事件（在 setup 里调用） */
-export function useSortable<T>(options: SortableOptions<T>): SortableState {
+export function useSortable<T>(options: UseSortableOptions<T>): SortableState {
   const lang = useLang();
   const animate = useAnimate();
   const instructionsId = `${useId()}-sortable`;

@@ -73,6 +73,9 @@ import type { FieldCompareOptions, FieldComparePart } from '../display/data/Fiel
 import type { JsonViewerOptions, JsonViewerPart } from '../display/data/JsonViewer';
 import type { ChecklistOptions, ChecklistPart } from '../display/list/Checklist';
 import type { ItemListOptions, ItemListPart } from '../display/list/ItemList';
+import type { InfiniteListStatusPart } from '../display/list/InfiniteListStatus';
+import type { SortableOptions, SortablePart } from '../display/list/Sortable';
+import type { VirtualListOptions, VirtualListPart } from '../display/list/VirtualList';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -264,6 +267,12 @@ export interface UiComponents {
   Checklist: ComponentConfig<ChecklistPart, ChecklistOptions>;
   /** ItemList、ItemListItem */
   ItemList: ComponentConfig<ItemListPart, ItemListOptions>;
+  /** InfiniteListStatus */
+  InfiniteListStatus: ComponentConfig<InfiniteListStatusPart, Record<never, never>>;
+  /** Sortable */
+  Sortable: ComponentConfig<SortablePart, SortableOptions>;
+  /** VirtualList */
+  VirtualList: ComponentConfig<VirtualListPart, VirtualListOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

@@ -5,7 +5,8 @@
  *   <InfiniteListStatus list={orders} />
  *
  * 放在列表下方（不放进 role="list" 里）。加载中不在这里显示：列表自己在末尾接骨架。失败的文案：错误码有文案时用它（网络断了、没有权限），否则是“加载失败，请重试”。
- * 根元素一直在、是 role="status"：内容变了读屏会播报。部件：Root（div）、Retry（Button）。
+ * 根元素一直在、是 role="status"：内容变了读屏会播报。
+ * 部件见 infiniteListStatusRecipe（createUi / Provider 的 components.InfiniteListStatus 按它定制）。
  */
 import { RotateCw } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -14,6 +15,7 @@ import type { VNodeChild } from 'vue';
 import { Button, type ButtonProps } from '../../base/Button';
 import { Text } from '../../base/Text';
 import { useLang } from '../../config/context';
+import { useComponent } from '../../config/components';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { errorCodeText } from '../../utils/request/error-message';
 import type { InfiniteListState } from '../../utils/request/use-infinite-list';
@@ -28,8 +30,14 @@ export interface InfiniteListStatusProps extends PartProps<'div', 'role'> {
   propsRetry?: Partial<ButtonProps>;
 }
 
-/** InfiniteListStatus 的样式：root、shown */
-export const infiniteListStatusStyles = css.create({
+/**
+ * 列表末尾状态的配方：部件 root（role="status"）、message（出错的文字）、retry（重试按钮）。
+ * 档位：shown（有内容时才占位）
+ */
+export const infiniteListStatusRecipe = css.recipe({
+  name: 'InfiniteListStatus',
+  parts: ['root', 'message', 'retry'],
+  base: {
   root: {
     display: 'flex',
     alignItems: 'center',
@@ -39,21 +47,34 @@ export const infiniteListStatusStyles = css.create({
     color: '_textMuted',
     fontSize: '_sm',
   },
-  shown: { minHeight: '2.75em', paddingBlock: '_xs', paddingInline: '_md' },
+  message: {},
+  retry: {},
+  },
+  variants: {
+    shown: {
+      true: { root: { minHeight: '2.75em', paddingBlock: '_xs', paddingInline: '_md' } },
+      false: {},
+    },
+  },
 });
+
+/** 列表末尾状态的部件（createUi / Provider 的 components.InfiniteListStatus.styles 按它定制） */
+export type InfiniteListStatusPart = (typeof infiniteListStatusRecipe.parts)[number];
 
 /** 滚动加载的列表末尾：失败时重试，取完了提示没有更多 */
 export const InfiniteListStatus = _component(
   ({ list, noMore, propsRetry, ...rest }: InfiniteListStatusProps) => {
     const lang = useLang();
+    const ui = useComponent(infiniteListStatusRecipe, () => ({}));
     const content = (): VNodeChild => {
       if (list.error !== undefined) {
+        const s = ui().parts;
         return (
           <>
-            <Text tone="danger">{errorCodeText(list.error, lang) ?? lang.listLoadFailed}</Text>
+            <Text {...s.message} tone="danger">{errorCodeText(list.error, lang) ?? lang.listLoadFailed}</Text>
             <Button
               {...mergePartProps<ButtonProps>(
-                { size: 'sm', variant: 'ghost', icon: RotateCw },
+                { size: 'sm', variant: 'ghost', icon: RotateCw, sx: s.retry.sx },
                 propsRetry,
                 { onClick: () => void list.loadMore() },
               )}
@@ -71,9 +92,7 @@ export const InfiniteListStatus = _component(
       return (
         <div
           {...mergeAttrs<'div'>(
-            {
-              sx: [infiniteListStatusStyles.root, shown != null && infiniteListStatusStyles.shown],
-            },
+            ui({ shown: shown != null }).parts.root,
             rest,
             { role: 'status' },
           )}

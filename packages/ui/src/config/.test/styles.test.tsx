@@ -56,6 +56,9 @@ import { fieldCompareRecipe } from '../../display/data/FieldCompare';
 import { jsonViewerRecipe } from '../../display/data/JsonViewer';
 import { checklistRecipe } from '../../display/list/Checklist';
 import { itemListRecipe } from '../../display/list/ItemList';
+import { infiniteListStatusRecipe } from '../../display/list/InfiniteListStatus';
+import { sortableRecipe } from '../../display/list/Sortable';
+import { virtualListRecipe } from '../../display/list/VirtualList';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -165,6 +168,9 @@ describe('components', () => {
       JsonViewer: jsonViewerRecipe,
       Checklist: checklistRecipe,
       ItemList: itemListRecipe,
+      InfiniteListStatus: infiniteListStatusRecipe,
+      Sortable: sortableRecipe,
+      VirtualList: virtualListRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
