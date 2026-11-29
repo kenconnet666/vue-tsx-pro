@@ -25,7 +25,7 @@
 
 发版时 `release.mjs` 把下面的条目搬进 CHANGELOG.md（也是 GitHub Release 的说明）。组件库照样能在不做服务端渲染的普通 Vue 项目里用，下面是能察觉到的行为变化：
 
-- `browserCompile()`（在浏览器里编译 TSX 的 Vite 插件）：pnpm 项目里启动开发服务器不再报 `Failed to resolve dependency: @zerodep-dev/vue-tsx-pro-tsx > @babel/parser`（`@babel/traverse`、`@babel/types` 同）。这三个包是 `@babel/core` 的依赖，预构建列表改成经 `@babel/core` 找；行为不变。
+（暂无）
 
 ## 临时版
 

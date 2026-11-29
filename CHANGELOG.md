@@ -3,6 +3,10 @@
 每一版对使用方的变化。发版时由 `node scripts/release.mjs` 从 [RELEASE.md](RELEASE.md) 的“下一版对使用方的变化”搬过来；
 0.11.0 及更早的版本见 [GitHub Releases](https://github.com/kenconnet666/vue-tsx-pro/releases)。
 
+## 0.40.1（2026-11-29）
+
+- `browserCompile()`（在浏览器里编译 TSX 的 Vite 插件）：pnpm 项目里启动开发服务器不再报 `Failed to resolve dependency: @zerodep-dev/vue-tsx-pro-tsx > @babel/parser`（`@babel/traverse`、`@babel/types` 同）。这三个包是 `@babel/core` 的依赖，预构建列表改成经 `@babel/core` 找；行为不变。
+
 ## 0.40.0（2026-11-24）
 
 - 许可证从 MIT 改成 Apache-2.0。
