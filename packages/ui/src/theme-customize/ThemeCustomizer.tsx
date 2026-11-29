@@ -49,6 +49,22 @@ import { partAttrs } from '../config/styles';
 
 /** 未声明的属性落到外层 div 上 */
 export interface ThemeCustomizerProps extends PartProps<'div'> {
+  /** 每组顶上标题与说明的部件属性 */
+  propsGroupHeader?: PartProps<'div'>;
+  /** 每一项设置（标题与选项）的部件属性 */
+  propsField?: PartProps<'div'>;
+  /** 每一项设置的标题行的部件属性 */
+  propsFieldHeader?: PartProps<'div'>;
+  /** 选项里预览与文字那一块的部件属性 */
+  propsOptionContent?: PartProps<'span'>;
+  /** 选项文字的部件属性 */
+  propsOptionLabel?: PartProps<'span'>;
+  /** 主色选项里色块的部件属性 */
+  propsSwatch?: PartProps<'span'>;
+  /** 圆角选项里示意角的部件属性 */
+  propsCorner?: PartProps<'span'>;
+  /** 字号、字体选项里“Aa”样字的部件属性 */
+  propsSample?: PartProps<'span'>;
   /** 设置：父级写 _settings={x} */
   _settings?: ThemeSettings;
   /** 设置套在哪套主题上：决定色块取亮色还是暗色色阶、导出代码里的基础主题 */
@@ -175,6 +191,14 @@ export const ThemeCustomizer = _component(
     propsCode,
     propsDownload,
     propsReset,
+    propsGroupHeader,
+    propsField,
+    propsFieldHeader,
+    propsOptionContent,
+    propsOptionLabel,
+    propsSwatch,
+    propsCorner,
+    propsSample,
     ...rest
   }: ThemeCustomizerProps) => {
     const messages = useMessages('themeCustomizer', themeCustomizerMessages);
@@ -212,10 +236,17 @@ export const ThemeCustomizer = _component(
     );
 
     const group = (title: string, hint: string, children: VNodeChild) => (
-      <section {...mergeAttrs<'section'>({ sx: themeCustomizerStyles.group }, propsGroup)}>
+      <section
+        {...mergeAttrs<'section'>(
+          { sx: themeCustomizerStyles.group, ...themeCustomizerPart('group') },
+          propsGroup,
+        )}
+      >
         <div
-          {...css.attrs(themeCustomizerStyles.groupHeader)}
-          {...themeCustomizerPart('groupHeader')}
+          {...mergeAttrs<'div'>(
+            { sx: themeCustomizerStyles.groupHeader, ...themeCustomizerPart('groupHeader') },
+            propsGroupHeader,
+          )}
         >
           <Text weight="semibold">{title}</Text>
           <Text size="sm" tone="muted">
@@ -235,10 +266,17 @@ export const ThemeCustomizer = _component(
       onChange: (next: string) => void,
       layout: OptionLayout = 'list',
     ) => (
-      <div {...css.attrs(themeCustomizerStyles.field)} {...themeCustomizerPart('field')}>
+      <div
+        {...mergeAttrs<'div'>(
+          { sx: themeCustomizerStyles.field, ...themeCustomizerPart('field') },
+          propsField,
+        )}
+      >
         <div
-          {...css.attrs(themeCustomizerStyles.fieldHeader)}
-          {...themeCustomizerPart('fieldHeader')}
+          {...mergeAttrs<'div'>(
+            { sx: themeCustomizerStyles.fieldHeader, ...themeCustomizerPart('fieldHeader') },
+            propsFieldHeader,
+          )}
         >
           <Text size="sm" weight="medium">
             {label}
@@ -275,13 +313,23 @@ export const ThemeCustomizer = _component(
                 </>
               ) : (
                 <span
-                  {...css.attrs(themeCustomizerStyles.optionContent)}
-                  {...themeCustomizerPart('optionContent')}
+                  {...mergeAttrs<'span'>(
+                    {
+                      sx: themeCustomizerStyles.optionContent,
+                      ...themeCustomizerPart('optionContent'),
+                    },
+                    propsOptionContent,
+                  )}
                 >
                   {option.preview}
                   <span
-                    {...css.attrs(themeCustomizerStyles.optionLabel)}
-                    {...themeCustomizerPart('optionLabel')}
+                    {...mergeAttrs<'span'>(
+                      {
+                        sx: themeCustomizerStyles.optionLabel,
+                        ...themeCustomizerPart('optionLabel'),
+                      },
+                      propsOptionLabel,
+                    )}
                   >
                     {option.label}
                   </span>
@@ -305,12 +353,17 @@ export const ThemeCustomizer = _component(
         value: '',
         preview: (
           <span
-            {...css.attrs(
-              themeCustomizerStyles.swatch,
-              themeCustomizerStyles.swatchLarge,
-              themeCustomizerStyles.swatchDefault,
+            {...mergeAttrs<'span'>(
+              {
+                sx: [
+                  themeCustomizerStyles.swatch,
+                  themeCustomizerStyles.swatchLarge,
+                  themeCustomizerStyles.swatchDefault,
+                ],
+                ...themeCustomizerPart('swatch'),
+              },
+              propsSwatch,
             )}
-            {...themeCustomizerPart('swatch')}
           />
         ),
         label: messages.themeDefault,
@@ -323,13 +376,18 @@ export const ThemeCustomizer = _component(
           title: `${messages.colorNames[scale]}（${scale}）${color}`,
           preview: (
             <span
-              {...css.attrs(
-                themeCustomizerStyles.swatch,
-                themeCustomizerStyles.swatchLarge,
-                swatchStyles.ring,
-                themeCustomizerDynamicStyles.fill(color),
+              {...mergeAttrs<'span'>(
+                {
+                  sx: [
+                    themeCustomizerStyles.swatch,
+                    themeCustomizerStyles.swatchLarge,
+                    swatchStyles.ring,
+                    themeCustomizerDynamicStyles.fill(color),
+                  ],
+                  ...themeCustomizerPart('swatch'),
+                },
+                propsSwatch,
               )}
-              {...themeCustomizerPart('swatch')}
             />
           ),
           label: messages.colorNames[scale],
@@ -399,8 +457,13 @@ export const ThemeCustomizer = _component(
                 label,
                 preview: (
                   <span
-                    {...css.attrs(themeCustomizerStyles.corner, themeCustomizerCornerStyles[value])}
-                    {...themeCustomizerPart('corner')}
+                    {...mergeAttrs<'span'>(
+                      {
+                        sx: [themeCustomizerStyles.corner, themeCustomizerCornerStyles[value]],
+                        ...themeCustomizerPart('corner'),
+                      },
+                      propsCorner,
+                    )}
                   />
                 ),
               })),
@@ -415,11 +478,16 @@ export const ThemeCustomizer = _component(
                 label: percent(factor),
                 preview: (
                   <span
-                    {...css.attrs(
-                      themeCustomizerStyles.sample,
-                      themeCustomizerDynamicStyles.scale(factor),
+                    {...mergeAttrs<'span'>(
+                      {
+                        sx: [
+                          themeCustomizerStyles.sample,
+                          themeCustomizerDynamicStyles.scale(factor),
+                        ],
+                        ...themeCustomizerPart('sample'),
+                      },
+                      propsSample,
                     )}
-                    {...themeCustomizerPart('sample')}
                   >
                     Aa
                   </span>
@@ -438,11 +506,18 @@ export const ThemeCustomizer = _component(
                 label,
                 preview: (
                   <span
-                    {...css.attrs(
-                      themeCustomizerStyles.sample,
-                      value === 'sans' ? themeCustomizerStyles.sans : themeCustomizerStyles.serif,
+                    {...mergeAttrs<'span'>(
+                      {
+                        sx: [
+                          themeCustomizerStyles.sample,
+                          value === 'sans'
+                            ? themeCustomizerStyles.sans
+                            : themeCustomizerStyles.serif,
+                        ],
+                        ...themeCustomizerPart('sample'),
+                      },
+                      propsSample,
                     )}
-                    {...themeCustomizerPart('sample')}
                   >
                     Aa
                   </span>

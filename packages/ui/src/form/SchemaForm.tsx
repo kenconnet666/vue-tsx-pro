@@ -41,7 +41,7 @@ import { PeoplePicker } from '../input/PeoplePicker';
 import { Textarea } from '../input/Textarea';
 import { Upload } from '../input/Upload';
 import { TextField } from '../input/TextField';
-import { GridItem } from '../layout/Grid';
+import { GridItem, type GridItemProps } from '../layout/Grid';
 import { Tab, TabList, TabPanel, Tabs } from '../navigation/Tabs';
 import {
   Table,
@@ -51,6 +51,7 @@ import {
   TableHead,
   TableHeaderCell,
   TableRow,
+  type TableProps,
 } from '../table/Table';
 import { VisuallyHidden } from '../base/VisuallyHidden';
 import { cloneValue } from '../utils/data/clone';
@@ -101,10 +102,24 @@ export interface SchemaFieldsProps<Values extends object> {
   propsAddRow?: Partial<ButtonProps>;
   /** 数组字段每一行“删除”按钮的部件属性 */
   propsRemoveRow?: Partial<IconButtonProps>;
+  /** 数组字段（列表、表格）占整行的那一格的部件属性 */
+  propsRows?: Partial<GridItemProps>;
+  /** 数组字段按列表画时各行外面那一层的部件属性 */
+  propsList?: PartProps<'div'>;
+  /** 列表里一行的部件属性 */
+  propsRow?: PartProps<'div'>;
+  /** 列表里一行的字段那一块的部件属性 */
+  propsRowFields?: PartProps<'div'>;
+  /** 数组字段按表格画时表格的部件属性 */
+  propsTable?: Partial<TableProps>;
+  /** 分标签页时每一页内容的部件属性 */
+  propsTabPanel?: PartProps<'div'>;
 }
 
 /** SchemaForm 的属性：SchemaFields 的全部，加上表单与按钮 */
 export interface SchemaFormProps<Values extends object> extends SchemaFieldsProps<Values> {
+  /** 按钮行起始边（放 children 的地方）的部件属性 */
+  propsActionsStart?: PartProps<'div'>;
   /** 提交按钮的文字，默认取文案（“提交”） */
   submitText?: VNodeChild;
   /** 显示重置按钮（type="reset"，回到初始值），默认 true */
@@ -276,6 +291,12 @@ export const SchemaFields = _component(
     propsSection,
     propsAddRow,
     propsRemoveRow,
+    propsRows,
+    propsList,
+    propsRow,
+    propsRowFields,
+    propsTable,
+    propsTabPanel,
     sources,
   }: SchemaFieldsProps<Values>) => {
     const lang = useLang();
@@ -346,7 +367,10 @@ export const SchemaFields = _component(
       const children = field.fields ?? [];
       const blank = Object.fromEntries(children.map((child) => [child.key, child.empty]));
       return (
-        <GridItem key={path} span="full" {...schemaFormPart('rows')}>
+        <GridItem
+          key={path}
+          {...mergePartProps<GridItemProps>({ span: 'full', ...schemaFormPart('rows') }, propsRows)}
+        >
           <FormSection
             {...mergePartProps<FormSectionProps>({}, propsSection, {
               title: field.label,
@@ -365,16 +389,25 @@ export const SchemaFields = _component(
             })}
           >
             <GridItem span="full">
-              <div {...css.attrs(schemaFormStyles.list)} {...schemaFormPart('list')}>
+              <div
+                {...mergeAttrs<'div'>(
+                  { sx: schemaFormStyles.list, ...schemaFormPart('list') },
+                  propsList,
+                )}
+              >
                 {array.items.map((_, index) => (
                   <div
                     key={array.keys[index]}
-                    {...css.attrs(schemaFormStyles.row)}
-                    {...schemaFormPart('row')}
+                    {...mergeAttrs<'div'>(
+                      { sx: schemaFormStyles.row, ...schemaFormPart('row') },
+                      propsRow,
+                    )}
                   >
                     <div
-                      {...css.attrs(schemaFormStyles.rowFields)}
-                      {...schemaFormPart('rowFields')}
+                      {...mergeAttrs<'div'>(
+                        { sx: schemaFormStyles.rowFields, ...schemaFormPart('rowFields') },
+                        propsRowFields,
+                      )}
                     >
                       {section(`${path}.${index}`, children, `${path}.${index}.`)}
                     </div>
@@ -438,7 +471,10 @@ export const SchemaFields = _component(
         );
       };
       return (
-        <GridItem key={path} span="full" {...schemaFormPart('rows')}>
+        <GridItem
+          key={path}
+          {...mergePartProps<GridItemProps>({ span: 'full', ...schemaFormPart('rows') }, propsRows)}
+        >
           <FormSection
             {...mergePartProps<FormSectionProps>({}, propsSection, {
               title: field.label,
@@ -457,7 +493,10 @@ export const SchemaFields = _component(
             })}
           >
             <GridItem span="full">
-              <Table aria-label={field.label} {...schemaFormPart('table')}>
+              <Table
+                {...mergePartProps<TableProps>({}, propsTable, { 'aria-label': field.label })}
+                {...schemaFormPart('table')}
+              >
                 <TableHead>
                   <TableRow>
                     {columns.map((child) => (
@@ -603,7 +642,12 @@ export const SchemaFields = _component(
           </TabList>
           {tabs.map((name) => (
             <TabPanel key={name} value={name}>
-              <div {...css.attrs(schemaFormStyles.tabPanel)} {...schemaFormPart('tabPanel')}>
+              <div
+                {...mergeAttrs<'div'>(
+                  { sx: schemaFormStyles.tabPanel, ...schemaFormPart('tabPanel') },
+                  propsTabPanel,
+                )}
+              >
                 {grouped(
                   list.filter((field) => field.tab === name),
                   `${name}:`,
@@ -628,6 +672,7 @@ export const SchemaForm = _component(
     propsSubmit,
     propsReset,
     children,
+    propsActionsStart,
     ...fields
   }: SchemaFormProps<Values>) => {
     const lang = useLang();
@@ -642,9 +687,11 @@ export const SchemaForm = _component(
           )}
         >
           <div
-            {...css.attrs(schemaFormStyles.actionsStart)}
-            {...schemaFormPart('actionsStart')}
-            aria-live="polite"
+            {...mergeAttrs<'div'>(
+              { sx: schemaFormStyles.actionsStart, ...schemaFormPart('actionsStart') },
+              propsActionsStart,
+              { 'aria-live': 'polite' },
+            )}
           >
             {children}
           </div>
