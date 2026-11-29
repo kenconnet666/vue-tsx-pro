@@ -21,7 +21,7 @@ import type { VNodeChild } from 'vue';
 import { mergeAttrs, type PartProps } from '../../utils/props';
 import type { StatusTone } from '../../utils/style/tone-styles';
 import { StatusDot, statusDotToneStyles } from '../../base/StatusDot';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 
 /** 比例条的一段 */
 export interface ProportionSegment {
@@ -37,14 +37,8 @@ export interface ProportionSegment {
   color?: string;
 }
 
-/** 未声明的属性落到外层 div 上 */
-export interface ProportionBarProps extends PartProps<'div'> {
-  /** 各段：按顺序从起始边排 */
-  segments: readonly ProportionSegment[];
-  /** 横条的名称（读屏）：后面自动带上各段的数量 */
-  'aria-label': string;
-  /** 图例里数量的写法，默认是数字 */
-  valueText?: (segment: ProportionSegment) => VNodeChild;
+/** ProportionBar 的选项：可以在 createUi / Provider 的 components.ProportionBar.defaults 里统一设置 */
+export interface ProportionBarOptions {
   /**
    * 下面的图例
    * @default true
@@ -55,6 +49,16 @@ export interface ProportionBarProps extends PartProps<'div'> {
    * @default 'md'
    */
   size?: 'sm' | 'md';
+}
+
+/** 未声明的属性落到外层 div 上 */
+export interface ProportionBarProps extends PartProps<'div'>, ProportionBarOptions {
+  /** 各段：按顺序从起始边排 */
+  segments: readonly ProportionSegment[];
+  /** 横条的名称（读屏）：后面自动带上各段的数量 */
+  'aria-label': string;
+  /** 图例里数量的写法，默认是数字 */
+  valueText?: (segment: ProportionSegment) => VNodeChild;
   /** 图例每一项后面的补充（“待定价”） */
   legendExtra?: (segment: ProportionSegment) => VNodeChild;
   /** 横条的部件属性；角色与名称（各段的数量）由组件管理 */
@@ -73,15 +77,17 @@ export interface ProportionBarProps extends PartProps<'div'> {
 
 const ORDER: readonly StatusTone[] = ['accent', 'info', 'success', 'warning', 'danger', 'neutral'];
 
-/** 部件的标记（data-scope="proportion-bar"） */
-const proportionBarPart = (part: string) => partAttrs({ name: 'ProportionBar' }, part);
-
-/** ProportionBar 的样式：root、bar、sm、md、legend、legendItem、value */
-const proportionBarStyles = css.create({
+/**
+ * 比例条的配方：部件 root、bar（横条）、segment（一段）、legend（图例 ul）、legendItem、value（图例里的数量）。
+ * 档位：横条粗细。每段的份额与颜色按段叠在后面
+ */
+export const proportionBarRecipe = css.recipe({
+  name: 'ProportionBar',
+  parts: ['root', 'bar', 'segment', 'legend', 'legendItem', 'value'],
+  base: {
   root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
   bar: { display: 'flex', gap: '_borderWidths.sm', borderRadius: '_full', overflow: 'hidden' },
-  sm: { height: '0.5rem' },
-  md: { height: '0.75rem' },
+  segment: {},
   legend: {
     display: 'flex',
     flexWrap: 'wrap',
@@ -94,7 +100,14 @@ const proportionBarStyles = css.create({
   },
   legendItem: { display: 'inline-flex', alignItems: 'center', gap: '_sm' },
   value: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+  },
+  variants: {
+    size: { sm: { bar: { height: '0.5rem' } }, md: { bar: { height: '0.75rem' } } },
+  },
 });
+
+/** 比例条的部件（createUi / Provider 的 components.ProportionBar.styles 按它定制） */
+export type ProportionBarPart = (typeof proportionBarRecipe.parts)[number];
 
 /** ProportionBar 的动态样式：段的份额、任意颜色 */
 const proportionBarDynamicStyles = css.create({
@@ -107,8 +120,8 @@ export const ProportionBar = _component(
   ({
     segments,
     valueText = (segment) => String(segment.value),
-    legend = true,
-    size = 'md',
+    legend,
+    size,
     legendExtra,
     'aria-label': label,
     propsBar,
@@ -118,18 +131,19 @@ export const ProportionBar = _component(
     propsValue,
     ...rest
   }: ProportionBarProps) => {
+    const ui = useComponent(proportionBarRecipe, () => ({ legend, size }), {
+      legend: true,
+      size: 'md',
+    });
     const toneOf = (segment: ProportionSegment, index: number) =>
       segment.tone ?? ORDER[index % ORDER.length]!;
-    return () => (
-      <div
-        {...mergeAttrs<'div'>({ sx: proportionBarStyles.root, ...proportionBarPart('root') }, rest)}
-      >
+    return () => {
+      const { options, parts: s } = ui();
+      return (
+      <div {...mergeAttrs<'div'>(s.root, rest)}>
         <div
           {...mergeAttrs<'div'>(
-            {
-              sx: [proportionBarStyles.bar, proportionBarStyles[size]],
-              ...proportionBarPart('bar'),
-            },
+            s.bar,
             propsBar,
             {
               role: 'img',
@@ -146,13 +160,14 @@ export const ProportionBar = _component(
                   key={segment.key}
                   {...mergeAttrs<'span'>(
                     {
+                      ...s.segment,
                       sx: [
+                        s.segment.sx,
                         proportionBarDynamicStyles.share(segment.value),
                         segment.color
                           ? proportionBarDynamicStyles.color(segment.color)
                           : statusDotToneStyles[toneOf(segment, index)],
                       ],
-                      ...proportionBarPart('segment'),
                     },
                     typeof propsSegment === 'function'
                       ? propsSegment(segment, index)
@@ -162,18 +177,13 @@ export const ProportionBar = _component(
               ),
           )}
         </div>
-        {legend && (
-          <ul
-            {...mergeAttrs<'ul'>(
-              { sx: proportionBarStyles.legend, ...proportionBarPart('legend') },
-              propsLegend,
-            )}
-          >
+        {options.legend && (
+          <ul {...mergeAttrs<'ul'>(s.legend, propsLegend)}>
             {segments.map((segment, index) => (
               <li
                 key={segment.key}
                 {...mergeAttrs<'li'>(
-                  { sx: proportionBarStyles.legendItem, ...proportionBarPart('legendItem') },
+                  s.legendItem,
                   typeof propsLegendItem === 'function'
                     ? propsLegendItem(segment, index)
                     : propsLegendItem,
@@ -182,10 +192,7 @@ export const ProportionBar = _component(
                 <StatusDot size="md" tone={toneOf(segment, index)} color={segment.color} />
                 <span>{segment.label}</span>
                 <span
-                  {...mergeAttrs<'span'>(
-                    { sx: proportionBarStyles.value, ...proportionBarPart('value') },
-                    propsValue,
-                  )}
+                  {...mergeAttrs<'span'>(s.value, propsValue)}
                 >
                   {valueText(segment)}
                 </span>
@@ -195,6 +202,7 @@ export const ProportionBar = _component(
           </ul>
         )}
       </div>
-    );
+      );
+    };
   },
 );

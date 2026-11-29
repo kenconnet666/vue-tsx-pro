@@ -8,7 +8,7 @@
  * 和 Progress 的分工：Progress 是做到哪了（上传、步骤）；Gauge 是一个量处在好坏的哪一段（有区间、有目标）。
  * 纯 SVG，大小随字号缩放（宽 10em）。读屏按 meter 念：数值（按 valueFormat 与单位格式化）与目标。
  *
- * 部件：Root（div，role="meter"）、Value（中间的数值）、Label（名称）。
+ * 部件见 gaugeRecipe（createUi / Provider 的 components.Gauge 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -20,7 +20,8 @@ import { toNumber, type NumericValue } from '../../utils/data/numeric';
 import { hasContent, mergeAttrs, type PartProps } from '../../utils/props';
 import type { StatusTone } from '../../utils/style/tone-styles';
 import { fontSizeStyles, type TextSize } from '../../utils/style/typography';
-import { partAttrs } from '../../config/styles';
+import { variantOf } from '../../utils/style/styles';
+import { useComponent } from '../../config/components';
 
 /** 外圈的一段区间：从上一段的终点（第一段从 min）到 to */
 export interface GaugeBand {
@@ -78,11 +79,28 @@ export interface GaugeProps extends PartProps<'div', GaugeManaged> {
   propsEnds?: PartProps<'div', 'aria-hidden'>;
 }
 
-/** 部件的标记（data-scope="gauge"） */
-const gaugePart = (part: string) => partAttrs({ name: 'Gauge' }, part);
+/**
+ * 色调的实色：数值弧（--gauge-color）与外圈的区间。弧与区间只是辅助，数值以文字给出（中间与读屏），
+ * 所以用明亮的实色而不是够文字对比度的深色
+ */
+const gaugeToneStyles = css.create({
+  neutral: { '--gauge-color': '_colors.borderStrong' },
+  accent: { '--gauge-color': '_colors.accent' },
+  info: { '--gauge-color': '_colors.info' },
+  success: { '--gauge-color': '_colors.success' },
+  warning: { '--gauge-color': '_colors.warning' },
+  danger: { '--gauge-color': '_colors.danger' },
+});
 
-/** Gauge 的样式 */
-const gaugeStyles = css.create({
+/**
+ * 仪表盘的配方：部件 root（div，role="meter"）、dial（表盘那一格）、svg、track（底圈）、arc（数值的弧）、
+ * band（外圈区间）、target（目标刻线）、value（中间的数值）、ends（两端的最小、最大值）、label（名称）。
+ * 档位：字号（仪表盘随之缩放）、数值弧的色调
+ */
+export const gaugeRecipe = css.recipe({
+  name: 'Gauge',
+  parts: ['root', 'dial', 'svg', 'track', 'arc', 'band', 'target', 'value', 'ends', 'label'],
+  base: {
   root: {
     display: 'inline-grid',
     justifyItems: 'center',
@@ -93,7 +111,6 @@ const gaugeStyles = css.create({
   dial: { position: 'relative', width: '100%' },
   svg: { display: 'block', width: '100%', height: 'auto', overflow: 'visible' },
   track: { fill: 'none', stroke: '_fill', strokeWidth: 14 },
-  // 当前值的弧（部件标记是 arc；value 是中间的数值）
   arc: {
     fill: 'none',
     stroke: 'var(--gauge-color)',
@@ -103,7 +120,7 @@ const gaugeStyles = css.create({
   band: { fill: 'none', strokeWidth: 4 },
   target: { stroke: '_text', strokeWidth: 2.5, strokeLinecap: 'round' },
   // 中间的数值：压在半圆的底边上
-  center: {
+  value: {
     position: 'absolute',
     insetInline: 0,
     bottom: 0,
@@ -123,20 +140,15 @@ const gaugeStyles = css.create({
     fontVariantNumeric: 'tabular-nums',
   },
   label: { fontSize: '_sm', color: '_textMuted', textAlign: 'center' },
+  },
+  variants: {
+    size: variantOf(fontSizeStyles, 'root'),
+    tone: variantOf(gaugeToneStyles, 'root'),
+  },
 });
 
-/**
- * 色调的实色：数值弧（--gauge-color）与外圈的区间。弧与区间只是辅助，数值以文字给出（中间与读屏），
- * 所以用明亮的实色而不是够文字对比度的深色
- */
-const gaugeToneStyles = css.create({
-  neutral: { '--gauge-color': '_colors.borderStrong' },
-  accent: { '--gauge-color': '_colors.accent' },
-  info: { '--gauge-color': '_colors.info' },
-  success: { '--gauge-color': '_colors.success' },
-  warning: { '--gauge-color': '_colors.warning' },
-  danger: { '--gauge-color': '_colors.danger' },
-});
+/** 仪表盘的部件（createUi / Provider 的 components.Gauge.styles 按它定制） */
+export type GaugePart = (typeof gaugeRecipe.parts)[number];
 
 /** 外圈区间的颜色 */
 const bandColors = css.create({
@@ -200,6 +212,7 @@ export const Gauge = _component(
   }: GaugeProps) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(gaugeRecipe, () => ({}));
     const text = (number: NumericValue) =>
       format.number(number, unit ? { ...valueFormat, suffix: unit } : valueFormat);
     return () => {
@@ -210,14 +223,11 @@ export const Gauge = _component(
       const color = tone ?? band?.tone ?? 'accent';
       const spoken = text(value);
       const name = typeof label === 'string' ? label : undefined;
+      const s = ui({ size, tone: color }).parts;
       return (
         <div
           {...mergeAttrs<'div'>(
-            {
-              sx: [gaugeStyles.root, size && fontSizeStyles[size], gaugeToneStyles[color]],
-              'aria-label': name,
-              ...gaugePart('root'),
-            },
+            { ...s.root, 'aria-label': name },
             rest,
             {
               role: 'meter',
@@ -229,16 +239,16 @@ export const Gauge = _component(
             },
           )}
         >
-          <div {...mergeAttrs<'div'>({ sx: gaugeStyles.dial, ...gaugePart('dial') }, propsDial)}>
+          <div {...mergeAttrs<'div'>(s.dial, propsDial)}>
             <svg
-              {...mergeAttrs<'svg'>({ sx: gaugeStyles.svg, ...gaugePart('svg') }, propsSvg, {
+              {...mergeAttrs<'svg'>(s.svg, propsSvg, {
                 viewBox: '0 -4 200 108',
                 'aria-hidden': 'true',
               })}
             >
               <path
                 {...mergeAttrs<'path'>(
-                  { sx: gaugeStyles.track, ...gaugePart('track') },
+                  s.track,
                   propsTrack,
                   {
                     d: arc(0, 1, RADIUS),
@@ -247,7 +257,7 @@ export const Gauge = _component(
               />
               {fraction > 0 && (
                 <path
-                  {...mergeAttrs<'path'>({ sx: gaugeStyles.arc, ...gaugePart('arc') }, propsArc, {
+                  {...mergeAttrs<'path'>(s.arc, propsArc, {
                     d: arc(0, fraction, RADIUS),
                   })}
                 />
@@ -259,7 +269,7 @@ export const Gauge = _component(
                   <path
                     key={position}
                     {...mergeAttrs<'path'>(
-                      { sx: [gaugeStyles.band, bandColors[item.tone]], ...gaugePart('band') },
+                      { ...s.band, sx: [s.band.sx, bandColors[item.tone]] },
                       typeof propsBand === 'function' ? propsBand(item, position) : propsBand,
                       { d: arc(from, to, BAND_RADIUS) },
                     )}
@@ -269,7 +279,7 @@ export const Gauge = _component(
               {target !== undefined && (
                 <line
                   {...mergeAttrs<'line'>(
-                    { sx: gaugeStyles.target, ...gaugePart('target') },
+                    s.target,
                     propsTarget,
                     tick(fractionOf(target)),
                   )}
@@ -278,7 +288,7 @@ export const Gauge = _component(
             </svg>
             <span
               {...mergeAttrs<'span'>(
-                { sx: gaugeStyles.center, ...gaugePart('value') },
+                s.value,
                 propsValue,
                 {
                   'aria-hidden': true,
@@ -289,7 +299,7 @@ export const Gauge = _component(
             </span>
           </div>
           <div
-            {...mergeAttrs<'div'>({ sx: gaugeStyles.ends, ...gaugePart('ends') }, propsEnds, {
+            {...mergeAttrs<'div'>(s.ends, propsEnds, {
               'aria-hidden': 'true',
             })}
           >
@@ -297,9 +307,7 @@ export const Gauge = _component(
             <span>{format.number(max, valueFormat)}</span>
           </div>
           {hasContent(label) && (
-            <span
-              {...mergeAttrs<'span'>({ sx: gaugeStyles.label, ...gaugePart('label') }, propsLabel)}
-            >
+            <span {...mergeAttrs<'span'>(s.label, propsLabel)}>
               {label}
             </span>
           )}

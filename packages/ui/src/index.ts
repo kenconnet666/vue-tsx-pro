@@ -270,27 +270,45 @@ export {
 } from './display/data/Descriptions';
 export {
   FieldCompare,
+  fieldCompareRecipe,
   type CompareField,
+  type FieldCompareOptions,
+  type FieldComparePart,
   type FieldCompareProps,
   type FieldCompareRow,
 } from './display/data/FieldCompare';
-export { Gauge, type GaugeBand, type GaugeManaged, type GaugeProps } from './display/data/Gauge';
+export {
+  Gauge,
+  gaugeRecipe,
+  type GaugeBand,
+  type GaugeManaged,
+  type GaugePart,
+  type GaugeProps,
+} from './display/data/Gauge';
 export {
   JsonViewer,
-  jsonViewerStyles,
+  jsonViewerRecipe,
   type JsonViewerKind,
   type JsonViewerNode,
+  type JsonViewerOptions,
+  type JsonViewerPart,
   type JsonViewerProps,
 } from './display/data/JsonViewer';
 export {
   ProportionBar,
+  proportionBarRecipe,
+  type ProportionBarOptions,
+  type ProportionBarPart,
   type ProportionBarProps,
   type ProportionSegment,
 } from './display/data/ProportionBar';
 export {
   Sparkline,
+  sparklineRecipe,
   type SparklineBarManaged,
   type SparklineManaged,
+  type SparklineOptions,
+  type SparklinePart,
   type SparklineProps,
   type SparklineTypes,
 } from './display/data/Sparkline';

@@ -9,6 +9,7 @@
  *
  * 空值（null、undefined）处断开（柱是空位）；默认标出最后一个值。读屏念成一句话：几个值、从哪到哪、最低最高
  * （按 valueFormat 与当前语言格式化），label 写在前面。
+ * 部件见 sparklineRecipe（createUi / Provider 的 components.Sparkline 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -18,7 +19,8 @@ import { toNumber, type NumericValue } from '../../utils/data/numeric';
 import { mergeAttrs, type PartProps } from '../../utils/props';
 import { toneFillStyles, type StatusTone } from '../../utils/style/tone-styles';
 import { t } from '../../config/theme/tokens';
-import { partAttrs } from '../../config/styles';
+import { variantOf } from '../../utils/style/styles';
+import { useComponent } from '../../config/components';
 
 /** 迷你图的画法 */
 export interface SparklineTypes {
@@ -33,18 +35,34 @@ export interface SparklineTypes {
 /** 角色与名称由组件给出（role="img"，名称是 label 加上数据的概括） */
 export type SparklineManaged = 'role' | 'aria-label';
 
+/** Sparkline 的选项：可以在 createUi / Provider 的 components.Sparkline.defaults 里统一设置 */
+export interface SparklineOptions {
+  /**
+   * 画法（同 ComboChart 系列的 type）
+   * @default 'line'
+   */
+  type?: keyof SparklineTypes;
+  /**
+   * 色调
+   * @default 'accent'
+   */
+  tone?: StatusTone;
+  /**
+   * 高度（CSS 长度）
+   * @default '2em'
+   */
+  height?: string;
+  /**
+   * 标出最后一个值：折线、面积画一个点，柱是最新的一根实色、前面的淡下去
+   * @default true
+   */
+  showLast?: boolean;
+}
+
 /** 未声明的属性落到外层 span 上 */
-export interface SparklineProps extends PartProps<'span', SparklineManaged> {
+export interface SparklineProps extends PartProps<'span', SparklineManaged>, SparklineOptions {
   /** 各个值，按时间先后；空值处断开 */
   data: readonly (NumericValue | null | undefined)[];
-  /** 画法，默认 line（同 ComboChart 系列的 type） */
-  type?: keyof SparklineTypes;
-  /** 色调，默认 accent */
-  tone?: StatusTone;
-  /** 高度（CSS 长度），默认 2em */
-  height?: string;
-  /** 标出最后一个值，默认 true：折线、面积画一个点，柱是最新的一根实色、前面的淡下去 */
-  showLast?: boolean;
   /** 纵向范围 [最小, 最大]；不写的一端按数据取（柱从 0 起） */
   domain?: readonly [number | undefined, number | undefined];
   /** 读屏念的数值格式 */
@@ -68,11 +86,14 @@ export interface SparklineProps extends PartProps<'span', SparklineManaged> {
 /** 柱的位置与大小由组件按值算 */
 export type SparklineBarManaged = 'x' | 'y' | 'width' | 'height';
 
-/** 部件的标记（data-scope="sparkline"） */
-const sparklinePart = (part: string) => partAttrs({ name: 'Sparkline' }, part);
-
-/** Sparkline 的样式 */
-const sparklineStyles = css.create({
+/**
+ * 迷你图的配方：部件 root（span，role="img"）、svg、line（折线）、area（面积）、bar（柱）、last（最后一个点）。
+ * 档位：色调；柱的 emphasis（标出最后一个值时，前面的 before、最新的 last）
+ */
+export const sparklineRecipe = css.recipe({
+  name: 'Sparkline',
+  parts: ['root', 'svg', 'line', 'area', 'bar', 'last'],
+  base: {
   root: { position: 'relative', display: 'block', width: '100%' },
   svg: { display: 'block', width: '100%', height: '100%', overflow: 'visible' },
   line: {
@@ -84,9 +105,6 @@ const sparklineStyles = css.create({
   },
   area: { fill: 'var(--tone-fill)', fillOpacity: 0.15, stroke: 'none' },
   bar: { fill: 'var(--tone-fill)', fillOpacity: 0.85 },
-  // 标出最后一个值时：前面的柱淡下去，最新的一根实色
-  barBefore: { fillOpacity: 0.4 },
-  barLast: { fillOpacity: 1 },
   // 最后一个点：HTML 圆点按百分比定位（SVG 拉伸时圆不变形）
   last: {
     position: 'absolute',
@@ -99,6 +117,18 @@ const sparklineStyles = css.create({
     transform: 'translate(-50%, -50%)',
     pointerEvents: 'none',
   },
+  },
+  variants: {
+    tone: variantOf(toneFillStyles, 'root'),
+    // 标出最后一个值时：前面的柱淡下去，最新的一根实色
+    emphasis: { before: { bar: { fillOpacity: 0.4 } }, last: { bar: { fillOpacity: 1 } } },
+  },
+});
+
+/** 迷你图的部件（createUi / Provider 的 components.Sparkline.styles 按它定制） */
+export type SparklinePart = (typeof sparklineRecipe.parts)[number];
+
+const sparklineDynamicStyles = css.create({
   height: (height: string) => ({ height }),
   position: (left: string, top: string) => ({ left, top }),
 });
@@ -107,10 +137,10 @@ const sparklineStyles = css.create({
 export const Sparkline = _component(
   ({
     data,
-    type = 'line',
-    tone = 'accent',
-    height = '2em',
-    showLast = true,
+    type,
+    tone,
+    height,
+    showLast,
     domain,
     valueFormat,
     label,
@@ -123,10 +153,19 @@ export const Sparkline = _component(
   }: SparklineProps) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(sparklineRecipe, () => ({ type, tone, height, showLast }), {
+      type: 'line',
+      tone: 'accent',
+      height: '2em',
+      showLast: true,
+    });
     return () => {
+      const { options } = ui();
+      const { showLast } = options;
+      const s = ui({ tone: options.tone }).parts;
       const values = data.map((value) => (value == null ? undefined : toNumber(value)));
       const present = values.filter((value): value is number => value !== undefined);
-      const bars = type === 'bar';
+      const bars = options.type === 'bar';
       const low = domain?.[0] ?? Math.min(...present, ...(bars ? [0] : []));
       const high = domain?.[1] ?? Math.max(...present, ...(bars ? [0] : []));
       const span = high - low || 1;
@@ -162,13 +201,13 @@ export const Sparkline = _component(
       return (
         <span
           {...mergeAttrs<'span'>(
-            { sx: [sparklineStyles.root, sparklineStyles.height(height), toneFillStyles[tone]] },
+            { ...s.root, sx: [s.root.sx, sparklineDynamicStyles.height(options.height)] },
             rest,
             { role: 'img', 'aria-label': label ? `${label}：${summary}` : summary },
           )}
         >
           <svg
-            {...mergeAttrs<'svg'>({ sx: sparklineStyles.svg, ...sparklinePart('svg') }, propsSvg, {
+            {...mergeAttrs<'svg'>(s.svg, propsSvg, {
               viewBox: `0 0 ${width} 100`,
               preserveAspectRatio: 'none',
               'aria-hidden': 'true',
@@ -180,16 +219,14 @@ export const Sparkline = _component(
                     <rect
                       key={position}
                       {...mergeAttrs<'rect'>(
-                        {
-                          sx: [
-                            sparklineStyles.bar,
-                            showLast &&
-                              (position === lastIndex
-                                ? sparklineStyles.barLast
-                                : sparklineStyles.barBefore),
-                          ],
-                          ...sparklinePart('bar'),
-                        },
+                        ui({
+                          tone: options.tone,
+                          emphasis: showLast
+                            ? position === lastIndex
+                              ? 'last'
+                              : 'before'
+                            : undefined,
+                        }).parts.bar,
                         typeof propsBar === 'function' ? propsBar(value, position) : propsBar,
                         {
                           x: position + 0.15,
@@ -203,10 +240,10 @@ export const Sparkline = _component(
                 )
               : segments.map((points, position) => (
                   <g key={position}>
-                    {type === 'area' && points.length > 1 && (
+                    {options.type === 'area' && points.length > 1 && (
                       <path
                         {...mergeAttrs<'path'>(
-                          { sx: sparklineStyles.area, ...sparklinePart('area') },
+                          s.area,
                           propsArea,
                           {
                             d: `${path(points)} L${points.at(-1)![0]} 100 L${points[0]![0]} 100 Z`,
@@ -216,7 +253,7 @@ export const Sparkline = _component(
                     )}
                     <path
                       {...mergeAttrs<'path'>(
-                        { sx: sparklineStyles.line, ...sparklinePart('line') },
+                        s.line,
                         propsLine,
                         { d: path(points), 'vector-effect': 'non-scaling-stroke' },
                       )}
@@ -228,14 +265,14 @@ export const Sparkline = _component(
             <span
               {...mergeAttrs<'span'>(
                 {
+                  ...s.last,
                   sx: [
-                    sparklineStyles.last,
-                    sparklineStyles.position(
+                    s.last.sx,
+                    sparklineDynamicStyles.position(
                       `${(lastIndex / width) * 100}%`,
                       `${yOf(values[lastIndex]!)}%`,
                     ),
                   ],
-                  ...sparklinePart('last'),
                 },
                 propsLast,
                 { 'aria-hidden': 'true' },

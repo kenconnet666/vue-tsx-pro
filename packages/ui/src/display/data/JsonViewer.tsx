@@ -11,7 +11,7 @@
  *   对象、数组复制成缩进两格的 JSON（bigint、Decimal 写成数字原样的文字）。
  * - 子节点按需生成：展开到哪一层才建哪一层；toolbar 的“全部展开”会建全部。
  *
- * 部件：Root（div）、Toolbar（搜索框与按钮）、Tree、PathBar（路径栏）。
+ * 部件见 jsonViewerRecipe（createUi / Provider 的 components.JsonViewer 按它定制）。
  */
 import { ChevronsDownUp, ChevronsUpDown } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -24,7 +24,7 @@ import { SearchField, type SearchFieldProps } from '../../input/text/SearchField
 import { Tooltip } from '../../overlay/Tooltip';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { Tree, type TreeProps } from '../list/Tree';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 
 /** 一项的类型：决定颜色与能不能展开（other 是自带 toString 的对象，circular 是循环引用） */
 export type JsonViewerKind =
@@ -196,16 +196,29 @@ function copyText(node: JsonViewerNode): string {
   );
 }
 
+/** JsonViewer 的选项：可以在 createUi / Provider 的 components.JsonViewer.defaults 里统一设置 */
+export interface JsonViewerOptions {
+  /**
+   * 一开始展开几层（第一层的对象、数组是展开的）；0 全部收起
+   * @default 1
+   */
+  expandDepth?: number;
+  /**
+   * 树的最大高度，超出后滚动
+   * @default '24rem'
+   */
+  maxHeight?: string;
+  /**
+   * 顶部的搜索框与“全部展开 / 收起”
+   * @default true
+   */
+  toolbar?: boolean;
+}
+
 /** 未声明的属性落到根元素（div）上；aria-label 是树的名称 */
-export interface JsonViewerProps extends PartProps<'div'> {
+export interface JsonViewerProps extends PartProps<'div'>, JsonViewerOptions {
   /** 要看的数据：JSON.parse 的结果或任意 JavaScript 值 */
   value: unknown;
-  /** 一开始展开几层，默认 1（第一层的对象、数组是展开的）；0 全部收起 */
-  expandDepth?: number;
-  /** 树的最大高度，超出后滚动，默认 24rem */
-  maxHeight?: string;
-  /** 顶部的搜索框与“全部展开 / 收起”，默认显示 */
-  toolbar?: boolean;
   /** 搜索框的部件属性 */
   propsSearch?: Partial<SearchFieldProps>;
   /** 树的部件属性 */
@@ -228,11 +241,15 @@ export interface JsonViewerProps extends PartProps<'div'> {
   propsPath?: PartProps<'span'>;
 }
 
-/** 部件的标记（data-scope="json-viewer"） */
-const jsonViewerPart = (part: string) => partAttrs({ name: 'JsonViewer' }, part);
-
-/** JsonViewer 的样式：root、toolbar、search、tree、row、name、index、value、kinds、summary、pathBar、path */
-export const jsonViewerStyles = css.create({
+/**
+ * JSON 查看器的配方：部件 root、toolbar、search（搜索框）、tree、row（树里一行）、name（键名或序号）、
+ * value、summary（项数）、pathBar（路径栏）、path（路径文字）。
+ * 档位：value 的 tone（按值的类型取代码高亮的颜色）、name 的 index（数组序号淡显）
+ */
+export const jsonViewerRecipe = css.recipe({
+  name: 'JsonViewer',
+  parts: ['root', 'toolbar', 'search', 'tree', 'row', 'name', 'value', 'summary', 'pathBar', 'path'],
+  base: {
   root: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
   toolbar: { display: 'flex', alignItems: 'center', gap: '_xs', flexWrap: 'wrap' },
   search: { flex: '1 1 12em', minWidth: 0 },
@@ -240,13 +257,7 @@ export const jsonViewerStyles = css.create({
   tree: { fontFamily: '_mono', fontSize: '_sm', fontVariantLigatures: 'none' },
   row: { display: 'flex', alignItems: 'baseline', gap: '0.5ch', minWidth: 0, whiteSpace: 'nowrap' },
   name: { color: '_codeAttribute', flexShrink: 0 },
-  index: { color: '_codeComment', flexShrink: 0 },
   value: { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
-  string: { color: '_codeString' },
-  number: { color: '_codeNumber' },
-  keyword: { color: '_codeKeyword' },
-  type: { color: '_codeType' },
-  muted: { color: '_codeComment' },
   summary: { color: '_codeComment', flexShrink: 0 },
   pathBar: {
     display: 'flex',
@@ -265,9 +276,24 @@ export const jsonViewerStyles = css.create({
     whiteSpace: 'nowrap',
     minWidth: 0,
   },
+  },
+  variants: {
+    tone: {
+      string: { value: { color: '_codeString' } },
+      number: { value: { color: '_codeNumber' } },
+      keyword: { value: { color: '_codeKeyword' } },
+      type: { value: { color: '_codeType' } },
+      muted: { value: { color: '_codeComment' } },
+    },
+    index: { true: { name: { color: '_codeComment' } }, false: {} },
+  },
 });
 
-const KIND_STYLES: Partial<Record<JsonViewerKind, keyof typeof jsonViewerStyles>> = {
+/** JSON 查看器的部件（createUi / Provider 的 components.JsonViewer.styles 按它定制） */
+export type JsonViewerPart = (typeof jsonViewerRecipe.parts)[number];
+
+/** 每种值的颜色档位 */
+const KIND_TONES: Record<JsonViewerKind, 'string' | 'number' | 'keyword' | 'type' | 'muted'> = {
   string: 'string',
   number: 'number',
   boolean: 'keyword',
@@ -290,9 +316,9 @@ const jsonViewerSizeStyles = css.create({ maxHeight: (value: string) => ({ maxHe
 export const JsonViewer = _component(
   ({
     value,
-    expandDepth = 1,
-    maxHeight = '24rem',
-    toolbar = true,
+    expandDepth,
+    maxHeight,
+    toolbar,
     propsSearch,
     propsTree,
     propsPathBar,
@@ -312,6 +338,11 @@ export const JsonViewer = _component(
       node: JsonViewerNode,
     ) => (typeof part === 'function' ? (part as (node: JsonViewerNode) => P)(node) : part);
     const lang = useLang();
+    const ui = useComponent(jsonViewerRecipe, () => ({ expandDepth, maxHeight, toolbar }), {
+      expandDepth: 1,
+      maxHeight: '24rem',
+      toolbar: true,
+    });
     let query = _state('');
     let expanded = _state<string[]>([]);
     let selected = _state<string[]>([]);
@@ -339,10 +370,10 @@ export const JsonViewer = _component(
       return keys;
     };
     watch(
-      () => [roots, expandDepth] as const,
-      () => {
+      () => [roots, ui().options.expandDepth] as const,
+      ([, depth]) => {
         byPath = new Map();
-        expanded = containersTo(expandDepth);
+        expanded = containersTo(depth);
         selected = [];
       },
       { immediate: true },
@@ -356,36 +387,16 @@ export const JsonViewer = _component(
     const renderItem = (node: JsonViewerNode) => {
       byPath.set(node.path, node);
       const container = CONTAINERS.has(node.kind);
-      const kindStyle = KIND_STYLES[node.kind];
+      const s = ui({ tone: KIND_TONES[node.kind], index: /^\d+$/.test(node.name) }).parts;
       return (
-        <span
-          {...mergeAttrs<'span'>(
-            { sx: jsonViewerStyles.row, ...jsonViewerPart('row') },
-            forNode(propsRow, node),
-          )}
-        >
-          <span
-            {...css.attrs(/^\d+$/.test(node.name) ? jsonViewerStyles.index : jsonViewerStyles.name)}
-          >
-            {node.name}:
-          </span>
-          <span
-            {...mergeAttrs<'span'>(
-              {
-                sx: [jsonViewerStyles.value, kindStyle && jsonViewerStyles[kindStyle]],
-                ...jsonViewerPart('value'),
-              },
-              forNode(propsValue, node),
-            )}
-          >
+        <span {...mergeAttrs<'span'>(s.row, forNode(propsRow, node))}>
+          <span {...mergeAttrs<'span'>(s.name)}>{node.name}:</span>
+          <span {...mergeAttrs<'span'>(s.value, forNode(propsValue, node))}>
             {display(node)}
           </span>
           {container && (
             <span
-              {...mergeAttrs<'span'>(
-                { sx: jsonViewerStyles.summary, ...jsonViewerPart('summary') },
-                forNode(propsSummary, node),
-              )}
+              {...mergeAttrs<'span'>(s.summary, forNode(propsSummary, node))}
             >
               {lang.jsonItems(sizeOf(node))}
             </span>
@@ -396,22 +407,19 @@ export const JsonViewer = _component(
 
     return () => {
       const node = current();
+      const { options, parts: s } = ui();
       return (
-        <div {...mergeAttrs<'div'>({ sx: jsonViewerStyles.root, ...jsonViewerPart('root') }, rest)}>
-          {toolbar && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: jsonViewerStyles.toolbar, ...jsonViewerPart('toolbar') },
-                propsToolbar,
-              )}
-            >
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
+          {options.toolbar && (
+            <div {...mergeAttrs<'div'>(s.toolbar, propsToolbar)}>
               <SearchField
                 {...mergePartProps<SearchFieldProps>(
                   {
                     size: 'sm',
                     placeholder: lang.jsonSearch,
                     'aria-label': lang.jsonSearch,
-                    propsRoot: { sx: jsonViewerStyles.search },
+                    // 搬到嵌套组件上只给样式：部件标记留给它自己
+                    propsRoot: { sx: s.search.sx },
                   },
                   propsSearch,
                 )}
@@ -449,7 +457,7 @@ export const JsonViewer = _component(
                 indent: 1,
                 renderItem,
                 'aria-label': label,
-                sx: [jsonViewerStyles.tree, jsonViewerSizeStyles.maxHeight(maxHeight)],
+                sx: [s.tree.sx, jsonViewerSizeStyles.maxHeight(options.maxHeight)],
               },
               propsTree,
               { filter: query },
@@ -458,16 +466,13 @@ export const JsonViewer = _component(
             _selected={selected}
           />
           <div
-            {...mergeAttrs<'div'>(
-              { sx: jsonViewerStyles.pathBar, ...jsonViewerPart('pathBar') },
-              propsPathBar,
-            )}
+            {...mergeAttrs<'div'>(s.pathBar, propsPathBar)}
           >
             {node ? (
               <>
                 <span
                   {...mergeAttrs<'span'>(
-                    { sx: jsonViewerStyles.path, ...jsonViewerPart('path'), title: node.path },
+                    { ...s.path, title: node.path },
                     propsPath,
                   )}
                 >

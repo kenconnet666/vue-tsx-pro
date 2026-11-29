@@ -66,6 +66,11 @@ import type { AccordionOptions, AccordionPart } from '../display/disclosure/Acco
 import type { EllipsisOptions, EllipsisPart } from '../display/disclosure/Ellipsis';
 import type { AnimatedNumberOptions, AnimatedNumberPart } from '../display/data/AnimatedNumber';
 import type { DescriptionsOptions, DescriptionsPart } from '../display/data/Descriptions';
+import type { ProportionBarOptions, ProportionBarPart } from '../display/data/ProportionBar';
+import type { GaugePart } from '../display/data/Gauge';
+import type { SparklineOptions, SparklinePart } from '../display/data/Sparkline';
+import type { FieldCompareOptions, FieldComparePart } from '../display/data/FieldCompare';
+import type { JsonViewerOptions, JsonViewerPart } from '../display/data/JsonViewer';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -243,6 +248,16 @@ export interface UiComponents {
   AnimatedNumber: ComponentConfig<AnimatedNumberPart, AnimatedNumberOptions>;
   /** Descriptions */
   Descriptions: ComponentConfig<DescriptionsPart, DescriptionsOptions>;
+  /** ProportionBar */
+  ProportionBar: ComponentConfig<ProportionBarPart, ProportionBarOptions>;
+  /** Gauge */
+  Gauge: ComponentConfig<GaugePart, Record<never, never>>;
+  /** Sparkline */
+  Sparkline: ComponentConfig<SparklinePart, SparklineOptions>;
+  /** FieldCompare */
+  FieldCompare: ComponentConfig<FieldComparePart, FieldCompareOptions>;
+  /** JsonViewer */
+  JsonViewer: ComponentConfig<JsonViewerPart, JsonViewerOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

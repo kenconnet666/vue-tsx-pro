@@ -10,7 +10,7 @@
  * 数值字段的变化量按字段的 type、format 显示，带正负号；写了 better 时按好坏着色（成本、耗时写 'lower'）。
  *
  * 读屏：列表里原值是 del、新值是 ins，两者之间有“改为”（画面上是箭头）。
- * 部件：Root（div）、Table（ColumnTable，表格时）、List（dl，列表时）、Item（div）、Label（dt）、Value（dd）。
+ * 部件见 fieldCompareRecipe（createUi / Provider 的 components.FieldCompare 按它定制）；表格是 ColumnTable，用 propsTable 改。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -20,7 +20,7 @@ import { useFormat } from '../../config/lang/format';
 import { diffFields, type FieldDiff } from '../../utils/data/diff';
 import { toNumber } from '../../utils/data/numeric';
 import type { SortValue } from '../../utils/data/collation';
-import { dataAttrs, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
+import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { toneStyles } from '../../utils/style/typography';
 import { ValueChange } from './ValueChange';
 import { useColumnDisplay } from '../../table/column-display';
@@ -32,7 +32,8 @@ import {
   type ColumnTypes,
   type DataTableColumn,
 } from '../../table/columns';
-import { partAttrs } from '../../config/styles';
+import { variantOf } from '../../utils/style/styles';
+import { useComponent } from '../../config/components';
 
 /**
  * 一个要对比的字段：写法同表格的列（key、header、type、format、statuses、empty、value），
@@ -52,8 +53,17 @@ export interface FieldCompareRow<T> extends FieldDiff<Record<string, SortValue>,
   field: CompareField<T>;
 }
 
+/** FieldCompare 的选项：可以在 createUi / Provider 的 components.FieldCompare.defaults 里统一设置 */
+export interface FieldCompareOptions {
+  /**
+   * 'table' 字段、原值、新值、变化四列；'list' 一行一个字段：原值 → 新值 变化
+   * @default 'table'
+   */
+  layout?: 'table' | 'list';
+}
+
 /** 未声明的属性落到外层 div 上 */
-export interface FieldCompareProps<T> extends PartProps<'div'> {
+export interface FieldCompareProps<T> extends PartProps<'div'>, FieldCompareOptions {
   /** 变化量（增减、比例）的部件属性 */
   propsChange?: PartProps<'span'>;
   /** “没有”（空值）的部件属性 */
@@ -66,8 +76,6 @@ export interface FieldCompareProps<T> extends PartProps<'div'> {
   before: T | null | undefined;
   /** 现在的记录 */
   after: T | null | undefined;
-  /** 'table' 字段、原值、新值、变化四列（默认）；'list' 一行一个字段：原值 → 新值 变化 */
-  layout?: 'table' | 'list';
   /** 只列改了的字段；默认表格列出全部、列表只列改了的 */
   onlyChanged?: boolean;
   /** 表格的部件属性（layout 为 'table' 时） */
@@ -82,11 +90,16 @@ export interface FieldCompareProps<T> extends PartProps<'div'> {
   propsValue?: PartProps<'dd'>;
 }
 
-/** 部件的标记（data-scope="field-compare"） */
-const fieldComparePart = (part: string) => partAttrs({ name: 'FieldCompare' }, part);
-
-/** FieldCompare 的样式：list、item、label、value、before、after、arrow、unchanged、changed */
-const fieldCompareStyles = css.create({
+/**
+ * 字段对比的配方：部件 root、list（dl，列表时）、item、label（dt）、value（dd）、change（变化量）、
+ * none（“没有”）、unchanged（表格里的原值）、after（表格里的新值）。
+ * 档位：change 的 tone（按好坏着色）、after 的 changed（改了的加粗、没改的淡显）
+ */
+export const fieldCompareRecipe = css.recipe({
+  name: 'FieldCompare',
+  parts: ['root', 'list', 'item', 'label', 'value', 'change', 'none', 'unchanged', 'after'],
+  base: {
+  root: {},
   // 字段名一列、值一列：多项时字段名对齐
   list: {
     display: 'grid',
@@ -107,11 +120,22 @@ const fieldCompareStyles = css.create({
     overflowWrap: 'anywhere',
   },
   change: { fontSize: '_sm', fontVariantNumeric: 'tabular-nums' },
-  // 表格里没改的字段淡显，改了的新值加粗
-  unchanged: { color: '_textMuted' },
-  changed: { fontWeight: '_medium' },
   none: { color: '_textMuted' },
+  unchanged: { color: '_textMuted' },
+  after: {},
+  },
+  variants: {
+    tone: variantOf(toneStyles, 'change'),
+    // 表格里没改的字段淡显，改了的新值加粗
+    changed: {
+      true: { after: { fontWeight: '_medium' } },
+      false: { after: { color: '_textMuted' } },
+    },
+  },
 });
+
+/** 字段对比的部件（createUi / Provider 的 components.FieldCompare.styles 按它定制） */
+export type FieldComparePart = (typeof fieldCompareRecipe.parts)[number];
 
 /** 字段对比：表格或列表 */
 export const FieldCompare = _component(
@@ -119,7 +143,7 @@ export const FieldCompare = _component(
     fields,
     before,
     after,
-    layout = 'table',
+    layout,
     onlyChanged,
     propsTable,
     propsList,
@@ -134,6 +158,7 @@ export const FieldCompare = _component(
     const lang = useLang();
     const format = useFormat();
     const display = useColumnDisplay<T>();
+    const ui = useComponent(fieldCompareRecipe, () => ({ layout }), { layout: 'table' });
     const column = (field: CompareField<T>) => field as DataTableColumn<T>;
 
     /** 每个字段在一份记录里的值（按 value 函数或字段名取） */
@@ -145,7 +170,7 @@ export const FieldCompare = _component(
         ]),
       );
 
-    const rows = (): FieldCompareRow<T>[] => {
+    const rows = (layout: 'table' | 'list'): FieldCompareRow<T>[] => {
       const diffs = diffFields(
         valuesOf(before),
         valuesOf(after),
@@ -191,17 +216,12 @@ export const FieldCompare = _component(
       const sign = Math.sign(toNumber(row.delta));
       const tone =
         !row.field.better || sign === 0
-          ? toneStyles.muted
+          ? 'muted'
           : sign > 0 === (row.field.better === 'higher')
-            ? toneStyles.success
-            : toneStyles.danger;
+            ? 'success'
+            : 'danger';
       return (
-        <span
-          {...mergeAttrs<'span'>(
-            { sx: [fieldCompareStyles.change, tone], ...fieldComparePart('change') },
-            propsChange,
-          )}
-        >
+        <span {...mergeAttrs<'span'>(ui({ tone }).parts.change, propsChange)}>
           {delta}
           {ratio && `（${ratio}）`}
         </span>
@@ -209,12 +229,7 @@ export const FieldCompare = _component(
     };
 
     const none = () => (
-      <span
-        {...mergeAttrs<'span'>(
-          { sx: fieldCompareStyles.none, ...fieldComparePart('none') },
-          propsNone,
-        )}
-      >
+      <span {...mergeAttrs<'span'>(ui().parts.none, propsNone)}>
         {lang.fieldCompareNone}
       </span>
     );
@@ -229,12 +244,7 @@ export const FieldCompare = _component(
           align: 'start',
           header: from,
           cell: (row) => (
-            <span
-              {...mergeAttrs<'span'>(
-                { sx: fieldCompareStyles.unchanged, ...fieldComparePart('unchanged') },
-                propsUnchanged,
-              )}
-            >
+            <span {...mergeAttrs<'span'>(ui().parts.unchanged, propsUnchanged)}>
               {shown(row, 0)}
             </span>
           ),
@@ -244,11 +254,7 @@ export const FieldCompare = _component(
           align: 'start',
           header: to,
           cell: (row) => (
-            <span
-              {...css.attrs(
-                row.changed ? fieldCompareStyles.changed : fieldCompareStyles.unchanged,
-              )}
-            >
+            <span {...mergeAttrs<'span'>(ui({ changed: row.changed }).parts.after)}>
               {shown(row, 1)}
             </span>
           ),
@@ -271,35 +277,14 @@ export const FieldCompare = _component(
       );
     };
 
-    const list = (items: FieldCompareRow<T>[]) => (
-      <dl
-        {...mergeAttrs<'dl'>(
-          { sx: fieldCompareStyles.list, ...fieldComparePart('list') },
-          propsList,
-        )}
-      >
+    const list = (items: FieldCompareRow<T>[]) => {
+      const s = ui().parts;
+      return (
+      <dl {...mergeAttrs<'dl'>(s.list, propsList)}>
         {items.map((row) => (
-          <div
-            key={row.field.key}
-            {...mergeAttrs<'div'>(
-              { sx: fieldCompareStyles.item, ...fieldComparePart('item') },
-              propsItem,
-            )}
-          >
-            <dt
-              {...mergeAttrs<'dt'>(
-                { sx: fieldCompareStyles.label, ...fieldComparePart('label') },
-                propsLabel,
-              )}
-            >
-              {row.field.header}
-            </dt>
-            <dd
-              {...mergeAttrs<'dd'>(
-                { sx: fieldCompareStyles.value, ...fieldComparePart('value') },
-                propsValue,
-              )}
-            >
+          <div key={row.field.key} {...mergeAttrs<'div'>(s.item, propsItem)}>
+            <dt {...mergeAttrs<'dt'>(s.label, propsLabel)}>{row.field.header}</dt>
+            <dd {...mergeAttrs<'dd'>(s.value, propsValue)}>
               <ValueChange
                 before={before != null ? shown(row, 0) : undefined}
                 after={shown(row, 1)}
@@ -309,13 +294,15 @@ export const FieldCompare = _component(
           </div>
         ))}
       </dl>
-    );
+      );
+    };
 
     return () => {
-      const items = rows();
+      const { options, parts: s } = ui();
+      const items = rows(options.layout);
       return (
-        <div {...mergeAttrs<'div'>({}, rest, dataAttrs(fieldComparePart('root')))}>
-          {items.length === 0 ? none() : layout === 'list' ? list(items) : table(items)}
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
+          {items.length === 0 ? none() : options.layout === 'list' ? list(items) : table(items)}
         </div>
       );
     };

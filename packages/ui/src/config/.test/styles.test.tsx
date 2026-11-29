@@ -49,6 +49,11 @@ import { accordionRecipe } from '../../display/disclosure/Accordion';
 import { ellipsisRecipe } from '../../display/disclosure/Ellipsis';
 import { animatedNumberRecipe } from '../../display/data/AnimatedNumber';
 import { descriptionsRecipe } from '../../display/data/Descriptions';
+import { proportionBarRecipe } from '../../display/data/ProportionBar';
+import { gaugeRecipe } from '../../display/data/Gauge';
+import { sparklineRecipe } from '../../display/data/Sparkline';
+import { fieldCompareRecipe } from '../../display/data/FieldCompare';
+import { jsonViewerRecipe } from '../../display/data/JsonViewer';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -151,6 +156,11 @@ describe('components', () => {
       Ellipsis: ellipsisRecipe,
       AnimatedNumber: animatedNumberRecipe,
       Descriptions: descriptionsRecipe,
+      ProportionBar: proportionBarRecipe,
+      Gauge: gaugeRecipe,
+      Sparkline: sparklineRecipe,
+      FieldCompare: fieldCompareRecipe,
+      JsonViewer: jsonViewerRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
