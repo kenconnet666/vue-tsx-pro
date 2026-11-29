@@ -297,6 +297,20 @@ export interface DiagramProps<
   propsMarquee?: PartProps<'div'>;
   /** 对齐线的部件属性 */
   propsGuide?: PartProps<'line'>;
+  /** 连线加粗的透明命中区域的部件属性 */
+  propsEdgeHit?: PartProps<'path', 'd'>;
+  /** 连线的线（也用在拉线时的预览上）的部件属性 */
+  propsEdgeLine?: PartProps<'path', 'd'>;
+  /** 连线的箭头（也用在拉线时的预览上）的部件属性 */
+  propsEdgeArrow?: PartProps<'polygon', 'points'>;
+  /** 画连线的 svg 层（连线一层、拖动时的临时一层）的部件属性 */
+  propsEdges?: PartProps<'svg'>;
+  /** 选中连线两端改接的把手的部件属性 */
+  propsEdgeEnd?: PartProps<'circle'>;
+  /** 从端口拉线时的预览的部件属性 */
+  propsPreview?: PartProps<'g'>;
+  /** 浮在最上面的 overlay 那一层的部件属性 */
+  propsOverlay?: PartProps<'div'>;
 }
 
 /** 部件的标记（data-scope="diagram"） */
@@ -760,6 +774,9 @@ interface EdgeViewProps {
   selected: boolean;
   selectable: boolean;
   part?: PartProps<'g'> | ((edge: never, state: DiagramItemState) => PartProps<'g'>);
+  hitPart?: PartProps<'path', 'd'>;
+  linePart?: PartProps<'path', 'd'>;
+  arrowPart?: PartProps<'polygon', 'points'>;
   actions: ItemActions;
 }
 
@@ -775,6 +792,9 @@ const EdgeView = _component(
     selected,
     selectable,
     part,
+    hitPart,
+    linePart,
+    arrowPart,
     actions,
   }: EdgeViewProps) =>
     () => {
@@ -811,14 +831,28 @@ const EdgeView = _component(
           )}
         >
           {selectable && (
-            <path d={path} {...css.attrs(diagramStyles.edgeHit)} {...diagramPart('edgeHit')} />
+            <path
+              d={path}
+              {...mergeAttrs<'path'>(
+                { sx: diagramStyles.edgeHit, ...diagramPart('edgeHit') },
+                hitPart,
+              )}
+            />
           )}
-          <path d={path} {...css.attrs(diagramStyles.edgeLine)} {...diagramPart('edgeLine')} />
+          <path
+            d={path}
+            {...mergeAttrs<'path'>(
+              { sx: diagramStyles.edgeLine, ...diagramPart('edgeLine') },
+              linePart,
+            )}
+          />
           {!curve && (
             <polygon
               points={arrowHead(points, ARROW)}
-              {...css.attrs(diagramStyles.edgeArrow)}
-              {...diagramPart('edgeArrow')}
+              {...mergeAttrs<'polygon'>(
+                { sx: diagramStyles.edgeArrow, ...diagramPart('edgeArrow') },
+                arrowPart,
+              )}
             />
           )}
         </g>
@@ -903,6 +937,13 @@ export const Diagram = _component(
     propsEdgeText,
     propsMarquee,
     propsGuide,
+    propsEdgeHit,
+    propsEdgeLine,
+    propsEdgeArrow,
+    propsEdges,
+    propsEdgeEnd,
+    propsPreview,
+    propsOverlay,
     ...rest
   }: DiagramProps<N, E>) => {
     const messages = useMessages('diagram', diagramMessages);
@@ -1590,8 +1631,10 @@ export const Diagram = _component(
               );
             })}
             <svg
-              {...css.attrs(diagramStyles.edges)}
-              {...diagramPart('edges')}
+              {...mergeAttrs<'svg'>(
+                { sx: diagramStyles.edges, ...diagramPart('edges') },
+                propsEdges,
+              )}
               width="1"
               height="1"
               aria-hidden={selectable ? undefined : 'true'}
@@ -1618,6 +1661,9 @@ export const Diagram = _component(
                     selected={isSelected}
                     selectable={selectable}
                     part={propsEdge as EdgeViewProps['part']}
+                    hitPart={propsEdgeHit}
+                    linePart={propsEdgeLine}
+                    arrowPart={propsEdgeArrow}
                     actions={actions}
                   />
                 );
@@ -1645,8 +1691,10 @@ export const Diagram = _component(
               })}
             {(!!drag?.guides.length || !!link || ends.length > 0) && (
               <svg
-                {...css.attrs(diagramStyles.edges, diagramStyles.above)}
-                {...diagramPart('edges')}
+                {...mergeAttrs<'svg'>(
+                  { sx: [diagramStyles.edges, diagramStyles.above], ...diagramPart('edges') },
+                  propsEdges,
+                )}
                 width="1"
                 height="1"
                 aria-hidden="true"
@@ -1676,8 +1724,10 @@ export const Diagram = _component(
                         cx={at.x}
                         cy={at.y}
                         r={5}
-                        {...css.attrs(diagramStyles.edgeEnd)}
-                        {...diagramPart('edgeEnd')}
+                        {...mergeAttrs<'circle'>(
+                          { sx: diagramStyles.edgeEnd, ...diagramPart('edgeEnd') },
+                          propsEdgeEnd,
+                        )}
                         data-diagram-end={end}
                         onPointerdown={(event: PointerEvent) =>
                           actions.endDown(edge.id, end, event)
@@ -1687,7 +1737,12 @@ export const Diagram = _component(
                   }),
                 )}
                 {link && (
-                  <g {...css.attrs(diagramStyles.preview)} {...diagramPart('preview')}>
+                  <g
+                    {...mergeAttrs<'g'>(
+                      { sx: diagramStyles.preview, ...diagramPart('preview') },
+                      propsPreview,
+                    )}
+                  >
                     <path
                       d={
                         link.curve
@@ -1701,14 +1756,18 @@ export const Diagram = _component(
                             )
                           : polylinePath(trimEnd([link.from, link.to], ARROW * 0.7))
                       }
-                      {...css.attrs(diagramStyles.edgeLine)}
-                      {...diagramPart('edgeLine')}
+                      {...mergeAttrs<'path'>(
+                        { sx: diagramStyles.edgeLine, ...diagramPart('edgeLine') },
+                        propsEdgeLine,
+                      )}
                     />
                     {!link.curve && (
                       <polygon
                         points={arrowHead([link.from, link.to], ARROW)}
-                        {...css.attrs(diagramStyles.edgeArrow)}
-                        {...diagramPart('edgeArrow')}
+                        {...mergeAttrs<'polygon'>(
+                          { sx: diagramStyles.edgeArrow, ...diagramPart('edgeArrow') },
+                          propsEdgeArrow,
+                        )}
                       />
                     )}
                   </g>
@@ -1732,8 +1791,10 @@ export const Diagram = _component(
           )}
           {overlay != null && (
             <div
-              {...css.attrs(diagramStyles.overlay)}
-              {...diagramPart('overlay')}
+              {...mergeAttrs<'div'>(
+                { sx: diagramStyles.overlay, ...diagramPart('overlay') },
+                propsOverlay,
+              )}
               data-diagram-overlay=""
             >
               {overlay}
