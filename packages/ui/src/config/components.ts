@@ -19,6 +19,9 @@ import type { PartStyles, Recipe, RecipeExtension } from '@zerodep-dev/vue-tsx-p
 import type { AlertOptions, AlertPart } from '../feedback/Alert';
 import type { AvatarOptions, AvatarPart } from '../display/media/Avatar';
 import type { ChartPart } from '../charts/plot';
+import type { DonutChartPart } from '../charts/DonutChart';
+import type { RadarChartPart } from '../charts/RadarChart';
+import type { ChordChartPart } from '../charts/ChordChart';
 import type { AppShellBrandPart, AppShellOptions, AppShellPart } from '../patterns/AppShell';
 import type { FilterBarOptions, FilterBarPart } from '../patterns/FilterBar';
 import type { NotificationCenterPart, NotificationListPart } from '../patterns/NotificationCenter';
@@ -400,6 +403,12 @@ export interface UiComponents {
   Workbench: ComponentConfig<WorkbenchPart, Record<never, never>>;
   /** 各种图表共用的外层、图例、绘图区、提示框（charts） */
   Chart: ComponentConfig<ChartPart, Record<never, never>>;
+  /** DonutChart */
+  DonutChart: ComponentConfig<DonutChartPart, Record<never, never>>;
+  /** RadarChart */
+  RadarChart: ComponentConfig<RadarChartPart, Record<never, never>>;
+  /** ChordChart */
+  ChordChart: ComponentConfig<ChordChartPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

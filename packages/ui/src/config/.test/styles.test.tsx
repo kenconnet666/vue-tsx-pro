@@ -99,6 +99,9 @@ import { commentComposerRecipe, commentThreadRecipe } from '../../patterns/Comme
 import { slideCaptchaRecipe } from '../../patterns/SlideCaptcha';
 import { workbenchRecipe } from '../../patterns/Workbench';
 import { chartRecipe } from '../../charts/plot';
+import { donutChartRecipe } from '../../charts/DonutChart';
+import { radarChartRecipe } from '../../charts/RadarChart';
+import { chordChartRecipe } from '../../charts/ChordChart';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -254,6 +257,9 @@ describe('components', () => {
       SlideCaptcha: slideCaptchaRecipe,
       Workbench: workbenchRecipe,
       Chart: chartRecipe,
+      DonutChart: donutChartRecipe,
+      RadarChart: radarChartRecipe,
+      ChordChart: chordChartRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

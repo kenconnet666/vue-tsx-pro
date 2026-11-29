@@ -16,7 +16,7 @@ import { useFormat, type NumericFormat } from '../config/lang/format';
 import { t } from '../config/theme/tokens';
 import { Skeleton } from '../feedback/Skeleton';
 import { svgNumber } from '../utils/data/number';
-import type { PartProps } from '../utils/props';
+import { elementProps, type PartProps } from '../utils/props';
 import {
   flowData,
   resolveFlowNodes,
@@ -39,7 +39,7 @@ import {
 } from './plot';
 import { arcPath, polarPoint, ribbonPath } from './shape';
 import { estimateTextWidth } from './text-size';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 弦图自己的部件属性：盖在组件的样式上，几何（路径、坐标）由组件算 */
 export interface ChordChartParts {
@@ -94,31 +94,46 @@ export interface ChordChartProps
   empty?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="chord-chart"） */
-const chordChartPart = (part: string) => partAttrs({ name: 'ChordChart' }, part);
-
-/** ChordChart 的样式：弧、弦、名字、骨架 */
-const chordChartStyles = css.create({
-  skeleton: {
-    display: 'block',
-    height: '100%',
-    aspectRatio: '1',
-    marginInline: 'auto',
-    borderRadius: '50%',
+/**
+ * 弦图的配方：部件 svg、content（进场淡入的一层）、links、link（弦）、node（节点的弧）、label（弧外的名字）、skeleton。
+ * 档位 emphasis：悬停时相关的弦加深（active）、其余的弦与弧变淡（faded）。
+ * 外层、图例、提示框这些共用的部分见 chartRecipe（components.Chart）
+ */
+export const chordChartRecipe = css.recipe({
+  name: 'ChordChart',
+  parts: ['svg', 'content', 'links', 'link', 'node', 'label', 'skeleton'],
+  base: {
+    svg: [chartSvgStyles.svg],
+    content: [chartSvgStyles.fadeIn],
+    links: {},
+    link: {
+      fillOpacity: 0.45,
+      stroke: '_surface',
+      strokeOpacity: 0.6,
+      strokeWidth: 0.5,
+      transition: `fill-opacity ${t.durations.sm} ${t.easings.standard}`,
+    },
+    node: { transition: `opacity ${t.durations.sm} ${t.easings.standard}` },
+    label: [chartSvgStyles.noPointer, { fill: '_textMuted', fontSize: '_xs' }],
+    skeleton: {
+      display: 'block',
+      height: '100%',
+      aspectRatio: '1',
+      marginInline: 'auto',
+      borderRadius: '50%',
+    },
   },
-  node: { transition: `opacity ${t.durations.sm} ${t.easings.standard}` },
-  link: {
-    fillOpacity: 0.45,
-    stroke: '_surface',
-    strokeOpacity: 0.6,
-    strokeWidth: 0.5,
-    transition: `fill-opacity ${t.durations.sm} ${t.easings.standard}`,
+  variants: {
+    emphasis: {
+      none: {},
+      active: { link: { fillOpacity: 0.85 } },
+      faded: { link: { fillOpacity: 0.12 }, node: { opacity: 0.3 } },
+    },
   },
-  linkActive: { fillOpacity: 0.85 },
-  linkFaded: { fillOpacity: 0.12 },
-  nodeFaded: { opacity: 0.3 },
-  label: { fill: '_textMuted', fontSize: '_xs' },
 });
+
+/** 弦图的部件（createUi / Provider 的 components.ChordChart.styles 按它定制） */
+export type ChordChartPart = (typeof chordChartRecipe.parts)[number];
 
 /** 弧的粗细、弧与弦之间的空、弧之间的空隙（弧度） */
 const ARC_WIDTH = 14;
@@ -237,6 +252,7 @@ export const ChordChart = _component(
   }: ChordChartProps) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(chordChartRecipe, () => ({}));
     const resolved = _derived(resolveFlowNodes(nodes));
     const visible = _derived(new Map([...resolved].filter(([id]) => !hiddenNodes.includes(id))));
     const valueText = useChartValueText(() => ({ valueFormat, unit }));
@@ -280,6 +296,10 @@ export const ChordChart = _component(
 
     function renderPlot() {
       const { width, height: plotHeight } = area;
+      // 三种强调各取一次部件层：弦一多就是几百条
+      const s = ui({ emphasis: 'none' }).parts;
+      const active = ui({ emphasis: 'active' }).parts;
+      const faded = ui({ emphasis: 'faded' }).parts;
       // 没有图例时名字写在弧外：留出最长的名字
       const labelRoom = legend
         ? 4
@@ -292,7 +312,7 @@ export const ChordChart = _component(
       const current = hovered;
       return (
         <svg
-          {...chartNode<'svg'>(chordChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+          {...chartNode<'svg'>(s.svg, s.svg.sx, propsSvg, {
             width,
             height: plotHeight,
             onPointermove,
@@ -301,25 +321,20 @@ export const ChordChart = _component(
         >
           <g
             transform={`translate(${svgNumber(width / 2)},${svgNumber(plotHeight / 2)})`}
-            {...css.attrs(chartSvgStyles.fadeIn)}
-            {...chordChartPart('content')}
+            {...elementProps(s.content)}
           >
-            <g {...chordChartPart('links')}>
+            <g {...elementProps(s.links)}>
               {layout.chords.map((chord) => {
                 const state = chordState(chord.index);
                 const flow = layout.flows[chord.index]!;
                 const source = visible.get(flow.source)!;
+                const link = (state === true ? active : state === false ? faded : s).link;
                 return (
                   <path
                     key={chord.index}
                     {...chartNode<'path'>(
-                      chordChartPart('link'),
-                      [
-                        chordChartStyles.link,
-                        chartSvgStyles.fill(source.color),
-                        state === true && chordChartStyles.linkActive,
-                        state === false && chordChartStyles.linkFaded,
-                      ],
+                      link,
+                      [link.sx, chartSvgStyles.fill(source.color)],
                       itemPart(propsLink, flow),
                       {
                         'data-link': chord.index,
@@ -334,17 +349,13 @@ export const ChordChart = _component(
               const node = layout.nodes[index]!;
               const middle = (group.start + group.end) / 2;
               const [x, y] = polarPoint(outer + 8, middle);
-              const faded = current?.kind === 'node' && current.index !== index;
+              const arc = (current?.kind === 'node' && current.index !== index ? faded : s).node;
               return (
                 <g key={node.id}>
                   <path
                     {...chartNode<'path'>(
-                      chordChartPart('node'),
-                      [
-                        chordChartStyles.node,
-                        chartSvgStyles.fill(node.color),
-                        faded && chordChartStyles.nodeFaded,
-                      ],
+                      arc,
+                      [arc.sx, chartSvgStyles.fill(node.color)],
                       itemPart(propsNode, node),
                       {
                         'data-node': index,
@@ -354,19 +365,14 @@ export const ChordChart = _component(
                   />
                   {!legend && (
                     <text
-                      {...chartNode<'text'>(
-                        chordChartPart('label'),
-                        [chordChartStyles.label, chartSvgStyles.noPointer],
-                        itemPart(propsLabel, node),
-                        {
-                          x: svgNumber(x),
-                          y: svgNumber(y),
-                          // 名字横着写：右半圈左对齐、左半圈右对齐，上下两端居中
-                          'text-anchor':
-                            Math.abs(x) < outer * 0.2 ? 'middle' : x > 0 ? 'start' : 'end',
-                          'dominant-baseline': 'central',
-                        },
-                      )}
+                      {...chartNode<'text'>(s.label, s.label.sx, itemPart(propsLabel, node), {
+                        x: svgNumber(x),
+                        y: svgNumber(y),
+                        // 名字横着写：右半圈左对齐、左半圈右对齐，上下两端居中
+                        'text-anchor':
+                          Math.abs(x) < outer * 0.2 ? 'middle' : x > 0 ? 'start' : 'end',
+                        'dominant-baseline': 'central',
+                      })}
                     >
                       {node.label}
                     </text>
@@ -423,7 +429,7 @@ export const ChordChart = _component(
         hiddenKeys={hiddenNodes}
         onLegendToggle={toggle}
         loading={loading}
-        skeleton={<Skeleton sx={chordChartStyles.skeleton} />}
+        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
         isEmpty={nodes.length === 0}
         empty={empty}
         table={{

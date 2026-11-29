@@ -10,7 +10,9 @@ export { AreaChart, type AreaChartProps } from './AreaChart';
 export { BarChart, type BarChartOrientations, type BarChartProps } from './BarChart';
 export {
   ChordChart,
+  chordChartRecipe,
   chordLayout,
+  type ChordChartPart,
   type ChordChartParts,
   type ChordChartProps,
   type ChordGroup,
@@ -20,6 +22,8 @@ export {
 export { ComboChart, type ComboChartProps, type ComboSeries } from './ComboChart';
 export {
   DonutChart,
+  donutChartRecipe,
+  type DonutChartPart,
   type DonutChartParts,
   type DonutChartProps,
   type DonutChartSlice,
@@ -64,7 +68,9 @@ export {
 } from './MapChart';
 export {
   RadarChart,
+  radarChartRecipe,
   type RadarAxis,
+  type RadarChartPart,
   type RadarChartParts,
   type RadarChartProps,
   type RadarPoint,

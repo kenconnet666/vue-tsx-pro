@@ -19,10 +19,10 @@ import type { VNodeChild } from 'vue';
 import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
 import { Skeleton } from '../feedback/Skeleton';
-import type { PartProps } from '../utils/props';
+import { elementProps, type PartProps } from '../utils/props';
 import { niceStep } from './scale';
 import { ChartFrame, type ChartFrameParts } from './frame';
-import { chartNode, itemPart, type ChartItemPart } from './plot';
+import { chartNode, chartSvgStyles, itemPart, type ChartItemPart } from './plot';
 import {
   resolveSeries,
   seriesNumber,
@@ -32,7 +32,7 @@ import {
 } from './series';
 import type { NumericValue } from '../utils/data/numeric';
 import { svgNumber } from '../utils/data/number';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 一个维度（一根轴）：那一行数据、它的位置和名字 */
 export interface RadarAxis<T> {
@@ -106,33 +106,58 @@ export interface RadarChartProps<T extends object>
   empty?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="radar-chart"） */
-const radarChartPart = (part: string) => partAttrs({ name: 'RadarChart' }, part);
-
-/** RadarChart 的样式 */
-const radarChartStyles = css.create({
-  svg: { display: 'block', width: '100%', height: '100%', overflow: 'visible', direction: 'ltr' },
-  grid: { fill: 'none', stroke: '_borderMuted', strokeWidth: 1 },
-  spoke: { stroke: '_borderMuted', strokeWidth: 1 },
-  spokeActive: { stroke: '_textMuted', strokeWidth: 1.5 },
-  tick: { fill: '_textMuted', fontSize: '9px' },
-  label: { fill: '_text', fontSize: '11px' },
-  labelActive: { fontWeight: '_semibold' },
-  // 几个系列叠在一起：填充很浅，混在一起也不发灰
-  area: { fillOpacity: 0.08, strokeWidth: 2, strokeLinejoin: 'round' },
-  vertex: { strokeWidth: 0 },
-  value: { fontSize: '10px', fontWeight: '_semibold', paintOrder: 'stroke', strokeWidth: 3 },
-  // 悬停用的扇区：透明，只接指针
-  sector: { fill: 'transparent' },
-  skeleton: {
-    display: 'block',
-    height: '100%',
-    aspectRatio: '1',
-    marginInline: 'auto',
-    borderRadius: '50%',
+/**
+ * 雷达图的配方：部件 svg、grid（一圈圈的网格）、spoke（轴线）、label（维度名）、tick（刻度）、area（系列的多边形）、
+ * vertex（顶点）、value（悬停维度上的数值）、sector（悬停用的透明扇区）、skeleton。档位 active：悬停的那个维度。
+ * 外层、图例、提示框这些共用的部分见 chartRecipe（components.Chart）
+ */
+export const radarChartRecipe = css.recipe({
+  name: 'RadarChart',
+  parts: ['svg', 'grid', 'spoke', 'label', 'tick', 'area', 'vertex', 'value', 'sector', 'skeleton'],
+  base: {
+    svg: { display: 'block', width: '100%', height: '100%', overflow: 'visible', direction: 'ltr' },
+    grid: { fill: 'none', stroke: '_borderMuted', strokeWidth: 1 },
+    spoke: { stroke: '_borderMuted', strokeWidth: 1 },
+    label: { fill: '_text', fontSize: '11px' },
+    tick: { fill: '_textMuted', fontSize: '9px' },
+    // 几个系列叠在一起：填充很浅，混在一起也不发灰
+    area: { fillOpacity: 0.08, strokeWidth: 2, strokeLinejoin: 'round' },
+    vertex: { strokeWidth: 0 },
+    // 文字描一圈表面色的边：压在多边形上也看得清
+    value: {
+      fontSize: '10px',
+      fontWeight: '_semibold',
+      paintOrder: 'stroke',
+      stroke: '_surface',
+      strokeWidth: 3,
+    },
+    // 悬停用的扇区：透明，只接指针
+    sector: { fill: 'transparent' },
+    skeleton: {
+      display: 'block',
+      height: '100%',
+      aspectRatio: '1',
+      marginInline: 'auto',
+      borderRadius: '50%',
+    },
   },
-  stroke: (color: string) => ({ stroke: color, fill: color }),
-  surfaceStroke: { stroke: '_surface' },
+  variants: {
+    active: {
+      true: {
+        spoke: { stroke: '_textMuted', strokeWidth: 1.5 },
+        label: { fontWeight: '_semibold' },
+      },
+      false: {},
+    },
+  },
+});
+
+/** 雷达图的部件（createUi / Provider 的 components.RadarChart.styles 按它定制） */
+export type RadarChartPart = (typeof radarChartRecipe.parts)[number];
+
+/** 按系列的颜色：多边形、顶点的描边与填充 */
+const radarChartDynamicStyles = css.create({
+  paint: (color: string) => ({ stroke: color, fill: color }),
 });
 
 // 画布：360 × 300，中心 (180, 150)，半径 108；文字在半径 124 的圈上
@@ -181,6 +206,7 @@ export const RadarChart = _component(
   }: RadarChartProps<T>) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(radarChartRecipe, () => ({}));
     const resolved = _derived(resolveSeries(series));
     const visible = _derived(resolved.filter((item) => !hiddenSeries.includes(item.key)));
     // 悬停的维度
@@ -193,6 +219,7 @@ export const RadarChart = _component(
     }
 
     return () => {
+      const s = ui().parts;
       const count = data.length;
       const values = data.flatMap((row) => visible.map((item) => seriesNumber(row, item.key) ?? 0));
       // 轴的最大值：给了用它，否则取 levels 格整齐步长的整数倍
@@ -215,7 +242,7 @@ export const RadarChart = _component(
       const plot =
         count < 3 ? null : (
           <svg
-            {...chartNode<'svg'>(radarChartPart('svg'), radarChartStyles.svg, propsSvg, {
+            {...chartNode<'svg'>(s.svg, s.svg.sx, propsSvg, {
               viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
               'aria-hidden': 'true',
               onPointerleave: () => (active = null),
@@ -225,12 +252,7 @@ export const RadarChart = _component(
               const ratio = (level + 1) / levels;
               // 圆和多边形用同一份部件属性：合并的是 class、sx、事件这些公共属性
               const attrs = (geometry: Record<string, unknown>) =>
-                chartNode<'polygon'>(
-                  radarChartPart('grid'),
-                  radarChartStyles.grid,
-                  propsGrid,
-                  geometry,
-                );
+                chartNode<'polygon'>(s.grid, s.grid.sx, propsGrid, geometry);
               return grid === 'circle' ? (
                 <circle key={level} {...attrs({ cx: CX, cy: CY, r: RADIUS * ratio })} />
               ) : (
@@ -241,28 +263,24 @@ export const RadarChart = _component(
               const end = polar(position, count, 1);
               const label = polar(position, count, LABEL_RADIUS / RADIUS);
               const cos = Math.cos(label.angle);
+              const a = active === position ? ui({ active: true }).parts : s;
               return (
                 <g key={position}>
                   <line
-                    {...chartNode<'line'>(
-                      radarChartPart('spoke'),
-                      [radarChartStyles.spoke, active === position && radarChartStyles.spokeActive],
-                      itemPart(propsSpoke, axis),
-                      { x1: CX, y1: CY, x2: end.x, y2: end.y },
-                    )}
+                    {...chartNode<'line'>(a.spoke, a.spoke.sx, itemPart(propsSpoke, axis), {
+                      x1: CX,
+                      y1: CY,
+                      x2: end.x,
+                      y2: end.y,
+                    })}
                   />
                   <text
-                    {...chartNode<'text'>(
-                      radarChartPart('label'),
-                      [radarChartStyles.label, active === position && radarChartStyles.labelActive],
-                      itemPart(propsLabel, axis),
-                      {
-                        x: label.x,
-                        y: label.y,
-                        'text-anchor': Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end',
-                        'dominant-baseline': 'middle',
-                      },
-                    )}
+                    {...chartNode<'text'>(a.label, a.label.sx, itemPart(propsLabel, axis), {
+                      x: label.x,
+                      y: label.y,
+                      'text-anchor': Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end',
+                      'dominant-baseline': 'middle',
+                    })}
                   >
                     {axis.label}
                   </text>
@@ -272,7 +290,7 @@ export const RadarChart = _component(
             {Array.from({ length: levels }, (_, level) => (
               <text
                 key={`tick-${level}`}
-                {...chartNode<'text'>(radarChartPart('tick'), radarChartStyles.tick, propsTick, {
+                {...chartNode<'text'>(s.tick, s.tick.sx, propsTick, {
                   x: CX + 3,
                   y: CY - (RADIUS * (level + 1)) / levels,
                   'dominant-baseline': 'middle',
@@ -294,8 +312,8 @@ export const RadarChart = _component(
                 <g key={item.key}>
                   <polygon
                     {...chartNode<'polygon'>(
-                      radarChartPart('area'),
-                      [radarChartStyles.area, radarChartStyles.stroke(item.color)],
+                      s.area,
+                      [s.area.sx, radarChartDynamicStyles.paint(item.color)],
                       itemPart(propsArea, item),
                       { points: points.map((p) => `${p.x},${p.y}`).join(' ') },
                     )}
@@ -304,8 +322,8 @@ export const RadarChart = _component(
                     <circle
                       key={position}
                       {...chartNode<'circle'>(
-                        radarChartPart('vertex'),
-                        [radarChartStyles.vertex, radarChartStyles.stroke(item.color)],
+                        s.vertex,
+                        [s.vertex.sx, radarChartDynamicStyles.paint(item.color)],
                         itemPart(propsVertex, pointAt(position)),
                         { cx: p.x, cy: p.y, r: active === position ? 4 : 2.5 },
                       )}
@@ -314,12 +332,8 @@ export const RadarChart = _component(
                   {active !== null && (
                     <text
                       {...chartNode<'text'>(
-                        radarChartPart('value'),
-                        [
-                          radarChartStyles.value,
-                          radarChartStyles.stroke(item.color),
-                          radarChartStyles.surfaceStroke,
-                        ],
+                        s.value,
+                        [s.value.sx, chartSvgStyles.fill(item.color)],
                         itemPart(propsValue, pointAt(active)),
                         { x: points[active]!.x, y: points[active]!.y - 8, 'text-anchor': 'middle' },
                       )}
@@ -338,8 +352,7 @@ export const RadarChart = _component(
                 <path
                   key={`sector-${position}`}
                   d={`M${CX} ${CY} L${a.x} ${a.y} L${b.x} ${b.y} Z`}
-                  {...css.attrs(radarChartStyles.sector)}
-                  {...radarChartPart('sector')}
+                  {...elementProps(s.sector)}
                   onPointerenter={() => (active = position)}
                 />
               );
@@ -356,7 +369,7 @@ export const RadarChart = _component(
           hiddenKeys={hiddenSeries}
           onLegendToggle={toggle}
           loading={loading}
-          skeleton={<Skeleton sx={radarChartStyles.skeleton} />}
+          skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
           isEmpty={data.length === 0}
           empty={empty}
           table={{

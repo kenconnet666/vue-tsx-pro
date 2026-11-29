@@ -14,8 +14,8 @@ import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
 import { Skeleton } from '../feedback/Skeleton';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
-import type { PartProps } from '../utils/props';
-import { partAttrs } from '../config/styles';
+import { elementProps, type PartProps } from '../utils/props';
+import { useComponent } from '../config/components';
 import { t } from '../config/theme/tokens';
 import { svgNumber } from '../utils/data/number';
 import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } from './frame';
@@ -117,31 +117,49 @@ export interface DonutChartProps<T extends object>
   onItemClick?: (row: T, index: number) => void;
 }
 
-/** 部件的标记 */
-const donutChartPart = (part: string) => partAttrs({ name: 'DonutChart' }, part);
-
-/** DonutChart 的样式：skeleton、扇区、中间的文字 */
-const donutChartStyles = css.create({
-  // 进场：整个环从略小淡入放大
-  ring: {
-    transformBox: 'fill-box',
-    transformOrigin: 'center',
-    opacity: { default: 1, '@starting-style': 0 },
-    scale: { default: '1', '@starting-style': '0.9' },
-    transition: `opacity ${t.durations.lg} ${t.easings.standard}, scale ${t.durations.lg} ${t.easings.standard}`,
-  },
-  background: { fill: '_fill' },
-  segment: { stroke: '_surface', strokeWidth: 1 },
-  centerValue: { fill: '_text', fontSize: '_xl', fontWeight: '_semibold' },
-  centerLabel: { fill: '_textMuted', fontSize: '_xs' },
-  skeleton: {
-    display: 'block',
-    height: '100%',
-    aspectRatio: '1',
-    marginInline: 'auto',
-    borderRadius: '50%',
+/**
+ * 环形图的配方：部件 svg、ring（整个环，进场时从略小淡入放大）、background（环的底色）、segment（扇区）、
+ * centerLabel（中间的文字）、centerValue、centerTitle、skeleton（加载中的圆形骨架）。
+ * 外层、图例、提示框这些共用的部分见 chartRecipe（components.Chart）
+ */
+export const donutChartRecipe = css.recipe({
+  name: 'DonutChart',
+  parts: [
+    'svg',
+    'ring',
+    'background',
+    'segment',
+    'centerLabel',
+    'centerValue',
+    'centerTitle',
+    'skeleton',
+  ],
+  base: {
+    svg: [chartSvgStyles.svg],
+    ring: {
+      transformBox: 'fill-box',
+      transformOrigin: 'center',
+      opacity: { default: 1, '@starting-style': 0 },
+      scale: { default: '1', '@starting-style': '0.9' },
+      transition: `opacity ${t.durations.lg} ${t.easings.standard}, scale ${t.durations.lg} ${t.easings.standard}`,
+    },
+    background: { fill: '_fill' },
+    segment: [chartSvgStyles.dimmable, { stroke: '_surface', strokeWidth: 1 }],
+    centerLabel: [chartSvgStyles.noPointer],
+    centerValue: { fill: '_text', fontSize: '_xl', fontWeight: '_semibold' },
+    centerTitle: { fill: '_textMuted', fontSize: '_xs' },
+    skeleton: {
+      display: 'block',
+      height: '100%',
+      aspectRatio: '1',
+      marginInline: 'auto',
+      borderRadius: '50%',
+    },
   },
 });
+
+/** 环形图的部件（createUi / Provider 的 components.DonutChart.styles 按它定制） */
+export type DonutChartPart = (typeof donutChartRecipe.parts)[number];
 
 /** 环形图 */
 export const DonutChart = _component(
@@ -171,6 +189,7 @@ export const DonutChart = _component(
   }: DonutChartProps<T>) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(donutChartRecipe, () => ({}));
 
     // 颜色按原来的顺序定：隐藏一项时其余扇区不换色
     const slices = _derived.by((): DonutChartSlice<T>[] => {
@@ -235,9 +254,10 @@ export const DonutChart = _component(
         centerLabel === false || inner < 24
           ? undefined
           : (centerLabel ?? format.number(total, valueFormat));
+      const s = ui().parts;
       return (
         <svg
-          {...chartNode<'svg'>(donutChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+          {...chartNode<'svg'>(s.svg, s.svg.sx, propsSvg, {
             width,
             height,
             onPointermove,
@@ -246,26 +266,22 @@ export const DonutChart = _component(
           })}
         >
           <g transform={`translate(${svgNumber(width / 2)},${svgNumber(height / 2)})`}>
-            <g {...css.attrs(donutChartStyles.ring)} {...donutChartPart('ring')}>
+            <g {...elementProps(s.ring)}>
               {inner > 0 && (
                 <path
-                  {...chartNode<'path'>(
-                    donutChartPart('background'),
-                    donutChartStyles.background,
-                    propsBackground,
-                    { d: arcPath({ inner, outer, start: 0, end: Math.PI * 2 }) },
-                  )}
+                  {...chartNode<'path'>(s.background, s.background.sx, propsBackground, {
+                    d: arcPath({ inner, outer, start: 0, end: Math.PI * 2 }),
+                  })}
                 />
               )}
               {arcs.map((arc, index) => (
                 <path
                   key={arc.slice.name}
                   {...chartNode<'path'>(
-                    donutChartPart('segment'),
+                    s.segment,
                     [
-                      donutChartStyles.segment,
+                      s.segment.sx,
                       chartSvgStyles.fill(arc.slice.color),
-                      chartSvgStyles.dimmable,
                       hovered !== null && hovered.index !== index && chartSvgStyles.dimmed,
                     ],
                     itemPart(propsSegment, arc.slice),
@@ -284,24 +300,20 @@ export const DonutChart = _component(
               ))}
             </g>
             {center !== undefined && (
-              <g {...css.attrs(chartSvgStyles.noPointer)} {...donutChartPart('centerLabel')}>
+              <g {...elementProps(s.centerLabel)}>
                 <text
-                  {...chartNode<'text'>(
-                    donutChartPart('centerValue'),
-                    donutChartStyles.centerValue,
-                    propsCenterValue,
-                    { y: -2, 'text-anchor': 'middle' },
-                  )}
+                  {...chartNode<'text'>(s.centerValue, s.centerValue.sx, propsCenterValue, {
+                    y: -2,
+                    'text-anchor': 'middle',
+                  })}
                 >
                   {center}
                 </text>
                 <text
-                  {...chartNode<'text'>(
-                    donutChartPart('centerTitle'),
-                    donutChartStyles.centerLabel,
-                    propsCenterTitle,
-                    { y: 18, 'text-anchor': 'middle' },
-                  )}
+                  {...chartNode<'text'>(s.centerTitle, s.centerTitle.sx, propsCenterTitle, {
+                    y: 18,
+                    'text-anchor': 'middle',
+                  })}
                 >
                   {centerSubLabel ?? lang.chartTotal}
                 </text>
@@ -339,7 +351,7 @@ export const DonutChart = _component(
         hiddenKeys={hiddenItems}
         onLegendToggle={toggle}
         loading={loading}
-        skeleton={<Skeleton sx={donutChartStyles.skeleton} />}
+        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
         clickable={onItemClick != null}
         isEmpty={data.length === 0}
         empty={empty}
