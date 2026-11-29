@@ -41,10 +41,13 @@ export {
 export {
   Icon,
   iconMarkup,
+  iconRecipe,
   iconStyles,
   type IconData,
   type IconManaged,
   type IconNode,
+  type IconOptions,
+  type IconPart,
   type IconProps,
 } from './base/Icon';
 export { IconButton, type IconButtonManaged, type IconButtonProps } from './base/IconButton';
@@ -1603,7 +1606,7 @@ export { caretAnchor, caretRect } from './utils/dom/caret';
 export { useClipboard, type ClipboardOptions, type ClipboardState } from './utils/dom/clipboard';
 export { inlineArrows, isRtl, type InlineArrows } from './utils/dom/direction';
 export { downloadFile, pickFile } from './utils/dom/download';
-export { imageLoaded, isHTMLElement, toElement } from './utils/dom/element';
+export { imageLoaded, isHTMLElement, revealInScrollParent, toElement } from './utils/dom/element';
 export { useEventListener, type ListenerTarget } from './utils/dom/event-listener';
 export {
   anchoredPanelSx,
@@ -1653,6 +1656,7 @@ export {
 export {
   createHoverGroup,
   useHoverIntent,
+  type HoverEntry,
   type HoverGroup,
   type HoverIntent,
   type HoverIntentOptions,

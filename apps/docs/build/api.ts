@@ -105,6 +105,8 @@ let stale = true;
 /** 组件库源码变了：下次读取时重建程序 */
 export function invalidateProgram(): void {
   stale = true;
+  // 配方的部件也是从源码读的：新加、改了配方时重新找（以前一直缓存到重启开发服务器）
+  recipeParts = undefined;
 }
 
 /** 提前建好程序（Worker 空闲时做），之后提取 API 不用等 */

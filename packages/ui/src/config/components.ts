@@ -33,6 +33,7 @@ import type { DataTableOptions, DataTablePart } from '../table/table-styles';
 import type { DialogOptions, DialogPart } from '../overlay/Dialog';
 import type { DrawerOptions, DrawerPart } from '../overlay/Drawer';
 import type { EmptyOptions, EmptyPart } from '../feedback/Empty';
+import type { IconOptions, IconPart } from '../base/Icon';
 import type { IndicatorOptions, IndicatorPart } from '../base/Indicator';
 import type { LinkOptions, LinkPart } from '../base/Link';
 import type { MenuOptions, MenuPart } from '../overlay/Menu';
@@ -51,6 +52,7 @@ import type { UploadOptions, UploadPart } from '../input/media/Upload';
 import type { UserButtonOptions, UserButtonPart } from '../display/UserButton';
 import { useDefaults, type ComponentDefaults, type ResolvedDefaults } from './defaults';
 import { useRecipe, type ComponentStyles, type PartLayer } from './styles';
+import { useConfig } from './context';
 
 /** 档位取值在配置里的键：布尔档位写 'true' / 'false' */
 type ValueKey<T> = T extends boolean
@@ -93,6 +95,8 @@ export interface UiComponents {
   Toolbar: ComponentConfig<ToolbarPart, ToolbarOptions>;
   /** Link */
   Link: ComponentConfig<LinkPart, LinkOptions>;
+  /** Icon（按钮、菜单项、标签里的图标也是它）：统一改线宽、尺寸 */
+  Icon: ComponentConfig<IconPart, IconOptions>;
   /** Indicator */
   Indicator: ComponentConfig<IndicatorPart, IndicatorOptions>;
   /** Avatar（AvatarGroup 的“+N”也取它的外层样式） */
@@ -231,12 +235,15 @@ export function useComponent<
 } {
   if (!recipe.name)
     throw new Error('useComponent：配方要有 name（同 UiComponents 里登记的组件名）');
+  // 配置只注入一次，默认值与样式共用（每个组件实例都走这里）
+  const config = useConfig();
   const options = useDefaults(
     recipe.name,
     read as () => OptionsOf<N>,
     fallback,
+    config,
   ) as () => ResolvedDefaults<Own, Fallback>;
-  const parts = useRecipe(recipe);
+  const parts = useRecipe(recipe, config);
   return (state) => {
     const resolved = options();
     return { options: resolved, parts: parts(state ? { ...resolved, ...state } : resolved) };

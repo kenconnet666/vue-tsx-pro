@@ -2,6 +2,7 @@ import { Check } from '@lucide/icons';
 import { describe, expect, it } from 'vitest';
 import type { VNodeChild } from 'vue';
 import { mount, styleOf } from '../../utils/.test/mount';
+import { Provider } from '../../config/Provider';
 import { Icon, iconMarkup, type IconData } from '../Icon';
 
 const render = (node: () => VNodeChild) => mount(node).querySelector('svg')!;
@@ -60,6 +61,24 @@ describe('Icon', () => {
     const plain = classes(render(() => <Icon icon={Check} />));
     expect(classes(render(() => <Icon icon={Check} size="lg" />))).toBeGreaterThan(plain);
     expect(classes(render(() => <Icon icon={Check} flipInRtl />))).toBeGreaterThan(plain);
+  });
+
+  it('层层合并：带部件标记；Provider 的 components.Icon 改默认线宽、追加样式，图标上显式写的优先', () => {
+    const plain = render(() => <Icon icon={Check} />);
+    expect([plain.dataset.scope, plain.dataset.part]).toEqual(['icon', 'root']);
+    const components = {
+      Icon: { defaults: { strokeWidth: 1.25 }, styles: { root: { opacity: 0.5 } } },
+    } as const;
+    const host = mount(() => (
+      <Provider components={components}>
+        <Icon icon={Check} />
+        <Icon icon={Check} strokeWidth={3} />
+      </Provider>
+    ));
+    const [themed, explicit] = [...host.querySelectorAll<SVGElement>('svg')];
+    expect(themed!.style.strokeWidth).toBe('1.25');
+    expect(explicit!.style.strokeWidth).toBe('3');
+    expect(styleOf(themed!).size).toBeGreaterThan(styleOf(plain).size);
   });
 });
 

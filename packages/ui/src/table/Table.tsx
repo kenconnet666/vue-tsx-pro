@@ -17,7 +17,7 @@
  */
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
-import type { VNodeChild } from 'vue';
+import { computed, type VNodeChild } from 'vue';
 import { useDefaults } from '../config/defaults';
 import { useRecipe } from '../config/styles';
 import { ScrollArea, type ScrollAreaProps } from '../layout/ScrollArea';
@@ -165,11 +165,15 @@ export const Table = _component(
     children,
     ...rest
   }: TableProps) => {
-    const appearance = useDefaults('Table', () => ({ density, variant, striped }), {
-      density: 'standard',
-      variant: 'surface',
-      striped: false,
-    });
+    // 每个单元格都经 TableContext 读这几项：合并结果缓存起来，不必每格合并一次
+    const merged = computed(
+      useDefaults('Table', () => ({ density, variant, striped }), {
+        density: 'standard',
+        variant: 'surface',
+        striped: false,
+      }),
+    );
+    const appearance = () => merged.value;
     const recipe = useRecipe(tableRecipe);
     TableContext.provide({
       get density() {

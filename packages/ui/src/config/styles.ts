@@ -10,7 +10,7 @@
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { CompiledStyles, Recipe, RecipeExtension } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { ComponentName, PartOf } from './components';
-import { useConfig } from './context';
+import { useConfig, type UiConfig } from './context';
 
 /** 可以定制样式的组件与它们的部件：从 UiComponents（components.ts）推出 */
 export type ComponentStyles = { [Name in ComponentName]?: RecipeExtension<PartOf<Name>> };
@@ -57,8 +57,8 @@ const layerCache = new WeakMap<object, Readonly<Record<string, PartLayer>>>();
  */
 export function useRecipe<P extends string, V, N extends ComponentName>(
   recipe: Recipe<P, V, N>,
+  config: UiConfig = useConfig(),
 ): RecipeLayers<P> {
-  const config = useConfig();
   const name = recipe.name;
   // 这个实例上一次的档位与结果：重新渲染时档位多半没变，不必再进配方拼键查表
   let lastLayers: readonly RecipeExtension<P>[] | undefined;

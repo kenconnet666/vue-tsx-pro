@@ -16,6 +16,7 @@ import { dataTableRecipe } from '../../table/table-styles';
 import { dialogRecipe } from '../../overlay/Dialog';
 import { drawerRecipe } from '../../overlay/Drawer';
 import { emptyRecipe } from '../../feedback/Empty';
+import { iconRecipe } from '../../base/Icon';
 import { indicatorRecipe } from '../../base/Indicator';
 import { linkRecipe } from '../../base/Link';
 import { progressRecipe } from '../../feedback/Progress';
@@ -55,6 +56,7 @@ describe('components', () => {
       Alert: alertRecipe,
       Tabs: tabsRecipe,
       Link: linkRecipe,
+      Icon: iconRecipe,
       Indicator: indicatorRecipe,
       Avatar: avatarRecipe,
       Calendar: calendarRecipe,

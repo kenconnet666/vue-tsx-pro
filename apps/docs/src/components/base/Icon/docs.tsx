@@ -7,6 +7,7 @@ import { ExampleColumn, Examples } from '../../../site/Examples';
 import { Example } from '../../../site/Example';
 import Basic from './demo/Basic.tsx?demo';
 import Custom from './demo/Custom.tsx?demo';
+import Customize from './demo/Customize.tsx?demo';
 import Direction from './demo/Direction.tsx?demo';
 import Draw from './demo/Draw.tsx?demo';
 import Labelled from './demo/Labelled.tsx?demo';
@@ -63,6 +64,13 @@ export default _component(() => () => (
         </Example>
         <Example id="draw" title="描线动画" demo={Draw}>
           <Code>draw</Code> 由 false 变为 true 时一笔画出；开启“减少动态效果”时直接画好。
+        </Example>
+        <Example id="customize" title="统一定制" demo={Customize}>
+          createUi / Provider 的 <Code>components.Icon</Code>：<Code>defaults</Code>{' '}
+          改线宽、尺寸、色调的默认值，
+          <Code>styles</Code> 追加样式。按钮、标记、菜单里的图标也是
+          Icon，一起变；图标上显式写的仍然优先。整站的线宽也可以改主题的
+          <Code>strokeWidths</Code>。
         </Example>
       </ExampleColumn>
     </Examples>

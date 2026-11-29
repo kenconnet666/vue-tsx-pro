@@ -10,6 +10,7 @@ import type { LucideIconData } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onMounted, watch } from 'vue';
+import { useComponent } from '../config/components';
 import { setValues, useAnimate } from '../utils/motion/animation';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import {
@@ -33,16 +34,20 @@ export type IconManaged =
   | 'role'
   | 'aria-hidden';
 
-/** 未声明的属性落到 svg 上；传了 aria-label 或 aria-labelledby 才对读屏可见 */
-export interface IconProps extends PartProps<'svg', IconManaged> {
-  /** 图标数据：`import { Search } from '@lucide/icons'` */
-  icon: IconData;
+/** Icon 的外观选项：可以在 createUi / Provider 的 components.Icon.defaults 里统一设置 */
+export interface IconOptions {
   /** 不写时为 1em，跟随所在文字；档位对应主题字号，数字为像素 */
   size?: TextSize | number;
   /** 色调（状态图标：成功、警告…）；不写时跟随文字颜色 */
   tone?: TextTone;
   /** 线宽（24 格画布上的单位），默认取主题的 strokeWidths.md */
   strokeWidth?: number;
+}
+
+/** 未声明的属性落到 svg 上；传了 aria-label 或 aria-labelledby 才对读屏可见 */
+export interface IconProps extends PartProps<'svg', IconManaged>, IconOptions {
+  /** 图标数据：`import { Search } from '@lucide/icons'` */
+  icon: IconData;
   /** 从右到左排版时水平翻转：箭头、chevron 这类有方向的图标 */
   flipInRtl?: boolean;
   /**
@@ -52,23 +57,38 @@ export interface IconProps extends PartProps<'svg', IconManaged> {
   draw?: boolean;
 }
 
-/** Icon 的样式：icon、flip */
-export const iconStyles = css.create({
-  icon: {
-    width: '1em',
-    height: '1em',
-    flexShrink: 0,
-    // 与文字基线对齐
-    verticalAlign: '-0.125em',
-    // 写成 CSS 而不是 stroke-width 属性：主题能统一调整，子元素照常继承
-    strokeWidth: '_md',
+/**
+ * 图标的配方：部件 root（svg）。色调、字号档位来自共用的 toneStyles、fontSizeStyles，排在配方之前，
+ * createUi / Provider 的 components.Icon.styles 能盖过它们
+ */
+export const iconRecipe = css.recipe({
+  name: 'Icon',
+  parts: ['root'],
+  base: {
+    root: {
+      width: '1em',
+      height: '1em',
+      flexShrink: 0,
+      // 与文字基线对齐
+      verticalAlign: '-0.125em',
+      // 写成 CSS 而不是 stroke-width 属性：主题能统一调整，子元素照常继承
+      strokeWidth: '_md',
+    },
   },
+});
+
+/** 图标的部件（createUi / Provider 的 components.Icon.styles 按它定制） */
+export type IconPart = (typeof iconRecipe.parts)[number];
+
+/** Icon 的状态样式：flip（从右到左时翻转） */
+export const iconStyles = css.create({
   flip: { transform: { default: null, _rtl: 'scaleX(-1)' } },
 });
 
 /** 图标（svg）：渲染 Lucide 格式的图标数据；不传 aria-label 时是装饰性的，对读屏隐藏 */
 export const Icon = _component(
   ({ icon, size, tone, strokeWidth, flipInRtl = false, draw, ...rest }: IconProps) => {
+    const ui = useComponent(iconRecipe, () => ({ size, tone, strokeWidth }));
     let svg = _state.raw<SVGSVGElement | null>(null);
     // 大多数图标不描线：不给 draw 时不建监听与动画
     if (_untrack(draw) !== undefined)
@@ -78,22 +98,24 @@ export const Icon = _component(
       );
     return () => {
       const labelled = rest['aria-label'] != null || rest['aria-labelledby'] != null;
+      const { options, parts: s } = ui();
       return (
         <svg
           {...mergeAttrs<'svg'>(
             {
+              ...s.root,
               sx: [
-                iconStyles.icon,
-                typeof size === 'string' && fontSizeStyles[size],
-                tone && toneStyles[tone],
+                typeof options.size === 'string' && fontSizeStyles[options.size],
+                options.tone && toneStyles[options.tone],
+                s.root.sx,
                 flipInRtl && iconStyles.flip,
               ],
             },
             rest,
             {
               style: {
-                fontSize: typeof size === 'number' ? `${size}px` : undefined,
-                strokeWidth,
+                fontSize: typeof options.size === 'number' ? `${options.size}px` : undefined,
+                strokeWidth: options.strokeWidth,
               },
               viewBox: viewBox(icon),
               fill: 'none',

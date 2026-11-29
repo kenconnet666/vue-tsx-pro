@@ -10,8 +10,8 @@ const TODAY = '2026-10-21';
 const tag = (node: Parameters<typeof mount>[0]) => {
   const badge = mount(node).querySelector<HTMLElement>('[data-state]')!;
   return {
-    // 看得见的文字：去掉给读屏的那一段
-    text: [...badge.childNodes]
+    // 看得见的文字：标记的 label 部件里的文字，去掉给读屏的那一段
+    text: [...(badge.querySelector('[data-part="label"]') ?? badge).childNodes]
       .filter((child) => child.nodeType === Node.TEXT_NODE)
       .map((child) => child.textContent)
       .join('')

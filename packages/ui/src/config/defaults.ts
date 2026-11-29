@@ -7,8 +7,7 @@
  *
  * 只收外观类的选项（样式、尺寸、色调）；行为类的（disabled、loading）每处单独决定。
  */
-import { computed } from 'vue';
-import { useConfig } from './context';
+import { useConfig, type UiConfig } from './context';
 import type { ComponentName, OptionsOf } from './components';
 import { withoutUndefined } from '../utils/data/object';
 
@@ -41,6 +40,7 @@ export type ResolvedDefaults<Own, Fallback> = {
 /**
  * 组件的外观选项逐项合并：显式写的 prop > 最近一层 Provider > createUi > fallback（组件自己的默认值）。
  * 在 setup 里调用；返回的函数在渲染时调用，读到最新的 prop 与配置（Provider 切换后跟着变）。
+ * 每次调用都现合并；很多地方反复读时（每个单元格经上下文读表格的密度）自己包一层 computed。
  *
  *   const appearance = useDefaults('Card', () => ({ variant, padding }), { variant: 'surface', padding: 'lg' });
  *   const s = recipe(appearance());   // recipe = useRecipe(cardRecipe)：档位交给配方（config/styles.ts）
@@ -49,16 +49,20 @@ export function useDefaults<
   Name extends keyof ComponentDefaults,
   Own extends NonNullable<ComponentDefaults[Name]>,
   const Fallback extends { [K in keyof Own]?: Exclude<Own[K], undefined> } = {},
->(name: Name, read: () => Own, fallback?: Fallback): () => ResolvedDefaults<Own, Fallback> {
-  const config = useConfig();
-  // 缓存合并结果：prop 或配置变了才重新合并，渲染里多次读取都是同一个对象
-  const resolved = computed(() => {
+>(
+  name: Name,
+  read: () => Own,
+  fallback?: Fallback,
+  config: UiConfig = useConfig(),
+): () => ResolvedDefaults<Own, Fallback> {
+  // 每次调用现合并，不建 computed：只是几个选项的取值，比每个实例建一个响应式 effect 便宜（一千个图标少一千个 effect）；
+  // 渲染函数本来就跟踪 prop 与配置，变了照样重新渲染
+  return () => {
     const own = read() as Record<string, unknown>;
-    const provided = (config.defaults[name] ?? {}) as Record<string, unknown>;
-    const defaults = (fallback ?? {}) as Record<string, unknown>;
+    const provided = config.defaults[name] as Record<string, unknown> | undefined;
+    const defaults = fallback as Record<string, unknown> | undefined;
     const merged: Record<string, unknown> = {};
-    for (const key of Object.keys(own)) merged[key] = own[key] ?? provided[key] ?? defaults[key];
+    for (const key in own) merged[key] = own[key] ?? provided?.[key] ?? defaults?.[key];
     return merged as ResolvedDefaults<Own, Fallback>;
-  });
-  return () => resolved.value;
+  };
 }
