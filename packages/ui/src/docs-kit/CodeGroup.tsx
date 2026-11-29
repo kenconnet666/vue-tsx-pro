@@ -12,6 +12,7 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { CodeBlock, type CodeBlockProps } from '../base/CodeBlock';
+import { useComponent } from '../config/components';
 import { Tab, TabList, TabPanel, Tabs, type TabListProps } from '../navigation/Tabs';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { focusRingStyles } from '../utils/style/styles';
@@ -34,19 +35,30 @@ export interface CodeGroupProps extends PartProps<'div'> {
   propsList?: Partial<TabListProps>;
 }
 
-/** CodeGroup 的样式：外框与标签栏；代码块去掉自己的外框 */
-const codeGroupStyles = css.create({
-  root: {
-    minWidth: 0,
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_borderMuted',
-    borderRadius: '_md',
-    backgroundColor: '_surface',
-    overflow: 'hidden',
+/**
+ * 一组代码的配方：部件 root（外框）、list（标签栏，是 TabList，只给它样式）、panel（每段代码的 TabPanel，同上）。
+ * 代码块去掉自己的外框（flush）
+ */
+export const codeGroupRecipe = css.recipe({
+  name: 'CodeGroup',
+  parts: ['root', 'list', 'panel'],
+  base: {
+    root: {
+      minWidth: 0,
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_borderMuted',
+      borderRadius: '_md',
+      backgroundColor: '_surface',
+      overflow: 'hidden',
+    },
+    list: { paddingInline: '_sm', backgroundColor: '_surfaceMuted', fontSize: '_sm' },
+    panel: [focusRingStyles.inset],
   },
-  list: { paddingInline: '_sm', backgroundColor: '_surfaceMuted', fontSize: '_sm' },
 });
+
+/** 一组代码的部件（createUi / Provider 的 components.CodeGroup.styles 按它定制） */
+export type CodeGroupPart = (typeof codeGroupRecipe.parts)[number];
 
 const keyOf = (item: CodeGroupItem) => item.value ?? item.label;
 
@@ -57,11 +69,13 @@ export const CodeGroup = _component(
     _value: value = _bindable<string | undefined>(undefined),
     propsList,
     ...rest
-  }: CodeGroupProps) =>
-    () => {
+  }: CodeGroupProps) => {
+    const ui = useComponent(codeGroupRecipe, () => ({}));
+    return () => {
       const selected = value ?? (items[0] && keyOf(items[0]));
+      const s = ui().parts;
       return (
-        <div {...mergeAttrs<'div'>({ sx: codeGroupStyles.root }, rest)}>
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
           <Tabs
             _value={selected}
             // 默认选第一段时 value 是 undefined，不能直接 _bind：选中时写回
@@ -71,7 +85,7 @@ export const CodeGroup = _component(
             <TabList
               {...mergePartProps<TabListProps>(
                 {
-                  sx: codeGroupStyles.list,
+                  sx: s.list.sx,
                   'aria-label': items.map((item) => item.label).join(' / '),
                 },
                 propsList,
@@ -86,7 +100,7 @@ export const CodeGroup = _component(
             {items.map((item) => {
               const { label: _label, value: _value, propsRoot, ...block } = item;
               return (
-                <TabPanel key={keyOf(item)} value={keyOf(item)} sx={focusRingStyles.inset}>
+                <TabPanel key={keyOf(item)} value={keyOf(item)} sx={s.panel.sx}>
                   <CodeBlock {...block} flush propsRoot={propsRoot} />
                 </TabPanel>
               );
@@ -94,5 +108,6 @@ export const CodeGroup = _component(
           </Tabs>
         </div>
       );
-    },
+    };
+  },
 );

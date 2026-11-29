@@ -978,5 +978,95 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "DiagramMinimap 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "ThreeCanvas": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ThreeCanvas 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "EffectSurface": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "EffectSurface 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "Confetti": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "Confetti 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "Globe": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "Globe 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "ModelViewer": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ModelViewer 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "CodeGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "CodeGroup 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "CodePreview": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "CodePreview 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "ColorSwatch": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ColorSwatch 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DocArticle": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DocArticle 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DocRow": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DocRow 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "DocSection": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "DocSection 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "PropsTable": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "PropsTable 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "TextTable": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "TextTable 接入配方与 components（defaults / styles / variants），部件标记、propsXxx、sx、class 分层合并；文档已核"
+  },
+  "ShaderBackground": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ShaderBackground 外层是 EffectSurface（components.EffectSurface），自己只搭场景、没有自己的样式；文档已核"
+  },
+  "MeshGradient": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "MeshGradient 外层是 EffectSurface（components.EffectSurface），自己只搭场景、没有自己的样式；文档已核"
+  },
+  "AuroraBackground": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "AuroraBackground 外层是 EffectSurface（components.EffectSurface），自己只搭场景、没有自己的样式；文档已核"
+  },
+  "ParticleField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "ParticleField 外层是 EffectSurface（components.EffectSurface），自己只搭场景、没有自己的样式；文档已核"
+  },
+  "WaveGrid": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "WaveGrid 外层是 EffectSurface（components.EffectSurface），自己只搭场景、没有自己的样式；文档已核"
   }
 }

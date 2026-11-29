@@ -15,32 +15,38 @@
  * - 默认是装饰（aria-hidden）；传了 aria-label 时是一张图（role="img"）；
  * - 渲染状态写在根元素的 data-state 上（idle / running / paused / still / fallback）。
  *
- * 部件：Root（div）、Canvas（canvas，重建时换新的一块）、Fallback（div，降级内容）。
+ * 部件见 threeCanvasRecipe（canvas 重建时换新的一块）；画质、分辨率可以在 components.ThreeCanvas.defaults 里统一设置。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { watch, type VNodeChild } from 'vue';
+import { useComponent } from '../../config/components';
 import { mergeAttrs, type PartProps } from '../../utils/props';
 import type { ThreeQuality } from './quality';
 import { useThree, type ThreeContext, type ThreeSceneHandle, type ThreeStatus } from './renderer';
 import { t } from '../../config/theme/tokens';
 
-/** 未声明的属性落到外层 div 上 */
-export interface ThreeCanvasProps extends PartProps<'div', 'role' | 'data-state'> {
-  /** 搭场景：每次创建渲染器时调用一次（被回收、上下文丢失后会重新调用），返回每帧、尺寸变化、释放的回调 */
-  setup: (context: ThreeContext) => ThreeSceneHandle | void;
+/** ThreeCanvas 的选项：可以在 createUi / Provider 的 components.ThreeCanvas.defaults 里统一设置（整站降画质） */
+export interface ThreeCanvasOptions {
   /**
    * 画质档位：像素比上限、粒子密度、抗锯齿；变了会重建。off 不创建 WebGL，显示 fallback
    * @default 'auto'
    */
   quality?: ThreeQuality;
-  /** 暂停动画，停在当前画面 */
-  paused?: boolean;
   /**
    * 渲染分辨率相对像素比的倍数（0.1–1）：平滑的渐变、模糊的效果降低它能大幅省下 GPU 开销
    * @default 1
    */
   resolution?: number;
+}
+
+/** 未声明的属性落到外层 div 上 */
+export interface ThreeCanvasProps
+  extends PartProps<'div', 'role' | 'data-state'>, ThreeCanvasOptions {
+  /** 搭场景：每次创建渲染器时调用一次（被回收、上下文丢失后会重新调用），返回每帧、尺寸变化、释放的回调 */
+  setup: (context: ThreeContext) => ThreeSceneHandle | void;
+  /** 暂停动画，停在当前画面 */
+  paused?: boolean;
   /** 没有 WebGL（或 quality 为 off）时显示的内容，默认是主题色的柔和渐变 */
   fallback?: VNodeChild;
   /** 渲染状态变化时调用（同根元素的 data-state），挂载时先调用一次：比如降级时改放一张静态图，或一次性的效果直接收尾 */
@@ -51,35 +57,49 @@ export interface ThreeCanvasProps extends PartProps<'div', 'role' | 'data-state'
   propsFallback?: PartProps<'div', 'aria-hidden'>;
 }
 
-/** ThreeCanvas 的样式：root、canvas、fallback、fallbackGradient（默认的降级渐变） */
-const threeCanvasStyles = css.create({
-  root: {
-    position: 'relative',
-    display: 'block',
-    width: '100%',
-    height: '100%',
-    overflow: 'hidden',
+/** 画布的配方：部件 root、canvas、fallback（降级内容）；档位 defaultFallback：没给 fallback 时铺一层主题色的柔和渐变 */
+export const threeCanvasRecipe = css.recipe({
+  name: 'ThreeCanvas',
+  parts: ['root', 'canvas', 'fallback'],
+  base: {
+    root: {
+      position: 'relative',
+      display: 'block',
+      width: '100%',
+      height: '100%',
+      overflow: 'hidden',
+    },
+    canvas: {
+      position: 'absolute',
+      inset: 0,
+      display: 'block',
+      width: '100%',
+      height: '100%',
+    },
+    fallback: { position: 'absolute', inset: 0 },
   },
-  canvas: {
-    position: 'absolute',
-    inset: 0,
-    display: 'block',
-    width: '100%',
-    height: '100%',
-  },
-  fallback: { position: 'absolute', inset: 0 },
-  fallbackGradient: {
-    backgroundImage: `radial-gradient(circle at 20% 25%, color-mix(in oklab, ${t.colors.accent} 28%, transparent), transparent 55%), radial-gradient(circle at 80% 70%, color-mix(in oklab, ${t.colors.chart3} 24%, transparent), transparent 55%), radial-gradient(circle at 60% 15%, color-mix(in oklab, ${t.colors.chart5} 18%, transparent), transparent 50%)`,
+  variants: {
+    defaultFallback: {
+      true: {
+        fallback: {
+          backgroundImage: `radial-gradient(circle at 20% 25%, color-mix(in oklab, ${t.colors.accent} 28%, transparent), transparent 55%), radial-gradient(circle at 80% 70%, color-mix(in oklab, ${t.colors.chart3} 24%, transparent), transparent 55%), radial-gradient(circle at 60% 15%, color-mix(in oklab, ${t.colors.chart5} 18%, transparent), transparent 50%)`,
+        },
+      },
+      false: {},
+    },
   },
 });
+
+/** 画布的部件（createUi / Provider 的 components.ThreeCanvas.styles 按它定制） */
+export type ThreeCanvasPart = (typeof threeCanvasRecipe.parts)[number];
 
 /** three.js 画布：生命周期、降级、无障碍，场景由 setup 搭建 */
 export const ThreeCanvas = _component(
   ({
     setup,
-    quality = 'auto',
+    quality,
     paused = false,
-    resolution = 1,
+    resolution,
     fallback,
     onStatusChange,
     propsCanvas,
@@ -87,12 +107,16 @@ export const ThreeCanvas = _component(
     ...rest
   }: ThreeCanvasProps) => {
     let canvas = _state.raw<HTMLCanvasElement | null>(null);
+    const ui = useComponent(threeCanvasRecipe, () => ({ quality, resolution }), {
+      quality: 'auto',
+      resolution: 1,
+    });
     const three = useThree({
       canvas: () => canvas,
       setup: (context) => setup(context),
-      quality: () => quality,
+      quality: () => ui().options.quality,
       paused: () => paused,
-      resolution: () => resolution,
+      resolution: () => ui().options.resolution,
     });
     // 挂载时先报告一次：quality="off" 一开始就是 fallback，之后不再变
     watch(
@@ -103,34 +127,22 @@ export const ThreeCanvas = _component(
 
     return () => {
       const labelled = rest['aria-label'] != null || rest['aria-labelledby'] != null;
+      const s = ui({ defaultFallback: fallback == null }).parts;
       return (
         <div
-          {...mergeAttrs<'div'>(
-            { sx: threeCanvasStyles.root, 'aria-hidden': labelled ? undefined : true },
-            rest,
-            { role: labelled ? 'img' : undefined },
-          )}
+          {...mergeAttrs<'div'>({ ...s.root, 'aria-hidden': labelled ? undefined : true }, rest, {
+            role: labelled ? 'img' : undefined,
+          })}
           data-state={three.status}
         >
           {three.status === 'fallback' ? (
-            <div
-              {...mergeAttrs<'div'>(
-                {
-                  sx: [
-                    threeCanvasStyles.fallback,
-                    fallback == null && threeCanvasStyles.fallbackGradient,
-                  ],
-                },
-                propsFallback,
-                { 'aria-hidden': true },
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.fallback, propsFallback, { 'aria-hidden': true })}>
               {fallback}
             </div>
           ) : (
             <canvas
               key={three.generation}
-              {...mergeAttrs<'canvas'>({ sx: threeCanvasStyles.canvas }, propsCanvas, {
+              {...mergeAttrs<'canvas'>(s.canvas, propsCanvas, {
                 'aria-hidden': true,
                 ref: _toRef(canvas),
               })}

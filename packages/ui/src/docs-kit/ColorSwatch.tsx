@@ -9,6 +9,7 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onMounted, watch, type VNodeChild } from 'vue';
+import { useComponent } from '../config/components';
 import { useConfig } from '../config/context';
 import { readToken } from '../config/theme/theme';
 import { hasContent, mergeAttrs, type PartProps } from '../utils/props';
@@ -26,21 +27,31 @@ export interface ColorSwatchProps extends PartProps<'div'> {
   propsSwatch?: PartProps<'div'>;
 }
 
-/** ColorSwatch 的样式：root、swatch、fill、label、value */
-const colorSwatchStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
-  // 棋盘格垫底、内描边画出边界（swatchStyles）；大色块的格子放大一倍
-  swatch: {
-    position: 'relative',
-    height: '3rem',
-    borderRadius: '_md',
-    overflow: 'hidden',
-    backgroundSize: '1rem 1rem',
+/** 色块的配方：部件 root、swatch（棋盘格垫底的色块）、fill（颜色那一层）、label（名称）、value（取值） */
+export const colorSwatchRecipe = css.recipe({
+  name: 'ColorSwatch',
+  parts: ['root', 'swatch', 'fill', 'label', 'value'],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
+    // 棋盘格垫底、内描边画出边界（swatchStyles）；大色块的格子放大一倍
+    swatch: [
+      swatchStyles.checkerboard,
+      {
+        position: 'relative',
+        height: '3rem',
+        borderRadius: '_md',
+        overflow: 'hidden',
+        backgroundSize: '1rem 1rem',
+      },
+    ],
+    fill: [{ position: 'absolute', inset: 0 }, swatchStyles.ring],
+    label: { color: '_text', fontSize: '_sm', fontWeight: '_medium' },
+    value: { color: '_textMuted', fontFamily: '_mono', fontSize: '_xs' },
   },
-  fill: { position: 'absolute', inset: 0 },
-  label: { color: '_text', fontSize: '_sm', fontWeight: '_medium' },
-  value: { color: '_textMuted', fontFamily: '_mono', fontSize: '_xs' },
 });
+
+/** 色块的部件（createUi / Provider 的 components.ColorSwatch.styles 按它定制） */
+export type ColorSwatchPart = (typeof colorSwatchRecipe.parts)[number];
 
 // 颜色是任意值，用动态样式；单独一个 create，见 COMPONENTS.md §4
 /** ColorSwatch 的动态样式：色块的颜色 */
@@ -52,6 +63,7 @@ const colorSwatchDynamicStyles = css.create({
 export const ColorSwatch = _component(
   ({ color, label, value, propsSwatch, ...rest }: ColorSwatchProps) => {
     const config = useConfig();
+    const ui = useComponent(colorSwatchRecipe, () => ({}));
     let swatch = _state.raw<HTMLElement | null>(null);
     let resolved = _state('');
 
@@ -66,34 +78,24 @@ export const ColorSwatch = _component(
 
     return () => {
       const shown = value ?? (isToken() ? resolved : color);
+      const s = ui().parts;
       return (
-        <div {...mergeAttrs<'div'>({ sx: colorSwatchStyles.root }, rest)}>
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
           <div
-            {...mergeAttrs<'div'>(
-              { sx: [swatchStyles.checkerboard, colorSwatchStyles.swatch] },
-              propsSwatch,
-              {
-                ref: _toRef(swatch),
-                'aria-hidden': true,
-              },
-            )}
+            {...mergeAttrs<'div'>(s.swatch, propsSwatch, {
+              ref: _toRef(swatch),
+              'aria-hidden': true,
+            })}
           >
             <div
               {...mergeAttrs<'div'>({
-                sx: [
-                  colorSwatchStyles.fill,
-                  swatchStyles.ring,
-                  colorSwatchDynamicStyles.fill(String(color)),
-                ],
+                ...s.fill,
+                sx: [s.fill.sx, colorSwatchDynamicStyles.fill(String(color))],
               })}
             />
           </div>
-          {hasContent(label) && (
-            <span {...mergeAttrs<'span'>({ sx: colorSwatchStyles.label })}>{label}</span>
-          )}
-          {shown !== false && shown !== '' && (
-            <span {...mergeAttrs<'span'>({ sx: colorSwatchStyles.value })}>{shown}</span>
-          )}
+          {hasContent(label) && <span {...mergeAttrs<'span'>(s.label)}>{label}</span>}
+          {shown !== false && shown !== '' && <span {...mergeAttrs<'span'>(s.value)}>{shown}</span>}
         </div>
       );
     };

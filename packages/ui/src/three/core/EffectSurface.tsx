@@ -8,11 +8,12 @@
  * 根元素建立层叠上下文（isolation），画布层在内容下面、在根元素的背景上面；没有内容时只是一块效果。
  * 尺寸由使用方决定（sx 给高度，或由内容撑开）。画布是装饰，读屏跳过；要描述画面时给 propsCanvas 写 aria-label。
  *
- * 部件：Root（div）、Canvas（ThreeCanvas）、Content（div，有内容时才有）。
+ * 部件见 effectSurfaceRecipe（content 有内容时才有）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
+import { useComponent } from '../../config/components';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import type { ThreeQuality } from './quality';
 import type { ThreeContext, ThreeSceneHandle } from './renderer';
@@ -39,19 +40,29 @@ export interface EffectProps extends PartProps<'div'> {
   children?: VNodeChild;
 }
 
-/** EffectSurface 的样式：root、canvas、content */
-const effectSurfaceStyles = css.create({
-  root: { position: 'relative', isolation: 'isolate', overflow: 'hidden' },
-  canvas: {
-    position: 'absolute',
-    inset: 0,
-    zIndex: -1,
-    width: '100%',
-    height: '100%',
-    pointerEvents: 'none',
+/**
+ * 效果外层的配方（ShaderBackground、MeshGradient、AuroraBackground、ParticleField、WaveGrid 共用）：
+ * 部件 root、canvas（铺在底层的 ThreeCanvas，只给它样式）、content（叠在上面的内容）
+ */
+export const effectSurfaceRecipe = css.recipe({
+  name: 'EffectSurface',
+  parts: ['root', 'canvas', 'content'],
+  base: {
+    root: { position: 'relative', isolation: 'isolate', overflow: 'hidden' },
+    canvas: {
+      position: 'absolute',
+      inset: 0,
+      zIndex: -1,
+      width: '100%',
+      height: '100%',
+      pointerEvents: 'none',
+    },
+    content: { position: 'relative' },
   },
-  content: { position: 'relative' },
 });
+
+/** 效果外层的部件（createUi / Provider 的 components.EffectSurface.styles 按它定制） */
+export type EffectSurfacePart = (typeof effectSurfaceRecipe.parts)[number];
 
 /** EffectSurface 的属性：效果的公共属性加上搭场景的 setup */
 export interface EffectSurfaceProps extends EffectProps {
@@ -75,21 +86,23 @@ export const EffectSurface = _component(
     children,
     ...rest
   }: EffectSurfaceProps) => {
-    return () => (
-      <div {...mergeAttrs<'div'>({ sx: effectSurfaceStyles.root }, rest)}>
-        <ThreeCanvas
-          key={sceneKey}
-          {...mergePartProps<ThreeCanvasProps>(
-            { sx: effectSurfaceStyles.canvas, setup, quality, paused, resolution, fallback },
-            propsCanvas,
+    const ui = useComponent(effectSurfaceRecipe, () => ({}));
+    return () => {
+      const s = ui().parts;
+      return (
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
+          <ThreeCanvas
+            key={sceneKey}
+            {...mergePartProps<ThreeCanvasProps>(
+              { sx: s.canvas.sx, setup, quality, paused, resolution, fallback },
+              propsCanvas,
+            )}
+          />
+          {hasContent(children) && (
+            <div {...mergeAttrs<'div'>(s.content, propsContent)}>{children}</div>
           )}
-        />
-        {hasContent(children) && (
-          <div {...mergeAttrs<'div'>({ sx: effectSurfaceStyles.content }, propsContent)}>
-            {children}
-          </div>
-        )}
-      </div>
-    );
+        </div>
+      );
+    };
   },
 );

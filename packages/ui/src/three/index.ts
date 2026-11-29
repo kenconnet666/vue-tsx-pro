@@ -16,8 +16,20 @@ export {
   ShaderBackground,
   type ShaderBackgroundProps,
 } from './background/ShaderBackground';
-export { EffectSurface, type EffectProps, type EffectSurfaceProps } from './core/EffectSurface';
-export { ThreeCanvas, type ThreeCanvasProps } from './core/ThreeCanvas';
+export {
+  EffectSurface,
+  effectSurfaceRecipe,
+  type EffectProps,
+  type EffectSurfacePart,
+  type EffectSurfaceProps,
+} from './core/EffectSurface';
+export {
+  ThreeCanvas,
+  threeCanvasRecipe,
+  type ThreeCanvasOptions,
+  type ThreeCanvasPart,
+  type ThreeCanvasProps,
+} from './core/ThreeCanvas';
 export { disposeMaterial, disposeObject } from './core/dispose';
 export { createOrbit, type Orbit, type OrbitOptions } from './core/orbit';
 export {
@@ -55,7 +67,9 @@ export {
 export {
   Confetti,
   CONFETTI_PALETTE,
+  confettiRecipe,
   type ConfettiOrigin,
+  type ConfettiPart,
   type ConfettiProps,
 } from './effects/Confetti';
 export { PARTICLE_PALETTE, ParticleField, type ParticleFieldProps } from './effects/ParticleField';
@@ -67,11 +81,19 @@ export {
 } from './effects/WaveGrid';
 export {
   Globe,
+  globeRecipe,
   latLngToVector,
   type GeoPoint,
   type GlobeArc,
   type GlobeMarker,
+  type GlobePart,
   type GlobeProps,
 } from './globe/Globe';
 export { LAND_BITS, LAND_HEIGHT, LAND_WIDTH } from './globe/land';
-export { ModelViewer, type ModelViewerProps, type ModelViewerStatuses } from './model/ModelViewer';
+export {
+  ModelViewer,
+  modelViewerRecipe,
+  type ModelViewerPart,
+  type ModelViewerProps,
+  type ModelViewerStatuses,
+} from './model/ModelViewer';

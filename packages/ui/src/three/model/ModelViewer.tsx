@@ -30,7 +30,8 @@ import { Spinner } from '../../base/Spinner';
 import { useLang } from '../../config/context';
 import { EffectSurface, type EffectProps } from '../core/EffectSurface';
 import { createOrbit } from '../core/orbit';
-import { mergePartProps, type PartProps } from '../../utils/props';
+import { useComponent } from '../../config/components';
+import { elementProps, mergePartProps, type PartProps } from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
 
 /** 加载状态 */
@@ -84,23 +85,37 @@ export interface ModelViewerProps extends Omit<EffectProps, 'children' | 'onLoad
   onError?: (error: unknown) => void;
 }
 
-/** ModelViewer 的样式：root、interactive、dragging、content、overlay */
-const modelViewerStyles = css.create({
-  root: { aspectRatio: '1', width: '100%' },
-  interactive: { cursor: 'grab', touchAction: 'pan-y' },
-  dragging: { cursor: 'grabbing' },
-  // 内容层不定位：提示按外层（整块）铺满、居中
-  content: { position: 'static' },
-  // 加载中、出错的提示：盖在画布中间
-  overlay: {
-    position: 'absolute',
-    inset: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    pointerEvents: 'none',
+/**
+ * 模型查看器的配方：部件 root、content（效果外层的内容层）、overlay（加载中、出错的提示）；
+ * 档位 interactive（能环绕查看，聚焦时有焦点环）、dragging（正在拖）。root、content 只给效果外层样式
+ */
+export const modelViewerRecipe = css.recipe({
+  name: 'ModelViewer',
+  parts: ['root', 'content', 'overlay'],
+  base: {
+    root: { aspectRatio: '1', width: '100%' },
+    // 内容层不定位：提示按外层（整块）铺满、居中
+    content: { position: 'static' },
+    // 加载中、出错的提示：盖在画布中间
+    overlay: {
+      position: 'absolute',
+      inset: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      pointerEvents: 'none',
+    },
   },
+  variants: {
+    interactive: { true: { root: { cursor: 'grab', touchAction: 'pan-y' } }, false: {} },
+    dragging: { true: { root: { cursor: 'grabbing' } }, false: {} },
+  },
+  // 能用键盘环绕查看：聚焦时要看得出来
+  compound: [{ match: { interactive: true }, root: [focusRingStyles.visible] }],
 });
+
+/** 模型查看器的部件（createUi / Provider 的 components.ModelViewer.styles 按它定制） */
+export type ModelViewerPart = (typeof modelViewerRecipe.parts)[number];
 
 const DEG = Math.PI / 180;
 const FOV = 35;
@@ -125,6 +140,7 @@ export const ModelViewer = _component(
     ...rest
   }: ModelViewerProps) => {
     const lang = useLang();
+    const ui = useComponent(modelViewerRecipe, () => ({}));
     let status = _state<keyof ModelViewerStatuses>('loading');
     const start = _untrack(initial);
     const orbit = createOrbit({ yaw: start.yaw * DEG, pitch: start.pitch * DEG, pitchLimit: 1.4 });
@@ -164,14 +180,7 @@ export const ModelViewer = _component(
     return () => (
       <EffectSurface
         {...rest}
-        sx={[
-          modelViewerStyles.root,
-          controls && modelViewerStyles.interactive,
-          // 能用键盘环绕查看：聚焦时要看得出来
-          controls && focusRingStyles.visible,
-          orbit.dragging && modelViewerStyles.dragging,
-          rest.sx,
-        ]}
+        sx={[ui({ interactive: !!controls, dragging: orbit.dragging }).parts.root.sx, rest.sx]}
         role={alt ? 'img' : undefined}
         aria-label={alt}
         aria-busy={status === 'loading' || undefined}
@@ -183,7 +192,7 @@ export const ModelViewer = _component(
         onKeydown={onKeydown}
         onWheel={onWheel}
         propsContent={mergePartProps<PartProps<'div'>>(
-          { sx: modelViewerStyles.content },
+          { sx: ui().parts.content.sx },
           rest.propsContent,
         )}
         propsCanvas={mergePartProps<NonNullable<EffectProps['propsCanvas']>>({}, rest.propsCanvas, {
@@ -274,7 +283,7 @@ export const ModelViewer = _component(
         }}
       >
         {(status === 'loading' || status === 'error') && (
-          <div {...css.attrs(modelViewerStyles.overlay)}>
+          <div {...elementProps(ui().parts.overlay)}>
             {status === 'loading' ? (
               <Spinner label={lang.modelViewerLoading} />
             ) : (

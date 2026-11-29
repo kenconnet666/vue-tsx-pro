@@ -9,7 +9,7 @@
  * 盖得住打开着的对话框），指针穿透；fullscreen 为 false 时铺满最近的定位父元素。
  * 颜色取主题的图表色板，换主题时跟着变；系统或主题要求减少动态效果时不放（onDone 照常调用）。画面是装饰，读屏跳过。
  *
- * 部件：Root（div）、Canvas（ThreeCanvas）。
+ * 部件见 confettiRecipe 与 effectSurfaceRecipe。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -25,6 +25,7 @@ import {
   Vector3,
 } from 'three';
 import { watch } from 'vue';
+import { useComponent } from '../../config/components';
 import { colors } from '../../config/theme/tokens';
 import { toElement } from '../../utils/dom/element';
 import { mergePartProps } from '../../utils/props';
@@ -94,24 +95,41 @@ export interface ConfettiProps extends Omit<EffectProps, 'children' | 'fallback'
   onDone?: () => void;
 }
 
-/** Confetti 的样式：root、fullscreen */
-const confettiStyles = css.create({
-  root: { position: 'absolute', inset: 0, pointerEvents: 'none' },
-  // 原生 popover 的默认样式（居中、边框、底色）改成铺满视口的透明层
-  fullscreen: {
-    position: 'fixed',
-    inset: 0,
-    width: '100vw',
-    height: '100vh',
-    maxWidth: 'none',
-    maxHeight: 'none',
-    margin: 0,
-    padding: 0,
-    borderWidth: 0,
-    backgroundColor: 'transparent',
-    overflow: 'hidden',
+/**
+ * 彩纸的配方：部件 root（效果的外层，只给它样式；画布、内容见 effectSurfaceRecipe）；
+ * 档位 fullscreen：铺满视口的顶层（原生 popover）
+ */
+export const confettiRecipe = css.recipe({
+  name: 'Confetti',
+  parts: ['root'],
+  base: {
+    root: { position: 'absolute', inset: 0, pointerEvents: 'none' },
+  },
+  variants: {
+    fullscreen: {
+      // 原生 popover 的默认样式（居中、边框、底色）改成铺满视口的透明层
+      true: {
+        root: {
+          position: 'fixed',
+          inset: 0,
+          width: '100vw',
+          height: '100vh',
+          maxWidth: 'none',
+          maxHeight: 'none',
+          margin: 0,
+          padding: 0,
+          borderWidth: 0,
+          backgroundColor: 'transparent',
+          overflow: 'hidden',
+        },
+      },
+      false: {},
+    },
   },
 });
+
+/** 彩纸的部件（createUi / Provider 的 components.Confetti.styles 按它定制） */
+export type ConfettiPart = (typeof confettiRecipe.parts)[number];
 
 /** 同时在飘的彩纸上限 */
 const MAX_PIECES = 900;
@@ -150,6 +168,7 @@ export const Confetti = _component(
     onDone,
     ...rest
   }: ConfettiProps) => {
+    const ui = useComponent(confettiRecipe, () => ({}));
     // 还没放出去的批次：画布建好后在下一帧里放
     const pending: Burst[] = [];
     let active = _state(false);
@@ -186,7 +205,7 @@ export const Confetti = _component(
         <EffectSurface
           {...rest}
           {...{ ref: showOnTop }}
-          sx={[confettiStyles.root, fullscreen && confettiStyles.fullscreen, rest.sx]}
+          sx={[ui({ fullscreen }).parts.root.sx, rest.sx]}
           popover={fullscreen ? 'manual' : undefined}
           aria-hidden="true"
           // 没有 WebGL：什么也不画（不要默认的渐变铺满屏幕），直接收尾

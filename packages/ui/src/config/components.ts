@@ -37,6 +37,17 @@ import type { DiagramMinimapOptions, DiagramMinimapPart } from '../diagram/Diagr
 import type { DiagramNodeOptions, DiagramNodePart } from '../diagram/DiagramNode';
 import type { DiagramPortNodeOptions, DiagramPortNodePart } from '../diagram/DiagramPortNode';
 import type { DiagramPart } from '../diagram/Diagram';
+import type { ThreeCanvasOptions, ThreeCanvasPart } from '../three/core/ThreeCanvas';
+import type { EffectSurfacePart } from '../three/core/EffectSurface';
+import type { ConfettiPart } from '../three/effects/Confetti';
+import type { GlobePart } from '../three/globe/Globe';
+import type { ModelViewerPart } from '../three/model/ModelViewer';
+import type { CodeGroupPart } from '../docs-kit/CodeGroup';
+import type { CodePreviewOptions, CodePreviewPart } from '../docs-kit/CodePreview';
+import type { ColorSwatchPart } from '../docs-kit/ColorSwatch';
+import type { DocArticlePart } from '../docs-kit/DocArticle';
+import type { PropsTablePart } from '../docs-kit/PropsTable';
+import type { TextTablePart } from '../docs-kit/TextTable';
 import type { AppShellBrandPart, AppShellOptions, AppShellPart } from '../patterns/AppShell';
 import type { FilterBarOptions, FilterBarPart } from '../patterns/FilterBar';
 import type { NotificationCenterPart, NotificationListPart } from '../patterns/NotificationCenter';
@@ -454,6 +465,28 @@ export interface UiComponents {
   DiagramPortNode: ComponentConfig<DiagramPortNodePart, DiagramPortNodeOptions>;
   /** Diagram */
   Diagram: ComponentConfig<DiagramPart, Record<never, never>>;
+  /** ThreeCanvas */
+  ThreeCanvas: ComponentConfig<ThreeCanvasPart, ThreeCanvasOptions>;
+  /** ShaderBackground、MeshGradient、AuroraBackground、ParticleField、WaveGrid、Confetti、Globe、ModelViewer 的外层 */
+  EffectSurface: ComponentConfig<EffectSurfacePart, Record<never, never>>;
+  /** Confetti */
+  Confetti: ComponentConfig<ConfettiPart, Record<never, never>>;
+  /** Globe */
+  Globe: ComponentConfig<GlobePart, Record<never, never>>;
+  /** ModelViewer */
+  ModelViewer: ComponentConfig<ModelViewerPart, Record<never, never>>;
+  /** CodeGroup */
+  CodeGroup: ComponentConfig<CodeGroupPart, Record<never, never>>;
+  /** CodePreview */
+  CodePreview: ComponentConfig<CodePreviewPart, CodePreviewOptions>;
+  /** ColorSwatch */
+  ColorSwatch: ComponentConfig<ColorSwatchPart, Record<never, never>>;
+  /** DocArticle、DocRow、DocSection */
+  DocArticle: ComponentConfig<DocArticlePart, Record<never, never>>;
+  /** PropsTable */
+  PropsTable: ComponentConfig<PropsTablePart, Record<never, never>>;
+  /** TextTable */
+  TextTable: ComponentConfig<TextTablePart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

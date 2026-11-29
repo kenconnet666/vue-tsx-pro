@@ -26,6 +26,7 @@ import {
   Vector3,
   type Color,
 } from 'three';
+import { useComponent } from '../../config/components';
 import { colors } from '../../config/theme/tokens';
 import { clamp } from '../../utils/data/number';
 import { EffectSurface, type EffectProps } from '../core/EffectSurface';
@@ -93,12 +94,22 @@ export interface GlobeProps extends EffectProps {
   glow?: boolean;
 }
 
-/** Globe 的样式：root、draggable、dragging */
-const globeStyles = css.create({
-  root: { aspectRatio: '1', width: '100%' },
-  draggable: { cursor: 'grab', touchAction: 'pan-y' },
-  dragging: { cursor: 'grabbing' },
+/**
+ * 地球的配方：部件 root（效果的外层，只给它样式；画布、内容见 effectSurfaceRecipe）；
+ * 档位 draggable（能拖动转动）、dragging（正在拖）
+ */
+export const globeRecipe = css.recipe({
+  name: 'Globe',
+  parts: ['root'],
+  base: { root: { aspectRatio: '1', width: '100%' } },
+  variants: {
+    draggable: { true: { root: { cursor: 'grab', touchAction: 'pan-y' } }, false: {} },
+    dragging: { true: { root: { cursor: 'grabbing' } }, false: {} },
+  },
 });
+
+/** 地球的部件（createUi / Provider 的 components.Globe.styles 按它定制） */
+export type GlobePart = (typeof globeRecipe.parts)[number];
 
 const DEG = Math.PI / 180;
 /** 地球的轮廓占画面短边的比例：外面留给大气光晕 */
@@ -281,6 +292,7 @@ export const Globe = _component(
     glow = true,
     ...rest
   }: GlobeProps) => {
+    const ui = useComponent(globeRecipe, () => ({}));
     // 朝向：一开始正对 center；拖动左右改 yaw、上下改 pitch，松手后带惯性回到自转
     const start = _untrack(center);
     const orbit = createOrbit({ yaw: -start.lng * DEG, pitch: start.lat * DEG });
@@ -288,12 +300,7 @@ export const Globe = _component(
     return () => (
       <EffectSurface
         {...rest}
-        sx={[
-          globeStyles.root,
-          draggable && globeStyles.draggable,
-          orbit.dragging && globeStyles.dragging,
-          rest.sx,
-        ]}
+        sx={[ui({ draggable, dragging: orbit.dragging }).parts.root.sx, rest.sx]}
         {...(draggable ? orbit.handlers : {})}
         // 颜色也在键里：改了 landColor、markerColor 要重建场景（颜色在 setup 里读一次）
         sceneKey={`${density}|${glow}|${landColor}|${markerColor}|${JSON.stringify(markers)}|${JSON.stringify(arcs)}`}

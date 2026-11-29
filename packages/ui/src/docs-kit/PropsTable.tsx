@@ -11,6 +11,7 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { Badge } from '../base/Badge';
 import { Code } from '../base/Code';
+import { useComponent } from '../config/components';
 import { useMessages } from '../config/lang/messages';
 import { hasContent, mergeAttrs, mergePartProps } from '../utils/props';
 import {
@@ -103,89 +104,109 @@ export interface PropsTableProps extends TableProps {
   renderType?: (prop: ApiProp) => VNodeChild;
 }
 
-/** PropsTable 的样式：name、nameCode、head、descriptionCell、type、muted、description、values、valueTerm、valueText */
-const propsTableStyles = css.create({
-  name: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '_xs' },
-  // 属性名不断开：Code 默认可以在任意位置换行，表格会按它把名称列压到最窄
-  nameCode: { whiteSpace: 'nowrap' },
-  // 表头都很短，中文会在任意字间断开（“默认 / 值”）
-  head: { whiteSpace: 'nowrap' },
-  // 说明是最长的一列：至少留出一段可读的宽度，类型再长也不挤掉它
-  descriptionCell: { minWidth: '18rem' },
-  type: { color: '_codeType' },
-  muted: { color: '_textMuted' },
-  description: { margin: 0 },
-  values: {
-    display: 'grid',
-    gridTemplateColumns: 'max-content 1fr',
-    columnGap: '_md',
-    rowGap: '_xs',
-    margin: 0,
-    marginBlockStart: '_sm',
-    fontSize: '_sm',
+/**
+ * 组件 API 表格的配方：部件 head（表头格）、name（名称与标记）、nameCode、type、none（没有默认值时的“—”）、
+ * descriptionCell、description、values（可选值的列表）、valueTerm、valueText。
+ * head、nameCode、type、descriptionCell 是表格的格子与 Code：只给它们样式
+ */
+export const propsTableRecipe = css.recipe({
+  name: 'PropsTable',
+  parts: [
+    'head',
+    'name',
+    'nameCode',
+    'type',
+    'none',
+    'descriptionCell',
+    'description',
+    'values',
+    'valueTerm',
+    'valueText',
+  ],
+  base: {
+    // 表头都很短，中文会在任意字间断开（“默认 / 值”）
+    head: { whiteSpace: 'nowrap' },
+    name: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '_xs' },
+    // 属性名不断开：Code 默认可以在任意位置换行，表格会按它把名称列压到最窄
+    nameCode: { whiteSpace: 'nowrap' },
+    type: { color: '_codeType' },
+    none: { color: '_textMuted' },
+    // 说明是最长的一列：至少留出一段可读的宽度，类型再长也不挤掉它
+    descriptionCell: { minWidth: '18rem' },
+    description: { margin: 0 },
+    values: {
+      display: 'grid',
+      gridTemplateColumns: 'max-content 1fr',
+      columnGap: '_md',
+      rowGap: '_xs',
+      margin: 0,
+      marginBlockStart: '_sm',
+      fontSize: '_sm',
+    },
+    valueTerm: { margin: 0 },
+    valueText: { margin: 0, color: '_textMuted' },
   },
-  valueTerm: { margin: 0 },
-  valueText: { margin: 0, color: '_textMuted' },
 });
+
+/** 组件 API 表格的部件（createUi / Provider 的 components.PropsTable.styles 按它定制） */
+export type PropsTablePart = (typeof propsTableRecipe.parts)[number];
 
 /** 组件 API 的表格：名称、类型、默认值、说明与可选值 */
 export const PropsTable = _component(({ props, caption, renderType, ...rest }: PropsTableProps) => {
   const messages = useMessages('docsKit', docsKitMessages);
-  return () => (
-    <Table {...mergePartProps<TableProps>({ density: 'compact' }, rest)}>
-      {hasContent(caption) && <TableCaption>{caption}</TableCaption>}
-      <TableHead>
-        <TableRow>
-          <TableHeaderCell sx={propsTableStyles.head}>{messages.name}</TableHeaderCell>
-          <TableHeaderCell sx={propsTableStyles.head}>{messages.type}</TableHeaderCell>
-          <TableHeaderCell sx={propsTableStyles.head}>{messages.defaultValue}</TableHeaderCell>
-          <TableHeaderCell sx={propsTableStyles.head}>{messages.description}</TableHeaderCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {props.map((prop) => (
-          <TableRow key={prop.name}>
-            <TableCell>
-              <span {...mergeAttrs<'span'>({ sx: propsTableStyles.name })}>
-                <Code sx={propsTableStyles.nameCode}>{prop.name}</Code>
-                {prop.required && <Badge tone="warning">{messages.required}</Badge>}
-                {prop.bindable && <Badge tone="accent">{messages.bindable}</Badge>}
-              </span>
-            </TableCell>
-            <TableCell>
-              {renderType ? renderType(prop) : <Code sx={propsTableStyles.type}>{prop.type}</Code>}
-            </TableCell>
-            <TableCell nowrap>
-              {prop.default != null ? (
-                <Code>{prop.default}</Code>
-              ) : (
-                <span {...mergeAttrs<'span'>({ sx: propsTableStyles.muted })}>—</span>
-              )}
-            </TableCell>
-            <TableCell sx={propsTableStyles.descriptionCell}>
-              <p {...mergeAttrs<'p'>({ sx: propsTableStyles.description })}>{prop.description}</p>
-              {prop.values && prop.values.some((value) => value.description) && (
-                <dl {...mergeAttrs<'dl'>({ sx: propsTableStyles.values })}>
-                  {prop.values.map((value) => [
-                    <dt
-                      key={`${value.value}-term`}
-                      {...mergeAttrs<'dt'>({ sx: propsTableStyles.valueTerm })}
-                    >
-                      <Code>{value.value}</Code>
-                    </dt>,
-                    <dd
-                      key={`${value.value}-text`}
-                      {...mergeAttrs<'dd'>({ sx: propsTableStyles.valueText })}
-                    >
-                      {value.description}
-                    </dd>,
-                  ])}
-                </dl>
-              )}
-            </TableCell>
+  const ui = useComponent(propsTableRecipe, () => ({}));
+  return () => {
+    const s = ui().parts;
+    return (
+      <Table {...mergePartProps<TableProps>({ density: 'compact' }, rest)}>
+        {hasContent(caption) && <TableCaption>{caption}</TableCaption>}
+        <TableHead>
+          <TableRow>
+            <TableHeaderCell sx={s.head.sx}>{messages.name}</TableHeaderCell>
+            <TableHeaderCell sx={s.head.sx}>{messages.type}</TableHeaderCell>
+            <TableHeaderCell sx={s.head.sx}>{messages.defaultValue}</TableHeaderCell>
+            <TableHeaderCell sx={s.head.sx}>{messages.description}</TableHeaderCell>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
+        </TableHead>
+        <TableBody>
+          {props.map((prop) => (
+            <TableRow key={prop.name}>
+              <TableCell>
+                <span {...mergeAttrs<'span'>(s.name)}>
+                  <Code sx={s.nameCode.sx}>{prop.name}</Code>
+                  {prop.required && <Badge tone="warning">{messages.required}</Badge>}
+                  {prop.bindable && <Badge tone="accent">{messages.bindable}</Badge>}
+                </span>
+              </TableCell>
+              <TableCell>
+                {renderType ? renderType(prop) : <Code sx={s.type.sx}>{prop.type}</Code>}
+              </TableCell>
+              <TableCell nowrap>
+                {prop.default != null ? (
+                  <Code>{prop.default}</Code>
+                ) : (
+                  <span {...mergeAttrs<'span'>(s.none)}>—</span>
+                )}
+              </TableCell>
+              <TableCell sx={s.descriptionCell.sx}>
+                <p {...mergeAttrs<'p'>(s.description)}>{prop.description}</p>
+                {prop.values && prop.values.some((value) => value.description) && (
+                  <dl {...mergeAttrs<'dl'>(s.values)}>
+                    {prop.values.map((value) => [
+                      <dt key={`${value.value}-term`} {...mergeAttrs<'dt'>(s.valueTerm)}>
+                        <Code>{value.value}</Code>
+                      </dt>,
+                      <dd key={`${value.value}-text`} {...mergeAttrs<'dd'>(s.valueText)}>
+                        {value.description}
+                      </dd>,
+                    ])}
+                  </dl>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    );
+  };
 });

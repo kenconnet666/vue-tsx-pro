@@ -118,6 +118,17 @@ import { diagramMinimapRecipe } from '../../diagram/DiagramMinimap';
 import { diagramNodeRecipe } from '../../diagram/DiagramNode';
 import { diagramPortNodeRecipe } from '../../diagram/DiagramPortNode';
 import { diagramRecipe } from '../../diagram/Diagram';
+import { threeCanvasRecipe } from '../../three/core/ThreeCanvas';
+import { effectSurfaceRecipe } from '../../three/core/EffectSurface';
+import { confettiRecipe } from '../../three/effects/Confetti';
+import { globeRecipe } from '../../three/globe/Globe';
+import { modelViewerRecipe } from '../../three/model/ModelViewer';
+import { codeGroupRecipe } from '../../docs-kit/CodeGroup';
+import { codePreviewRecipe } from '../../docs-kit/CodePreview';
+import { colorSwatchRecipe } from '../../docs-kit/ColorSwatch';
+import { docArticleRecipe } from '../../docs-kit/DocArticle';
+import { propsTableRecipe } from '../../docs-kit/PropsTable';
+import { textTableRecipe } from '../../docs-kit/TextTable';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -291,6 +302,17 @@ describe('components', () => {
       DiagramNode: diagramNodeRecipe,
       DiagramPortNode: diagramPortNodeRecipe,
       Diagram: diagramRecipe,
+      ThreeCanvas: threeCanvasRecipe,
+      EffectSurface: effectSurfaceRecipe,
+      Confetti: confettiRecipe,
+      Globe: globeRecipe,
+      ModelViewer: modelViewerRecipe,
+      CodeGroup: codeGroupRecipe,
+      CodePreview: codePreviewRecipe,
+      ColorSwatch: colorSwatchRecipe,
+      DocArticle: docArticleRecipe,
+      PropsTable: propsTableRecipe,
+      TextTable: textTableRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

@@ -19,6 +19,7 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { H1, H2, type HeadingProps } from '../base/Heading';
+import { useComponent } from '../config/components';
 import { Paragraph, type TextProps } from '../base/Text';
 import { Columns, useColumnsBoundary, useColumnsItem, type ColumnsProps } from '../layout/Columns';
 import { createFlex, Flex, type FlexProps } from '../layout/Flex';
@@ -49,16 +50,26 @@ export interface DocArticleProps extends PartProps<'article', 'title'> {
 /** 节与节之间、头部与正文之间的距离：比间距档位大，长文的段落感 */
 const BLOCK_GAP = '3rem';
 
-/** DocArticle、DocSection 的样式：article、description、body、section */
-const docArticleStyles = css.create({
-  // 长文阅读：比界面文字（14px）大一号、行距宽松
-  article: { gap: BLOCK_GAP, minWidth: 0, fontSize: '15px', lineHeight: '_relaxed' },
-  // 简介保持适合阅读的行宽，宽版面时也不拉满
-  description: { maxWidth: '48rem', lineHeight: '_relaxed' },
-  body: { gap: BLOCK_GAP, minWidth: 0 },
-  section: { minWidth: 0 },
-  row: { columnGap: BLOCK_GAP, rowGap: BLOCK_GAP },
+/**
+ * 文档页骨架的配方（DocArticle、DocRow、DocSection 共用）：部件 article、description（简介）、body（不分栏时的正文）、
+ * row（成对的两节）、section。各部件是 Flex、Paragraph、Grid 这些布局与文字组件：只给它们样式
+ */
+export const docArticleRecipe = css.recipe({
+  name: 'DocArticle',
+  parts: ['article', 'description', 'body', 'row', 'section'],
+  base: {
+    // 长文阅读：比界面文字（14px）大一号、行距宽松
+    article: { gap: BLOCK_GAP, minWidth: 0, fontSize: '15px', lineHeight: '_relaxed' },
+    // 简介保持适合阅读的行宽，宽版面时也不拉满
+    description: { maxWidth: '48rem', lineHeight: '_relaxed' },
+    body: { gap: BLOCK_GAP, minWidth: 0 },
+    row: { columnGap: BLOCK_GAP, rowGap: BLOCK_GAP },
+    section: { minWidth: 0 },
+  },
 });
+
+/** 文档页骨架的部件（createUi / Provider 的 components.DocArticle.styles 按它定制） */
+export type DocArticlePart = (typeof docArticleRecipe.parts)[number];
 
 /** 文章（article）与节（section）：竖排的 flex */
 const Article = createFlex('article', 'DocArticleRoot');
@@ -77,44 +88,44 @@ export const DocArticle = _component(
     propsBody,
     children,
     ...rest
-  }: DocArticleProps) =>
-    () => (
-      <Article direction="column" {...mergeProps({ sx: docArticleStyles.article }, rest)}>
-        <Flex {...mergeProps<FlexProps>({ direction: 'column', gap: 'lg' }, propsHeader)}>
-          <H1 {...propsTitle}>{title}</H1>
-          {hasContent(description) && (
-            <Paragraph
-              {...mergeProps<TextProps>(
-                { size: 'lg', tone: 'muted', sx: docArticleStyles.description },
-                propsDescription,
+  }: DocArticleProps) => {
+    const ui = useComponent(docArticleRecipe, () => ({}));
+    return () => {
+      const s = ui().parts;
+      return (
+        <Article direction="column" {...mergeProps({ sx: s.article.sx }, rest)}>
+          <Flex {...mergeProps<FlexProps>({ direction: 'column', gap: 'lg' }, propsHeader)}>
+            <H1 {...propsTitle}>{title}</H1>
+            {hasContent(description) && (
+              <Paragraph
+                {...mergeProps<TextProps>(
+                  { size: 'lg', tone: 'muted', sx: s.description.sx },
+                  propsDescription,
+                )}
+              >
+                {description}
+              </Paragraph>
+            )}
+            {lead}
+          </Flex>
+          {columns ? (
+            <Columns
+              {...mergeProps<ColumnsProps>(
+                { minColumnWidth: '30rem', maxColumns: 2, gap: BLOCK_GAP },
+                propsBody,
               )}
             >
-              {description}
-            </Paragraph>
+              {children}
+            </Columns>
+          ) : (
+            <Flex {...mergeProps<FlexProps>({ direction: 'column', sx: s.body.sx }, propsBody)}>
+              {children}
+            </Flex>
           )}
-          {lead}
-        </Flex>
-        {columns ? (
-          <Columns
-            {...mergeProps<ColumnsProps>(
-              { minColumnWidth: '30rem', maxColumns: 2, gap: BLOCK_GAP },
-              propsBody,
-            )}
-          >
-            {children}
-          </Columns>
-        ) : (
-          <Flex
-            {...mergeProps<FlexProps>(
-              { direction: 'column', sx: docArticleStyles.body },
-              propsBody,
-            )}
-          >
-            {children}
-          </Flex>
-        )}
-      </Article>
-    ),
+        </Article>
+      );
+    };
+  },
 );
 
 /** 未声明的属性落到外层 div 上（Grid） */
@@ -127,10 +138,11 @@ export type DocRowProps = Partial<GridProps>;
 export const DocRow = _component(({ children, ...rest }: DocRowProps) => {
   const item = useColumnsItem();
   useColumnsBoundary();
+  const ui = useComponent(docArticleRecipe, () => ({}));
   return () => (
     <Grid
       {...mergeProps<GridProps>(
-        { minItemWidth: '30rem', align: 'start', sx: [docArticleStyles.row, item('all')] },
+        { minItemWidth: '30rem', align: 'start', sx: [ui().parts.row.sx, item('all')] },
         rest,
       )}
     >
@@ -156,11 +168,12 @@ export interface DocSectionProps extends PartProps<'section', 'id' | 'title'> {
 export const DocSection = _component(
   ({ id, title, wide = false, propsTitle, children, ...rest }: DocSectionProps) => {
     const item = useColumnsItem();
+    const ui = useComponent(docArticleRecipe, () => ({}));
     return () => (
       <Section
         direction="column"
         gap="md"
-        {...mergeProps({ sx: [docArticleStyles.section, item(wide ? 'all' : undefined)] }, rest)}
+        {...mergeProps({ sx: [ui().parts.section.sx, item(wide ? 'all' : undefined)] }, rest)}
         data-wide={wide || undefined}
       >
         <H2 {...mergeProps<HeadingProps>({ id, size: 'xl', anchor: true }, propsTitle)}>{title}</H2>
