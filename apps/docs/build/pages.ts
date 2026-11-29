@@ -38,6 +38,15 @@ const normalize = (file: string) => file.split('\\').join('/');
 
 let api: API | undefined;
 
+/**
+ * 一批解析做完就关掉 tsc 子进程。不关的话：改了 vite 配置时 Vite 重新导入本模块、又建一个 API，
+ * 旧的还占着同一个进程的命名管道，新的连不上（“timed out connecting to named pipe”，整个文档站 500）。
+ */
+function releaseApi() {
+  api?.close();
+  api = undefined;
+}
+
 /** 解析一个文档页：语法树传回本地后就不需要 tsc 子进程留着，立即释放 */
 function parse(file: string) {
   api ??= new API();
@@ -152,6 +161,8 @@ export function docPages(): Plugin {
         meta = JSON.stringify(readPage(file));
       } catch {
         return; // 正在编辑、meta 暂时不完整：等写完再说
+      } finally {
+        releaseApi();
       }
       if (metas.get(normalize(file)) === meta) return;
     }
@@ -168,16 +179,21 @@ export function docPages(): Plugin {
     resolveId: (id) => (id === ID ? RESOLVED : undefined),
     load(id) {
       if (id !== RESOLVED) return;
-      const entries = globSync(PATTERN, { cwd: root })
-        .map((path) => path.split('\\').join('/'))
-        .sort()
-        .map((path) => {
-          const file = join(root, path);
-          const [, , category, name] = path.split('/');
-          const page = readPage(file);
-          metas.set(normalize(file), JSON.stringify(page));
-          return `{ category: ${JSON.stringify(category)}, name: ${JSON.stringify(name)}, meta: ${JSON.stringify(page.meta)}, examples: ${JSON.stringify(page.examples)}, load: () => import(${JSON.stringify(`/${path}`)}) }`;
-        });
+      let entries: string[];
+      try {
+        entries = globSync(PATTERN, { cwd: root })
+          .map((path) => path.split('\\').join('/'))
+          .sort()
+          .map((path) => {
+            const file = join(root, path);
+            const [, , category, name] = path.split('/');
+            const page = readPage(file);
+            metas.set(normalize(file), JSON.stringify(page));
+            return `{ category: ${JSON.stringify(category)}, name: ${JSON.stringify(name)}, meta: ${JSON.stringify(page.meta)}, examples: ${JSON.stringify(page.examples)}, load: () => import(${JSON.stringify(`/${path}`)}) }`;
+          });
+      } finally {
+        releaseApi();
+      }
       return `export default [\n  ${entries.join(',\n  ')}\n];\n`;
     },
     configureServer(server) {
