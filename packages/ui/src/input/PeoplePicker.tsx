@@ -32,6 +32,10 @@ import { SelectedTags, type SelectedTagsProps } from './SelectedTags';
 
 /** 未声明的属性落到触发按钮（主元素）上，外壳用 propsRoot */
 export interface PeoplePickerProps extends PartProps<'button', SelectManaged>, ControlOptions {
+  /** 没有选中时的占位文字的部件属性 */
+  propsPlaceholder?: PartProps<'span'>;
+  /** 触发按钮里显示选中内容的那一块的部件属性 */
+  propsValue?: PartProps<'span'>;
   /** 数据来源 */
   source: PeopleSource;
   /** 选中的：父级写 _value={list} 双向绑定 */
@@ -86,6 +90,8 @@ export const PeoplePicker = _component(
     propsTags,
     propsDialog,
     propsPanel,
+    propsPlaceholder,
+    propsValue,
     ...rest
   }: PeoplePickerProps) => {
     const lang = useLang();
@@ -126,7 +132,12 @@ export const PeoplePicker = _component(
       const tagged = max !== 1 && value.length > 0;
       const shown =
         value.length === 0 ? (
-          <span {...css.attrs(selectStyles.placeholder)} {...selectPart('placeholder')}>
+          <span
+            {...mergeAttrs<'span'>(
+              { sx: selectStyles.placeholder, ...selectPart('placeholder') },
+              propsPlaceholder,
+            )}
+          >
             {title}
           </span>
         ) : tagged ? (
@@ -190,7 +201,12 @@ export const PeoplePicker = _component(
                 },
               )}
             >
-              <span {...css.attrs(selectStyles.value)} {...selectPart('value')}>
+              <span
+                {...mergeAttrs<'span'>(
+                  { sx: selectStyles.value, ...selectPart('value') },
+                  propsValue,
+                )}
+              >
                 {shown}
               </span>
             </button>

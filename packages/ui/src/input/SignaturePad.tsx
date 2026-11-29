@@ -55,6 +55,10 @@ export interface SignaturePadHandle {
 
 /** 未声明的属性落到外壳 div 上；名称写 aria-label，或放在 Field 里 */
 export interface SignaturePadProps extends PartProps<'div'>, Pick<ControlOptions, 'radius'> {
+  /** 没签时画布上的提示文字的部件属性 */
+  propsPlaceholder?: PartProps<'span'>;
+  /** 签了以后角上那排按钮（撤销、清空）的部件属性 */
+  propsToolbar?: PartProps<'div'>;
   /** 签名（透明底的 PNG data URL）：父级写 _value={x}；没签时 null。每写完一笔更新 */
   _value?: string | null;
   /** 画布的高度，默认 10rem；宽度占满 */
@@ -156,6 +160,8 @@ export const SignaturePad = _component(
     propsUndo,
     propsClear,
     'aria-label': label,
+    propsPlaceholder,
+    propsToolbar,
     ...rest
   }: SignaturePadProps) => {
     const lang = useLang();
@@ -402,15 +408,22 @@ export const SignaturePad = _component(
           </span>
           {!signed && (
             <span
-              {...css.attrs(signaturePadStyles.placeholder)}
-              {...signaturePadPart('placeholder')}
+              {...mergeAttrs<'span'>(
+                { sx: signaturePadStyles.placeholder, ...signaturePadPart('placeholder') },
+                propsPlaceholder,
+              )}
               aria-hidden="true"
             >
               {writable ? lang.signaturePlaceholder : lang.signatureEmpty}
             </span>
           )}
           {writable && signed && (
-            <div {...css.attrs(signaturePadStyles.toolbar)} {...signaturePadPart('toolbar')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: signaturePadStyles.toolbar, ...signaturePadPart('toolbar') },
+                propsToolbar,
+              )}
+            >
               <IconButton
                 {...mergePartProps<IconButtonProps>(
                   {

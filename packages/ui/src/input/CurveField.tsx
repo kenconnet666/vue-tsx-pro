@@ -54,6 +54,10 @@ export type CurveKeyManaged =
 
 /** 未声明的属性落到外层 div 上，名称写 aria-label */
 export interface CurveFieldProps extends PartProps<'div', CurveFieldManaged> {
+  /** 参考线（axis）的部件属性 */
+  propsAxis?: PartProps<'line'>;
+  /** 曲线的部件属性 */
+  propsLine?: PartProps<'path', 'd'>;
   /** 关键帧（按 x 从小到大）：父级写 _value={x} 双向绑定，拖动中实时写回 */
   _value?: readonly CurveKey[];
   /**
@@ -208,6 +212,8 @@ export const CurveField = _component(
     id,
     propsPlot,
     propsKey,
+    propsAxis,
+    propsLine,
     ...rest
   }: CurveFieldProps) => {
     const lang = useLang();
@@ -368,8 +374,10 @@ export const CurveField = _component(
           >
             {axis !== undefined && (
               <line
-                {...css.attrs(curveFieldStyles.axis)}
-                {...curvePart('axis')}
+                {...mergeAttrs<'line'>(
+                  { sx: curveFieldStyles.axis, ...curvePart('axis') },
+                  propsAxis,
+                )}
                 vector-effect="non-scaling-stroke"
                 x1="0"
                 x2="1"
@@ -378,10 +386,14 @@ export const CurveField = _component(
               />
             )}
             <path
-              {...css.attrs(curveFieldStyles.line)}
-              {...curvePart('line')}
+              {...mergeAttrs<'path'>(
+                { sx: curveFieldStyles.line, ...curvePart('line') },
+                propsLine,
+                {
+                  d: path(),
+                },
+              )}
               vector-effect="non-scaling-stroke"
-              d={path()}
             />
           </svg>
           {value.map((key, index) => (

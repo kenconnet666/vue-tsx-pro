@@ -18,7 +18,7 @@ import { Sortable, type SortableProps } from '../display/Sortable';
 import { Checkbox, type CheckboxProps } from '../input/Checkbox';
 import { Popover, type PopoverProps } from '../overlay/Popover';
 import { plainText } from '../utils/data/text';
-import { mergePartProps } from '../utils/props';
+import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { arrangeColumns, type DataTableColumn } from './columns';
 import { partAttrs } from '../config/styles';
 
@@ -44,6 +44,10 @@ export interface ColumnSettingsProps<T> {
   propsCheckbox?: Partial<CheckboxProps>;
   /** “重置”按钮的部件属性 */
   propsReset?: Partial<ButtonProps>;
+  /** 面板顶上标题和“重置”那一行的部件属性 */
+  propsHeader?: PartProps<'div'>;
+  /** 面板标题的部件属性 */
+  propsTitle?: PartProps<'span'>;
 }
 
 /** 部件的标记（data-scope="column-settings"） */
@@ -70,6 +74,8 @@ export const ColumnSettings = _component(
     propsList,
     propsCheckbox,
     propsReset,
+    propsHeader,
+    propsTitle,
   }: ColumnSettingsProps<T>) => {
     const lang = useLang();
     const labelOf = (column: DataTableColumn<T>) => plainText(column.header) ?? column.key;
@@ -110,8 +116,18 @@ export const ColumnSettings = _component(
         )}
       >
         <div {...css.attrs(columnSettingsStyles.panel)} {...columnSettingsPart('panel')}>
-          <div {...css.attrs(columnSettingsStyles.header)} {...columnSettingsPart('header')}>
-            <span {...css.attrs(columnSettingsStyles.title)} {...columnSettingsPart('title')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: columnSettingsStyles.header, ...columnSettingsPart('header') },
+              propsHeader,
+            )}
+          >
+            <span
+              {...mergeAttrs<'span'>(
+                { sx: columnSettingsStyles.title, ...columnSettingsPart('title') },
+                propsTitle,
+              )}
+            >
               {lang.tableColumnSettings}
             </span>
             <Button

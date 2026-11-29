@@ -67,6 +67,8 @@ export interface VideoTrack {
 
 /** 未声明的属性落到 video 上；外层用 propsRoot */
 export interface VideoProps extends PartProps<'video', 'src' | 'poster' | 'controls'> {
+  /** 控制栏里播放时间的部件属性 */
+  propsTime?: PartProps<'span'>;
   /** 视频地址；有几种格式时用 sources */
   src?: string;
   /** 几种格式的视频源（写了它就不用 src） */
@@ -206,6 +208,7 @@ export const Video = _component(
     propsButton,
     propsSeek,
     propsVolume,
+    propsTime,
     ...rest
   }: VideoProps) => {
     const lang = useLang();
@@ -354,7 +357,7 @@ export const Video = _component(
               'play',
             )}
           />
-          <span {...css.attrs(videoStyles.time)} {...videoPart('time')}>
+          <span {...mergeAttrs<'span'>({ sx: videoStyles.time, ...videoPart('time') }, propsTime)}>
             {duration > 0 ? `${clock(current)} / ${clock(duration)}` : clock(current)}
           </span>
           <Slider

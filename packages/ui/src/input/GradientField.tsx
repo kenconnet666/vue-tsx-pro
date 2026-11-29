@@ -54,6 +54,10 @@ export type GradientStopManaged =
 
 /** 未声明的属性落到外层 div 上，名称写 aria-label */
 export interface GradientFieldProps extends PartProps<'div', GradientFieldManaged> {
+  /** 放色标的那一条的部件属性 */
+  propsStops?: PartProps<'div'>;
+  /** 选中色标后下面的编辑行（颜色、位置、删除）的部件属性 */
+  propsEditor?: PartProps<'div'>;
   /** 色标（按 offset 从小到大）：父级写 _value={x} 双向绑定，拖动中实时写回 */
   _value?: readonly GradientStop[];
   /**
@@ -176,6 +180,8 @@ export const GradientField = _component(
     id,
     propsBar,
     propsStop,
+    propsStops,
+    propsEditor,
     ...rest
   }: GradientFieldProps) => {
     const lang = useLang();
@@ -308,8 +314,10 @@ export const GradientField = _component(
             />
           </div>
           <div
-            {...css.attrs(gradientFieldStyles.stops)}
-            {...gradientPart('stops')}
+            {...mergeAttrs<'div'>(
+              { sx: gradientFieldStyles.stops, ...gradientPart('stops') },
+              propsStops,
+            )}
             ref={(element: unknown) => (track = element as HTMLElement | null)}
           >
             {value.map((stop, i) => (
@@ -349,7 +357,12 @@ export const GradientField = _component(
             ))}
           </div>
           {chosen && (
-            <div {...css.attrs(gradientFieldStyles.editor)} {...gradientPart('editor')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: gradientFieldStyles.editor, ...gradientPart('editor') },
+                propsEditor,
+              )}
+            >
               <ColorField
                 size="sm"
                 alpha={alpha}

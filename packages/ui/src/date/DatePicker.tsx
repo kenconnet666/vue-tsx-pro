@@ -32,7 +32,7 @@ import {
   toIsoWeek,
 } from '../utils/data/date';
 import { openSetter, type OpenChangeProps } from '../utils/dom/open-change';
-import { mergePartProps, type PartProps } from '../utils/props';
+import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { Calendar, type CalendarBaseProps } from './Calendar';
 import {
   DateField,
@@ -83,6 +83,10 @@ export interface DatePickerProps<V extends DateInput = string>
     Partial<CalendarBaseProps<V>>,
     'granularity' | 'min' | 'max' | 'isDateUnavailable' | 'valueType' | 'onPick'
   >;
+  /** 面板里放日历和“今天”的那一栏的部件属性 */
+  propsMain?: PartProps<'div'>;
+  /** “今天”按钮那一行的部件属性 */
+  propsFooter?: PartProps<'div'>;
 }
 
 /** 部件的标记（data-scope="date-picker"） */
@@ -135,6 +139,8 @@ export const DatePicker = _component(
     propsPopover,
     propsCalendar,
     onKeydown,
+    propsMain,
+    propsFooter,
     ...rest
   }: DatePickerProps<V>) => {
     const lang = useLang();
@@ -275,7 +281,12 @@ export const DatePicker = _component(
               propsPresets,
               propsPreset,
             ),
-            <div {...css.attrs(datePickerStyles.main)} {...datePickerPart('main')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: datePickerStyles.main, ...datePickerPart('main') },
+                propsMain,
+              )}
+            >
               {granularity === 'quarter' ? (
                 <QuarterCalendar
                   _value={typeof value === 'string' || value == null ? value : toIsoQuarter(value)}
@@ -307,7 +318,12 @@ export const DatePicker = _component(
                 />
               )}
               {showToday && (
-                <div {...css.attrs(datePickerStyles.footer)} {...datePickerPart('footer')}>
+                <div
+                  {...mergeAttrs<'div'>(
+                    { sx: datePickerStyles.footer, ...datePickerPart('footer') },
+                    propsFooter,
+                  )}
+                >
                   <Button
                     {...mergePartProps<ButtonProps>({ size: 'sm', variant: 'ghost' }, propsToday, {
                       disabled: !selectable(periodOf(todayIso(locale.timeZone))),

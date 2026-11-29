@@ -24,7 +24,7 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { nextTick, shallowRef, watch, type VNodeChild } from 'vue';
 import type { $ZodType } from 'zod/v4/core';
 import { safeParse } from 'zod/v4/core';
-import { Badge } from '../base/Badge';
+import { Badge, type BadgeProps } from '../base/Badge';
 import { Button, type ButtonProps } from '../base/Button';
 import { Icon } from '../base/Icon';
 import { Small } from '../base/Text';
@@ -75,6 +75,10 @@ interface ImportRow {
 
 /** 未声明的属性落到外层 div 上 */
 export interface DataImportProps<Row> extends PartProps<'div'> {
+  /** 字段对应表里必填字段的星号徽标的部件属性 */
+  propsRequired?: Partial<BadgeProps>;
+  /** 当前步骤的内容区的部件属性 */
+  propsPanel?: PartProps<'div', 'role' | 'tabindex' | 'aria-label'>;
   /** 要导入的字段，按显示的顺序 */
   fields: readonly ImportField[];
   /** 一行的 zod 对象 schema：逐行解析，错误标在格子上，onImport 拿到解析后的值 */
@@ -171,6 +175,8 @@ export const DataImport = _component(
     propsNext,
     propsAgain,
     propsOnlyErrors,
+    propsRequired,
+    propsPanel,
     ...rest
   }: DataImportProps<Row>) => {
     const messages = useMessages('patterns', patternsMessages);
@@ -410,7 +416,12 @@ export const DataImport = _component(
                   <Flex align="center" gap="xs">
                     {field.label}
                     {field.required && (
-                      <Badge tone="danger" {...dataImportPart('required')}>
+                      <Badge
+                        {...mergePartProps<BadgeProps>(
+                          { tone: 'danger', ...dataImportPart('required') },
+                          propsRequired,
+                        )}
+                      >
                         *
                       </Badge>
                     )}
@@ -504,10 +515,11 @@ export const DataImport = _component(
           <div
             ref={_toRef(panel)}
             tabindex={-1}
-            role="group"
-            aria-label={messages.dataImportSteps[step]}
-            {...css.attrs(dataImportStyles.panel)}
-            {...dataImportPart('panel')}
+            {...mergeAttrs<'div'>(
+              { sx: dataImportStyles.panel, ...dataImportPart('panel') },
+              propsPanel,
+              { role: 'group', 'aria-label': messages.dataImportSteps[step] },
+            )}
           >
             {step === 0 && renderUpload()}
             {step === 1 && renderMapping()}

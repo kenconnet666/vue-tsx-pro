@@ -36,6 +36,10 @@ export interface SplitterOrientations {
 
 /** 未声明的属性落到外层 div 上 */
 export interface SplitterProps extends PartProps<'div'> {
+  /** 分隔条所在的那一条轨道的部件属性 */
+  propsTrack?: PartProps<'div'>;
+  /** 分隔条上看得见的那条细线的部件属性 */
+  propsLine?: PartProps<'span'>;
   /** 起始一栏（左或上）的内容 */
   start: VNodeChild;
   /** 结束一栏（右或下）的内容 */
@@ -215,6 +219,8 @@ export const Splitter = _component(
     propsScroll,
     propsHandle,
     propsToggle,
+    propsTrack,
+    propsLine,
     ...rest
   }: SplitterProps) => {
     const lang = useLang();
@@ -340,12 +346,17 @@ export const Splitter = _component(
             {pane(start)}
           </div>
           <div
-            {...css.attrs(
-              splitterStyles.track,
-              horizontal() ? splitterStyles.trackHorizontal : splitterStyles.trackVertical,
-              (hideStart || hideEnd) && external && splitterStyles.trackHidden,
+            {...mergeAttrs<'div'>(
+              {
+                sx: [
+                  splitterStyles.track,
+                  horizontal() ? splitterStyles.trackHorizontal : splitterStyles.trackVertical,
+                  (hideStart || hideEnd) && external && splitterStyles.trackHidden,
+                ],
+                ...splitterPart('track'),
+              },
+              propsTrack,
             )}
-            {...splitterPart('track')}
           >
             <div
               {...mergeAttrs<'div'>(
@@ -374,11 +385,16 @@ export const Splitter = _component(
               data-dragging={dragging || undefined}
             >
               <span
-                {...css.attrs(
-                  splitterStyles.line,
-                  horizontal() ? splitterStyles.lineHorizontal : splitterStyles.lineVertical,
+                {...mergeAttrs<'span'>(
+                  {
+                    sx: [
+                      splitterStyles.line,
+                      horizontal() ? splitterStyles.lineHorizontal : splitterStyles.lineVertical,
+                    ],
+                    ...splitterPart('line'),
+                  },
+                  propsLine,
                 )}
-                {...splitterPart('line')}
               />
             </div>
             {collapsible && !external && (

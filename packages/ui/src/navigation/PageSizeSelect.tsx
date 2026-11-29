@@ -14,7 +14,7 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { watch } from 'vue';
 import { useLang } from '../config/context';
 import { Select, type SelectProps } from '../input/Select';
-import { mergePartProps } from '../utils/props';
+import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import type { SingleSelectionProps } from '../utils/data/selection';
 import { partAttrs } from '../config/styles';
 
@@ -32,6 +32,10 @@ export interface PageSizeSelectProps extends Omit<
   options?: readonly number[];
   /** 用户换了条数后调用（通常把页码回到第 1 页） */
   onSizeChange?: (size: number) => void;
+  /** 触发按钮里叠在一格的各档文字外层的部件属性 */
+  propsStack?: PartProps<'span'>;
+  /** 触发按钮里每一档文字的部件属性；可以按条数计算 */
+  propsOption?: PartProps<'span'> | ((size: number) => PartProps<'span'>);
 }
 
 /** 部件的标记（data-scope="page-size-select"） */
@@ -51,6 +55,8 @@ export const PageSizeSelect = _component(
     _value: value = _bindable(10),
     options = [10, 20, 50, 100],
     onSizeChange,
+    propsStack,
+    propsOption,
     ...rest
   }: PageSizeSelectProps) => {
     const lang = useLang();
@@ -82,16 +88,26 @@ export const PageSizeSelect = _component(
             'aria-label': lang.pageSizeLabel,
             size: 'sm',
             renderValue: () => (
-              <span {...css.attrs(pageSizeSelectStyles.stack)} {...pageSizeSelectPart('stack')}>
+              <span
+                {...mergeAttrs<'span'>(
+                  { sx: pageSizeSelectStyles.stack, ...pageSizeSelectPart('stack') },
+                  propsStack,
+                )}
+              >
                 {options.map((size) => (
                   <span
                     key={size}
                     aria-hidden={size !== value || undefined}
-                    {...css.attrs(
-                      pageSizeSelectStyles.option,
-                      size !== value && pageSizeSelectStyles.hidden,
+                    {...mergeAttrs<'span'>(
+                      {
+                        sx: [
+                          pageSizeSelectStyles.option,
+                          size !== value && pageSizeSelectStyles.hidden,
+                        ],
+                        ...pageSizeSelectPart('option'),
+                      },
+                      typeof propsOption === 'function' ? propsOption(size) : propsOption,
                     )}
-                    {...pageSizeSelectPart('option')}
                   >
                     {lang.pageSizeOption(size)}
                   </span>
