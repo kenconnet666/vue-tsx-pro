@@ -98,6 +98,7 @@ import { dataImportRecipe } from '../../patterns/DataImport';
 import { commentComposerRecipe, commentThreadRecipe } from '../../patterns/CommentThread';
 import { slideCaptchaRecipe } from '../../patterns/SlideCaptcha';
 import { workbenchRecipe } from '../../patterns/Workbench';
+import { chartRecipe } from '../../charts/plot';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -252,6 +253,7 @@ describe('components', () => {
       CommentComposer: commentComposerRecipe,
       SlideCaptcha: slideCaptchaRecipe,
       Workbench: workbenchRecipe,
+      Chart: chartRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

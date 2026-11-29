@@ -18,6 +18,7 @@
 import type { PartStyles, Recipe, RecipeExtension } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { AlertOptions, AlertPart } from '../feedback/Alert';
 import type { AvatarOptions, AvatarPart } from '../display/media/Avatar';
+import type { ChartPart } from '../charts/plot';
 import type { AppShellBrandPart, AppShellOptions, AppShellPart } from '../patterns/AppShell';
 import type { FilterBarOptions, FilterBarPart } from '../patterns/FilterBar';
 import type { NotificationCenterPart, NotificationListPart } from '../patterns/NotificationCenter';
@@ -397,6 +398,8 @@ export interface UiComponents {
   SlideCaptcha: ComponentConfig<SlideCaptchaPart, Record<never, never>>;
   /** Workbench */
   Workbench: ComponentConfig<WorkbenchPart, Record<never, never>>;
+  /** 各种图表共用的外层、图例、绘图区、提示框（charts） */
+  Chart: ComponentConfig<ChartPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

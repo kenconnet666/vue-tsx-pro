@@ -20,16 +20,16 @@ import { downloadFile } from '../utils/dom/download';
 import { backgroundOf, rasterizeSvg } from '../utils/dom/rasterize';
 import {
   chartNode,
-  chartPart,
+  chartRecipe,
   provideChartTooltipParts,
   useChartTooltipParts,
   type ChartSwatchParts,
   type ChartTooltipParts,
 } from './plot';
-import { visuallyHiddenStyles } from '../base/VisuallyHidden';
+import { useComponent } from '../config/components';
 import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
-import { borderWidths, t } from '../config/theme/tokens';
+import { borderWidths } from '../config/theme/tokens';
 import { Empty } from '../feedback/Empty';
 import type { NumericValue } from '../utils/data/numeric';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
@@ -74,70 +74,14 @@ export interface ChartFrameParts extends ChartSwatchParts {
   propsTable?: PartProps<'table'>;
 }
 
-/** 图表共用的样式：root、header、unit、legend、swatch、plot、tooltip…（组件之间共用，不进入口） @internal */
-export const chartStyles = css.create({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_sm',
-    // 在居中、弹性布局的容器里也占满一行：绘图区按容器宽度自适应
-    width: '100%',
-    minWidth: 0,
-    fontSize: '_sm',
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '_md',
-    minHeight: '1.5em',
-  },
-  unit: { color: '_textMuted', fontSize: '_xs' },
-  legend: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    gap: `${t.space.xs} ${t.space.md}`,
-    marginInlineStart: 'auto',
-  },
-  // 图例项：ButtonBase 给出焦点环与按下的反馈，这里只定文字
-  legendItem: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '_xs',
-    color: { default: '_textMuted', _hover: '_text' },
-    fontSize: '_xs',
-    borderRadius: '_sm',
-  },
-  // 隐藏的系列：划线、色块变空心；不降低不透明度，文字仍要满足对比度
-  legendItemHidden: { textDecorationLine: 'line-through' },
-  swatch: {
-    width: '0.625em',
-    height: '0.625em',
-    borderRadius: '_sm',
-    flexShrink: 0,
-  },
+/** 按项算的样式，追加在部件层之后：色块的颜色（隐藏的系列是空心）、绘图区的高度 */
+const chartFrameDynamicStyles = css.create({
   swatchColor: (color: string) => ({ backgroundColor: color }),
   swatchHidden: (color: string) => ({
     backgroundColor: 'transparent',
     boxShadow: `inset 0 0 0 ${borderWidths.md} ${color}`,
   }),
-  // contain: inline-size：画好的 SVG 写死了宽度，不能让它反过来撑住按内容定宽的外层（表格式的滚动区、
-  // 起始对齐的弹性布局）；不然容器变窄时图表还是原来那么宽，量不到变化也就不重画
-  plot: { position: 'relative', minWidth: 0, contain: 'inline-size' },
-  // 点了能下钻：手形指针
-  plotClickable: { cursor: 'pointer' },
   plotHeight: (height: string) => ({ height }),
-  center: { display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' },
-  tooltip: { display: 'flex', flexDirection: 'column', gap: '_xs', fontSize: '_xs' },
-  tooltipTitle: { fontWeight: '_medium' },
-  tooltipRow: { display: 'flex', alignItems: 'center', gap: '_sm' },
-  tooltipLabel: { color: '_textMuted', flexGrow: 1 },
-  tooltipValue: {
-    fontVariantNumeric: 'tabular-nums',
-    fontWeight: '_medium',
-    marginInlineStart: '_lg',
-  },
 });
 
 /** 提示框的一行 */
@@ -154,48 +98,25 @@ export interface ChartTooltipItem {
 const ChartTooltipContent = _component(
   ({ title, items }: { title: string; items: readonly ChartTooltipItem[] }) => {
     const parts = useChartTooltipParts();
+    const ui = useComponent(chartRecipe, () => ({}));
     return () => {
       const p = parts();
+      const s = ui().parts;
       return (
-        <div {...chartNode<'div'>('tooltipContent', chartStyles.tooltip, p.propsTooltipContent)}>
-          {title && (
-            <div
-              {...chartNode<'div'>('tooltipTitle', chartStyles.tooltipTitle, p.propsTooltipTitle)}
-            >
-              {title}
-            </div>
-          )}
+        <div {...mergeAttrs<'div'>(s.tooltipContent, p.propsTooltipContent)}>
+          {title && <div {...mergeAttrs<'div'>(s.tooltipTitle, p.propsTooltipTitle)}>{title}</div>}
           {items.map((item) => (
-            <div
-              key={item.label}
-              {...chartNode<'div'>('tooltipRow', chartStyles.tooltipRow, p.propsTooltipRow)}
-            >
+            <div key={item.label} {...mergeAttrs<'div'>(s.tooltipRow, p.propsTooltipRow)}>
               {/* transparent 也画：透明的色块占位，各行的名字对齐 */}
               <span
                 {...chartNode<'span'>(
-                  'swatch',
-                  [chartStyles.swatch, chartStyles.swatchColor(item.color)],
+                  s.swatch,
+                  [s.swatch.sx, chartFrameDynamicStyles.swatchColor(item.color)],
                   p.propsSwatch,
                 )}
               />
-              <span
-                {...chartNode<'span'>(
-                  'tooltipLabel',
-                  chartStyles.tooltipLabel,
-                  p.propsTooltipLabel,
-                )}
-              >
-                {item.label}
-              </span>
-              <span
-                {...chartNode<'span'>(
-                  'tooltipValue',
-                  chartStyles.tooltipValue,
-                  p.propsTooltipValue,
-                )}
-              >
-                {item.value}
-              </span>
+              <span {...mergeAttrs<'span'>(s.tooltipLabel, p.propsTooltipLabel)}>{item.label}</span>
+              <span {...mergeAttrs<'span'>(s.tooltipValue, p.propsTooltipValue)}>{item.value}</span>
             </div>
           ))}
         </div>
@@ -398,6 +319,7 @@ export const ChartFrame = _component(
     }));
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(chartRecipe, () => ({}));
     let plotElement: HTMLElement | null = null;
     const fileName = () => exportName ?? rest['aria-label'] ?? lang.chartExportName;
     /** 导出菜单：图片要绘图区里有 SVG（漏斗图这类直接用 HTML 画的没有） */
@@ -439,65 +361,51 @@ export const ChartFrame = _component(
     );
     return () => {
       const plotHeight = typeof height === 'number' ? `${height}px` : height;
+      const s = ui({ clickable: !!(clickable || onPlotClick) }).parts;
+      // 加载中、空状态时绘图区点了没有反应：不用手形指针
+      const plotPart = loading || isEmpty ? ui().parts.plot : s.plot;
+      const plotLayer = {
+        ...plotPart,
+        sx: [plotPart.sx, chartFrameDynamicStyles.plotHeight(plotHeight)],
+      };
       const body = loading ? (
         skeleton
       ) : isEmpty ? (
-        <div {...chartNode<'div'>('state', chartStyles.center, propsState)}>
+        <div {...mergeAttrs<'div'>(s.state, propsState)}>
           {empty ?? <Empty size="sm" title={lang.chartEmpty} />}
         </div>
       ) : null;
       return (
         <div
-          {...mergeAttrs<'div'>({ sx: chartStyles.root, ...chartPart('root') }, rest, {
+          {...mergeAttrs<'div'>(s.root, rest, {
             role: 'figure',
             'aria-busy': loading || undefined,
           })}
         >
           {(unit || unitEnd || legend.length > 0 || exportable || actions) && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: chartStyles.header, ...chartPart('header') },
-                propsHeader,
-              )}
-            >
-              {unit && (
-                <span
-                  {...mergeAttrs<'span'>({ sx: chartStyles.unit, ...chartPart('unit') }, propsUnit)}
-                >
-                  {unit}
-                </span>
-              )}
+            <div {...mergeAttrs<'div'>(s.header, propsHeader)}>
+              {unit && <span {...mergeAttrs<'span'>(s.unit, propsUnit)}>{unit}</span>}
               {legend.length > 0 && (
-                <div
-                  {...mergeAttrs<'div'>(
-                    { sx: chartStyles.legend, ...chartPart('legend') },
-                    propsLegend,
-                    { role: 'group' },
-                  )}
-                >
+                <div {...mergeAttrs<'div'>(s.legend, propsLegend, { role: 'group' })}>
                   {legend.map((item) => {
                     const off = hiddenKeys.includes(item.key);
                     return (
                       <ButtonBase
                         key={item.key}
                         {...mergePartProps<ButtonBaseProps>(
-                          {
-                            sx: [chartStyles.legendItem, off && chartStyles.legendItemHidden],
-                            ripple: false,
-                            ...chartPart('legendItem'),
-                          },
+                          { ...ui({ off }).parts.legendItem, ripple: false },
                           propsLegendItem,
                           { 'aria-pressed': !off, onClick: () => onLegendToggle(item.key) },
                         )}
                       >
                         <span
                           {...chartNode<'span'>(
-                            'swatch',
+                            s.swatch,
                             [
-                              chartStyles.swatch,
+                              s.swatch.sx,
                               off
-                                ? chartStyles.swatchHidden(item.color)
-                                : chartStyles.swatchColor(item.color),
+                                ? chartFrameDynamicStyles.swatchHidden(item.color)
+                                : chartFrameDynamicStyles.swatchColor(item.color),
                             ],
                             propsSwatch,
                           )}
@@ -508,61 +416,34 @@ export const ChartFrame = _component(
                   })}
                 </div>
               )}
-              {unitEnd && (
-                <span
-                  {...mergeAttrs<'span'>(
-                    { sx: chartStyles.unit, ...chartPart('unitEnd') },
-                    propsUnit,
-                  )}
-                >
-                  {unitEnd}
-                </span>
-              )}
+              {unitEnd && <span {...mergeAttrs<'span'>(s.unitEnd, propsUnit)}>{unitEnd}</span>}
               {!isEmpty && !loading && actions}
               {exportable && !isEmpty && !loading && exportMenu()}
             </div>
           )}
           {/* key 不同：两种状态不复用同一个 div，绘图区重新出现时是新的元素，大小重新量 */}
           {body ? (
-            <div
-              key="state"
-              {...chartNode<'div'>(
-                'plot',
-                [chartStyles.plot, chartStyles.plotHeight(plotHeight)],
-                propsPlot,
-              )}
-            >
+            <div key="state" {...mergeAttrs<'div'>(plotLayer, propsPlot)}>
               {body}
             </div>
           ) : (
             <div
               key="plot"
-              {...mergeAttrs<'div'>(
-                {
-                  sx: [
-                    chartStyles.plot,
-                    chartStyles.plotHeight(plotHeight),
-                    (clickable || onPlotClick) && chartStyles.plotClickable,
-                  ],
-                  ...chartPart('plot'),
+              {...mergeAttrs<'div'>(plotLayer, propsPlot, {
+                'aria-hidden': true,
+                ref: (element: unknown) => {
+                  plotElement = element instanceof HTMLElement ? element : null;
+                  plotRef?.(plotElement);
                 },
-                propsPlot,
-                {
-                  'aria-hidden': true,
-                  ref: (element: unknown) => {
-                    plotElement = element instanceof HTMLElement ? element : null;
-                    plotRef?.(plotElement);
-                  },
-                  onClick: onPlotClick,
-                },
-              )}
+                onClick: onPlotClick,
+              })}
             >
               {plot}
             </div>
           )}
           {!body && footer}
           {!isEmpty && (
-            <table {...mergeAttrs<'table'>({ sx: visuallyHiddenStyles.hidden }, propsTable)}>
+            <table {...mergeAttrs<'table'>(s.table, propsTable)}>
               <thead>
                 <tr>
                   {table.columns.map((column) => (

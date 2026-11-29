@@ -13,6 +13,8 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import type { JSX } from '@zerodep-dev/vue-tsx-pro-tsx/jsx-runtime';
 import { css, type SxStyles } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { inject, provide, shallowRef, watch, type InjectionKey, type VNodeChild } from 'vue';
+import { visuallyHiddenStyles } from '../base/VisuallyHidden';
+import { useComponent } from '../config/components';
 import { partAttrs, type PartAttrs } from '../config/styles';
 import { elementProps, mergeAttrs, type PartProps } from '../utils/props';
 import { t } from '../config/theme/tokens';
@@ -155,8 +157,118 @@ export function chartPointerHit<K extends string>(
 /** 进场：淡入；还有从 0 长出来的（柱、点），时长取主题的 lg */
 const enter = `${t.durations.lg} ${t.easings.standard}`;
 
-/** 图表共用部分（外框、绘图区、标记、XY 图）的部件标记（data-scope="chart"）；各图自己的部分用自己的名字 @internal */
-export const chartPart = (part: string) => partAttrs({ name: 'Chart' }, part);
+/**
+ * 图表共用的配方（各种图表都认 components.Chart）：外层 root、上方一行 header、单位 unit / unitEnd、
+ * 图例 legend 与图例项 legendItem、色块 swatch、绘图区 plot、空状态那一层 state、给读屏的数据表 table、
+ * 提示框 tooltip 与其中的 tooltipContent、tooltipTitle、tooltipRow、tooltipLabel、tooltipValue。
+ * 档位：clickable（绘图区能点）、off（图例里隐藏着的一项）、fading（提示框在淡出）。
+ * SVG 里的网格、刻度这些画得多的图形不进配方（用 propsGrid、propsTick 这些部件属性定制）
+ */
+export const chartRecipe = css.recipe({
+  name: 'Chart',
+  parts: [
+    'root',
+    'header',
+    'unit',
+    'unitEnd',
+    'legend',
+    'legendItem',
+    'swatch',
+    'plot',
+    'state',
+    'table',
+    'tooltip',
+    'tooltipContent',
+    'tooltipTitle',
+    'tooltipRow',
+    'tooltipLabel',
+    'tooltipValue',
+  ],
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_sm',
+      // 在居中、弹性布局的容器里也占满一行：绘图区按容器宽度自适应
+      width: '100%',
+      minWidth: 0,
+      fontSize: '_sm',
+    },
+    header: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '_md',
+      minHeight: '1.5em',
+    },
+    unit: { color: '_textMuted', fontSize: '_xs' },
+    unitEnd: { color: '_textMuted', fontSize: '_xs' },
+    legend: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      justifyContent: 'flex-end',
+      gap: `${t.space.xs} ${t.space.md}`,
+      marginInlineStart: 'auto',
+    },
+    // 图例项：ButtonBase 给出焦点环与按下的反馈，这里只定文字
+    legendItem: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '_xs',
+      color: { default: '_textMuted', _hover: '_text' },
+      fontSize: '_xs',
+      borderRadius: '_sm',
+    },
+    swatch: { width: '0.625em', height: '0.625em', borderRadius: '_sm', flexShrink: 0 },
+    // contain: inline-size：画好的 SVG 写死了宽度，不能让它反过来撑住按内容定宽的外层（表格式的滚动区、
+    // 起始对齐的弹性布局）；不然容器变窄时图表还是原来那么宽，量不到变化也就不重画
+    plot: { position: 'relative', minWidth: 0, contain: 'inline-size' },
+    state: { display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' },
+    table: [visuallyHiddenStyles.hidden],
+    tooltip: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      zIndex: 1,
+      boxSizing: 'border-box',
+      paddingBlock: '_sm',
+      paddingInline: '_md',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_borderMuted',
+      borderRadius: '_md',
+      backgroundColor: '_surfaceRaised',
+      color: '_text',
+      boxShadow: '_md',
+      whiteSpace: 'nowrap',
+      pointerEvents: 'none',
+      opacity: 1,
+      transition: `opacity ${t.durations.sm} ${t.easings.standard}, transform ${t.durations.sm} ${t.easings.standard}`,
+    },
+    tooltipContent: { display: 'flex', flexDirection: 'column', gap: '_xs', fontSize: '_xs' },
+    tooltipTitle: { fontWeight: '_medium' },
+    tooltipRow: { display: 'flex', alignItems: 'center', gap: '_sm' },
+    tooltipLabel: { color: '_textMuted', flexGrow: 1 },
+    tooltipValue: {
+      fontVariantNumeric: 'tabular-nums',
+      fontWeight: '_medium',
+      marginInlineStart: '_lg',
+    },
+  },
+  variants: {
+    // 点了能下钻：手形指针
+    clickable: { true: { plot: { cursor: 'pointer' } }, false: {} },
+    // 隐藏的系列：划线、色块变空心；不降低不透明度，文字仍要满足对比度
+    off: { true: { legendItem: { textDecorationLine: 'line-through' } }, false: {} },
+    fading: { true: { tooltip: { opacity: 0 } }, false: {} },
+  },
+});
+
+/** 图表共用的部件（createUi / Provider 的 components.Chart.styles 按它定制，对各种图表都起作用） */
+export type ChartPart = (typeof chartRecipe.parts)[number];
+
+/** 图表共用部分（绘图区里的标记、XY 图）的部件标记（data-scope="chart"）；各图自己的部分用自己的配方 @internal */
+export const chartPart = (part: string) => partAttrs(chartRecipe, part);
 
 /**
  * 按项给的部件属性：固定的一份，或者按这一项（哪个系列、第几行……）返回一份：
@@ -186,9 +298,10 @@ export function chartNode<Tag extends keyof JSX.IntrinsicElements>(
   managed?: Record<string, unknown>,
 ): Record<string, unknown> {
   const marks = typeof part === 'string' ? chartPart(part) : part;
-  if (!user) return elementProps({ sx, ...marks, ...managed });
+  // part 可以是配方给的部件层（带 sx）：以这里的 sx 为准（部件层的 sx 加上按项算的颜色、位置）
+  if (!user) return elementProps({ ...marks, sx, ...managed });
   // 标签是泛型时 mergeAttrs 的层类型推不出来：这里只合并、不关心具体标签，按 never 交进去
-  return mergeAttrs<Tag>({ sx, ...marks } as never, user as never, managed as never) as Record<
+  return mergeAttrs<Tag>({ ...marks, sx } as never, user as never, managed as never) as Record<
     string,
     unknown
   >;
@@ -381,31 +494,6 @@ export interface ChartTip {
   content: VNodeChild;
 }
 
-/** 提示框的样式 */
-const chartTooltipStyles = css.create({
-  box: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    zIndex: 1,
-    boxSizing: 'border-box',
-    paddingBlock: '_sm',
-    paddingInline: '_md',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_borderMuted',
-    borderRadius: '_md',
-    backgroundColor: '_surfaceRaised',
-    color: '_text',
-    boxShadow: '_md',
-    whiteSpace: 'nowrap',
-    pointerEvents: 'none',
-    opacity: 1,
-    transition: `opacity ${t.durations.sm} ${t.easings.standard}, transform ${t.durations.sm} ${t.easings.standard}`,
-  },
-  hidden: { opacity: 0 },
-});
-
 /**
  * 跟着指针的提示框：放在指针右侧，过了绘图区的一半放到左侧；纵向以指针为中线。
  * 消失时保留上一次的内容淡出。给读屏的是数据表，提示框和绘图区一样对读屏隐藏
@@ -413,6 +501,7 @@ const chartTooltipStyles = css.create({
 export const ChartTooltipBox = _component(
   ({ tip, width }: { tip: ChartTip | null; width: number }) => {
     const parts = useChartTooltipParts();
+    const ui = useComponent(chartRecipe, () => ({}));
     let last: ChartTip | null = null;
     return () => {
       if (tip) last = tip;
@@ -424,12 +513,9 @@ export const ChartTooltipBox = _component(
       const transform = `translate(${Math.round(left)}px, ${Math.round(shown.y)}px) translate(${flip ? '-100%' : '0'}, -50%)`;
       return (
         <div
-          {...chartNode<'div'>(
-            'tooltip',
-            [chartTooltipStyles.box, !tip && chartTooltipStyles.hidden],
-            parts().propsTooltip,
-            { style: { transform } },
-          )}
+          {...mergeAttrs<'div'>(ui({ fading: !tip }).parts.tooltip, parts().propsTooltip, {
+            style: { transform },
+          })}
         >
           {shown.content}
         </div>
