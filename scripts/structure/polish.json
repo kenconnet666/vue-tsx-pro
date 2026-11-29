@@ -68,5 +68,17 @@
   "ControlGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ControlGroup" },
   "CurveField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.CurveField" },
   "ConditionBuilder": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ConditionBuilder" },
-  "TrackTimeline": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.TrackTimeline；文档示例改整行" }
+  "TrackTimeline": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.TrackTimeline；文档示例改整行" },
+  "Dialog": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "AlertDialog": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Drawer": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Menu": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "ContextMenu": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Tour": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Popover": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Popover" },
+  "Popconfirm": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Popconfirm" },
+  "Tooltip": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Tooltip" },
+  "HoverCard": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.HoverCard" },
+  "CommandPalette": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.CommandPalette" },
+  "Lightbox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Lightbox" }
 }
