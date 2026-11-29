@@ -57,5 +57,10 @@
   "Transfer": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "ColorField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "外壳 components.Input，面板 components.ColorPicker" },
   "ColorPicker": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ColorPicker；色格按 rem 落整像素" },
-  "GradientField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.GradientField" }
+  "GradientField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.GradientField" },
+  "FileDrop": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.FileDrop；补部件标记" },
+  "Upload": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "SignaturePad": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.SignaturePad（外壳跟着 Input）" },
+  "ImageCropper": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ImageCropper；修缩放滑块的宽度" },
+  "ImageRegions": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ImageRegions；描边不再随缩放变粗" }
 }

@@ -992,12 +992,14 @@ export {
 export {
   createImageRegionsController,
   ImageRegions,
+  imageRegionsRecipe,
   type ImageRegion,
   type ImageRegionChange,
   type ImageRegionManaged,
   type ImageRegionsController,
   type ImageRegionsImageManaged,
   type ImageRegionsManaged,
+  type ImageRegionsPart,
   type ImageRegionsProps,
 } from './input/media/ImageRegions';
 export {

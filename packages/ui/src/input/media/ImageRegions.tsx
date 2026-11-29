@@ -19,7 +19,8 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onBeforeUnmount } from 'vue';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
+import type { PartLayer } from '../../config/styles';
 import { t } from '../../config/theme/tokens';
 import { mergeAttrs, type PartProps } from '../../utils/props';
 import { startMove } from '../../utils/dom/move';
@@ -132,9 +133,6 @@ export interface ImageRegionsProps extends PartProps<'div', ImageRegionsManaged>
   propsOverlay?: PartProps<'svg'>;
 }
 
-/** 部件的标记（data-scope="image-regions"） */
-const regionsPart = (part: string) => partAttrs({ name: 'ImageRegions' }, part);
-
 /** 拖的是什么：整个框、哪条边或角（n、s、e、w 的组合）、锚点 */
 type Grip = 'move' | 'anchor' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 /** 八个把手：在框上的位置（比例） */
@@ -163,32 +161,47 @@ const CURSORS: Readonly<Record<Grip, string>> = {
 /** 把手在屏幕上的边长（px，不跟着缩放变） */
 const HANDLE = 8;
 
-/** ImageRegions 的样式：root、content、image、pixelated、overlay、region、selected、handle、anchor */
+/** 屏幕上 px 宽的描边：除以视口的缩放（content 上写着 --image-regions-scale） */
+const stroke = (px: number) => `calc(${px}px / var(--image-regions-scale, 1))`;
+
+/**
+ * 图上区域的配方：部件 root（视口）、content（跟着平移缩放的那层）、image、overlay（画区域的 svg）、region（区域的框）、
+ * handle（改大小的把手）、anchor（锚点）。档位：图片按像素放大（pixelated）。选中的框叠上 imageRegionsStyles.selected
+ */
+export const imageRegionsRecipe = css.recipe({
+  name: 'ImageRegions',
+  parts: ['root', 'content', 'image', 'overlay', 'region', 'handle', 'anchor'],
+  base: {
+    root: {
+      position: 'relative',
+      overflow: 'hidden',
+      minHeight: '12em',
+      cursor: 'grab',
+      backgroundColor: '_fill',
+    },
+    content: { position: 'absolute', left: 0, top: 0, transformOrigin: '0 0' },
+    image: [swatchStyles.checkerboard, { display: 'block', maxWidth: 'none' }],
+    overlay: { position: 'absolute', left: 0, top: 0, overflow: 'visible' },
+    // 描边按视口的缩放除回去：整层是 CSS transform 放大的，non-scaling-stroke 抵消不了，放大几倍描边就粗几倍
+    region: { fill: 'transparent', stroke: '_info', strokeWidth: stroke(1), cursor: 'pointer' },
+    handle: { fill: '_accent' },
+    anchor: { fill: 'none', stroke: '_danger', strokeWidth: stroke(2) },
+  },
+  variants: {
+    pixelated: { true: { image: { imageRendering: 'pixelated' } } },
+  },
+});
+
+/** 图上区域的部件（createUi / Provider 的 components.ImageRegions.styles 按它定制） */
+export type ImageRegionsPart = (typeof imageRegionsRecipe.parts)[number];
+
+/** 选中的框：强调色描边、浅底 */
 const imageRegionsStyles = css.create({
-  root: {
-    position: 'relative',
-    overflow: 'hidden',
-    minHeight: '12em',
-    cursor: 'grab',
-    backgroundColor: '_fill',
-  },
-  content: { position: 'absolute', left: 0, top: 0, transformOrigin: '0 0' },
-  image: { display: 'block', maxWidth: 'none' },
-  pixelated: { imageRendering: 'pixelated' },
-  overlay: { position: 'absolute', left: 0, top: 0, overflow: 'visible' },
-  region: {
-    fill: 'transparent',
-    stroke: '_info',
-    strokeWidth: 1,
-    cursor: 'pointer',
-  },
   selected: {
     fill: `color-mix(in srgb, ${t.colors.accent} 14%, transparent)`,
     stroke: '_accent',
-    strokeWidth: 2,
+    strokeWidth: stroke(2),
   },
-  handle: { fill: '_accent' },
-  anchor: { fill: 'none', stroke: '_danger', strokeWidth: 2 },
 });
 
 /** 图上的区域：选中、拖动、改大小、挪锚点，视口平移缩放 */
@@ -336,6 +349,10 @@ export const ImageRegions = _component(
       return true;
     };
 
+    const ui = useComponent(imageRegionsRecipe, () => ({}));
+    /** 这次渲染的部件层：渲染时算一次，各区域共用 */
+    let s = {} as Readonly<Record<ImageRegionsPart, PartLayer>>;
+
     /** 一个区域：框，选中的再画把手和锚点 */
     const frame = (region: ImageRegion) => {
       const active = region.id === selected;
@@ -347,10 +364,7 @@ export const ImageRegions = _component(
         <g key={region.id}>
           <rect
             {...mergeAttrs<'rect'>(
-              {
-                sx: [imageRegionsStyles.region, active && imageRegionsStyles.selected],
-                ...regionsPart('region'),
-              },
+              { ...s.region, sx: [s.region.sx, active && imageRegionsStyles.selected] },
               own,
               {
                 x: region.x,
@@ -372,10 +386,7 @@ export const ImageRegions = _component(
             HANDLES.map(([grip, fx, fy]) => (
               <rect
                 key={grip}
-                {...mergeAttrs<'rect'>(
-                  { sx: imageRegionsStyles.handle, ...regionsPart('handle') },
-                  propsHandle,
-                )}
+                {...mergeAttrs<'rect'>(s.handle, propsHandle)}
                 data-grip={grip}
                 x={region.x + region.width * fx - handle / 2}
                 y={region.y + region.height * fy - handle / 2}
@@ -387,10 +398,7 @@ export const ImageRegions = _component(
             ))}
           {active && anchors && (
             <circle
-              {...mergeAttrs<'circle'>(
-                { sx: imageRegionsStyles.anchor, ...regionsPart('anchor') },
-                propsAnchor,
-              )}
+              {...mergeAttrs<'circle'>(s.anchor, propsAnchor)}
               data-grip="anchor"
               cx={anchor.x}
               cy={anchor.y}
@@ -407,70 +415,48 @@ export const ImageRegions = _component(
     return () => {
       const pan = view.viewportProps as { onKeydown?: (event: KeyboardEvent) => void };
       const current = regions.find((item) => item.id === selected);
+      s = ui({ pixelated }).parts;
       return (
         <div
-          {...mergeAttrs<'div'>(
-            {
-              sx: [imageRegionsStyles.root, focusRingStyles.inset],
-              ...regionsPart('root'),
+          {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, focusRingStyles.inset] }, rest, {
+            ...view.viewportProps,
+            ref: _toRef(viewport),
+            role: 'group',
+            tabindex: 0,
+            onKeydown: (event: KeyboardEvent) => {
+              if (onRegionKey(event)) {
+                event.preventDefault();
+                return;
+              }
+              pan.onKeydown?.(event);
             },
-            rest,
-            {
-              ...view.viewportProps,
-              ref: _toRef(viewport),
-              role: 'group',
-              tabindex: 0,
-              onKeydown: (event: KeyboardEvent) => {
-                if (onRegionKey(event)) {
-                  event.preventDefault();
-                  return;
-                }
-                pan.onKeydown?.(event);
-              },
-            },
-          )}
+          })}
         >
           <div
-            {...mergeAttrs<'div'>(
-              { sx: imageRegionsStyles.content, ...regionsPart('content') },
-              propsContent,
-            )}
+            {...mergeAttrs<'div'>(s.content, propsContent)}
             style={{
               transform: view.transform,
+              '--image-regions-scale': String(view.scale),
               ...(size ? { width: `${size.width}px`, height: `${size.height}px` } : {}),
             }}
           >
             <img
-              {...mergeAttrs<'img'>(
-                {
-                  sx: [
-                    imageRegionsStyles.image,
-                    swatchStyles.checkerboard,
-                    pixelated && imageRegionsStyles.pixelated,
-                  ],
-                  ...regionsPart('image'),
+              {...mergeAttrs<'img'>(s.image, propsImage, {
+                src,
+                alt: '',
+                draggable: false,
+                onLoad: (event: Event) => {
+                  const image = event.target as HTMLImageElement;
+                  size = { width: image.naturalWidth, height: image.naturalHeight };
+                  onImageLoad?.(size);
+                  fitted = false;
+                  requestAnimationFrame(fit);
                 },
-                propsImage,
-                {
-                  src,
-                  alt: '',
-                  draggable: false,
-                  onLoad: (event: Event) => {
-                    const image = event.target as HTMLImageElement;
-                    size = { width: image.naturalWidth, height: image.naturalHeight };
-                    onImageLoad?.(size);
-                    fitted = false;
-                    requestAnimationFrame(fit);
-                  },
-                },
-              )}
+              })}
             />
             {size && (
               <svg
-                {...mergeAttrs<'svg'>(
-                  { sx: imageRegionsStyles.overlay, ...regionsPart('overlay') },
-                  propsOverlay,
-                )}
+                {...mergeAttrs<'svg'>(s.overlay, propsOverlay)}
                 width={size.width}
                 height={size.height}
                 viewBox={`0 0 ${size.width} ${size.height}`}
