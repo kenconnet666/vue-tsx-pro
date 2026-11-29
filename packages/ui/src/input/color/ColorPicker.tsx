@@ -10,8 +10,8 @@
  * - 色相、不透明度是 Slider（同一套键盘与读屏），轨道画成渐变。
  * - 吸管只在支持 EyeDropper 的浏览器里出现（Chromium）；格式在 hex、rgb、hsl 之间切，输入框里写任何 CSS 颜色都认。
  * - 最近使用：同一个页面里的取色器共用，最多 8 个，拖完一次、选了预设、取了色、输入后记下。
- * 部件（data-scope="color-picker"）：Root（div）、Area（色板）、Thumb、EyeDropper（IconButton）、Hue、Alpha（Slider）、
- * Preview、Format（ToggleGroup）、Input（TextField）、Swatches（预设、最近使用的一排）、Swatch（ButtonBase）。
+ * 部件见 colorPickerRecipe（createUi / Provider 的 components.ColorPicker 按它定制）；吸管、滑块、写法切换、输入框是
+ * IconButton、Slider、ToggleGroup、TextField，跟着各自的 components.X。
  */
 import { Pipette } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -20,7 +20,8 @@ import { onMounted, shallowRef, watch } from 'vue';
 import { ButtonBase, type ButtonBaseProps } from '../../base/ButtonBase';
 import { IconButton, type IconButtonProps } from '../../base/IconButton';
 import { useLang } from '../../config/context';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
+import type { PartLayer } from '../../config/styles';
 import { t } from '../../config/theme/tokens';
 import { useFieldControl } from '../../form/Field';
 import {
@@ -40,18 +41,31 @@ import { Slider, type SliderProps } from '../choice/Slider';
 import { TextField, type TextFieldProps } from '../text/TextField';
 import { ToggleGroup, ToggleItem, type ToggleGroupBaseProps } from '../choice/ToggleGroup';
 
+/** ColorPicker 的选项：可以在 createUi / Provider 的 components.ColorPicker.defaults 里统一设置 */
+export interface ColorPickerOptions {
+  /**
+   * 有不透明度滑块
+   * @default true
+   */
+  alpha?: boolean;
+  /**
+   * 显示最近使用的颜色
+   * @default true
+   */
+  recent?: boolean;
+  /**
+   * 输入框一开始的写法
+   * @default 'hex'
+   */
+  format?: keyof ColorFormats;
+}
+
 /** 未声明的属性落到根元素（div）上 */
-export interface ColorPickerProps extends PartProps<'div'> {
+export interface ColorPickerProps extends PartProps<'div'>, ColorPickerOptions {
   /** 颜色值（#rrggbb 或 #rrggbbaa）：父级写 _value={x} */
   _value?: string;
-  /** 有不透明度滑块，默认 true */
-  alpha?: boolean;
   /** 预设的颜色（品牌色、主题色） */
   presets?: readonly string[];
-  /** 显示最近使用的颜色，默认 true */
-  recent?: boolean;
-  /** 输入框一开始的写法，默认 hex */
-  format?: keyof ColorFormats;
   /** 不可用（不写时取 Field 的） */
   disabled?: boolean;
   /** 饱和度 / 明度色板的部件属性 */
@@ -84,9 +98,6 @@ export interface ColorPickerProps extends PartProps<'div'> {
   propsFields?: PartProps<'div'>;
 }
 
-/** 部件的标记（data-scope="color-picker"） */
-const pickerPart = (part: string) => partAttrs({ name: 'ColorPicker' }, part);
-
 /** 同一个页面里的取色器共用的最近使用（最新的在前） */
 const recentColors = shallowRef<string[]>([]);
 const RECENT_LIMIT = 8;
@@ -97,47 +108,99 @@ function remember(color: string) {
   );
 }
 
-/** ColorPicker 的样式：root、area、thumb、row、hue、alpha、hiddenRange、swatches、swatch、preview */
-export const colorPickerStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_sm', width: '16rem', maxWidth: '_full' },
-  area: {
-    position: 'relative',
-    aspectRatio: '4 / 3',
-    borderRadius: '_md',
-    touchAction: 'none',
-    cursor: 'crosshair',
+/** 一排：吸管、滑块、预览；写法切换与输入框 */
+const row = { display: 'flex', alignItems: 'center', gap: '_sm' } as const;
+
+/**
+ * 取色器的配方：部件 root、area（饱和度 / 明度色板）、thumb（色板上的把手）、tools（吸管、滑块、预览那一排）、
+ * sliders（两个滑块的外层）、track（色相、不透明度滑块的轨道）、preview（当前颜色）、fields（写法切换与输入框那一排）、
+ * input（输入框的外壳）、label（一排颜色的标题）、swatches（预设、最近使用的一排）、swatch（每一格）
+ */
+export const colorPickerRecipe = css.recipe({
+  name: 'ColorPicker',
+  parts: [
+    'root',
+    'area',
+    'thumb',
+    'tools',
+    'eyeDropper',
+    'sliders',
+    'hue',
+    'alpha',
+    'track',
+    'preview',
+    'fields',
+    'format',
+    'input',
+    'label',
+    'swatches',
+    'swatch',
+  ],
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_sm',
+      width: '16rem',
+      maxWidth: '_full',
+    },
+    area: {
+      position: 'relative',
+      aspectRatio: '4 / 3',
+      borderRadius: '_md',
+      touchAction: 'none',
+      cursor: 'crosshair',
+    },
+    thumb: {
+      position: 'absolute',
+      width: '1em',
+      height: '1em',
+      translate: '-50% -50%',
+      borderRadius: '_full',
+      borderWidth: '_sm',
+      borderStyle: 'solid',
+      borderColor: '#fff',
+      boxShadow: '0 0 0 1px rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(0 0 0 / 0.3)',
+    },
+    tools: row,
+    // 吸管（IconButton）、色相 / 不透明度（Slider）、写法切换（ToggleGroup）的外观跟着各自的 components.X，
+    // 这里只打部件标记（使用方的全局样式、components.ColorPicker.styles 能选中它们）
+    eyeDropper: {},
+    hue: {},
+    alpha: {},
+    format: {},
+    sliders: { display: 'flex', flexDirection: 'column', gap: '_xs', flexGrow: 1, minWidth: 0 },
+    track: { height: '0.75em', borderRadius: '_full' },
+    // 棋盘格打底，里层铺满当前颜色
+    preview: [
+      swatchStyles.checkerboard,
+      { flexShrink: 0, width: '2em', height: '2em', borderRadius: '_md' },
+    ],
+    fields: row,
+    input: { flexGrow: 1, minWidth: 0 },
+    label: { fontSize: '_xs', color: '_textMuted' },
+    // 色格与间距按 rem：都落在整像素上（em 在 14px 字号下是 21px、3.5px，屏幕上间距一会儿 3 一会儿 4，一排看着不齐）
+    swatches: { display: 'flex', flexWrap: 'wrap', gap: '0.25rem' },
+    swatch: [
+      swatchStyles.checkerboard,
+      swatchStyles.interactive,
+      { width: '1.5rem', height: '1.5rem', borderRadius: '_sm' },
+    ],
   },
-  thumb: {
-    position: 'absolute',
-    width: '1em',
-    height: '1em',
-    translate: '-50% -50%',
-    borderRadius: '_full',
-    borderWidth: '_sm',
-    borderStyle: 'solid',
-    borderColor: '#fff',
-    boxShadow: '0 0 0 1px rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(0 0 0 / 0.3)',
-  },
-  row: { display: 'flex', alignItems: 'center', gap: '_sm' },
-  sliders: { display: 'flex', flexDirection: 'column', gap: '_xs', flexGrow: 1, minWidth: 0 },
+});
+
+/** 取色器的部件（createUi / Provider 的 components.ColorPicker.styles 按它定制） */
+export type ColorPickerPart = (typeof colorPickerRecipe.parts)[number];
+
+/** 固定的样式：色相轨道的渐变、渐变轨道上不要已选部分的填色、预览和色格里铺满的颜色层 */
+const colorPickerStyles = css.create({
   hue: {
     backgroundImage:
       'linear-gradient(to right, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00)',
   },
-  // 渐变轨道上不要已选部分的填色
   hiddenRange: { backgroundColor: 'transparent' },
-  track: { height: '0.75em', borderRadius: '_full' },
-  preview: {
-    flexShrink: 0,
-    width: '2em',
-    height: '2em',
-    borderRadius: '_md',
-  },
-  swatches: { display: 'flex', flexWrap: 'wrap', gap: '_xs' },
-  swatch: { width: '1.5em', height: '1.5em', borderRadius: '_sm' },
-  label: { fontSize: '_xs', color: '_textMuted' },
-  input: { flexGrow: 1, minWidth: 0 },
-  fillBlock: { display: 'block' },
+  // 跟着外层（预览、色格）的大小与圆角：外层定制了尺寸，里层跟着变
+  fill: { display: 'block', width: '_full', height: '_full', borderRadius: 'inherit' },
 });
 
 /** 动态样式（任意值，单独一个 create，见 COMPONENTS.md §4） */
@@ -160,32 +223,23 @@ const swatch = (
   color: string,
   selected: boolean,
   onPick: () => void,
+  layer: PartLayer,
   part: Partial<ButtonBaseProps> | undefined,
 ) => (
   <ButtonBase
     key={color}
     {...mergePartProps<ButtonBaseProps>(
-      {
-        sx: [
-          swatchStyles.checkerboard,
-          swatchStyles.interactive,
-          colorPickerStyles.swatch,
-          focusRingStyles.visible,
-        ],
-        ...pickerPart('swatch'),
-      },
+      { ...layer, sx: [layer.sx, focusRingStyles.visible] },
       part,
       { 'aria-label': color, 'aria-pressed': selected, onClick: onPick },
     )}
   >
     <span
       {...css.attrs(
-        colorPickerStyles.swatch,
-        colorPickerStyles.fillBlock,
+        colorPickerStyles.fill,
         swatchStyles.ring,
         colorPickerDynamicStyles.fill(color),
       )}
-      {...pickerPart('swatch')}
     />
   </ButtonBase>
 );
@@ -194,10 +248,10 @@ const swatch = (
 export const ColorPicker = _component(
   ({
     _value: value = _bindable('#3e63dd'),
-    alpha = true,
+    alpha,
     presets,
-    recent = true,
-    format: initialFormat = 'hex',
+    recent,
+    format: initialFormat,
     disabled,
     propsArea,
     propsThumb,
@@ -217,14 +271,21 @@ export const ColorPicker = _component(
   }: ColorPickerProps) => {
     const lang = useLang();
     const control = useFieldControl(() => ({ disabled }));
+    const ui = useComponent(colorPickerRecipe, () => ({ alpha, recent, format: initialFormat }), {
+      alpha: true,
+      recent: true,
+      format: 'hex',
+    });
+    /** 合并后的选项（显式写的 > components.ColorPicker.defaults > 默认） */
+    const options = () => ui().options;
     let hsva = _state<Hsva>(toHsva(_untrack(value)) ?? { h: 0, s: 0, v: 0, a: 1 });
-    let format = _state<keyof ColorFormats>(_untrack(initialFormat));
+    let format = _state<keyof ColorFormats>(_untrack(options().format));
     let draft = _state('');
     let area = _state.raw<HTMLElement | null>(null);
     /** 自己最后写出去的值：父级的 value 等于它时不重算 HSV（拖到灰色时色相不丢） */
     let emitted = _untrack(value);
 
-    const hex = () => hsvaToHex(alpha ? hsva : { ...hsva, a: 1 });
+    const hex = () => hsvaToHex(options().alpha ? hsva : { ...hsva, a: 1 });
     function set(next: Hsva) {
       hsva = next;
       emitted = hex();
@@ -324,45 +385,32 @@ export const ColorPicker = _component(
 
     return () => {
       const state = control();
+      const { options: o, parts: s } = ui();
       const opaque = hsvaToHex({ ...hsva, a: 1 });
       const percent = (value: number) => Math.round(value * 100);
       const swatchRow = (title: string, colors: readonly string[]) =>
         colors.length > 0 && (
           <div role="group" aria-label={title}>
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: colorPickerStyles.label, ...pickerPart('label') },
-                propsLabel,
-              )}
-              aria-hidden="true"
-            >
+            <div {...mergeAttrs<'div'>(s.label, propsLabel)} aria-hidden="true">
               {title}
             </div>
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: colorPickerStyles.swatches, ...pickerPart('swatches') },
-                propsSwatches,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.swatches, propsSwatches)}>
               {colors.map((color) =>
-                swatch(color, toHex(color) === hex(), () => pick(color), propsSwatch),
+                swatch(color, toHex(color) === hex(), () => pick(color), s.swatch, propsSwatch),
               )}
             </div>
           </div>
         );
       return (
-        <div
-          {...mergeAttrs<'div'>({ sx: colorPickerStyles.root, ...pickerPart('root') }, rest)}
-          data-disabled={state.disabled || undefined}
-        >
+        <div {...mergeAttrs<'div'>(s.root, rest)} data-disabled={state.disabled || undefined}>
           <div
             {...mergeAttrs<'div'>(
               {
+                ...s.area,
                 sx: [
-                  colorPickerStyles.area,
+                  s.area.sx,
                   colorPickerDynamicStyles.area(hsvaToHex({ h: hsva.h, s: 1, v: 1, a: 1 })),
                 ],
-                ...pickerPart('area'),
               },
               propsArea,
               { ref: _toRef(area), onPointerdown: onAreaPointerdown },
@@ -371,8 +419,9 @@ export const ColorPicker = _component(
             <div
               {...mergeAttrs<'div'>(
                 {
+                  ...s.thumb,
                   sx: [
-                    colorPickerStyles.thumb,
+                    s.thumb.sx,
                     focusRingStyles.visible,
                     colorPickerDynamicStyles.thumb(
                       `${hsva.s * 100}%`,
@@ -380,7 +429,6 @@ export const ColorPicker = _component(
                       opaque,
                     ),
                   ],
-                  ...pickerPart('thumb'),
                   'aria-label': lang.colorArea,
                 },
                 propsThumb,
@@ -401,12 +449,7 @@ export const ColorPicker = _component(
               tabindex={state.disabled ? -1 : 0}
             />
           </div>
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: colorPickerStyles.row, ...pickerPart('tools') },
-              propsTools,
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.tools, propsTools)}>
             {eyeDropper && (
               <IconButton
                 {...mergePartProps<IconButtonProps>(
@@ -416,28 +459,23 @@ export const ColorPicker = _component(
                     size: 'sm',
                     variant: 'ghost',
                     tone: 'neutral',
-                    ...pickerPart('eyeDropper'),
+                    ...s.eyeDropper,
                   },
                   propsEyeDropper,
                   { disabled: state.disabled, onClick: () => void sample() },
                 )}
               />
             )}
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: colorPickerStyles.sliders, ...pickerPart('sliders') },
-                propsSliders,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.sliders, propsSliders)}>
               <Slider
                 {...mergePartProps<SliderProps>(
                   {
                     size: 'sm',
                     'aria-label': lang.colorHue,
                     valueText: (hue) => `${String(hue)}°`,
-                    propsTrack: { sx: [colorPickerStyles.track, colorPickerStyles.hue] },
+                    propsTrack: { ...s.track, sx: [s.track.sx, colorPickerStyles.hue] },
                     propsRange: { sx: colorPickerStyles.hiddenRange },
-                    ...pickerPart('hue'),
+                    propsRoot: s.hue as PartProps<'div'>,
                   },
                   propsHue,
                   { min: 0, max: 360, step: 1, disabled: state.disabled },
@@ -445,7 +483,7 @@ export const ColorPicker = _component(
                 _value={Math.round(hsva.h)}
                 onUpdate:_value={(hue: number) => set({ ...hsva, h: hue })}
               />
-              {alpha && (
+              {o.alpha && (
                 <Slider
                   {...mergePartProps<SliderProps>(
                     {
@@ -453,10 +491,11 @@ export const ColorPicker = _component(
                       'aria-label': lang.colorAlpha,
                       valueText: (value) => `${String(value)}%`,
                       propsTrack: {
-                        sx: [colorPickerStyles.track, colorPickerDynamicStyles.alpha(opaque)],
+                        ...s.track,
+                        sx: [s.track.sx, colorPickerDynamicStyles.alpha(opaque)],
                       },
                       propsRange: { sx: colorPickerStyles.hiddenRange },
-                      ...pickerPart('alpha'),
+                      propsRoot: s.alpha as PartProps<'div'>,
                     },
                     propsAlpha,
                     { min: 0, max: 100, step: 1, disabled: state.disabled },
@@ -466,36 +505,20 @@ export const ColorPicker = _component(
                 />
               )}
             </div>
-            <span
-              {...mergeAttrs<'span'>(
-                {
-                  sx: [swatchStyles.checkerboard, colorPickerStyles.preview],
-                  ...pickerPart('preview'),
-                },
-                propsPreview,
-                { 'aria-hidden': 'true' },
-              )}
-            >
+            <span {...mergeAttrs<'span'>(s.preview, propsPreview, { 'aria-hidden': 'true' })}>
               <span
                 {...css.attrs(
-                  colorPickerStyles.preview,
-                  colorPickerStyles.fillBlock,
+                  colorPickerStyles.fill,
                   swatchStyles.ring,
                   colorPickerDynamicStyles.fill(hex()),
                 )}
-                {...pickerPart('preview')}
               />
             </span>
           </div>
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: colorPickerStyles.row, ...pickerPart('fields') },
-              propsFields,
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.fields, propsFields)}>
             <ToggleGroup
               {...mergePartProps<ToggleGroupBaseProps>(
-                { size: 'xs', 'aria-label': lang.colorFormat, ...pickerPart('format') },
+                { size: 'xs', 'aria-label': lang.colorFormat, ...s.format },
                 propsFormat,
                 { required: true },
               )}
@@ -511,7 +534,7 @@ export const ColorPicker = _component(
                   size: 'sm',
                   'aria-label': lang.colorFormat,
                   spellcheck: false,
-                  propsRoot: { sx: colorPickerStyles.input, ...pickerPart('input') },
+                  propsRoot: s.input as PartProps<'div'>,
                 },
                 propsInput,
                 {
@@ -525,7 +548,7 @@ export const ColorPicker = _component(
             />
           </div>
           {presets && swatchRow(lang.colorPresets, presets)}
-          {recent && swatchRow(lang.colorRecent, recentColors.value)}
+          {o.recent && swatchRow(lang.colorRecent, recentColors.value)}
         </div>
       );
     };

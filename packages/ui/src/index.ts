@@ -950,7 +950,13 @@ export {
 
 // 输入：颜色与渐变
 export { ColorField, type ColorFieldManaged, type ColorFieldProps } from './input/color/ColorField';
-export { ColorPicker, colorPickerStyles, type ColorPickerProps } from './input/color/ColorPicker';
+export {
+  ColorPicker,
+  colorPickerRecipe,
+  type ColorPickerOptions,
+  type ColorPickerPart,
+  type ColorPickerProps,
+} from './input/color/ColorPicker';
 export {
   gradientCss,
   GradientField,

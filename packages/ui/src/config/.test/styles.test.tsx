@@ -15,6 +15,7 @@ import { ratingRecipe } from '../../input/choice/Rating';
 import { toggleGroupRecipe } from '../../input/choice/ToggleGroup';
 import { sliderRecipe } from '../../input/choice/Slider';
 import { listboxRecipe } from '../../input/select/Listbox';
+import { colorPickerRecipe } from '../../input/color/ColorPicker';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
 import { dialogRecipe } from '../../overlay/Dialog';
@@ -82,6 +83,7 @@ describe('components', () => {
       ToggleGroup: toggleGroupRecipe,
       Slider: sliderRecipe,
       Listbox: listboxRecipe,
+      ColorPicker: colorPickerRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
       Toolbar: toolbarRecipe,

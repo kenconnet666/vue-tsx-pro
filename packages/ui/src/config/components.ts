@@ -32,6 +32,7 @@ import type { RatingOptions, RatingPart } from '../input/choice/Rating';
 import type { ToggleGroupOptions, ToggleGroupPart } from '../input/choice/ToggleGroup';
 import type { SliderOptions, SliderPart } from '../input/choice/Slider';
 import type { ListboxPart } from '../input/select/Listbox';
+import type { ColorPickerOptions, ColorPickerPart } from '../input/color/ColorPicker';
 import type { ControlOptions, InputPart } from '../input/control';
 import type { DataTableOptions, DataTablePart } from '../table/table-styles';
 import type { DialogOptions, DialogPart } from '../overlay/Dialog';
@@ -167,6 +168,8 @@ export interface UiComponents {
   Slider: ComponentConfig<SliderPart, SliderOptions>;
   /** Listbox 与 Select、Combobox、Cascader 等的下拉列表 */
   Listbox: ComponentConfig<ListboxPart, Record<never, never>>;
+  /** ColorPicker（也是 ColorField 弹出的面板） */
+  ColorPicker: ComponentConfig<ColorPickerPart, ColorPickerOptions>;
   /** DataTable、TreeDataTable 共用 */
   DataTable: ComponentConfig<DataTablePart, DataTableOptions>;
   /** 静态表格 Table 及其行、单元格 */
