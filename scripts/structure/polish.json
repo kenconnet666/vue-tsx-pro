@@ -7,92 +7,296 @@
   "ListItem": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Mark": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Link": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "LinkUnderlineScope": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "LinkUnderlineScope": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Button": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "ButtonGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "IconButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "LinkButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "IconLinkButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "IconLinkButton": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "CopyButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Icon": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Icon；一千个图标挂载耗时回到接入前" },
+  "Icon": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Icon；一千个图标挂载耗时回到接入前"
+  },
   "Badge": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "StatusBadge": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Tag": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "StatusDot": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.StatusDot" },
-  "Code": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Code" },
+  "StatusDot": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.StatusDot"
+  },
+  "Code": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Code"
+  },
   "CodeBlock": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "CodeText": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "ButtonBase": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "刻意无外观、不接入组件定制（上层组件各打自己的部件标记）" },
-  "VisuallyHidden": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "ButtonBase": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "刻意无外观、不接入组件定制（上层组件各打自己的部件标记）"
+  },
+  "VisuallyHidden": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "ClientOnly": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Indicator": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf"], "notes": "文档页在 Avatar 页，随 display/media 族验收" },
-  "Spinner": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf"], "notes": "文档页在 Progress 页，随 feedback 族验收" },
-  "Can": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf"], "notes": "文档页在 Provider 页，随 config 族验收" },
-  "TextField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "外壳走 components.Input；文档补「统一定制」" },
+  "Indicator": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf"],
+    "notes": "文档页在 Avatar 页，随 display/media 族验收"
+  },
+  "Spinner": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf"],
+    "notes": "文档页在 Progress 页，随 feedback 族验收"
+  },
+  "Can": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf"],
+    "notes": "文档页在 Provider 页，随 config 族验收"
+  },
+  "TextField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "外壳走 components.Input；文档补「统一定制」"
+  },
   "SearchField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Textarea": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "CharacterCount": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "CharacterCount": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "NumberField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "NumberRangeField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "OtpField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "格子用输入框配方，跟着 components.Input" },
+  "NumberRangeField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "OtpField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "格子用输入框配方，跟着 components.Input"
+  },
   "TagsInput": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Mentions": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "MentionText": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Checkbox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "走 components.Choice；文档补「统一定制」" },
-  "CheckboxGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Checkbox": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "走 components.Choice；文档补「统一定制」"
+  },
+  "CheckboxGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Radio": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "RadioGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Switch": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Rating": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Rating" },
-  "Slider": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Slider" },
-  "ToggleGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ToggleGroup；项跟着 components.Button" },
+  "Rating": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Rating"
+  },
+  "Slider": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Slider"
+  },
+  "ToggleGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ToggleGroup；项跟着 components.Button"
+  },
   "ToggleItem": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Listbox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Listbox；下拉类的列表一起跟着变；选项行缓存照旧有效" },
-  "Select": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "外壳 components.Input，列表 components.Listbox" },
-  "NativeSelect": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Listbox": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Listbox；下拉类的列表一起跟着变；选项行缓存照旧有效"
+  },
+  "Select": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "外壳 components.Input，列表 components.Listbox"
+  },
+  "NativeSelect": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Combobox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Autocomplete": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Autocomplete": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Cascader": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "TreeSelect": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Transfer": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "ColorField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "外壳 components.Input，面板 components.ColorPicker" },
-  "ColorPicker": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ColorPicker；色格按 rem 落整像素" },
-  "GradientField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.GradientField" },
-  "FileDrop": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.FileDrop；补部件标记" },
+  "ColorField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "外壳 components.Input，面板 components.ColorPicker"
+  },
+  "ColorPicker": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ColorPicker；色格按 rem 落整像素"
+  },
+  "GradientField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.GradientField"
+  },
+  "FileDrop": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.FileDrop；补部件标记"
+  },
   "Upload": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "SignaturePad": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.SignaturePad（外壳跟着 Input）" },
-  "ImageCropper": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ImageCropper；修缩放滑块的宽度" },
-  "ImageRegions": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ImageRegions；描边不再随缩放变粗" },
-  "PeoplePicker": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "外壳 components.Input，面板 components.PeoplePickerPanel" },
-  "PeoplePickerPanel": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.PeoplePickerPanel" },
-  "ControlGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ControlGroup" },
-  "CurveField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.CurveField" },
-  "ConditionBuilder": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ConditionBuilder" },
-  "TrackTimeline": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.TrackTimeline；文档示例改整行" },
+  "SignaturePad": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.SignaturePad（外壳跟着 Input）"
+  },
+  "ImageCropper": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ImageCropper；修缩放滑块的宽度"
+  },
+  "ImageRegions": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ImageRegions；描边不再随缩放变粗"
+  },
+  "PeoplePicker": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "外壳 components.Input，面板 components.PeoplePickerPanel"
+  },
+  "PeoplePickerPanel": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.PeoplePickerPanel"
+  },
+  "ControlGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ControlGroup"
+  },
+  "CurveField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.CurveField"
+  },
+  "ConditionBuilder": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ConditionBuilder"
+  },
+  "TrackTimeline": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.TrackTimeline；文档示例改整行"
+  },
   "Dialog": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "AlertDialog": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Drawer": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Menu": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "ContextMenu": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Tour": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Popover": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Popover" },
-  "Popconfirm": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Popconfirm" },
-  "Tooltip": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Tooltip" },
-  "HoverCard": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.HoverCard" },
-  "CommandPalette": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.CommandPalette" },
-  "Lightbox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Lightbox" },
+  "Popover": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Popover"
+  },
+  "Popconfirm": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Popconfirm"
+  },
+  "Tooltip": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Tooltip"
+  },
+  "HoverCard": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.HoverCard"
+  },
+  "CommandPalette": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.CommandPalette"
+  },
+  "Lightbox": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Lightbox"
+  },
   "Tabs": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Toolbar": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "NavList": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "NavMenu": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "建在 NavList 上" },
-  "NavBar": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.NavBar" },
-  "Breadcrumbs": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Breadcrumbs" },
-  "Steps": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Steps；状态做档位" },
-  "Pagination": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Pagination" },
-  "PaginationBar": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.PaginationBar" },
-  "PageJump": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.PageJump" },
-  "PageSizeSelect": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.PageSizeSelect" },
-  "Pager": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Pager" },
-  "SkipLink": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.SkipLink" },
-  "TableOfContents": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.TableOfContents" }
+  "NavMenu": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "建在 NavList 上"
+  },
+  "NavBar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.NavBar"
+  },
+  "Breadcrumbs": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Breadcrumbs"
+  },
+  "Steps": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Steps；状态做档位"
+  },
+  "Pagination": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Pagination"
+  },
+  "PaginationBar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.PaginationBar"
+  },
+  "PageJump": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.PageJump"
+  },
+  "PageSizeSelect": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.PageSizeSelect"
+  },
+  "Pager": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Pager"
+  },
+  "SkipLink": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.SkipLink"
+  },
+  "TableOfContents": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.TableOfContents"
+  }
 }

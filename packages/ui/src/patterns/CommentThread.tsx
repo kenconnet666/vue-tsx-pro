@@ -39,7 +39,12 @@ import {
   type MentionTextProps,
 } from '../input/text/Mentions';
 import type { ListboxOption } from '../input/select/list-state';
-import { Upload, type UploadFile, type UploadHandler, type UploadProps } from '../input/media/Upload';
+import {
+  Upload,
+  type UploadFile,
+  type UploadHandler,
+  type UploadProps,
+} from '../input/media/Upload';
 import { isComposingKey } from '../utils/dom/hotkeys';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { patternsMessages } from './messages';

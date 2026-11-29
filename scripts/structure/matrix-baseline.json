@@ -1,100 +1,33 @@
 {
-  "ChartFrame": [
-    "parts"
-  ],
-  "ChordChart": [
-    "parts"
-  ],
-  "CodeEditor": [
-    "unit"
-  ],
-  "ColumnFilterButton": [
-    "unit"
-  ],
-  "ColumnMenuButton": [
-    "unit"
-  ],
-  "ColumnResizer": [
-    "unit"
-  ],
-  "DataTableDetailRow": [
-    "unit",
-    "types"
-  ],
-  "DataTableRow": [
-    "unit",
-    "types"
-  ],
-  "DataTableView": [
-    "types"
-  ],
-  "DateSegmentGroup": [
-    "unit"
-  ],
-  "DonutChart": [
-    "parts"
-  ],
-  "EffectSurface": [
-    "unit"
-  ],
-  "FunnelChart": [
-    "parts"
-  ],
-  "GraphChart": [
-    "parts"
-  ],
-  "ImageCropper": [
-    "unit"
-  ],
-  "ListboxView": [
-    "unit",
-    "types"
-  ],
-  "ListPopover": [
-    "unit",
-    "types"
-  ],
-  "MapChart": [
-    "parts"
-  ],
-  "ModalCore": [
-    "unit"
-  ],
-  "OverlayScrollbar": [
-    "unit"
-  ],
-  "PageScrollbar": [
-    "unit"
-  ],
-  "RadarChart": [
-    "parts"
-  ],
-  "SankeyChart": [
-    "parts"
-  ],
-  "ScatterChart": [
-    "parts"
-  ],
-  "SegmentedField": [
-    "unit"
-  ],
-  "SignaturePad": [
-    "unit"
-  ],
-  "ThemeThumbnail": [
-    "unit"
-  ],
-  "TimelineChart": [
-    "parts"
-  ],
-  "TreemapChart": [
-    "parts"
-  ],
-  "WaterfallChart": [
-    "parts"
-  ],
-  "XYChart": [
-    "types",
-    "parts"
-  ]
+  "ChartFrame": ["parts"],
+  "ChordChart": ["parts"],
+  "CodeEditor": ["unit"],
+  "ColumnFilterButton": ["unit"],
+  "ColumnMenuButton": ["unit"],
+  "ColumnResizer": ["unit"],
+  "DataTableDetailRow": ["unit", "types"],
+  "DataTableRow": ["unit", "types"],
+  "DataTableView": ["types"],
+  "DateSegmentGroup": ["unit"],
+  "DonutChart": ["parts"],
+  "EffectSurface": ["unit"],
+  "FunnelChart": ["parts"],
+  "GraphChart": ["parts"],
+  "ImageCropper": ["unit"],
+  "ListboxView": ["unit", "types"],
+  "ListPopover": ["unit", "types"],
+  "MapChart": ["parts"],
+  "ModalCore": ["unit"],
+  "OverlayScrollbar": ["unit"],
+  "PageScrollbar": ["unit"],
+  "RadarChart": ["parts"],
+  "SankeyChart": ["parts"],
+  "ScatterChart": ["parts"],
+  "SegmentedField": ["unit"],
+  "SignaturePad": ["unit"],
+  "ThemeThumbnail": ["unit"],
+  "TimelineChart": ["parts"],
+  "TreemapChart": ["parts"],
+  "WaterfallChart": ["parts"],
+  "XYChart": ["types", "parts"]
 }
