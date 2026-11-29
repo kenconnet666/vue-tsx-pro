@@ -181,6 +181,8 @@ export const dataTableRecipe = css.recipe({
     'spacer',
     'foot',
     'summaryCell',
+    'treeToggle',
+    'treePlaceholder',
   ],
   base: {
     // contain: inline-size：宽表格不会把外层的 grid / flex 容器撑宽（它们的最小宽度默认等于内容宽度），
@@ -285,6 +287,9 @@ export const dataTableRecipe = css.recipe({
     spacer: { padding: 0, borderWidth: 0 },
     // 合计行吸底；在表头、固定列之上
     foot: { position: 'sticky', bottom: 0, zIndex: 2 },
+    // TreeDataTable 第一列前面的展开按钮；叶子没有按钮，用同样宽的占位让文字对齐
+    treeToggle: { flexShrink: 0, width: '1.5em', minHeight: '1.5em' },
+    treePlaceholder: { flexShrink: 0, width: '1.5em' },
     summaryCell: {
       borderTopWidth: '_xs',
       borderTopStyle: 'solid',

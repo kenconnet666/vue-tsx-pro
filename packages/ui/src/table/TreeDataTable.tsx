@@ -17,7 +17,8 @@
  * - 展开按钮的名称是“行名 的子项”（第一列的文字），展开与否由 aria-expanded 表示。
  *   表格仍是 table 语义（不是 treegrid：那要求逐个单元格的方向键导航），层级由缩进与按钮表达。
  *
- * 部件：DataTable 的全部部件，加上 Toggle（展开按钮，IconButton）。
+ * 部件：DataTable 的全部部件（dataTableRecipe，共用 components.DataTable），其中 treeToggle（展开按钮）、
+ * treePlaceholder（叶子行的占位）是它用的。
  */
 import { ChevronRight } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -38,7 +39,8 @@ import { columnValue, sortRows, type SortState } from './columns';
 import { DataTable, type DataTableProps } from './DataTable';
 import type { DataTableRowModel } from './DataTableView';
 import { disclosureStyles } from '../utils/style/transitions';
-import { partAttrs } from '../config/styles';
+import { useRecipe } from '../config/styles';
+import { dataTableRecipe } from './table-styles';
 
 /** 未声明的属性落到 table 上；aria-label 或 aria-labelledby 是表格的名称 */
 export interface TreeDataTableProps<T> extends Omit<DataTableProps<T>, 'leading'> {
@@ -63,16 +65,6 @@ export interface TreeDataTableProps<T> extends Omit<DataTableProps<T>, 'leading'
   /** 展开按钮的部件属性；加载中、展开状态与点击由组件管理 */
   propsToggle?: Omit<Partial<IconButtonProps>, 'loading' | 'aria-expanded' | 'onClick'>;
 }
-
-/** 部件的标记（data-scope="tree-data-table"） */
-const treeDataTablePart = (part: string) => partAttrs({ name: 'TreeDataTable' }, part);
-
-/** TreeDataTable 的样式：toggle、placeholder */
-const treeDataTableStyles = css.create({
-  toggle: { flexShrink: 0, width: '1.5em', minHeight: '1.5em' },
-  // 叶子没有按钮，用同样宽的占位让文字对齐
-  placeholder: { flexShrink: 0, width: '1.5em' },
-});
 
 // 缩进是任意值，用动态样式；单独一个 create，见 COMPONENTS.md §4
 /** TreeDataTable 的样式：depth */
@@ -104,6 +96,8 @@ export const TreeDataTable = _component(
     ...rest
   }: TreeDataTableProps<T>) => {
     const lang = useLang();
+    // 展开按钮与占位跟着 components.DataTable.styles 的定制
+    const recipe = useRecipe(dataTableRecipe);
     const accessors = (): TreeAccessors<T> => ({ getKey, getChildren, hasChildren });
     const expansion = useTreeExpansion<T>({
       expanded: () => expanded,
@@ -163,6 +157,7 @@ export const TreeDataTable = _component(
       const first = columns[0] ? columnValue(columns[0], model.data) : undefined;
       const label = first != null ? String(first) : model.key;
       const open = expansion.isExpanded(model.key);
+      const s = recipe();
       return (
         <>
           {depth > 0 && <span {...css.attrs(treeDataTableIndentStyles.depth(depth * indent))} />}
@@ -174,7 +169,7 @@ export const TreeDataTable = _component(
                   size: 'sm',
                   radius: 'full',
                   'aria-label': lang.treeToggle(label),
-                  sx: treeDataTableStyles.toggle,
+                  ...s.treeToggle,
                 },
                 propsToggle,
                 {
@@ -191,12 +186,7 @@ export const TreeDataTable = _component(
               )}
             />
           ) : (
-            <span
-              {...mergeAttrs<'span'>(
-                { sx: treeDataTableStyles.placeholder, ...treeDataTablePart('placeholder') },
-                propsPlaceholder,
-              )}
-            />
+            <span {...mergeAttrs<'span'>(s.treePlaceholder, propsPlaceholder)} />
           )}
         </>
       );

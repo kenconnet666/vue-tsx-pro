@@ -82,6 +82,9 @@ import type { CarouselOptions, CarouselPart } from '../display/media/Carousel';
 import type { ImageOptions, ImagePart } from '../display/media/Image';
 import type { VideoOptions, VideoPart } from '../display/media/Video';
 import type { MarqueeOptions, MarqueePart } from '../display/Marquee';
+import type { SelectionBarPart } from '../table/SelectionBar';
+import type { ColumnSettingsPart } from '../table/ColumnSettings';
+import type { ColumnHeaderActionsPart } from '../table/ColumnHeaderActions';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -292,6 +295,12 @@ export interface UiComponents {
   Video: ComponentConfig<VideoPart, VideoOptions>;
   /** Marquee */
   Marquee: ComponentConfig<MarqueePart, MarqueeOptions>;
+  /** SelectionBar */
+  SelectionBar: ComponentConfig<SelectionBarPart, Record<never, never>>;
+  /** ColumnSettings */
+  ColumnSettings: ComponentConfig<ColumnSettingsPart, Record<never, never>>;
+  /** ColumnFilterButton、ColumnMenuButton */
+  ColumnHeaderActions: ComponentConfig<ColumnHeaderActionsPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

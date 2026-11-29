@@ -1,6 +1,7 @@
 /**
  * 列标题上的两个小按钮：表头筛选（ColumnFilterButton，弹出勾选的值或关键字）与列菜单（ColumnMenuButton：排序、固定、移动、隐藏）。
  * DataTableView 在列定义写了 filter、或表格开了 columnMenu 时放进列标题；状态都在外层（DataTable），这里只管画与报告。
+ * 部件见 columnHeaderActionsRecipe（createUi / Provider 的 components.ColumnHeaderActions 按它定制，两个按钮共用）。
  */
 import { EllipsisVertical, Funnel } from '@lucide/icons';
 import { ScrollArea } from '../layout/ScrollArea';
@@ -18,30 +19,42 @@ import { Popover } from '../overlay/Popover';
 import { plainText } from '../utils/data/text';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import type { ColumnFilterOption, ColumnStickies, SortState } from './columns';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 选项多于这么多时，筛选里多一个搜索框 */
 const SEARCH_THRESHOLD = 8;
 
-/** 部件的标记（data-scope="column-header-actions"） */
-const columnHeaderActionsPart = (part: string) => partAttrs({ name: 'ColumnHeaderActions' }, part);
-
-/** ColumnHeaderActions 的样式：trigger、active、panel、options、footer */
-const columnHeaderActionStyles = css.create({
-  // 比正文小一档，不撑高表头
-  trigger: { flexShrink: 0, marginBlock: '-0.25em' },
-  active: { color: '_accentText' },
-  panel: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: '12rem' },
-  optionsScroll: { maxHeight: '16rem' },
-  options: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_xs',
-    fontWeight: '_normal',
-    color: '_text',
+/**
+ * 列标题按钮的配方（ColumnFilterButton 与 ColumnMenuButton 共用）：部件 trigger（按钮）、panel（筛选面板）、
+ * optionsScroll（可勾选的值外面的滚动区域）、options、option（一个可勾选的值）、footer、clear（“清除”按钮）。
+ * 档位：active（这一列筛选着）
+ */
+export const columnHeaderActionsRecipe = css.recipe({
+  name: 'ColumnHeaderActions',
+  parts: ['trigger', 'panel', 'optionsScroll', 'options', 'option', 'footer', 'clear'],
+  base: {
+    // 比正文小一档，不撑高表头
+    trigger: { flexShrink: 0, marginBlock: '-0.25em' },
+    panel: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: '12rem' },
+    optionsScroll: { maxHeight: '16rem' },
+    options: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_xs',
+      fontWeight: '_normal',
+      color: '_text',
+    },
+    option: {},
+    footer: { display: 'flex', justifyContent: 'flex-end' },
+    clear: {},
   },
-  footer: { display: 'flex', justifyContent: 'flex-end' },
+  variants: {
+    active: { true: { trigger: { color: '_accentText' } }, false: {} },
+  },
 });
+
+/** 列标题按钮的部件（createUi / Provider 的 components.ColumnHeaderActions.styles 按它定制） */
+export type ColumnHeaderActionsPart = (typeof columnHeaderActionsRecipe.parts)[number];
 
 /** 关键字筛选停手多久生效（ms） */
 const KEYWORD_DELAY = 300;
@@ -83,6 +96,7 @@ export const ColumnFilterButton = _component(
   }: ColumnFilterButtonProps) => {
     const lang = useLang();
     const matcher = useTextMatcher();
+    const ui = useComponent(columnHeaderActionsRecipe, () => ({}));
     let search = _state('');
     // 关键字筛选：输入框里的是草稿，停手一会儿才生效（SearchField 的 onSearch；服务端筛选时不是每敲一个字发一次请求）
     const applied = () => (options === 'text' ? (values[0] ?? '') : '');
@@ -115,6 +129,7 @@ export const ColumnFilterButton = _component(
             size="sm"
           />
         );
+      const s = ui().parts;
       return (
         <>
           {options.length > SEARCH_THRESHOLD && (
@@ -126,15 +141,14 @@ export const ColumnFilterButton = _component(
             />
           )}
           <ScrollArea
-            sx={columnHeaderActionStyles.optionsScroll}
+            {...s.optionsScroll}
             propsViewport={{ role: 'group', 'aria-label': label }}
-            propsContent={{ sx: columnHeaderActionStyles.options }}
+            propsContent={s.options}
           >
             {shown().map((option) => (
               <Checkbox
                 key={option.value}
-                {...mergePartProps<CheckboxProps>({}, propsOption)}
-                {...columnHeaderActionsPart('option')}
+                {...mergePartProps<CheckboxProps>(s.option, propsOption)}
                 _checked={values.includes(option.value)}
                 onUpdate:_checked={(checked: boolean) => toggle(option.value, checked)}
               >
@@ -148,6 +162,7 @@ export const ColumnFilterButton = _component(
 
     return () => {
       const active = values.length > 0;
+      const s = ui({ active }).parts;
       return (
         <Popover
           placement="bottom-end"
@@ -160,7 +175,7 @@ export const ColumnFilterButton = _component(
                   size: 'xs',
                   variant: 'ghost',
                   tone: 'neutral',
-                  sx: [columnHeaderActionStyles.trigger, active && columnHeaderActionStyles.active],
+                  ...s.trigger,
                   'aria-label': lang.tableFilterColumn(label, active),
                 },
                 propsTrigger,
@@ -169,22 +184,12 @@ export const ColumnFilterButton = _component(
             />
           )}
         >
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: columnHeaderActionStyles.panel, ...columnHeaderActionsPart('panel') },
-              propsPanel,
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.panel, propsPanel)}>
             {renderOptions()}
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: columnHeaderActionStyles.footer, ...columnHeaderActionsPart('footer') },
-                propsFooter,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.footer, propsFooter)}>
               <Button
                 {...mergePartProps<ButtonProps>(
-                  { size: 'sm', variant: 'ghost', ...columnHeaderActionsPart('clear') },
+                  { size: 'sm', variant: 'ghost', ...s.clear },
                   propsClear,
                   { disabled: !active, onClick: () => onChange([]) },
                 )}
@@ -254,6 +259,7 @@ export const ColumnMenuButton = _component(
     propsTrigger,
   }: ColumnMenuButtonProps) => {
     const lang = useLang();
+    const ui = useComponent(columnHeaderActionsRecipe, () => ({}));
     return () => (
       <Menu
         placement="bottom-end"
@@ -265,7 +271,7 @@ export const ColumnMenuButton = _component(
                 size: 'xs',
                 variant: 'ghost',
                 tone: 'neutral',
-                sx: columnHeaderActionStyles.trigger,
+                ...ui().parts.trigger,
                 'aria-label': lang.tableColumnMenu(label),
               },
               propsTrigger,

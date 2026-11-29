@@ -65,6 +65,9 @@ import { carouselRecipe } from '../../display/media/Carousel';
 import { imageRecipe } from '../../display/media/Image';
 import { videoRecipe } from '../../display/media/Video';
 import { marqueeRecipe } from '../../display/Marquee';
+import { selectionBarRecipe } from '../../table/SelectionBar';
+import { columnSettingsRecipe } from '../../table/ColumnSettings';
+import { columnHeaderActionsRecipe } from '../../table/ColumnHeaderActions';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -184,6 +187,9 @@ describe('components', () => {
       Image: imageRecipe,
       Video: videoRecipe,
       Marquee: marqueeRecipe,
+      SelectionBar: selectionBarRecipe,
+      ColumnSettings: columnSettingsRecipe,
+      ColumnHeaderActions: columnHeaderActionsRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

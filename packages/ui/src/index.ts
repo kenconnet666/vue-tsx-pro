@@ -1485,8 +1485,10 @@ export {
 // 表格
 export {
   ColumnFilterButton,
+  columnHeaderActionsRecipe,
   ColumnMenuButton,
   type ColumnFilterButtonProps,
+  type ColumnHeaderActionsPart,
   type ColumnMenuActions,
   type ColumnMenuButtonProps,
 } from './table/ColumnHeaderActions';
@@ -1495,7 +1497,12 @@ export {
   type ColumnResizerManaged,
   type ColumnResizerProps,
 } from './table/ColumnResizer';
-export { ColumnSettings, type ColumnSettingsProps } from './table/ColumnSettings';
+export {
+  ColumnSettings,
+  columnSettingsRecipe,
+  type ColumnSettingsPart,
+  type ColumnSettingsProps,
+} from './table/ColumnSettings';
 export {
   ColumnTable,
   repeatedRowSpans,
@@ -1523,7 +1530,12 @@ export {
   type PivotTableProps,
   type PivotValue,
 } from './table/PivotTable';
-export { SelectionBar, type SelectionBarProps } from './table/SelectionBar';
+export {
+  SelectionBar,
+  selectionBarRecipe,
+  type SelectionBarPart,
+  type SelectionBarProps,
+} from './table/SelectionBar';
 export {
   Table,
   TableBody,

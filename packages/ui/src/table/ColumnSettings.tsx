@@ -5,7 +5,8 @@
  *   <ColumnSettings columns={columns} _hidden={hidden} _order={order} />
  *   <DataTable columns={columns} _hiddenColumns={hidden} _columnOrder={order} … />
  *
- * 只剩一列可见时不能再隐藏。部件：Trigger（IconButton）、Panel（Popover 的弹出层）、List（Sortable）、Reset（Button）。
+ * 只剩一列可见时不能再隐藏。部件见 columnSettingsRecipe（createUi / Provider 的 components.ColumnSettings 按它定制）；
+ * 触发按钮、弹出层、列表、重置按钮是基础组件，用 propsTrigger、propsPanel、propsList、propsReset 改。
  */
 import { Columns3 } from '@lucide/icons';
 import { ScrollArea } from '../layout/ScrollArea';
@@ -20,7 +21,7 @@ import { Popover, type PopoverProps } from '../overlay/Popover';
 import { plainText } from '../utils/data/text';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { arrangeColumns, type DataTableColumn } from './columns';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** ColumnSettings 的属性 */
 export interface ColumnSettingsProps<T> {
@@ -50,16 +51,23 @@ export interface ColumnSettingsProps<T> {
   propsTitle?: PartProps<'span'>;
 }
 
-/** 部件的标记（data-scope="column-settings"） */
-const columnSettingsPart = (part: string) => partAttrs({ name: 'ColumnSettings' }, part);
-
-/** ColumnSettings 的样式：panel、list、header */
-const columnSettingsStyles = css.create({
-  panel: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: '14rem' },
-  list: { maxHeight: '20rem' },
-  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '_md' },
-  title: { fontWeight: '_medium', fontSize: '_sm' },
+/**
+ * 列设置的配方：部件 panel（弹出层里的内容）、header（标题与“重置”那一行）、title、
+ * list（列表外面的滚动区域）
+ */
+export const columnSettingsRecipe = css.recipe({
+  name: 'ColumnSettings',
+  parts: ['panel', 'header', 'title', 'list'],
+  base: {
+    panel: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: '14rem' },
+    header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '_md' },
+    title: { fontWeight: '_medium', fontSize: '_sm' },
+    list: { maxHeight: '20rem' },
+  },
 });
+
+/** 列设置的部件（createUi / Provider 的 components.ColumnSettings.styles 按它定制） */
+export type ColumnSettingsPart = (typeof columnSettingsRecipe.parts)[number];
 
 /** 列设置：勾选显示、拖动排序、重置 */
 export const ColumnSettings = _component(
@@ -78,6 +86,7 @@ export const ColumnSettings = _component(
     propsTitle,
   }: ColumnSettingsProps<T>) => {
     const lang = useLang();
+    const ui = useComponent(columnSettingsRecipe, () => ({}));
     const labelOf = (column: DataTableColumn<T>) => plainText(column.header) ?? column.key;
     // 按当前顺序列出（固定列照常在两头）
     const arranged = () => arrangeColumns(columns, order, undefined);
@@ -94,83 +103,74 @@ export const ColumnSettings = _component(
       onReset?.();
     }
 
-    return () => (
-      <Popover
-        {...mergePartProps<Partial<PopoverProps>>(
-          { placement: 'bottom-end', 'aria-label': lang.tableColumnSettings },
-          propsPanel,
-        )}
-        trigger={(props) => (
-          <IconButton
-            {...mergePartProps<IconButtonProps>(
-              {
-                icon: Columns3,
-                variant: 'ghost',
-                tone: 'neutral',
-                'aria-label': lang.tableColumnSettings,
-              },
-              propsTrigger,
-              props,
-            )}
-          />
-        )}
-      >
-        <div {...css.attrs(columnSettingsStyles.panel)} {...columnSettingsPart('panel')}>
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: columnSettingsStyles.header, ...columnSettingsPart('header') },
-              propsHeader,
-            )}
-          >
-            <span
-              {...mergeAttrs<'span'>(
-                { sx: columnSettingsStyles.title, ...columnSettingsPart('title') },
-                propsTitle,
+    return () => {
+      const s = ui().parts;
+      return (
+        <Popover
+          {...mergePartProps<Partial<PopoverProps>>(
+            { placement: 'bottom-end', 'aria-label': lang.tableColumnSettings },
+            propsPanel,
+          )}
+          trigger={(props) => (
+            <IconButton
+              {...mergePartProps<IconButtonProps>(
+                {
+                  icon: Columns3,
+                  variant: 'ghost',
+                  tone: 'neutral',
+                  'aria-label': lang.tableColumnSettings,
+                },
+                propsTrigger,
+                props,
               )}
-            >
-              {lang.tableColumnSettings}
-            </span>
-            <Button
-              {...mergePartProps<ButtonProps>({ size: 'sm', variant: 'ghost' }, propsReset, {
-                disabled: hidden.length === 0 && order.length === 0 && !changed,
-                onClick: reset,
-              })}
-            >
-              {lang.tableColumnSettingsReset}
-            </Button>
+            />
+          )}
+        >
+          <div {...mergeAttrs<'div'>(s.panel)}>
+            <div {...mergeAttrs<'div'>(s.header, propsHeader)}>
+              <span {...mergeAttrs<'span'>(s.title, propsTitle)}>{lang.tableColumnSettings}</span>
+              <Button
+                {...mergePartProps<ButtonProps>({ size: 'sm', variant: 'ghost' }, propsReset, {
+                  disabled: hidden.length === 0 && order.length === 0 && !changed,
+                  onClick: reset,
+                })}
+              >
+                {lang.tableColumnSettingsReset}
+              </Button>
+            </div>
+            <ScrollArea {...s.list}>
+              <Sortable
+                {...mergePartProps<Partial<SortableProps<DataTableColumn<T>>>>(
+                  { 'aria-label': lang.tableColumnSettings },
+                  propsList,
+                )}
+                _items={arranged()}
+                onUpdate:_items={(next: DataTableColumn<T>[]) =>
+                  (order = next.map((column) => column.key))
+                }
+                getKey={(column) => column.key}
+                getLabel={labelOf}
+              >
+                {(column) => {
+                  const visible = !hidden.includes(column.key);
+                  return (
+                    <Checkbox
+                      {...mergePartProps<CheckboxProps>({}, propsCheckbox, {
+                        // 只剩这一列可见时不能再隐藏
+                        disabled: visible && visibleCount() <= 1,
+                      })}
+                      _checked={visible}
+                      onUpdate:_checked={(checked: boolean) => toggle(column.key, checked)}
+                    >
+                      {labelOf(column)}
+                    </Checkbox>
+                  );
+                }}
+              </Sortable>
+            </ScrollArea>
           </div>
-          <ScrollArea sx={columnSettingsStyles.list}>
-            <Sortable
-              {...mergePartProps<Partial<SortableProps<DataTableColumn<T>>>>(
-                { 'aria-label': lang.tableColumnSettings },
-                propsList,
-              )}
-              _items={arranged()}
-              onUpdate:_items={(next: DataTableColumn<T>[]) =>
-                (order = next.map((column) => column.key))
-              }
-              getKey={(column) => column.key}
-              getLabel={labelOf}
-            >
-              {(column) => {
-                const visible = !hidden.includes(column.key);
-                return (
-                  <Checkbox
-                    {...mergePartProps<CheckboxProps>({}, propsCheckbox, {
-                      // 只剩这一列可见时不能再隐藏
-                      disabled: visible && visibleCount() <= 1,
-                    })}
-                    _checked={visible}
-                    onUpdate:_checked={(checked: boolean) => toggle(column.key, checked)}
-                  >
-                    {labelOf(column)}
-                  </Checkbox>
-                );
-              }}
-            </Sortable>
-          </ScrollArea>
-        </div>
-      </Popover>
-    );
+        </Popover>
+      );
+    };
   },
 );
