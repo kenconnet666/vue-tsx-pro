@@ -19,7 +19,7 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { useId, watch, type VNodeChild } from 'vue';
 import { ButtonBase, type ButtonBaseProps } from '../base/ButtonBase';
 import { Icon } from '../base/Icon';
-import { Kbd } from '../base/Kbd';
+import { Kbd, type KbdProps } from '../base/Kbd';
 import { visuallyHiddenStyles } from '../base/VisuallyHidden';
 import { useLang, useTextMatcher } from '../config/context';
 import { controlParts, useControlAppearance, type ControlParts } from '../input/control';
@@ -101,6 +101,8 @@ export interface CommandPaletteBaseProps<T> extends Omit<
   >;
   /** 列表的部件属性 */
   propsListbox?: Partial<ListboxViewProps<T>>;
+  /** 触发器里快捷键提示的部件属性 */
+  propsHotkey?: Partial<KbdProps>;
 }
 
 /** 命令面板的属性；items 不是 ListboxOption 或字符串时要给 toOption */
@@ -168,6 +170,7 @@ export const CommandPalette = _component(
     propsTrigger,
     propsInput,
     propsListbox,
+    propsHotkey,
     ...rest
   }: CommandPaletteProps<T>) => {
     const lang = useLang();
@@ -253,8 +256,10 @@ export const CommandPalette = _component(
           <span {...mergeAttrs<'span'>({ sx: commandPaletteStyles.triggerLabel })}>{text}</span>
           {hotkey && (
             <Kbd
-              {...commandPalettePart('hotkey')}
-              sx={commandPaletteStyles.triggerText}
+              {...mergePartProps<KbdProps>(
+                { sx: commandPaletteStyles.triggerText, ...commandPalettePart('hotkey') },
+                propsHotkey,
+              )}
               aria-hidden={ariaKeyShortcut(hotkey) ? 'true' : undefined}
             >
               {formatHotkey(hotkey)}

@@ -161,6 +161,8 @@ export interface SelectBaseProps<T>
   propsListbox?: Partial<ListboxViewProps<T>>;
   /** 搜索框的部件属性（searchable 时） */
   propsSearch?: Partial<SearchFieldProps>;
+  /** 没有选中时的占位文字的部件属性 */
+  propsPlaceholder?: PartProps<'span'>;
 }
 
 /** 单选或多选；items 不是 ListboxOption 或字符串时要给 toOption */
@@ -258,6 +260,7 @@ export const Select = _component(
     propsPopover,
     propsListbox,
     propsSearch,
+    propsPlaceholder,
     ...rest
   }: SelectProps<T>) => {
     const lang = useLang();
@@ -456,7 +459,12 @@ export const Select = _component(
           selected.flatMap((option) => (option.item === undefined ? [] : [option.item])),
         ) ??
         (selected.length === 0 ? (
-          <span {...css.attrs(selectStyles.placeholder)} {...selectPart('placeholder')}>
+          <span
+            {...mergeAttrs<'span'>(
+              { sx: selectStyles.placeholder, ...selectPart('placeholder') },
+              propsPlaceholder,
+            )}
+          >
             {placeholder ?? lang.selectPlaceholder}
           </span>
         ) : (

@@ -20,6 +20,8 @@ import { partAttrs } from '../config/styles';
 
 /** 未声明的属性落到外层 div 上 */
 export interface AsideLayoutProps extends PartProps<'div'> {
+  /** 主栏和侧栏外面那层栅格的部件属性 */
+  propsGrid?: PartProps<'div'>;
   /** 侧栏的内容 */
   aside: VNodeChild;
   /** 侧栏的名称（aside 的 aria-label） */
@@ -83,17 +85,23 @@ export const AsideLayout = _component(
     propsMain,
     propsAside,
     children,
+    propsGrid,
     ...rest
   }: AsideLayoutProps) =>
     () => (
       <div {...mergeAttrs<'div'>({ sx: asideLayoutStyles.root, ...asideLayoutPart('root') }, rest)}>
         <div
-          {...css.attrs(
-            asideLayoutStyles.grid,
-            gapStyles[gap],
-            asideLayoutDynamicStyles.columns(asideWidth),
+          {...mergeAttrs<'div'>(
+            {
+              sx: [
+                asideLayoutStyles.grid,
+                gapStyles[gap],
+                asideLayoutDynamicStyles.columns(asideWidth),
+              ],
+              ...asideLayoutPart('grid'),
+            },
+            propsGrid,
           )}
-          {...asideLayoutPart('grid')}
         >
           <div
             {...mergeAttrs<'div'>(

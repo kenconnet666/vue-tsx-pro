@@ -36,6 +36,8 @@ export interface AffixProps extends PartProps<'div', AffixManaged> {
   /** 贴住、离开时调用 */
   onChange?: (stuck: boolean) => void;
   children?: VNodeChild;
+  /** 检测贴住用的哨兵（零高度的 div）的部件属性 */
+  propsSentinel?: PartProps<'div'>;
 }
 
 /** 部件的标记（data-scope="affix"） */
@@ -61,7 +63,16 @@ const affixPositionStyles = css.create({
 
 /** 固钉：sticky + 是否贴住的检测 */
 export const Affix = _component(
-  ({ offsetTop, offsetBottom, target, shadow = true, onChange, children, ...rest }: AffixProps) => {
+  ({
+    offsetTop,
+    offsetBottom,
+    target,
+    shadow = true,
+    onChange,
+    children,
+    propsSentinel,
+    ...rest
+  }: AffixProps) => {
     let sentinel = _state.raw<HTMLElement | null>(null);
     let stuck = _state(false);
     const atBottom = () => offsetBottom != null && offsetTop == null;
@@ -94,8 +105,10 @@ export const Affix = _component(
         <div
           aria-hidden="true"
           ref={(element: unknown) => (sentinel = element instanceof HTMLElement ? element : null)}
-          {...css.attrs(affixStyles.sentinel)}
-          {...affixPart('sentinel')}
+          {...mergeAttrs<'div'>(
+            { sx: affixStyles.sentinel, ...affixPart('sentinel') },
+            propsSentinel,
+          )}
         />
       );
       return (

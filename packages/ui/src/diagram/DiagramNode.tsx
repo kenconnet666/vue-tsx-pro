@@ -24,6 +24,8 @@ import { relativeFontSizes } from '../utils/style/typography';
 
 /** 未声明的属性落到外层 div 上；原生的 title 属性让给标题 */
 export interface DiagramNodeProps extends PartProps<'div', 'title'> {
+  /** 菱形节点画形状的 svg 的部件属性 */
+  propsShape?: PartProps<'svg'>;
   /** 标题：节点的名字 */
   title?: VNodeChild;
   /** 标题下的说明（次要文字）：岗位、类型、处理人 */
@@ -212,6 +214,7 @@ export const DiagramNode = _component(
     propsTitle,
     propsDescription,
     propsEnd,
+    propsShape,
     ...rest
   }: DiagramNodeProps) => {
     const frame = DiagramNodeFrameContext.inject(null);
@@ -244,13 +247,18 @@ export const DiagramNode = _component(
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               aria-hidden="true"
-              {...nodePart('shape')}
-              {...css.attrs(
-                diagramNodeStyles.diamondShape,
-                diamondToneStyles[tone],
-                dashed && diagramNodeStyles.diamondDashed,
-                active && diagramNodeStyles.diamondActive,
-                active && diamondActiveTones[tone],
+              {...mergeAttrs<'svg'>(
+                {
+                  sx: [
+                    diagramNodeStyles.diamondShape,
+                    diamondToneStyles[tone],
+                    dashed && diagramNodeStyles.diamondDashed,
+                    active && diagramNodeStyles.diamondActive,
+                    active && diamondActiveTones[tone],
+                  ],
+                  ...nodePart('shape'),
+                },
+                propsShape,
               )}
             >
               <polygon points="50,0 100,50 50,100 0,50" vector-effect="non-scaling-stroke" />

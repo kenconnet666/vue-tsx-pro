@@ -20,7 +20,7 @@
 import { ChevronDown, Ellipsis } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
-import { Badge } from '../base/Badge';
+import { Badge, type BadgeProps } from '../base/Badge';
 import { ButtonBase, type ButtonBaseProps } from '../base/ButtonBase';
 import { Icon, type IconData } from '../base/Icon';
 import { useLang } from '../config/context';
@@ -50,6 +50,8 @@ export interface NavBarItem {
 
 /** 未声明的属性落到 nav 上；aria-label 是导航的名称 */
 export interface NavBarProps extends PartProps<'nav'> {
+  /** 项旁边未读数徽标的部件属性 */
+  propsBadge?: Partial<BadgeProps>;
   /** 各项 */
   items: readonly NavBarItem[];
   /** 列表（ul）的部件属性 */
@@ -132,7 +134,16 @@ const hasActive = (item: NavBarItem, isActive: (href: string) => boolean): boole
 
 /** 横向导航：一行链接与下拉菜单，放不下的收进“更多” */
 export const NavBar = _component(
-  ({ items, propsList, propsItem, propsLink, propsTrigger, propsMore, ...rest }: NavBarProps) => {
+  ({
+    items,
+    propsList,
+    propsItem,
+    propsLink,
+    propsTrigger,
+    propsMore,
+    propsBadge,
+    ...rest
+  }: NavBarProps) => {
     const lang = useLang();
     const router = useRouterLink();
     let list = _state.raw<HTMLElement | null>(null);
@@ -140,7 +151,18 @@ export const NavBar = _component(
 
     const badge = (count = 0) =>
       count > 0 && (
-        <Badge size="xs" variant="solid" tone="danger" radius="full" {...navBarPart('badge')}>
+        <Badge
+          {...mergePartProps<BadgeProps>(
+            {
+              size: 'xs',
+              variant: 'solid',
+              tone: 'danger',
+              radius: 'full',
+              ...navBarPart('badge'),
+            },
+            propsBadge,
+          )}
+        >
           {count > 99 ? '99+' : count}
         </Badge>
       );

@@ -49,6 +49,8 @@ export type VirtualListManaged = 'role' | 'tabindex';
 
 /** 未声明的属性落到外层元素（滚动容器）上；aria-label 写在这里就是列表的名称 */
 export interface VirtualListProps<T> extends PartProps<'div', VirtualListManaged> {
+  /** 加载时每一行骨架的部件属性 */
+  propsSkeletonRow?: PartProps<'div'>;
   /** 数据 */
   items: readonly T[];
   /** 渲染一项：`{(item, index) => …}` */
@@ -134,6 +136,7 @@ export const VirtualList = _component(
     onRangeChange,
     propsList,
     propsItem,
+    propsSkeletonRow,
     ...rest
   }: VirtualListProps<T>) => {
     // 骨架防闪烁；aria-busy 按真实的 loading
@@ -145,8 +148,10 @@ export const VirtualList = _component(
         <div
           key={`skeleton-${index}`}
           aria-hidden="true"
-          {...css.attrs(virtualListStyles.skeletonRow)}
-          {...virtualListPart('skeletonRow')}
+          {...mergeAttrs<'div'>(
+            { sx: virtualListStyles.skeletonRow, ...virtualListPart('skeletonRow') },
+            propsSkeletonRow,
+          )}
         >
           <Skeleton
             {...mergePartProps<SkeletonProps>(

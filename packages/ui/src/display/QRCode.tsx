@@ -31,6 +31,8 @@ export type QRCodeStatus = 'active' | 'loading' | 'expired' | 'scanned';
 
 /** 未声明的属性落到根元素（div）上；aria-label 是二维码图片的名称 */
 export interface QRCodeProps extends PartProps<'div', 'role'> {
+  /** 中间的标志图片（logo 是地址时）的部件属性 */
+  propsLogoImage?: PartProps<'img', 'src' | 'alt'>;
   /** 要编码的文字（链接、口令），按 UTF-8 */
   value: string;
   /** 纠错等级：L、M、Q、H 依次能恢复约 7%、15%、25%、30% 的损坏；默认 M，有 logo 时 H */
@@ -153,6 +155,7 @@ export const QRCode = _component(
     propsOverlay,
     propsRefresh,
     'aria-label': label,
+    propsLogoImage,
     ...rest
   }: QRCodeProps) => {
     const lang = useLang();
@@ -237,10 +240,11 @@ export const QRCode = _component(
             >
               {typeof logo === 'string' ? (
                 <img
-                  src={logo}
-                  alt=""
-                  {...css.attrs(qrCodeStyles.logoImage)}
-                  {...qRCodePart('logoImage')}
+                  {...mergeAttrs<'img'>(
+                    { sx: qrCodeStyles.logoImage, ...qRCodePart('logoImage') },
+                    propsLogoImage,
+                    { src: logo, alt: '' },
+                  )}
                 />
               ) : (
                 logo

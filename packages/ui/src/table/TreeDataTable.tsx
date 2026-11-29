@@ -33,7 +33,7 @@ import {
   useTreeExpansion,
   type TreeAccessors,
 } from '../utils/data/tree';
-import { mergePartProps, mergeProps } from '../utils/props';
+import { mergeAttrs, mergePartProps, mergeProps, type PartProps } from '../utils/props';
 import { columnValue, sortRows, type SortState } from './columns';
 import { DataTable, type DataTableProps } from './DataTable';
 import type { DataTableRowModel } from './DataTableView';
@@ -42,6 +42,8 @@ import { partAttrs } from '../config/styles';
 
 /** 未声明的属性落到 table 上；aria-label 或 aria-labelledby 是表格的名称 */
 export interface TreeDataTableProps<T> extends Omit<DataTableProps<T>, 'leading'> {
+  /** 叶子行在展开按钮位置上的占位的部件属性 */
+  propsPlaceholder?: PartProps<'span'>;
   /** 第一层的行 */
   rows: readonly T[];
   /** 一行的子项；没有子项（叶子）或还没加载时返回 undefined / 空数组 */
@@ -98,6 +100,7 @@ export const TreeDataTable = _component(
     manualSort = false,
     _selected: selected = _bindable<string[]>([]),
     _columnWidths: columnWidths = _bindable<Record<string, number>>({}),
+    propsPlaceholder,
     ...rest
   }: TreeDataTableProps<T>) => {
     const lang = useLang();
@@ -189,8 +192,10 @@ export const TreeDataTable = _component(
             />
           ) : (
             <span
-              {...css.attrs(treeDataTableStyles.placeholder)}
-              {...treeDataTablePart('placeholder')}
+              {...mergeAttrs<'span'>(
+                { sx: treeDataTableStyles.placeholder, ...treeDataTablePart('placeholder') },
+                propsPlaceholder,
+              )}
             />
           )}
         </>

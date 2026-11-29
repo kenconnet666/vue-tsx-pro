@@ -61,6 +61,8 @@ export interface ImageCropShapes {
 
 /** 未声明的属性落到根元素（div）上；aria-label 是区域的名称 */
 export interface ImageCropperProps extends PartProps<'div'> {
+  /** 裁剪框的部件属性 */
+  propsFrame?: PartProps<'div'>;
   /** 图片地址（URL.createObjectURL(file) 或 data URL；别的域名的图要允许跨域，canvas 才能导出） */
   src: string;
   /** 裁剪框的宽高比（宽 / 高），默认 1 */
@@ -147,6 +149,7 @@ export const ImageCropper = _component(
     propsToolbar,
     propsButton,
     'aria-label': label,
+    propsFrame,
     ...rest
   }: ImageCropperProps) => {
     const lang = useLang();
@@ -333,12 +336,17 @@ export const ImageCropper = _component(
             />
             <div
               aria-hidden="true"
-              {...css.attrs(
-                imageCropperStyles.frame,
-                shape === 'round' && imageCropperStyles.round,
-                imageCropperSizeStyles.frame(box.x, box.y, box.width, box.height),
+              {...mergeAttrs<'div'>(
+                {
+                  sx: [
+                    imageCropperStyles.frame,
+                    shape === 'round' && imageCropperStyles.round,
+                    imageCropperSizeStyles.frame(box.x, box.y, box.width, box.height),
+                  ],
+                  ...imageCropperPart('frame'),
+                },
+                propsFrame,
               )}
-              {...imageCropperPart('frame')}
             />
           </div>
           <span id={hintId} hidden>

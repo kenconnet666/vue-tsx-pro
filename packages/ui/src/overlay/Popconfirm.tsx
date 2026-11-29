@@ -31,6 +31,8 @@ import { partAttrs } from '../config/styles';
 
 /** 未声明的属性落到弹出层的 div 上；位置、箭头、触发器同 Popover */
 export interface PopconfirmProps extends Omit<PopoverProps, 'role' | 'children' | 'title'> {
+  /** 图标、问题和说明那一块的部件属性 */
+  propsBody?: PartProps<'div'>;
   /** 问题，同时是弹出层的无障碍名称 */
   title: VNodeChild;
   /** 补充说明（aria-describedby） */
@@ -100,6 +102,7 @@ export const Popconfirm = _component(
     propsFooter,
     propsConfirm,
     propsCancel,
+    propsBody,
     ...rest
   }: PopconfirmProps) => {
     const lang = useLang();
@@ -160,7 +163,12 @@ export const Popconfirm = _component(
           _open={open}
           onOpenChange={onOpenChange}
         >
-          <div {...css.attrs(popconfirmStyles.body)} {...popconfirmPart('body')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: popconfirmStyles.body, ...popconfirmPart('body') },
+              propsBody,
+            )}
+          >
             {shownIcon && (
               <Icon
                 {...mergePartProps<IconProps>(

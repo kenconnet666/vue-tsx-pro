@@ -47,6 +47,8 @@ export interface ListPopoverProps<T> {
   propsListbox?: Partial<ListboxViewProps<T>>;
   /** 使用方给弹层面板的部件属性 */
   propsPopover?: PartProps<'div', ListPopoverManaged>;
+  /** 使用方给列表上方那一栏的部件属性 */
+  propsHeader?: PartProps<'div'>;
 }
 
 /** 部件的标记（data-scope="list-popover"） */
@@ -78,6 +80,7 @@ export const ListPopover = _component(
     header,
     propsListbox,
     propsPopover,
+    propsHeader,
   }: ListPopoverProps<T>) => {
     let scroller = _state.raw<HTMLElement | null>(null);
     return () => (
@@ -92,7 +95,12 @@ export const ListPopover = _component(
       >
         {/* 使用方常写 cond && <…/>：false 同 undefined，不渲染带分隔线的空头部 */}
         {hasContent(header) && (
-          <div {...css.attrs(listPopoverStyles.header)} {...listPopoverPart('header')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: listPopoverStyles.header, ...listPopoverPart('header') },
+              propsHeader,
+            )}
+          >
             {header}
           </div>
         )}

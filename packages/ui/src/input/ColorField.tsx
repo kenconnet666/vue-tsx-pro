@@ -38,6 +38,8 @@ export type ColorFieldManaged =
 
 /** 未声明的属性落到文字输入框（input）上 */
 export interface ColorFieldProps extends PartProps<'input', ColorFieldManaged>, ControlOptions {
+  /** 色块按钮里显示当前颜色的那一块的部件属性 */
+  propsFill?: PartProps<'span'>;
   /** 颜色值（#rrggbb 或 #rrggbbaa）：父级写 _value={x} 双向绑定 */
   _value?: string;
   /** 不可用 */
@@ -105,6 +107,7 @@ export const ColorField = _component(
     propsSwatch,
     propsPicker,
     propsPopover,
+    propsFill,
     ...rest
   }: ColorFieldProps) => {
     const lang = useLang();
@@ -146,12 +149,13 @@ export const ColorField = _component(
           )}
         >
           <span
-            {...css.attrs(
-              colorFieldStyles.fill,
-              swatchStyles.ring,
-              colorFieldDynamicStyles.fill(value),
+            {...mergeAttrs<'span'>(
+              {
+                sx: [colorFieldStyles.fill, swatchStyles.ring, colorFieldDynamicStyles.fill(value)],
+                ...colorFieldPart('fill'),
+              },
+              propsFill,
             )}
-            {...colorFieldPart('fill')}
           />
         </ButtonBase>
       );

@@ -29,6 +29,8 @@ export interface DiagramMinimapPlacements {
 
 /** 未声明的属性落到外层 div 上 */
 export interface DiagramMinimapProps extends PartProps<'div'> {
+  /** 画缩略图的 svg 的部件属性 */
+  propsSvg?: PartProps<'svg'>;
   /** 放在画布的哪个角，默认 bottom-end */
   placement?: keyof DiagramMinimapPlacements;
   /** 宽（px），默认 168 */
@@ -81,6 +83,7 @@ export const DiagramMinimap = _component(
     height = 112,
     propsNode,
     propsViewport,
+    propsSvg,
     ...rest
   }: DiagramMinimapProps) => {
     const diagram = DiagramContext.inject();
@@ -136,8 +139,10 @@ export const DiagramMinimap = _component(
         >
           <svg
             ref={(element: unknown) => (svg = element as SVGSVGElement | null)}
-            {...css.attrs(diagramMinimapStyles.svg)}
-            {...diagramMinimapPart('svg')}
+            {...mergeAttrs<'svg'>(
+              { sx: diagramMinimapStyles.svg, ...diagramMinimapPart('svg') },
+              propsSvg,
+            )}
             width={width}
             height={height}
             viewBox={`${frame.x - pad} ${frame.y - pad} ${frame.width + pad * 2} ${frame.height + pad * 2}`}

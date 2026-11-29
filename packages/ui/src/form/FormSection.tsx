@@ -46,6 +46,8 @@ export interface FormSectionDensities {
 
 /** 未声明的属性落到外层 div 上 */
 export interface FormSectionProps extends PartProps<'div', FormSectionManaged>, FieldLayout {
+  /** 标题栏里标题和说明那一块的部件属性 */
+  propsHeaderText?: PartProps<'div'>;
   /** 标题；不写时没有标题栏，只是一层栅格与字段布局 */
   title?: VNodeChild;
   /** 标题下面的说明 */
@@ -189,6 +191,7 @@ export const FormSection = _component(
     propsBody,
     propsCollapse,
     children,
+    propsHeaderText,
     ...rest
   }: FormSectionProps) => {
     const id = useId();
@@ -279,7 +282,12 @@ export const FormSection = _component(
                 propsHeader,
               )}
             >
-              <div {...css.attrs(formSectionStyles.headerText)} {...formSectionPart('headerText')}>
+              <div
+                {...mergeAttrs<'div'>(
+                  { sx: formSectionStyles.headerText, ...formSectionPart('headerText') },
+                  propsHeaderText,
+                )}
+              >
                 {hasContent(title) &&
                   h(
                     `h${headingLevel}`,

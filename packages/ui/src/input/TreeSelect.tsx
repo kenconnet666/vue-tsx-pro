@@ -143,6 +143,8 @@ export interface TreeSelectProps<T>
   propsSearch?: Partial<SearchFieldProps>;
   /** 树的部件属性 */
   propsTree?: Partial<TreeProps<T>>;
+  /** 没有选中时的占位文字的部件属性 */
+  propsPlaceholder?: PartProps<'span'>;
 }
 
 /** TreeSelect 的样式：tree */
@@ -196,6 +198,7 @@ export const TreeSelect = _component(
     propsPopover,
     propsSearch,
     propsTree,
+    propsPlaceholder,
     ...rest
   }: TreeSelectProps<T>) => {
     const lang = useLang();
@@ -397,7 +400,12 @@ export const TreeSelect = _component(
       const tagged = multiple() && shownKeys.length > 0;
       const shown =
         shownKeys.length === 0 ? (
-          <span {...css.attrs(selectStyles.placeholder)} {...selectPart('placeholder')}>
+          <span
+            {...mergeAttrs<'span'>(
+              { sx: selectStyles.placeholder, ...selectPart('placeholder') },
+              propsPlaceholder,
+            )}
+          >
             {placeholder ?? lang.selectPlaceholder}
           </span>
         ) : tagged ? (

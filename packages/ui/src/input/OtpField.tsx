@@ -64,6 +64,8 @@ export interface OtpFieldProps
   propsSlot?: PartProps<'div'>;
   /** 分组之间的分隔的部件属性 */
   propsSeparator?: PartProps<'span'>;
+  /** 当前格子里闪烁的光标的部件属性 */
+  propsCaret?: PartProps<'span'>;
   children?: VNodeChild;
 }
 
@@ -150,6 +152,7 @@ export const OtpField = _component(
     propsRoot,
     propsSlot,
     propsSeparator,
+    propsCaret,
     ...rest
   }: OtpFieldProps) => {
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
@@ -216,14 +219,22 @@ export const OtpField = _component(
                     ? '•'
                     : char
                   : active && (
-                      <span {...css.attrs(otpFieldStyles.caret)} {...otpFieldPart('caret')} />
+                      <span
+                        {...mergeAttrs<'span'>(
+                          { sx: otpFieldStyles.caret, ...otpFieldPart('caret') },
+                          propsCaret,
+                        )}
+                      />
                     )}
               </div>,
               ends.has(index) && (
                 <span
                   key={`separator-${index}`}
                   aria-hidden="true"
-                  {...mergeAttrs<'span'>({ sx: otpFieldStyles.separator }, propsSeparator)}
+                  {...mergeAttrs<'span'>(
+                    { sx: otpFieldStyles.separator, ...otpFieldPart('separator') },
+                    propsSeparator,
+                  )}
                 />
               ),
             ];

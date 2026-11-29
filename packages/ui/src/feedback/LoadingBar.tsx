@@ -111,6 +111,8 @@ export interface LoadingBarProps extends PartProps<
 > {
   /** createLoadingBar 的控制器 */
   controller: LoadingBarController;
+  /** 进度条本身（按进度缩放的那一条）的部件属性 */
+  propsBar?: PartProps<'div'>;
 }
 
 /** 部件的标记（data-scope="loading-bar"） */
@@ -145,7 +147,7 @@ const loadingBarScaleStyles = css.create({
 });
 
 /** 加载条：显示控制器的进度 */
-export const LoadingBar = _component(({ controller, ...rest }: LoadingBarProps) => {
+export const LoadingBar = _component(({ controller, propsBar, ...rest }: LoadingBarProps) => {
   const lang = useLang();
   // 控制器是整个应用共用的：服务端渲染时它没在加载，浏览器里水合时可能正在加载第一页。挂载前按没在加载渲染，两边一致
   const mounted = useMounted();
@@ -173,12 +175,17 @@ export const LoadingBar = _component(({ controller, ...rest }: LoadingBarProps) 
         data-state={failed ? 'error' : visible ? 'loading' : 'idle'}
       >
         <div
-          {...css.attrs(
-            loadingBarStyles.bar,
-            failed && loadingBarStyles.failed,
-            loadingBarScaleStyles.at(progress),
+          {...mergeAttrs<'div'>(
+            {
+              sx: [
+                loadingBarStyles.bar,
+                failed && loadingBarStyles.failed,
+                loadingBarScaleStyles.at(progress),
+              ],
+              ...loadingBarPart('bar'),
+            },
+            propsBar,
           )}
-          {...loadingBarPart('bar')}
         />
       </div>
     );

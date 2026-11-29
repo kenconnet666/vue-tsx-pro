@@ -99,6 +99,8 @@ export interface CalendarViewOptions extends CalendarOptions {
   >;
   /** 页脚的部件属性 */
   propsFooter?: PartProps<'div'>;
+  /** 并排几个月时占住翻页按钮位置的空位的部件属性 */
+  propsSpacer?: PartProps<'span'>;
 }
 
 /** 未声明的属性落到根元素上（aria-label 等） */
@@ -287,6 +289,7 @@ export const CalendarView = _component(
     propsCell,
     propsCellButton,
     propsFooter,
+    propsSpacer,
     ...rest
   }: CalendarViewProps) => {
     const format = useFormat();
@@ -565,7 +568,12 @@ export const CalendarView = _component(
         />
       );
       const spacer = (
-        <span {...css.attrs(calendarStateStyles.spacer)} {...partAttrs(calendarRecipe, 'spacer')} />
+        <span
+          {...mergeAttrs<'span'>(
+            { sx: calendarStateStyles.spacer, ...partAttrs(calendarRecipe, 'spacer') },
+            propsSpacer,
+          )}
+        />
       );
       return (
         <div

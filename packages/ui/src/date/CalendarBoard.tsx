@@ -60,6 +60,8 @@ export interface CalendarBoardDayState {
 
 /** 未声明的属性落到根元素上；aria-label 是整个月历的名称 */
 export interface CalendarBoardProps<T = unknown> extends PartProps<'div', 'role'>, DateLimitProps {
+  /** 每一天格子里日期那一行的部件属性 */
+  propsDayHead?: PartProps<'div'>;
   /** 选中的那一天（ISO 日期）：父级写 _value={day}；没有时 null */
   _value?: string | null;
   /** 显示哪个月（'YYYY-MM'）：父级可写 _month={m}，翻页时写回；不写时从选中的那天（或今天）开始 */
@@ -249,6 +251,7 @@ export const CalendarBoard = _component(
     propsEvents,
     propsEvent,
     propsMore,
+    propsDayHead,
     ...rest
   }: CalendarBoardProps<T>) => {
     const lang = useLang();
@@ -361,7 +364,12 @@ export const CalendarBoard = _component(
           data-today={state.today || undefined}
           data-outside={state.outside || undefined}
         >
-          <div {...css.attrs(calendarBoardStyles.dayHead)} {...boardPart('dayHead')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: calendarBoardStyles.dayHead, ...boardPart('dayHead') },
+              propsDayHead,
+            )}
+          >
             <button
               {...mergeAttrs<'button'>(
                 {

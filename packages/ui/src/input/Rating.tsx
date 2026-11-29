@@ -30,6 +30,8 @@ export type RatingManaged = 'role' | 'aria-disabled';
 
 /** 未声明的属性落到外层 div 上；名称写 aria-label，或放在 Field 里 */
 export interface RatingProps extends PartProps<'div', RatingManaged> {
+  /** 半颗星时裁出亮的那一部分的部件属性 */
+  propsClip?: PartProps<'span'>;
   /** 分数：父级写 _value={score}；没有评分时是 null */
   _value?: number | null;
   /** 一共几颗星，默认 5 */
@@ -117,6 +119,7 @@ export const Rating = _component(
     name,
     id,
     propsStar,
+    propsClip,
     ...rest
   }: RatingProps) => {
     const lang = useLang();
@@ -139,8 +142,13 @@ export const Rating = _component(
       <Icon icon={icon} sx={[ratingStyles.icon, ratingStyles.empty]} />,
       percent > 0 && (
         <span
-          {...css.attrs(ratingStyles.clip, ratingClipStyles.width(`${percent}%`))}
-          {...ratingPart('clip')}
+          {...mergeAttrs<'span'>(
+            {
+              sx: [ratingStyles.clip, ratingClipStyles.width(`${percent}%`)],
+              ...ratingPart('clip'),
+            },
+            propsClip,
+          )}
         >
           <Icon
             icon={icon}
