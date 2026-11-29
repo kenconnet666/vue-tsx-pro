@@ -519,7 +519,10 @@ export {
 } from './feedback/Alert';
 export {
   Banner,
+  bannerRecipe,
   type BannerManaged,
+  type BannerOptions,
+  type BannerPart,
   type BannerProps,
   type BannerVariants,
 } from './feedback/Banner';
@@ -534,14 +537,19 @@ export { ErrorBoundary, type ErrorBoundaryProps } from './feedback/ErrorBoundary
 export {
   createLoadingBar,
   LoadingBar,
+  loadingBarRecipe,
   type LoadingBarController,
   type LoadingBarOptions,
+  type LoadingBarPart,
   type LoadingBarProps,
   type LoadingBarState,
 } from './feedback/LoadingBar';
 export {
   LoadingOverlay,
+  loadingOverlayRecipe,
   type LoadingOverlayManaged,
+  type LoadingOverlayOptions,
+  type LoadingOverlayPart,
   type LoadingOverlayProps,
 } from './feedback/LoadingOverlay';
 export {
@@ -565,12 +573,19 @@ export {
 } from './feedback/Result';
 export {
   Skeleton,
-  skeletonStyles,
+  skeletonRecipe,
+  type SkeletonPart,
   type SkeletonProps,
   type SkeletonShapeProps,
   type SkeletonShapes,
 } from './feedback/Skeleton';
-export { SkeletonText, type SkeletonTextProps } from './feedback/SkeletonText';
+export {
+  SkeletonText,
+  skeletonTextRecipe,
+  type SkeletonTextOptions,
+  type SkeletonTextPart,
+  type SkeletonTextProps,
+} from './feedback/SkeletonText';
 export {
   createToaster,
   Toaster,

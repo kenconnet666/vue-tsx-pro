@@ -9,6 +9,7 @@
  * 不知道真实进度：start 后先快后慢地涨，停在 90% 前等 finish；finish 走满后淡出，error 变成危险色走满后淡出。
  * 很快完成的（200ms 内）不显示，免得每次切换都闪一下。加载条只是视觉提示：对读屏是 role="progressbar"
  * 加 aria-busy，真正的“加载中”应当由页面内容区域（aria-busy、骨架）告诉读屏。
+ * 部件见 loadingBarRecipe（createUi / Provider 的 components.LoadingBar 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -17,7 +18,7 @@ import { useLang } from '../config/context';
 import { useMounted } from '../utils/dom/mounted';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import { t } from '../config/theme/tokens';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 加载条的状态 */
 export interface LoadingBarState {
@@ -115,31 +116,37 @@ export interface LoadingBarProps extends PartProps<
   propsBar?: PartProps<'div'>;
 }
 
-/** 部件的标记（data-scope="loading-bar"） */
-const loadingBarPart = (part: string) => partAttrs({ name: 'LoadingBar' }, part);
-
-/** LoadingBar 的样式：root、visible、bar、failed（测试要用，不进入口） @internal */
-export const loadingBarStyles = css.create({
-  root: {
-    position: 'fixed',
-    insetInline: 0,
-    insetBlockStart: 0,
-    zIndex: 2000,
-    height: '_borderWidths.md',
-    pointerEvents: 'none',
-    opacity: 0,
-    transition: `opacity ${t.durations.md} ${t.easings.standard}`,
+/** 顶部加载条的配方：部件 root、bar（按进度缩放的那一条）；档位：visible、failed */
+export const loadingBarRecipe = css.recipe({
+  name: 'LoadingBar',
+  parts: ['root', 'bar'],
+  base: {
+    root: {
+      position: 'fixed',
+      insetInline: 0,
+      insetBlockStart: 0,
+      zIndex: 2000,
+      height: '_borderWidths.md',
+      pointerEvents: 'none',
+      opacity: 0,
+      transition: `opacity ${t.durations.md} ${t.easings.standard}`,
+    },
+    bar: {
+      height: '100%',
+      backgroundColor: { default: '_accent', _forcedColors: 'Highlight' },
+      boxShadow: `0 0 8px ${t.colors.accent}`,
+      transformOrigin: { default: 'left center', _rtl: 'right center' },
+      transition: `transform ${t.durations.md} ${t.easings.standard}`,
+    },
   },
-  visible: { opacity: 1 },
-  bar: {
-    height: '100%',
-    backgroundColor: { default: '_accent', _forcedColors: 'Highlight' },
-    boxShadow: `0 0 8px ${t.colors.accent}`,
-    transformOrigin: { default: 'left center', _rtl: 'right center' },
-    transition: `transform ${t.durations.md} ${t.easings.standard}`,
+  variants: {
+    visible: { true: { root: { opacity: 1 } }, false: {} },
+    failed: { true: { bar: { backgroundColor: '_danger', boxShadow: 'none' } }, false: {} },
   },
-  failed: { backgroundColor: '_danger', boxShadow: 'none' },
 });
+
+/** 顶部加载条的部件（createUi / Provider 的 components.LoadingBar.styles 按它定制） */
+export type LoadingBarPart = (typeof loadingBarRecipe.parts)[number];
 
 /** 进度对应的缩放 */
 const loadingBarScaleStyles = css.create({
@@ -151,39 +158,27 @@ export const LoadingBar = _component(({ controller, propsBar, ...rest }: Loading
   const lang = useLang();
   // 控制器是整个应用共用的：服务端渲染时它没在加载，浏览器里水合时可能正在加载第一页。挂载前按没在加载渲染，两边一致
   const mounted = useMounted();
+  const ui = useComponent(loadingBarRecipe, () => ({}));
   return () => {
     const visible = mounted.value && controller.visible;
     const progress = mounted.value ? controller.progress : 0;
     const failed = mounted.value && controller.failed;
+    const s = ui({ visible, failed }).parts;
     return (
       <div
-        {...mergeAttrs<'div'>(
-          {
-            sx: [loadingBarStyles.root, visible && loadingBarStyles.visible],
-            'aria-label': lang.loading,
-          },
-          rest,
-          {
-            role: 'progressbar',
-            'aria-valuemin': 0,
-            'aria-valuemax': 100,
-            'aria-valuenow': Math.round(progress),
-            'aria-busy': visible && progress < 100,
-            'aria-hidden': visible ? undefined : true,
-          },
-        )}
+        {...mergeAttrs<'div'>({ ...s.root, 'aria-label': lang.loading }, rest, {
+          role: 'progressbar',
+          'aria-valuemin': 0,
+          'aria-valuemax': 100,
+          'aria-valuenow': Math.round(progress),
+          'aria-busy': visible && progress < 100,
+          'aria-hidden': visible ? undefined : true,
+        })}
         data-state={failed ? 'error' : visible ? 'loading' : 'idle'}
       >
         <div
           {...mergeAttrs<'div'>(
-            {
-              sx: [
-                loadingBarStyles.bar,
-                failed && loadingBarStyles.failed,
-                loadingBarScaleStyles.at(progress),
-              ],
-              ...loadingBarPart('bar'),
-            },
+            { ...s.bar, sx: [s.bar.sx, loadingBarScaleStyles.at(progress)] },
             propsBar,
           )}
         />

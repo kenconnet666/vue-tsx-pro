@@ -77,6 +77,11 @@ import { schemaViewRecipe } from '../../form/SchemaView';
 import { pickerRecipe } from '../../date/picker-popover';
 import { dateSegmentGroupRecipe } from '../../date/DateSegmentGroup';
 import { calendarBoardRecipe } from '../../date/CalendarBoard';
+import { bannerRecipe } from '../../feedback/Banner';
+import { loadingBarRecipe } from '../../feedback/LoadingBar';
+import { loadingOverlayRecipe } from '../../feedback/LoadingOverlay';
+import { skeletonRecipe } from '../../feedback/Skeleton';
+import { skeletonTextRecipe } from '../../feedback/SkeletonText';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -209,6 +214,11 @@ describe('components', () => {
       DatePicker: pickerRecipe,
       DateSegmentGroup: dateSegmentGroupRecipe,
       CalendarBoard: calendarBoardRecipe,
+      Banner: bannerRecipe,
+      LoadingBar: loadingBarRecipe,
+      LoadingOverlay: loadingOverlayRecipe,
+      Skeleton: skeletonRecipe,
+      SkeletonText: skeletonTextRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

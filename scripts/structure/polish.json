@@ -618,5 +618,60 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.DateSegmentGroup"
+  },
+  "Alert": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Alert"
+  },
+  "Banner": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Banner"
+  },
+  "Empty": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Empty"
+  },
+  "ErrorBoundary": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ErrorBoundary"
+  },
+  "LoadingBar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.LoadingBar"
+  },
+  "LoadingOverlay": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.LoadingOverlay"
+  },
+  "Progress": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Progress"
+  },
+  "Result": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Result"
+  },
+  "Skeleton": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Skeleton"
+  },
+  "SkeletonText": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.SkeletonText"
+  },
+  "Toast": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Toast"
   }
 }

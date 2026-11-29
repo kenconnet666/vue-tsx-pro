@@ -9,6 +9,7 @@
  *   <Skeleton sx={styles.cover} />
  *
  * 占位对读屏隐藏；整块区域在加载时在外层加 aria-busy。减少动态效果时不扫光。
+ * 部件见 skeletonRecipe（createUi / Provider 的 components.Skeleton 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -17,6 +18,8 @@ import { mergeAttrs, type PartProps } from '../utils/props';
 import { shimmerStyles } from '../utils/style/shimmer';
 import { shimmerVars } from '../utils/style/vars';
 import { t } from '../config/theme/tokens';
+import { useComponent } from '../config/components';
+import { variantOf } from '../utils/style/styles';
 
 /** 骨架的常用形状 */
 export interface SkeletonShapes {
@@ -54,8 +57,8 @@ export type SkeletonShapeProps = Omit<
   'loading' | 'children' | 'propsContent'
 >;
 
-/** Skeleton 的样式：root、surface、wrapping、hidden */
-export const skeletonStyles = css.create({
+/** Skeleton 的样式：root、surface */
+const skeletonStyles = css.create({
   root: {
     display: 'inline-block',
     borderRadius: '_sm',
@@ -74,9 +77,6 @@ export const skeletonStyles = css.create({
     },
     forcedColorAdjust: { default: null, _forcedColors: 'none' },
   },
-  // 包着内容时：内容决定大小但看不见
-  wrapping: { color: 'transparent' },
-  hidden: { visibility: 'hidden' },
 });
 
 /** Skeleton 的样式：text、heading、circle、button、image */
@@ -93,24 +93,40 @@ const skeletonShapeStyles = css.create({
   image: { display: 'block', width: '_full', aspectRatio: '16 / 9', borderRadius: '_md' },
 });
 
+/**
+ * 骨架的配方：部件 root（占位）、content（包着的内容，不可见）。
+ * 档位：shape（常用形状）、wrapping（包着内容时内容决定大小但看不见）；扫光是共用的动画样式，叠在后面
+ */
+export const skeletonRecipe = css.recipe({
+  name: 'Skeleton',
+  parts: ['root', 'content'],
+  base: {
+    root: [skeletonStyles.root, skeletonStyles.surface],
+    content: { visibility: 'hidden' },
+  },
+  variants: {
+    shape: variantOf(skeletonShapeStyles, 'root'),
+    wrapping: { true: { root: { color: 'transparent' } }, false: {} },
+  },
+});
+
+/** 骨架的部件（createUi / Provider 的 components.Skeleton.styles 按它定制） */
+export type SkeletonPart = (typeof skeletonRecipe.parts)[number];
+
 /** 骨架屏：加载时占位并扫光，包着内容时与内容一样大 */
 export const Skeleton = _component(
-  ({ loading = true, shape, delay, propsContent, children, ...rest }: SkeletonProps) =>
-    () => {
+  ({ loading = true, shape, delay, propsContent, children, ...rest }: SkeletonProps) => {
+    const ui = useComponent(skeletonRecipe, () => ({}));
+    return () => {
       if (!loading) return children;
       const wrapping = children != null;
+      const s = ui({ shape, wrapping }).parts;
       return (
         <span
           {...mergeAttrs<'span'>(
             {
-              sx: [
-                skeletonStyles.root,
-                skeletonStyles.surface,
-                shimmerStyles.wave,
-                shape && skeletonShapeStyles[shape],
-                !!delay && shimmerStyles.delay(`${delay}ms`),
-                wrapping && skeletonStyles.wrapping,
-              ],
+              ...s.root,
+              sx: [s.root.sx, shimmerStyles.wave, !!delay && shimmerStyles.delay(`${delay}ms`)],
             },
             rest,
             {
@@ -120,12 +136,9 @@ export const Skeleton = _component(
             },
           )}
         >
-          {wrapping && (
-            <span {...mergeAttrs<'span'>({ sx: skeletonStyles.hidden }, propsContent)}>
-              {children}
-            </span>
-          )}
+          {wrapping && <span {...mergeAttrs<'span'>(s.content, propsContent)}>{children}</span>}
         </span>
       );
-    },
+    };
+  },
 );

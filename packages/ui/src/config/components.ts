@@ -94,6 +94,11 @@ import type { SchemaViewPart } from '../form/SchemaView';
 import type { PickerPart } from '../date/picker-popover';
 import type { DateSegmentGroupPart } from '../date/DateSegmentGroup';
 import type { CalendarBoardOptions, CalendarBoardPart } from '../date/CalendarBoard';
+import type { BannerOptions, BannerPart } from '../feedback/Banner';
+import type { LoadingBarPart } from '../feedback/LoadingBar';
+import type { LoadingOverlayOptions, LoadingOverlayPart } from '../feedback/LoadingOverlay';
+import type { SkeletonPart } from '../feedback/Skeleton';
+import type { SkeletonTextOptions, SkeletonTextPart } from '../feedback/SkeletonText';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -330,6 +335,16 @@ export interface UiComponents {
   DateSegmentGroup: ComponentConfig<DateSegmentGroupPart, Record<never, never>>;
   /** CalendarBoard */
   CalendarBoard: ComponentConfig<CalendarBoardPart, CalendarBoardOptions>;
+  /** Banner */
+  Banner: ComponentConfig<BannerPart, BannerOptions>;
+  /** LoadingBar */
+  LoadingBar: ComponentConfig<LoadingBarPart, Record<never, never>>;
+  /** LoadingOverlay */
+  LoadingOverlay: ComponentConfig<LoadingOverlayPart, LoadingOverlayOptions>;
+  /** Skeleton */
+  Skeleton: ComponentConfig<SkeletonPart, Record<never, never>>;
+  /** SkeletonText */
+  SkeletonText: ComponentConfig<SkeletonTextPart, SkeletonTextOptions>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

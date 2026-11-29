@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { hasStyles, mount } from '../../utils/.test/mount';
-import { createLoadingBar, LoadingBar, loadingBarStyles } from '../LoadingBar';
+import { createLoadingBar, LoadingBar } from '../LoadingBar';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -62,10 +62,11 @@ describe('LoadingBar', () => {
     expect(element.hasAttribute('aria-hidden')).toBe(false);
     expect(element.getAttribute('aria-busy')).toBe('true');
     expect(element.getAttribute('aria-valuenow')).toBe(String(Math.round(bar.progress)));
-    expect(hasStyles(element, loadingBarStyles.visible)).toBe(true);
+    expect(element.dataset.state).toBe('loading');
     bar.error();
     await nextTick();
     expect(element.dataset.state).toBe('error');
-    expect(hasStyles(element.firstElementChild!, loadingBarStyles.failed)).toBe(true);
+    expect(element.dataset.state).toBe('error');
+    expect((element.firstElementChild as HTMLElement).dataset.part).toBe('bar');
   });
 });
