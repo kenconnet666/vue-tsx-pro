@@ -15,7 +15,7 @@ export const meta = {
 };
 
 export default _component(() => () => (
-  <DocPage meta={meta} imports="import { ColorPicker } from '@zerodep-dev/vue-tsx-pro-ui';">
+  <DocPage wide meta={meta} imports="import { ColorPicker } from '@zerodep-dev/vue-tsx-pro-ui';">
     <Example id="button" title="按钮配色" demo={Button}>
       <Code>_value</Code>
       {

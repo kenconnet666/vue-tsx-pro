@@ -8,16 +8,40 @@
  * 用 canvas 画一格（按设备像素比放大，高分屏不糊），作为一层盖在内容上的背景平铺：pointer-events: none，
  * 不挡点击与选择；aria-hidden，读屏不念。默认颜色是半透明的灰，亮色、暗色主题上都看得见、不抢内容。
  * 只是提示性的：前端的水印删得掉，真正的保密要靠服务端（导出时打水印、权限）。
- * 部件：Root（div：包着内容，position: relative）、Layer（div：水印那一层）。
+ * 部件见 watermarkRecipe（createUi / Provider 的 components.Watermark 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onMounted, watch, type VNodeChild } from 'vue';
 import { mergeAttrs, type PartProps } from '../../utils/props';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
+
+/** Watermark 的选项：可以在 createUi / Provider 的 components.Watermark.defaults 里统一设置（全站统一的水印样式） */
+export interface WatermarkOptions {
+  /**
+   * 旋转角度（度）
+   * @default -22
+   */
+  rotate?: number;
+  /**
+   * 每格之间的空隙 [横, 竖]（px）
+   * @default [120, 100]
+   */
+  gap?: readonly [number, number];
+  /**
+   * 字号（px）
+   * @default 14
+   */
+  fontSize?: number;
+  /**
+   * 颜色
+   * @default 'rgba(128, 128, 128, 0.16)'
+   */
+  color?: string;
+}
 
 /** 未声明的属性落到外层 div 上 */
-export interface WatermarkProps extends PartProps<'div'> {
+export interface WatermarkProps extends PartProps<'div'>, WatermarkOptions {
   /** 文字：一行写字符串，多行写数组（姓名、日期） */
   content?: string | readonly string[];
   /** 图片地址：给了就画图片（同源或允许跨域的图片），不画文字 */
@@ -26,14 +50,6 @@ export interface WatermarkProps extends PartProps<'div'> {
   width?: number;
   /** 图片的高（px），默认 40 */
   height?: number;
-  /** 旋转角度（度），默认 -22 */
-  rotate?: number;
-  /** 每格之间的空隙 [横, 竖]（px），默认 [120, 100] */
-  gap?: readonly [number, number];
-  /** 字号（px），默认 14 */
-  fontSize?: number;
-  /** 颜色，默认半透明的灰 */
-  color?: string;
   /** 盖住整页（position: fixed），而不只是包着的内容 */
   fullscreen?: boolean;
   /** 水印那一层的部件属性 */
@@ -41,23 +57,29 @@ export interface WatermarkProps extends PartProps<'div'> {
   children?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="watermark"） */
-const watermarkPart = (part: string) => partAttrs({ name: 'Watermark' }, part);
-
-/** Watermark 的样式：root、layer、fullscreen（测试要用，不进入口） @internal */
-export const watermarkStyles = css.create({
-  root: { position: 'relative' },
-  layer: {
-    position: 'absolute',
-    inset: 0,
-    zIndex: 9,
-    pointerEvents: 'none',
-    backgroundRepeat: 'repeat',
-    // Windows 高对比下系统会去掉背景图：水印本来就是装饰，不需要
-    forcedColorAdjust: 'auto',
+/** 水印的配方：部件 root（包着内容）、layer（水印那一层）；档位：fullscreen（盖住整页） */
+export const watermarkRecipe = css.recipe({
+  name: 'Watermark',
+  parts: ['root', 'layer'],
+  base: {
+    root: { position: 'relative' },
+    layer: {
+      position: 'absolute',
+      inset: 0,
+      zIndex: 9,
+      pointerEvents: 'none',
+      backgroundRepeat: 'repeat',
+      // Windows 高对比下系统会去掉背景图：水印本来就是装饰，不需要
+      forcedColorAdjust: 'auto',
+    },
   },
-  fullscreen: { position: 'fixed', zIndex: 1000 },
+  variants: {
+    fullscreen: { true: { layer: { position: 'fixed', zIndex: 1000 } }, false: {} },
+  },
 });
+
+/** 水印的部件（createUi / Provider 的 components.Watermark.styles 按它定制） */
+export type WatermarkPart = (typeof watermarkRecipe.parts)[number];
 
 /** 水印那一层的背景（data URL 与一格的大小） */
 const watermarkTileStyles = css.create({
@@ -73,10 +95,10 @@ export const Watermark = _component(
     image,
     width = 120,
     height = 40,
-    rotate = -22,
-    gap = [120, 100],
-    fontSize = 14,
-    color = DEFAULT_COLOR,
+    rotate,
+    gap,
+    fontSize,
+    color,
     fullscreen = false,
     propsLayer,
     children,
@@ -84,6 +106,12 @@ export const Watermark = _component(
   }: WatermarkProps) => {
     // 一格的图（data URL）与它在页面上的大小（CSS px）
     let tile = _state<{ url: string; width: number; height: number } | null>(null);
+    const ui = useComponent(watermarkRecipe, () => ({ rotate, gap, fontSize, color }), {
+      rotate: -22,
+      gap: [120, 100],
+      fontSize: 14,
+      color: DEFAULT_COLOR,
+    });
 
     let drawing = 0;
 
@@ -94,6 +122,7 @@ export const Watermark = _component(
     async function draw() {
       if (typeof document === 'undefined') return;
       const current = ++drawing;
+      const { rotate, gap, fontSize, color } = ui().options;
       const ratio = window.devicePixelRatio || 1;
       const lines = typeof content === 'string' ? [content] : [...(content ?? [])];
       const canvas = document.createElement('canvas');
@@ -147,7 +176,7 @@ export const Watermark = _component(
 
     onMounted(() => void draw());
     watch(
-      () => [content, image, width, height, rotate, gap, fontSize, color],
+      () => [content, image, width, height, ui().options],
       () => void draw(),
       {
         deep: true,
@@ -155,18 +184,18 @@ export const Watermark = _component(
     );
 
     return () => {
+      const s = ui({ fullscreen }).parts;
       const layer = (
         <div
           aria-hidden="true"
           {...mergeAttrs<'div'>(
             {
+              ...s.layer,
               sx: [
-                watermarkStyles.layer,
-                fullscreen && watermarkStyles.fullscreen,
+                s.layer.sx,
                 tile &&
                   watermarkTileStyles.tile(`url(${tile.url})`, `${tile.width}px ${tile.height}px`),
               ],
-              ...watermarkPart('layer'),
             },
             propsLayer,
           )}
@@ -176,7 +205,7 @@ export const Watermark = _component(
       // 整页且没有包着内容：只渲染那一层
       if (fullscreen && children == null) return layer;
       return (
-        <div {...mergeAttrs<'div'>({ sx: watermarkStyles.root, ...watermarkPart('root') }, rest)}>
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
           {children}
           {layer}
         </div>

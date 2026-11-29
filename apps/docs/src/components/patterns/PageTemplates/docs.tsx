@@ -15,7 +15,7 @@ export const meta = {
 };
 
 export default _component(() => () => (
-  <DocPage meta={meta}>
+  <DocPage wide meta={meta}>
     <Example id="list" title="列表页" demo={List} frame="40rem">
       外壳是 <Link href="/components/app-shell">AppShell</Link>
       （顶栏、侧边导航、内容区，窄屏时侧栏收进抽屉），内容区是一个{' '}

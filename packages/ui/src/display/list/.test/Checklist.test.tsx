@@ -29,8 +29,9 @@ describe('Checklist', () => {
     expect(late.dataset.status).toBe('overdue');
     expect(late.dataset.part).toBe('date');
     // 超时的日期与待办的日期样式不同（status 档位）
-    const plain = mount(() => <Checklist items={[{ label: 'x', date: '计划 10-20' }]} />)
-      .querySelector<HTMLElement>('[data-part="date"]')!;
+    const plain = mount(() => (
+      <Checklist items={[{ label: 'x', date: '计划 10-20' }]} />
+    )).querySelector<HTMLElement>('[data-part="date"]')!;
     expect(late.className).not.toBe(plain.className);
   });
 

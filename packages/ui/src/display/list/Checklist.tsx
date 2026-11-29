@@ -166,50 +166,50 @@ export const checklistRecipe = css.recipe({
     'action',
   ],
   base: {
-  root: {},
-  summary: {
-    display: 'grid',
-    gridTemplateColumns: 'auto 1fr',
-    alignItems: 'center',
-    gap: '_md',
-    fontSize: '_sm',
-    color: '_textMuted',
-  },
-  progress: {},
-  list: { display: 'grid', margin: 0, padding: 0, listStyle: 'none' },
-  item: {},
-  status: {},
-  icon: {},
-  // 可以勾选时的按钮：只有图标（去掉按钮外观的部分在 buttonBaseStyles，排在前面）
-  toggle: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    // 图标只有 1em：可点的区域不小于 24px（WCAG 2.5.8）
-    minWidth: '_sizes.minTarget',
-    minHeight: '_sizes.minTarget',
-    // 悬停同幽灵按钮：圆圈后面铺一层底色
-    backgroundColor: { default: 'transparent', _hover: '_fillHover' },
-    borderRadius: '_full',
-    // 不适用、受阻的不能勾：只是不能点，不是"不允许"
-    cursor: { default: 'pointer', _disabled: 'default' },
-  },
-  body: { display: 'grid', gap: '_xxs', minWidth: 0 },
-  // 没完成的是次要色（完成、不适用的见 status 档位）
-  label: { color: '_textMuted', overflowWrap: 'anywhere' },
-  description: { fontSize: '_sm', color: '_textMuted' },
-  meta: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: '_sm',
-    rowGap: '_xxs',
-    fontSize: '_sm',
-    color: '_textMuted',
-  },
-  date: {},
-  action: { display: 'flex', alignItems: 'center', gap: '_xs' },
-  owner: { overflowWrap: 'anywhere' },
+    root: {},
+    summary: {
+      display: 'grid',
+      gridTemplateColumns: 'auto 1fr',
+      alignItems: 'center',
+      gap: '_md',
+      fontSize: '_sm',
+      color: '_textMuted',
+    },
+    progress: {},
+    list: { display: 'grid', margin: 0, padding: 0, listStyle: 'none' },
+    item: {},
+    status: {},
+    icon: {},
+    // 可以勾选时的按钮：只有图标（去掉按钮外观的部分在 buttonBaseStyles，排在前面）
+    toggle: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      // 图标只有 1em：可点的区域不小于 24px（WCAG 2.5.8）
+      minWidth: '_sizes.minTarget',
+      minHeight: '_sizes.minTarget',
+      // 悬停同幽灵按钮：圆圈后面铺一层底色
+      backgroundColor: { default: 'transparent', _hover: '_fillHover' },
+      borderRadius: '_full',
+      // 不适用、受阻的不能勾：只是不能点，不是"不允许"
+      cursor: { default: 'pointer', _disabled: 'default' },
+    },
+    body: { display: 'grid', gap: '_xxs', minWidth: 0 },
+    // 没完成的是次要色（完成、不适用的见 status 档位）
+    label: { color: '_textMuted', overflowWrap: 'anywhere' },
+    description: { fontSize: '_sm', color: '_textMuted' },
+    meta: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      columnGap: '_sm',
+      rowGap: '_xxs',
+      fontSize: '_sm',
+      color: '_textMuted',
+    },
+    date: {},
+    action: { display: 'flex', alignItems: 'center', gap: '_xs' },
+    owner: { overflowWrap: 'anywhere' },
   },
   variants: {
     layout: {
@@ -359,11 +359,10 @@ export const Checklist = _component(
       const state = statusOf(item);
       return (
         <span
-          {...mergeAttrs<'span'>(
-            partsOf(item).label,
-            propsLabel,
-            { id: labelId, ...dataAttrs({ 'data-status': state }) },
-          )}
+          {...mergeAttrs<'span'>(partsOf(item).label, propsLabel, {
+            id: labelId,
+            ...dataAttrs({ 'data-status': state }),
+          })}
         >
           {item.label}
         </span>
@@ -387,9 +386,7 @@ export const Checklist = _component(
     /** 负责人 */
     const owner = (item: ChecklistItem) =>
       hasContent(item.owner) && (
-        <span {...mergeAttrs<'span'>(ui().parts.owner, propsOwner)}>
-          {item.owner}
-        </span>
+        <span {...mergeAttrs<'span'>(ui().parts.owner, propsOwner)}>{item.owner}</span>
       );
 
     /** 读屏念的整组：名称与状态（icons 排法） */
@@ -412,17 +409,14 @@ export const Checklist = _component(
         const label = iconsLabel();
         return (
           <span
-            {...mergeAttrs<'span'>(
-              s.root,
-              rest as PartProps<'span'>,
-              { role: 'img', 'aria-label': label, title: label },
-            )}
+            {...mergeAttrs<'span'>(s.root, rest as PartProps<'span'>, {
+              role: 'img',
+              'aria-label': label,
+              title: label,
+            })}
           >
             {items.map((item, index) => (
-              <span
-                key={keyOf(item, index)}
-                {...mergeAttrs<'span'>(s.status, propsStatus)}
-              >
+              <span key={keyOf(item, index)} {...mergeAttrs<'span'>(s.status, propsStatus)}>
                 {statusIcon(item)}
               </span>
             ))}
@@ -445,9 +439,7 @@ export const Checklist = _component(
                   {status(item, labelId)}
                   {label(item, labelId)}
                   {hasContent(item.date) && (
-                    <span {...mergeAttrs<'span'>(s.meta, propsMeta)}>
-                      {date(item)}
-                    </span>
+                    <span {...mergeAttrs<'span'>(s.meta, propsMeta)}>{date(item)}</span>
                   )}
                   {item.evidence}
                 </li>
@@ -479,9 +471,7 @@ export const Checklist = _component(
               />
             </div>
           )}
-          <ul
-            {...mergeAttrs<'ul'>(s.list, propsList)}
-          >
+          <ul {...mergeAttrs<'ul'>(s.list, propsList)}>
             {items.map((item, index) => {
               const own = typeof propsItem === 'function' ? propsItem(item) : propsItem;
               const labelId = `${id}-${index}`;
@@ -509,9 +499,7 @@ export const Checklist = _component(
                     )}
                   </div>
                   {hasContent(item.action) ? (
-                    <div {...mergeAttrs<'div'>(s.action, propsAction)}>
-                      {item.action}
-                    </div>
+                    <div {...mergeAttrs<'div'>(s.action, propsAction)}>{item.action}</div>
                   ) : (
                     <span />
                   )}

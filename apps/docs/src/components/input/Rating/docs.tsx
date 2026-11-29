@@ -16,7 +16,7 @@ export const meta = {
 };
 
 export default _component(() => () => (
-  <DocPage meta={meta} imports="import { Rating } from '@zerodep-dev/vue-tsx-pro-ui';">
+  <DocPage wide meta={meta} imports="import { Rating } from '@zerodep-dev/vue-tsx-pro-ui';">
     <Examples>
       <ExampleColumn>
         <Example id="review" title="供应商评价" demo={Review}>

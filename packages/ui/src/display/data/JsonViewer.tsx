@@ -248,34 +248,51 @@ export interface JsonViewerProps extends PartProps<'div'>, JsonViewerOptions {
  */
 export const jsonViewerRecipe = css.recipe({
   name: 'JsonViewer',
-  parts: ['root', 'toolbar', 'search', 'tree', 'row', 'name', 'value', 'summary', 'pathBar', 'path'],
+  parts: [
+    'root',
+    'toolbar',
+    'search',
+    'tree',
+    'row',
+    'name',
+    'value',
+    'summary',
+    'pathBar',
+    'path',
+  ],
   base: {
-  root: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
-  toolbar: { display: 'flex', alignItems: 'center', gap: '_xs', flexWrap: 'wrap' },
-  search: { flex: '1 1 12em', minWidth: 0 },
-  // 等宽字体的连字会把 >= 画成 ≥：看原始数据时关掉
-  tree: { fontFamily: '_mono', fontSize: '_sm', fontVariantLigatures: 'none' },
-  row: { display: 'flex', alignItems: 'baseline', gap: '0.5ch', minWidth: 0, whiteSpace: 'nowrap' },
-  name: { color: '_codeAttribute', flexShrink: 0 },
-  value: { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
-  summary: { color: '_codeComment', flexShrink: 0 },
-  pathBar: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '_xs',
-    minHeight: '2.25em',
-    paddingInline: '_xs',
-    fontSize: '_sm',
-    color: '_textMuted',
-  },
-  path: {
-    fontFamily: '_mono',
-    color: '_text',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    minWidth: 0,
-  },
+    root: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
+    toolbar: { display: 'flex', alignItems: 'center', gap: '_xs', flexWrap: 'wrap' },
+    search: { flex: '1 1 12em', minWidth: 0 },
+    // 等宽字体的连字会把 >= 画成 ≥：看原始数据时关掉
+    tree: { fontFamily: '_mono', fontSize: '_sm', fontVariantLigatures: 'none' },
+    row: {
+      display: 'flex',
+      alignItems: 'baseline',
+      gap: '0.5ch',
+      minWidth: 0,
+      whiteSpace: 'nowrap',
+    },
+    name: { color: '_codeAttribute', flexShrink: 0 },
+    value: { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
+    summary: { color: '_codeComment', flexShrink: 0 },
+    pathBar: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '_xs',
+      minHeight: '2.25em',
+      paddingInline: '_xs',
+      fontSize: '_sm',
+      color: '_textMuted',
+    },
+    path: {
+      fontFamily: '_mono',
+      color: '_text',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      minWidth: 0,
+    },
   },
   variants: {
     tone: {
@@ -391,13 +408,9 @@ export const JsonViewer = _component(
       return (
         <span {...mergeAttrs<'span'>(s.row, forNode(propsRow, node))}>
           <span {...mergeAttrs<'span'>(s.name)}>{node.name}:</span>
-          <span {...mergeAttrs<'span'>(s.value, forNode(propsValue, node))}>
-            {display(node)}
-          </span>
+          <span {...mergeAttrs<'span'>(s.value, forNode(propsValue, node))}>{display(node)}</span>
           {container && (
-            <span
-              {...mergeAttrs<'span'>(s.summary, forNode(propsSummary, node))}
-            >
+            <span {...mergeAttrs<'span'>(s.summary, forNode(propsSummary, node))}>
               {lang.jsonItems(sizeOf(node))}
             </span>
           )}
@@ -465,17 +478,10 @@ export const JsonViewer = _component(
             _expanded={expanded}
             _selected={selected}
           />
-          <div
-            {...mergeAttrs<'div'>(s.pathBar, propsPathBar)}
-          >
+          <div {...mergeAttrs<'div'>(s.pathBar, propsPathBar)}>
             {node ? (
               <>
-                <span
-                  {...mergeAttrs<'span'>(
-                    { ...s.path, title: node.path },
-                    propsPath,
-                  )}
-                >
+                <span {...mergeAttrs<'span'>({ ...s.path, title: node.path }, propsPath)}>
                   {node.path}
                 </span>
                 {/* 两个按钮图标一样：悬停、聚焦时提示各复制什么 */}

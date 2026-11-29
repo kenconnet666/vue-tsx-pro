@@ -77,6 +77,8 @@ import type { InfiniteListStatusPart } from '../display/list/InfiniteListStatus'
 import type { SortableOptions, SortablePart } from '../display/list/Sortable';
 import type { VirtualListOptions, VirtualListPart } from '../display/list/VirtualList';
 import type { TreeOptions, TreePart } from '../display/list/Tree';
+import type { QRCodeOptions, QRCodePart } from '../display/media/QRCode';
+import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -276,6 +278,10 @@ export interface UiComponents {
   VirtualList: ComponentConfig<VirtualListPart, VirtualListOptions>;
   /** Tree */
   Tree: ComponentConfig<TreePart, TreeOptions>;
+  /** QRCode */
+  QRCode: ComponentConfig<QRCodePart, QRCodeOptions>;
+  /** Watermark */
+  Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

@@ -16,7 +16,7 @@ export const meta = {
 };
 
 export default _component(() => () => (
-  <DocPage meta={meta} imports="import { Ellipsis } from '@zerodep-dev/vue-tsx-pro-ui';">
+  <DocPage wide meta={meta} imports="import { Ellipsis } from '@zerodep-dev/vue-tsx-pro-ui';">
     <Examples>
       <ExampleColumn>
         <Example id="tooltip" title="截断时才有提示" demo={Suppliers}>

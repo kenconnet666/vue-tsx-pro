@@ -101,45 +101,45 @@ export const gaugeRecipe = css.recipe({
   name: 'Gauge',
   parts: ['root', 'dial', 'svg', 'track', 'arc', 'band', 'target', 'value', 'ends', 'label'],
   base: {
-  root: {
-    display: 'inline-grid',
-    justifyItems: 'center',
-    gap: '_xs',
-    width: '10em',
-    maxWidth: '100%',
-  },
-  dial: { position: 'relative', width: '100%' },
-  svg: { display: 'block', width: '100%', height: 'auto', overflow: 'visible' },
-  track: { fill: 'none', stroke: '_fill', strokeWidth: 14 },
-  arc: {
-    fill: 'none',
-    stroke: 'var(--gauge-color)',
-    strokeWidth: 14,
-    forcedColorAdjust: { default: null, _forcedColors: 'none' },
-  },
-  band: { fill: 'none', strokeWidth: 4 },
-  target: { stroke: '_text', strokeWidth: 2.5, strokeLinecap: 'round' },
-  // 中间的数值：压在半圆的底边上
-  value: {
-    position: 'absolute',
-    insetInline: 0,
-    bottom: 0,
-    textAlign: 'center',
-    fontSize: '1.5em',
-    fontWeight: '_semibold',
-    fontVariantNumeric: 'tabular-nums',
-    lineHeight: 1,
-    color: '_text',
-  },
-  ends: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    width: '100%',
-    fontSize: '0.75em',
-    color: '_textMuted',
-    fontVariantNumeric: 'tabular-nums',
-  },
-  label: { fontSize: '_sm', color: '_textMuted', textAlign: 'center' },
+    root: {
+      display: 'inline-grid',
+      justifyItems: 'center',
+      gap: '_xs',
+      width: '10em',
+      maxWidth: '100%',
+    },
+    dial: { position: 'relative', width: '100%' },
+    svg: { display: 'block', width: '100%', height: 'auto', overflow: 'visible' },
+    track: { fill: 'none', stroke: '_fill', strokeWidth: 14 },
+    arc: {
+      fill: 'none',
+      stroke: 'var(--gauge-color)',
+      strokeWidth: 14,
+      forcedColorAdjust: { default: null, _forcedColors: 'none' },
+    },
+    band: { fill: 'none', strokeWidth: 4 },
+    target: { stroke: '_text', strokeWidth: 2.5, strokeLinecap: 'round' },
+    // 中间的数值：压在半圆的底边上
+    value: {
+      position: 'absolute',
+      insetInline: 0,
+      bottom: 0,
+      textAlign: 'center',
+      fontSize: '1.5em',
+      fontWeight: '_semibold',
+      fontVariantNumeric: 'tabular-nums',
+      lineHeight: 1,
+      color: '_text',
+    },
+    ends: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      width: '100%',
+      fontSize: '0.75em',
+      color: '_textMuted',
+      fontVariantNumeric: 'tabular-nums',
+    },
+    label: { fontSize: '_sm', color: '_textMuted', textAlign: 'center' },
   },
   variants: {
     size: variantOf(fontSizeStyles, 'root'),
@@ -226,18 +226,14 @@ export const Gauge = _component(
       const s = ui({ size, tone: color }).parts;
       return (
         <div
-          {...mergeAttrs<'div'>(
-            { ...s.root, 'aria-label': name },
-            rest,
-            {
-              role: 'meter',
-              'aria-valuemin': min,
-              'aria-valuemax': max,
-              'aria-valuenow': clamp(current, min, max),
-              'aria-valuetext':
-                target === undefined ? spoken : `${spoken}，${lang.progressTarget(text(target))}`,
-            },
-          )}
+          {...mergeAttrs<'div'>({ ...s.root, 'aria-label': name }, rest, {
+            role: 'meter',
+            'aria-valuemin': min,
+            'aria-valuemax': max,
+            'aria-valuenow': clamp(current, min, max),
+            'aria-valuetext':
+              target === undefined ? spoken : `${spoken}，${lang.progressTarget(text(target))}`,
+          })}
         >
           <div {...mergeAttrs<'div'>(s.dial, propsDial)}>
             <svg
@@ -247,13 +243,9 @@ export const Gauge = _component(
               })}
             >
               <path
-                {...mergeAttrs<'path'>(
-                  s.track,
-                  propsTrack,
-                  {
-                    d: arc(0, 1, RADIUS),
-                  },
-                )}
+                {...mergeAttrs<'path'>(s.track, propsTrack, {
+                  d: arc(0, 1, RADIUS),
+                })}
               />
               {fraction > 0 && (
                 <path
@@ -277,23 +269,13 @@ export const Gauge = _component(
                 ) : null;
               })}
               {target !== undefined && (
-                <line
-                  {...mergeAttrs<'line'>(
-                    s.target,
-                    propsTarget,
-                    tick(fractionOf(target)),
-                  )}
-                />
+                <line {...mergeAttrs<'line'>(s.target, propsTarget, tick(fractionOf(target)))} />
               )}
             </svg>
             <span
-              {...mergeAttrs<'span'>(
-                s.value,
-                propsValue,
-                {
-                  'aria-hidden': true,
-                },
-              )}
+              {...mergeAttrs<'span'>(s.value, propsValue, {
+                'aria-hidden': true,
+              })}
             >
               {valueLabel ?? spoken}
             </span>
@@ -306,11 +288,7 @@ export const Gauge = _component(
             <span>{format.number(min, valueFormat)}</span>
             <span>{format.number(max, valueFormat)}</span>
           </div>
-          {hasContent(label) && (
-            <span {...mergeAttrs<'span'>(s.label, propsLabel)}>
-              {label}
-            </span>
-          )}
+          {hasContent(label) && <span {...mergeAttrs<'span'>(s.label, propsLabel)}>{label}</span>}
         </div>
       );
     };

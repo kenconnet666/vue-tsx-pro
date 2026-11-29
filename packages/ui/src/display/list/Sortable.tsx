@@ -70,40 +70,40 @@ export const sortableRecipe = css.recipe({
   name: 'Sortable',
   parts: ['root', 'item', 'handle', 'content'],
   base: {
-  // 方向、间距、去掉圆点由 FlexList 给
-  root: {},
-  item: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '_sm',
-    paddingBlock: '_xs',
-    // 起始边是把手（自带留白），结束边多留一点，文字不贴着边框
-    paddingInlineStart: '_xs',
-    paddingInlineEnd: '_sm',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_borderMuted',
-    borderRadius: '_md',
-    backgroundColor: '_surface',
-    color: '_text',
-  },
-  // 去掉按钮默认外观、焦点环由 ButtonBase 给出
-  handle: {
-    display: 'grid',
-    placeItems: 'center',
-    flexShrink: 0,
-    width: `max(1.75em, ${t.sizes.minTarget})`,
-    height: `max(1.75em, ${t.sizes.minTarget})`,
-    borderRadius: '_sm',
-    backgroundColor: { default: 'transparent', _hover: '_fillHover' },
-    color: '_textMuted',
-    cursor: { default: 'grab', _active: 'grabbing', _disabled: 'not-allowed' },
-    opacity: { default: null, _disabled: '_disabled' },
-    // 触摸拖动时不滚动页面
-    touchAction: 'none',
-  },
-  content: { flexGrow: 1, minWidth: 0 },
+    // 方向、间距、去掉圆点由 FlexList 给
+    root: {},
+    item: {
+      position: 'relative',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '_sm',
+      paddingBlock: '_xs',
+      // 起始边是把手（自带留白），结束边多留一点，文字不贴着边框
+      paddingInlineStart: '_xs',
+      paddingInlineEnd: '_sm',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_borderMuted',
+      borderRadius: '_md',
+      backgroundColor: '_surface',
+      color: '_text',
+    },
+    // 去掉按钮默认外观、焦点环由 ButtonBase 给出
+    handle: {
+      display: 'grid',
+      placeItems: 'center',
+      flexShrink: 0,
+      width: `max(1.75em, ${t.sizes.minTarget})`,
+      height: `max(1.75em, ${t.sizes.minTarget})`,
+      borderRadius: '_sm',
+      backgroundColor: { default: 'transparent', _hover: '_fillHover' },
+      color: '_textMuted',
+      cursor: { default: 'grab', _active: 'grabbing', _disabled: 'not-allowed' },
+      opacity: { default: null, _disabled: '_disabled' },
+      // 触摸拖动时不滚动页面
+      touchAction: 'none',
+    },
+    content: { flexGrow: 1, minWidth: 0 },
   },
   variants: {
     // 横排时项不收缩：放不下就溢出（外面包 ScrollArea 横向滚动），不把文字挤成一字一行
@@ -147,56 +147,56 @@ export const Sortable = _component(
       const { options, parts: s } = ui();
       const { orientation } = options;
       return (
-      <>
-        <FlexList
-          {...mergePartProps<FlexProps<'ul'>>(
-            {
-              ...s.root,
-              direction: orientation === 'horizontal' ? 'row' : 'column',
-              gap: 'xs',
-            },
-            rest,
-            { ref: (value: unknown) => (root = toElement(value)) },
-          )}
-          data-orientation={orientation}
-        >
-          {items.map((item, index) => {
-            const key = getKey(item);
-            const state: SortableItemState = { index, active: sortable.active === key };
-            const own = typeof propsItem === 'function' ? propsItem(item, state) : propsItem;
-            return (
-              <li
-                key={key}
-                {...mergeAttrs<'li'>(
-                  ui({ active: state.active }).parts.item,
-                  own,
-                  sortable.itemProps(key),
-                )}
-              >
-                <ButtonBase
-                  {...mergePartProps<ButtonBaseProps>(
-                    // 拖动的把手不出波纹
-                    { ...s.handle, ripple: false },
-                    propsHandle,
-                    {
-                      disabled,
-                      'aria-label': lang.sortableHandle(getLabel?.(item) ?? key),
-                      ...sortable.handleProps(key),
-                    },
+        <>
+          <FlexList
+            {...mergePartProps<FlexProps<'ul'>>(
+              {
+                ...s.root,
+                direction: orientation === 'horizontal' ? 'row' : 'column',
+                gap: 'xs',
+              },
+              rest,
+              { ref: (value: unknown) => (root = toElement(value)) },
+            )}
+            data-orientation={orientation}
+          >
+            {items.map((item, index) => {
+              const key = getKey(item);
+              const state: SortableItemState = { index, active: sortable.active === key };
+              const own = typeof propsItem === 'function' ? propsItem(item, state) : propsItem;
+              return (
+                <li
+                  key={key}
+                  {...mergeAttrs<'li'>(
+                    ui({ active: state.active }).parts.item,
+                    own,
+                    sortable.itemProps(key),
                   )}
                 >
-                  <Icon icon={GripVertical} />
-                </ButtonBase>
-                <div {...mergeAttrs<'div'>(s.content, propsContent)}>
-                  {children?.(item, state)}
-                </div>
-              </li>
-            );
-          })}
-        </FlexList>
-        <VisuallyHidden id={sortable.instructionsId}>{lang.sortableInstructions}</VisuallyHidden>
-        <VisuallyHidden aria-live="assertive">{sortable.announcement}</VisuallyHidden>
-      </>
+                  <ButtonBase
+                    {...mergePartProps<ButtonBaseProps>(
+                      // 拖动的把手不出波纹
+                      { ...s.handle, ripple: false },
+                      propsHandle,
+                      {
+                        disabled,
+                        'aria-label': lang.sortableHandle(getLabel?.(item) ?? key),
+                        ...sortable.handleProps(key),
+                      },
+                    )}
+                  >
+                    <Icon icon={GripVertical} />
+                  </ButtonBase>
+                  <div {...mergeAttrs<'div'>(s.content, propsContent)}>
+                    {children?.(item, state)}
+                  </div>
+                </li>
+              );
+            })}
+          </FlexList>
+          <VisuallyHidden id={sortable.instructionsId}>{lang.sortableInstructions}</VisuallyHidden>
+          <VisuallyHidden aria-live="assertive">{sortable.announcement}</VisuallyHidden>
+        </>
       );
     };
   },

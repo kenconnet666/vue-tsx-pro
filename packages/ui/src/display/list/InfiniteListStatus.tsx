@@ -38,17 +38,17 @@ export const infiniteListStatusRecipe = css.recipe({
   name: 'InfiniteListStatus',
   parts: ['root', 'message', 'retry'],
   base: {
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-    gap: '_sm',
-    color: '_textMuted',
-    fontSize: '_sm',
-  },
-  message: {},
-  retry: {},
+    root: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexWrap: 'wrap',
+      gap: '_sm',
+      color: '_textMuted',
+      fontSize: '_sm',
+    },
+    message: {},
+    retry: {},
   },
   variants: {
     shown: {
@@ -71,7 +71,9 @@ export const InfiniteListStatus = _component(
         const s = ui().parts;
         return (
           <>
-            <Text {...s.message} tone="danger">{errorCodeText(list.error, lang) ?? lang.listLoadFailed}</Text>
+            <Text {...s.message} tone="danger">
+              {errorCodeText(list.error, lang) ?? lang.listLoadFailed}
+            </Text>
             <Button
               {...mergePartProps<ButtonProps>(
                 { size: 'sm', variant: 'ghost', icon: RotateCw, sx: s.retry.sx },
@@ -91,11 +93,7 @@ export const InfiniteListStatus = _component(
       const shown = content();
       return (
         <div
-          {...mergeAttrs<'div'>(
-            ui({ shown: shown != null }).parts.root,
-            rest,
-            { role: 'status' },
-          )}
+          {...mergeAttrs<'div'>(ui({ shown: shown != null }).parts.root, rest, { role: 'status' })}
         >
           {shown}
         </div>

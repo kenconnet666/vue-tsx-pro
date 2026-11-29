@@ -18,7 +18,7 @@ export const meta = {
 };
 
 export default _component(() => () => (
-  <DocPage meta={meta} imports="import { Autocomplete } from '@zerodep-dev/vue-tsx-pro-ui';">
+  <DocPage wide meta={meta} imports="import { Autocomplete } from '@zerodep-dev/vue-tsx-pro-ui';">
     <Examples>
       <ExampleColumn>
         <Example id="email" title="邮箱后缀" demo={Email}>

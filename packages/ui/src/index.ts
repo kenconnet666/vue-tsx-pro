@@ -373,9 +373,22 @@ export {
   type ImageProps,
   type ImageSource,
 } from './display/media/Image';
-export { QRCode, qrCodeStyles, type QRCodeProps, type QRCodeStatus } from './display/media/QRCode';
+export {
+  QRCode,
+  qrCodeRecipe,
+  type QRCodeOptions,
+  type QRCodePart,
+  type QRCodeProps,
+  type QRCodeStatus,
+} from './display/media/QRCode';
 export { Video, type VideoProps, type VideoSource, type VideoTrack } from './display/media/Video';
-export { Watermark, type WatermarkProps } from './display/media/Watermark';
+export {
+  Watermark,
+  watermarkRecipe,
+  type WatermarkOptions,
+  type WatermarkPart,
+  type WatermarkProps,
+} from './display/media/Watermark';
 export {
   encodeQr,
   type QrEncodeOptions,

@@ -267,19 +267,15 @@ export const VirtualList = _component(
                 return (
                   <div
                     key={item.key}
-                    {...mergeAttrs<'div'>(
-                      s.item,
-                      own,
-                      {
-                        sx: horizontal
-                          ? virtualListSizeStyles.x(item.start)
-                          : virtualListSizeStyles.y(item.start),
-                        ref: virtual.measure,
-                        role: 'listitem',
-                        'aria-setsize': items.length,
-                        'aria-posinset': item.index + 1,
-                      },
-                    )}
+                    {...mergeAttrs<'div'>(s.item, own, {
+                      sx: horizontal
+                        ? virtualListSizeStyles.x(item.start)
+                        : virtualListSizeStyles.y(item.start),
+                      ref: virtual.measure,
+                      role: 'listitem',
+                      'aria-setsize': items.length,
+                      'aria-posinset': item.index + 1,
+                    })}
                     data-index={item.index}
                   >
                     {children(data, item.index)}

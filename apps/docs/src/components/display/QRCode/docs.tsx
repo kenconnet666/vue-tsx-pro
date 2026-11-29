@@ -17,20 +17,20 @@ export const meta = {
 };
 
 export default _component(() => () => (
-  <DocPage meta={meta} imports="import { QRCode } from '@zerodep-dev/vue-tsx-pro-ui';">
-    <Example id="share" title="分享链接" demo={Share}>
-      <Code>value</Code>
-      {
-        ' 按 UTF-8 编码（中文、链接都行），自动选最小的版本（21 × 21 到 177 × 177 个模块）与罚分最低的掩码。'
-      }
-      <Code>ecc</Code>
-      {' 是纠错等级：越高能扛的污损越多，码也越密，默认 M。'}
-      <Code>size</Code> 是边长（默认 10em），<Code>margin</Code>
-      {' 是四周静区的模块数（默认 2）。画出来是一条 path 的 SVG，放大不糊；要自己处理时 '}
-      <Code>encodeQr(文字, {'{ ecc }'})</Code> 拿到矩阵。
-    </Example>
+  <DocPage wide meta={meta} imports="import { QRCode } from '@zerodep-dev/vue-tsx-pro-ui';">
     <Examples>
       <ExampleColumn>
+        <Example id="share" title="分享链接" demo={Share}>
+          <Code>value</Code>
+          {
+            ' 按 UTF-8 编码（中文、链接都行），自动选最小的版本（21 × 21 到 177 × 177 个模块）与罚分最低的掩码。'
+          }
+          <Code>ecc</Code>
+          {' 是纠错等级：越高能扛的污损越多，码也越密，默认 M。'}
+          <Code>size</Code> 是边长（默认 10em），<Code>margin</Code>
+          {' 是四周静区的模块数（默认 2）。画出来是一条 path 的 SVG，放大不糊；要自己处理时 '}
+          <Code>encodeQr(文字, {'{ ecc }'})</Code> 拿到矩阵。
+        </Example>
         <Example id="logo" title="中间放 logo 与换颜色" demo={Branded}>
           <Code>logo</Code>
           {

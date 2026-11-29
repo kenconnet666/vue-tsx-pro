@@ -99,30 +99,30 @@ export const fieldCompareRecipe = css.recipe({
   name: 'FieldCompare',
   parts: ['root', 'list', 'item', 'label', 'value', 'change', 'none', 'unchanged', 'after'],
   base: {
-  root: {},
-  // 字段名一列、值一列：多项时字段名对齐
-  list: {
-    display: 'grid',
-    gridTemplateColumns: 'auto 1fr',
-    columnGap: '_md',
-    rowGap: '_xs',
-    margin: 0,
-  },
-  item: { display: 'contents' },
-  label: { color: '_textMuted' },
-  value: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: '_xs',
-    margin: 0,
-    minWidth: 0,
-    overflowWrap: 'anywhere',
-  },
-  change: { fontSize: '_sm', fontVariantNumeric: 'tabular-nums' },
-  none: { color: '_textMuted' },
-  unchanged: { color: '_textMuted' },
-  after: {},
+    root: {},
+    // 字段名一列、值一列：多项时字段名对齐
+    list: {
+      display: 'grid',
+      gridTemplateColumns: 'auto 1fr',
+      columnGap: '_md',
+      rowGap: '_xs',
+      margin: 0,
+    },
+    item: { display: 'contents' },
+    label: { color: '_textMuted' },
+    value: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'baseline',
+      columnGap: '_xs',
+      margin: 0,
+      minWidth: 0,
+      overflowWrap: 'anywhere',
+    },
+    change: { fontSize: '_sm', fontVariantNumeric: 'tabular-nums' },
+    none: { color: '_textMuted' },
+    unchanged: { color: '_textMuted' },
+    after: {},
   },
   variants: {
     tone: variantOf(toneStyles, 'change'),
@@ -229,9 +229,7 @@ export const FieldCompare = _component(
     };
 
     const none = () => (
-      <span {...mergeAttrs<'span'>(ui().parts.none, propsNone)}>
-        {lang.fieldCompareNone}
-      </span>
+      <span {...mergeAttrs<'span'>(ui().parts.none, propsNone)}>{lang.fieldCompareNone}</span>
     );
 
     const table = (list: FieldCompareRow<T>[]) => {
@@ -280,20 +278,20 @@ export const FieldCompare = _component(
     const list = (items: FieldCompareRow<T>[]) => {
       const s = ui().parts;
       return (
-      <dl {...mergeAttrs<'dl'>(s.list, propsList)}>
-        {items.map((row) => (
-          <div key={row.field.key} {...mergeAttrs<'div'>(s.item, propsItem)}>
-            <dt {...mergeAttrs<'dt'>(s.label, propsLabel)}>{row.field.header}</dt>
-            <dd {...mergeAttrs<'dd'>(s.value, propsValue)}>
-              <ValueChange
-                before={before != null ? shown(row, 0) : undefined}
-                after={shown(row, 1)}
-              />
-              {change(row)}
-            </dd>
-          </div>
-        ))}
-      </dl>
+        <dl {...mergeAttrs<'dl'>(s.list, propsList)}>
+          {items.map((row) => (
+            <div key={row.field.key} {...mergeAttrs<'div'>(s.item, propsItem)}>
+              <dt {...mergeAttrs<'dt'>(s.label, propsLabel)}>{row.field.header}</dt>
+              <dd {...mergeAttrs<'dd'>(s.value, propsValue)}>
+                <ValueChange
+                  before={before != null ? shown(row, 0) : undefined}
+                  after={shown(row, 1)}
+                />
+                {change(row)}
+              </dd>
+            </div>
+          ))}
+        </dl>
       );
     };
 

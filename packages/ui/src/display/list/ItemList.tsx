@@ -119,38 +119,41 @@ export const itemListRecipe = css.recipe({
   name: 'ItemList',
   parts: ['root', 'item', 'start', 'body', 'title', 'description', 'end', 'action'],
   base: {
-  root: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' },
-  item: {
-    display: 'grid',
-    gridTemplateColumns: 'auto minmax(0, 1fr) auto',
-    columnGap: '_sm',
-    alignItems: 'center',
-    // 已选（data-selected）、不可用（可点的才有 data-disabled）跟着属性走；已选 + 悬停深一档
-    opacity: { default: null, _disabled: '_disabled' },
-    cursor: { default: null, _disabled: 'not-allowed' },
-  },
-  start: {},
-  body: { display: 'flex', flexDirection: 'column', gap: '_xxs', minWidth: 0 },
-  title: { minWidth: 0, overflowWrap: 'anywhere' },
-  description: { color: '_textMuted', fontSize: '_xs', minWidth: 0, overflowWrap: 'anywhere' },
-  end: { display: 'flex', alignItems: 'center', gap: '_xs', justifySelf: 'end' },
-  // 标题的链接或按钮：看起来就是标题；::after 伸展盖住整条，点哪里都等于点它
-  action: {
-    // ButtonBase 为波纹定了位：改回 static，::after 才以整条（li）为准
-    position: 'static',
-    display: 'block',
-    width: '_full',
-    padding: 0,
-    color: 'inherit',
-    textAlign: 'start',
-    textDecorationLine: 'none',
-    outlineStyle: { default: 'none', _focusVisible: 'none' },
-    cursor: 'inherit',
-    '::after': { content: '""', position: 'absolute', inset: 0 },
-  },
+    root: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' },
+    item: {
+      display: 'grid',
+      gridTemplateColumns: 'auto minmax(0, 1fr) auto',
+      columnGap: '_sm',
+      alignItems: 'center',
+      // 已选（data-selected）、不可用（可点的才有 data-disabled）跟着属性走；已选 + 悬停深一档
+      opacity: { default: null, _disabled: '_disabled' },
+      cursor: { default: null, _disabled: 'not-allowed' },
+    },
+    start: {},
+    body: { display: 'flex', flexDirection: 'column', gap: '_xxs', minWidth: 0 },
+    title: { minWidth: 0, overflowWrap: 'anywhere' },
+    description: { color: '_textMuted', fontSize: '_xs', minWidth: 0, overflowWrap: 'anywhere' },
+    end: { display: 'flex', alignItems: 'center', gap: '_xs', justifySelf: 'end' },
+    // 标题的链接或按钮：看起来就是标题；::after 伸展盖住整条，点哪里都等于点它
+    action: {
+      // ButtonBase 为波纹定了位：改回 static，::after 才以整条（li）为准
+      position: 'static',
+      display: 'block',
+      width: '_full',
+      padding: 0,
+      color: 'inherit',
+      textAlign: 'start',
+      textDecorationLine: 'none',
+      outlineStyle: { default: 'none', _focusVisible: 'none' },
+      cursor: 'inherit',
+      '::after': { content: '""', position: 'absolute', inset: 0 },
+    },
   },
   variants: {
-    density: { compact: { item: { paddingBlock: '_xs' } }, standard: { item: { paddingBlock: '_sm' } } },
+    density: {
+      compact: { item: { paddingBlock: '_xs' } },
+      standard: { item: { paddingBlock: '_sm' } },
+    },
     divided: {
       true: {
         item: {
@@ -207,14 +210,7 @@ export type ItemListPart = (typeof itemListRecipe.parts)[number];
 
 /** 条目列表（ul） */
 export const ItemList = _component(
-  ({
-    divided,
-    hoverable,
-    density,
-    inset,
-    children,
-    ...rest
-  }: ItemListProps) => {
+  ({ divided, hoverable, density, inset, children, ...rest }: ItemListProps) => {
     const ui = useComponent(itemListRecipe, () => ({ divided, hoverable, density, inset }), {
       divided: false,
       hoverable: false,
@@ -297,27 +293,17 @@ export const ItemListItem = _component(
           data-selected={selected || undefined}
           data-disabled={(interactive && disabled) || undefined}
         >
-          {hasContent(start) && (
-            <span {...mergeAttrs<'span'>(s.start)}>{start}</span>
-          )}
+          {hasContent(start) && <span {...mergeAttrs<'span'>(s.start)}>{start}</span>}
           <span {...mergeAttrs<'span'>(s.body, propsBody)}>
             {hasContent(title) && (
               <span {...mergeAttrs<'span'>(s.title, propsTitle)}>{renderTitle(s)}</span>
             )}
             {hasContent(description) && (
-              <span {...mergeAttrs<'span'>(s.description, propsDescription)}>
-                {description}
-              </span>
+              <span {...mergeAttrs<'span'>(s.description, propsDescription)}>{description}</span>
             )}
             {children}
           </span>
-          {end != null ? (
-            <span {...mergeAttrs<'span'>(s.end, propsEnd)}>
-              {end}
-            </span>
-          ) : (
-            <span />
-          )}
+          {end != null ? <span {...mergeAttrs<'span'>(s.end, propsEnd)}>{end}</span> : <span />}
         </li>
       );
     };

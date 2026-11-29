@@ -16,7 +16,7 @@ export const meta = {
 };
 
 export default _component(() => () => (
-  <DocPage meta={meta} imports="import { ControlGroup } from '@zerodep-dev/vue-tsx-pro-ui';">
+  <DocPage wide meta={meta} imports="import { ControlGroup } from '@zerodep-dev/vue-tsx-pro-ui';">
     <Examples>
       <ExampleColumn>
         <Example id="amount" title="币种与金额" demo={Amount}>

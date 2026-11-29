@@ -1,8 +1,8 @@
 // Watermark：包着内容加一层不挡操作、读屏不念的平铺层；canvas 画好后作为背景；fullscreen 不包内容时只渲染那一层
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import { hasStyles, mount } from '../../../utils/.test/mount';
-import { Watermark, watermarkStyles } from '../Watermark';
+import { mount } from '../../../utils/.test/mount';
+import { Watermark } from '../Watermark';
 
 // happy-dom 没有 canvas 绘图：给一个记录调用的假 2d 上下文
 const drawn: string[] = [];
@@ -44,7 +44,7 @@ describe('Watermark', () => {
     await flush();
     const layer = root.querySelector<HTMLElement>('[data-watermark]')!;
     expect(layer.getAttribute('aria-hidden')).toBe('true');
-    expect(hasStyles(layer, watermarkStyles.layer)).toBe(true);
+    expect(layer.dataset.part).toBe('layer');
     expect(layer.previousElementSibling?.textContent).toBe('报表');
     // 平铺单元里斜对角各画一份
     expect(drawn).toEqual(['林小满', '2026-10-24', '林小满', '2026-10-24']);
@@ -66,6 +66,10 @@ describe('Watermark', () => {
     await flush();
     const layer = root.firstElementChild as HTMLElement;
     expect(layer.hasAttribute('data-watermark')).toBe(true);
-    expect(hasStyles(layer, watermarkStyles.fullscreen)).toBe(true);
+    // 整页的那一层与包着内容的那一层样式不同（fullscreen 档位）
+    const inline = mount(() => <Watermark content="x">内容</Watermark>).querySelector<HTMLElement>(
+      '[data-watermark]',
+    )!;
+    expect(layer.className).not.toBe(inline.className);
   });
 });

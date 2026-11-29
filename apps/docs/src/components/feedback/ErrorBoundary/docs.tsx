@@ -15,7 +15,7 @@ export const meta = {
 };
 
 export default _component(() => () => (
-  <DocPage meta={meta} imports="import { ErrorBoundary } from '@zerodep-dev/vue-tsx-pro-ui';">
+  <DocPage wide meta={meta} imports="import { ErrorBoundary } from '@zerodep-dev/vue-tsx-pro-ui';">
     <Example id="dashboard" title="工作台的一块出错" demo={Dashboard}>
       里面的组件在 setup、渲染、事件处理、侦听器里抛出的错误都被接住，不再往上传。
       {

@@ -94,29 +94,29 @@ export const sparklineRecipe = css.recipe({
   name: 'Sparkline',
   parts: ['root', 'svg', 'line', 'area', 'bar', 'last'],
   base: {
-  root: { position: 'relative', display: 'block', width: '100%' },
-  svg: { display: 'block', width: '100%', height: '100%', overflow: 'visible' },
-  line: {
-    fill: 'none',
-    stroke: 'var(--tone-fill)',
-    strokeWidth: 1.5,
-    strokeLinejoin: 'round',
-    strokeLinecap: 'round',
-  },
-  area: { fill: 'var(--tone-fill)', fillOpacity: 0.15, stroke: 'none' },
-  bar: { fill: 'var(--tone-fill)', fillOpacity: 0.85 },
-  // 最后一个点：HTML 圆点按百分比定位（SVG 拉伸时圆不变形）
-  last: {
-    position: 'absolute',
-    width: '6px',
-    height: '6px',
-    borderRadius: '_full',
-    backgroundColor: 'var(--tone-fill)',
-    // 一圈表面色把点与线分开
-    boxShadow: `0 0 0 ${t.borderWidths.sm} ${t.colors.surface}`,
-    transform: 'translate(-50%, -50%)',
-    pointerEvents: 'none',
-  },
+    root: { position: 'relative', display: 'block', width: '100%' },
+    svg: { display: 'block', width: '100%', height: '100%', overflow: 'visible' },
+    line: {
+      fill: 'none',
+      stroke: 'var(--tone-fill)',
+      strokeWidth: 1.5,
+      strokeLinejoin: 'round',
+      strokeLinecap: 'round',
+    },
+    area: { fill: 'var(--tone-fill)', fillOpacity: 0.15, stroke: 'none' },
+    bar: { fill: 'var(--tone-fill)', fillOpacity: 0.85 },
+    // 最后一个点：HTML 圆点按百分比定位（SVG 拉伸时圆不变形）
+    last: {
+      position: 'absolute',
+      width: '6px',
+      height: '6px',
+      borderRadius: '_full',
+      backgroundColor: 'var(--tone-fill)',
+      // 一圈表面色把点与线分开
+      boxShadow: `0 0 0 ${t.borderWidths.sm} ${t.colors.surface}`,
+      transform: 'translate(-50%, -50%)',
+      pointerEvents: 'none',
+    },
   },
   variants: {
     tone: variantOf(toneFillStyles, 'root'),
@@ -242,21 +242,16 @@ export const Sparkline = _component(
                   <g key={position}>
                     {options.type === 'area' && points.length > 1 && (
                       <path
-                        {...mergeAttrs<'path'>(
-                          s.area,
-                          propsArea,
-                          {
-                            d: `${path(points)} L${points.at(-1)![0]} 100 L${points[0]![0]} 100 Z`,
-                          },
-                        )}
+                        {...mergeAttrs<'path'>(s.area, propsArea, {
+                          d: `${path(points)} L${points.at(-1)![0]} 100 L${points[0]![0]} 100 Z`,
+                        })}
                       />
                     )}
                     <path
-                      {...mergeAttrs<'path'>(
-                        s.line,
-                        propsLine,
-                        { d: path(points), 'vector-effect': 'non-scaling-stroke' },
-                      )}
+                      {...mergeAttrs<'path'>(s.line, propsLine, {
+                        d: path(points),
+                        'vector-effect': 'non-scaling-stroke',
+                      })}
                     />
                   </g>
                 ))}

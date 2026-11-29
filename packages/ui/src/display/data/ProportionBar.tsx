@@ -85,21 +85,21 @@ export const proportionBarRecipe = css.recipe({
   name: 'ProportionBar',
   parts: ['root', 'bar', 'segment', 'legend', 'legendItem', 'value'],
   base: {
-  root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
-  bar: { display: 'flex', gap: '_borderWidths.sm', borderRadius: '_full', overflow: 'hidden' },
-  segment: {},
-  legend: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    columnGap: '_lg',
-    rowGap: '_xs',
-    margin: 0,
-    padding: 0,
-    listStyle: 'none',
-    fontSize: '_sm',
-  },
-  legendItem: { display: 'inline-flex', alignItems: 'center', gap: '_sm' },
-  value: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+    root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
+    bar: { display: 'flex', gap: '_borderWidths.sm', borderRadius: '_full', overflow: 'hidden' },
+    segment: {},
+    legend: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      columnGap: '_lg',
+      rowGap: '_xs',
+      margin: 0,
+      padding: 0,
+      listStyle: 'none',
+      fontSize: '_sm',
+    },
+    legendItem: { display: 'inline-flex', alignItems: 'center', gap: '_sm' },
+    value: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
   },
   variants: {
     size: { sm: { bar: { height: '0.5rem' } }, md: { bar: { height: '0.75rem' } } },
@@ -140,68 +140,60 @@ export const ProportionBar = _component(
     return () => {
       const { options, parts: s } = ui();
       return (
-      <div {...mergeAttrs<'div'>(s.root, rest)}>
-        <div
-          {...mergeAttrs<'div'>(
-            s.bar,
-            propsBar,
-            {
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
+          <div
+            {...mergeAttrs<'div'>(s.bar, propsBar, {
               role: 'img',
               'aria-label': `${label}：${segments
                 .map((segment) => `${segment.label} ${segment.value}`)
                 .join('，')}`,
-            },
-          )}
-        >
-          {segments.map(
-            (segment, index) =>
-              segment.value > 0 && (
-                <span
+            })}
+          >
+            {segments.map(
+              (segment, index) =>
+                segment.value > 0 && (
+                  <span
+                    key={segment.key}
+                    {...mergeAttrs<'span'>(
+                      {
+                        ...s.segment,
+                        sx: [
+                          s.segment.sx,
+                          proportionBarDynamicStyles.share(segment.value),
+                          segment.color
+                            ? proportionBarDynamicStyles.color(segment.color)
+                            : statusDotToneStyles[toneOf(segment, index)],
+                        ],
+                      },
+                      typeof propsSegment === 'function'
+                        ? propsSegment(segment, index)
+                        : propsSegment,
+                    )}
+                  />
+                ),
+            )}
+          </div>
+          {options.legend && (
+            <ul {...mergeAttrs<'ul'>(s.legend, propsLegend)}>
+              {segments.map((segment, index) => (
+                <li
                   key={segment.key}
-                  {...mergeAttrs<'span'>(
-                    {
-                      ...s.segment,
-                      sx: [
-                        s.segment.sx,
-                        proportionBarDynamicStyles.share(segment.value),
-                        segment.color
-                          ? proportionBarDynamicStyles.color(segment.color)
-                          : statusDotToneStyles[toneOf(segment, index)],
-                      ],
-                    },
-                    typeof propsSegment === 'function'
-                      ? propsSegment(segment, index)
-                      : propsSegment,
+                  {...mergeAttrs<'li'>(
+                    s.legendItem,
+                    typeof propsLegendItem === 'function'
+                      ? propsLegendItem(segment, index)
+                      : propsLegendItem,
                   )}
-                />
-              ),
+                >
+                  <StatusDot size="md" tone={toneOf(segment, index)} color={segment.color} />
+                  <span>{segment.label}</span>
+                  <span {...mergeAttrs<'span'>(s.value, propsValue)}>{valueText(segment)}</span>
+                  {legendExtra?.(segment)}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-        {options.legend && (
-          <ul {...mergeAttrs<'ul'>(s.legend, propsLegend)}>
-            {segments.map((segment, index) => (
-              <li
-                key={segment.key}
-                {...mergeAttrs<'li'>(
-                  s.legendItem,
-                  typeof propsLegendItem === 'function'
-                    ? propsLegendItem(segment, index)
-                    : propsLegendItem,
-                )}
-              >
-                <StatusDot size="md" tone={toneOf(segment, index)} color={segment.color} />
-                <span>{segment.label}</span>
-                <span
-                  {...mergeAttrs<'span'>(s.value, propsValue)}
-                >
-                  {valueText(segment)}
-                </span>
-                {legendExtra?.(segment)}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
       );
     };
   },

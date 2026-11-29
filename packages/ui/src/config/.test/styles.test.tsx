@@ -60,6 +60,8 @@ import { infiniteListStatusRecipe } from '../../display/list/InfiniteListStatus'
 import { sortableRecipe } from '../../display/list/Sortable';
 import { virtualListRecipe } from '../../display/list/VirtualList';
 import { treeRecipe } from '../../display/list/Tree';
+import { qrCodeRecipe } from '../../display/media/QRCode';
+import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -173,6 +175,8 @@ describe('components', () => {
       Sortable: sortableRecipe,
       VirtualList: virtualListRecipe,
       Tree: treeRecipe,
+      QRCode: qrCodeRecipe,
+      Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,

@@ -205,48 +205,48 @@ export const treeRecipe = css.recipe({
     'skeleton',
   ],
   base: {
-  // 树元素就是 ScrollArea 的视口（浮层滚动条）；焦点与 aria-activedescendant 在它上面
-  root: {
-    position: 'relative',
-    overscrollBehavior: 'contain',
-    padding: '_xs',
-    outlineStyle: 'none',
-  },
-  // 各行叠在同一格里、按 translateY 错开（同 Listbox）：在 TreeSelect 的弹层里按最宽的一行定宽，深层节点不被截断
-  sizer: {
-    position: 'relative',
-    width: '_full',
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    alignItems: 'start',
-  },
-  skeleton: { display: 'block', height: '1em', marginBlock: '0.625em', marginInline: '_sm' },
-  row: { gridArea: '1 / 1', minWidth: 0, paddingBlock: '1px' },
-  item: [
-    itemStyles.row,
-    itemStyles.hoverable,
-    { gap: '_xs', minHeight: '_sizes.minTarget', paddingInlineStart: '_xs' },
-    itemStyles.states,
-  ],
-  toggle: {
-    display: 'grid',
-    placeItems: 'center',
-    flexShrink: 0,
-    width: '1.5em',
-    height: '1.5em',
-    color: '_textMuted',
-  },
-  checkbox: { marginInlineEnd: '_xs' },
-  checkMark: { width: '0.875em', height: '0.875em', color: '_accentContrast' },
-  label: [itemStyles.label],
-  dropLine: {
-    position: 'absolute',
-    insetInlineEnd: 0,
-    height: '_borderWidths.sm',
-    backgroundColor: '_accent',
-    borderRadius: '_full',
-    pointerEvents: 'none',
-  },
+    // 树元素就是 ScrollArea 的视口（浮层滚动条）；焦点与 aria-activedescendant 在它上面
+    root: {
+      position: 'relative',
+      overscrollBehavior: 'contain',
+      padding: '_xs',
+      outlineStyle: 'none',
+    },
+    // 各行叠在同一格里、按 translateY 错开（同 Listbox）：在 TreeSelect 的弹层里按最宽的一行定宽，深层节点不被截断
+    sizer: {
+      position: 'relative',
+      width: '_full',
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      alignItems: 'start',
+    },
+    skeleton: { display: 'block', height: '1em', marginBlock: '0.625em', marginInline: '_sm' },
+    row: { gridArea: '1 / 1', minWidth: 0, paddingBlock: '1px' },
+    item: [
+      itemStyles.row,
+      itemStyles.hoverable,
+      { gap: '_xs', minHeight: '_sizes.minTarget', paddingInlineStart: '_xs' },
+      itemStyles.states,
+    ],
+    toggle: {
+      display: 'grid',
+      placeItems: 'center',
+      flexShrink: 0,
+      width: '1.5em',
+      height: '1.5em',
+      color: '_textMuted',
+    },
+    checkbox: { marginInlineEnd: '_xs' },
+    checkMark: { width: '0.875em', height: '0.875em', color: '_accentContrast' },
+    label: [itemStyles.label],
+    dropLine: {
+      position: 'absolute',
+      insetInlineEnd: 0,
+      height: '_borderWidths.sm',
+      backgroundColor: '_accent',
+      borderRadius: '_full',
+      pointerEvents: 'none',
+    },
   },
   variants: {
     // 拖动：被拖的那一项变淡
@@ -723,33 +723,29 @@ export const Tree = _component(
       const { indent } = options;
       return (
         <div
-          {...mergeAttrs<'div'>(
-            s.item,
-            own,
-            {
-              id: `${prefix()}-${position}`,
-              role: 'treeitem',
-              'aria-level': row.depth + 1,
-              'aria-setsize': row.setSize,
-              'aria-posinset': row.position,
-              'aria-expanded': row.expandable ? open : undefined,
-              'aria-selected': selectionMode ? state.selected : undefined,
-              'aria-checked': checkable ? ARIA_CHECKED[state.checked] : undefined,
-              'aria-disabled': disabled || undefined,
-              'aria-busy': loading || undefined,
-              onPointerdown: (event: PointerEvent) => onItemPointerdown(event, row.key),
-              onClick: () => {
-                active = row.key;
-                root?.focus({ preventScroll: true });
-                if (selectionMode) select(position);
-                else if (checkable) check(position);
-                else toggle(position);
-              },
-              onDblclick: () => {
-                if (!disabled) onActivate?.(row.node, row.key);
-              },
+          {...mergeAttrs<'div'>(s.item, own, {
+            id: `${prefix()}-${position}`,
+            role: 'treeitem',
+            'aria-level': row.depth + 1,
+            'aria-setsize': row.setSize,
+            'aria-posinset': row.position,
+            'aria-expanded': row.expandable ? open : undefined,
+            'aria-selected': selectionMode ? state.selected : undefined,
+            'aria-checked': checkable ? ARIA_CHECKED[state.checked] : undefined,
+            'aria-disabled': disabled || undefined,
+            'aria-busy': loading || undefined,
+            onPointerdown: (event: PointerEvent) => onItemPointerdown(event, row.key),
+            onClick: () => {
+              active = row.key;
+              root?.focus({ preventScroll: true });
+              if (selectionMode) select(position);
+              else if (checkable) check(position);
+              else toggle(position);
             },
-          )}
+            onDblclick: () => {
+              if (!disabled) onActivate?.(row.node, row.key);
+            },
+          })}
           data-state={state.selected ? 'selected' : undefined}
           // 选中的节点是当前项的外观（品牌色浅底）；键盘高亮只在树有焦点时
           data-current={state.selected || undefined}
@@ -818,9 +814,7 @@ export const Tree = _component(
             </span>
           )}
           {icon && <Icon icon={icon} />}
-          <span
-            {...mergeAttrs<'span'>(s.label, propsLabel)}
-          >
+          <span {...mergeAttrs<'span'>(s.label, propsLabel)}>
             {renderItem ? renderItem(row.node, state) : getLabel(row.node)}
           </span>
           {dropZone && dropZone !== 'inside' && (
