@@ -104,11 +104,13 @@ COMPONENTS.md §8 扩成下面这张表。能用脚本判定的进 `scripts/stru
 
 ### 27.1 整理（打磨前做完，打磨时就不用再搬文件）
 
-- [ ] ui/src：只有一两个文件的集成目录（area、maps、three、xlsx、code-editor）收进 `integrations/`，utils 里的小目录（qr、virtual）并进合适的目录；
-      `input`（40 个组件）、`display`（32 个）按组件族分子目录；对外的入口与子路径不变，内部路径随便改
-- [ ] 大文件（DataTableView、Diagram、XYChart、GraphChart、MapChart、Menu……）只把真正独立的内部组件拆出去，一个文件仍把自己讲完整
-- [ ] 文档站源码目录与 ui 的目录对齐
-- [ ] 根目录文档：ROADMAP 只留往后的（已完成的在 `docs/history/`）、HANDOFF 重写、`.claude/reports` 清掉过期的
+- [x] ui/src：`input`（46 个文件）、`display`（32 个）按组件族分子目录（input/text、choice、select、people、color、media；
+      display/data、media、list、disclosure），qr 编码器跟 QRCode 放一起、虚拟滚动并进 utils/dom；对外的入口与子路径不变（2026-11-29）。
+      area、maps、three、xlsx、code-editor、testing 不合并：每个目录就是一个子路径（分层约定），大多已满三个文件
+- [ ] 大文件（DataTableView、Diagram、XYChart、GraphChart、MapChart、Menu……）只把真正独立的内部组件拆出去，一个文件仍把自己讲完整：
+      随 27.3 各族打磨时逐个看（那时要通读这些文件）
+- [x] 文档站源码目录：分类目录本来就与 ui 的顶层目录一致；侧栏要不要按组件族再分组归 27.2
+- [x] 根目录文档：ROADMAP 只留往后的（已完成的在 `docs/history/`）、HANDOFF 重写、`.claude/reports` 清掉过期的
 
 ### 27.2 文档站整体
 
