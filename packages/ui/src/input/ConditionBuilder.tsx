@@ -89,6 +89,18 @@ export interface ConditionBuilderProps extends PartProps<'div', 'role'> {
   propsRemoveRule?: Partial<IconButtonProps>;
   /** 嵌套组“删除整组”按钮的部件属性 */
   propsRemoveGroup?: Partial<IconButtonProps>;
+  /** 组的标题行（“满足全部 / 任一”）的部件属性 */
+  propsHeader?: PartProps<'div'>;
+  /** 组里各条的列表的部件属性 */
+  propsRows?: PartProps<'div'>;
+  /** 组里一条（连接词加比较或子组）的部件属性 */
+  propsRow?: PartProps<'div'>;
+  /** 条前面的连接词（且 / 或）的部件属性 */
+  propsJoiner?: PartProps<'span'>;
+  /** 比较里值的输入那一格的部件属性 */
+  propsValue?: PartProps<'div'>;
+  /** 组底下“加一条、加一组”那一行的部件属性 */
+  propsActions?: PartProps<'div'>;
 }
 
 interface RuleNode {
@@ -264,6 +276,12 @@ export const ConditionBuilder = _component(
     propsAddGroup,
     propsRemoveRule,
     propsRemoveGroup,
+    propsHeader,
+    propsRows,
+    propsRow,
+    propsJoiner,
+    propsValue,
+    propsActions,
     ...rest
   }: ConditionBuilderProps) => {
     const lang = useLang();
@@ -487,7 +505,12 @@ export const ConditionBuilder = _component(
             propsRoot={{ sx: conditionBuilderStyles.op }}
           />
           {field && node.op && valueShape(node.op) !== 'none' && (
-            <div {...css.attrs(conditionBuilderStyles.value)} {...conditionBuilderPart('value')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: conditionBuilderStyles.value, ...conditionBuilderPart('value') },
+                propsValue,
+              )}
+            >
               {renderValue(node, field, node.op)}
             </div>
           )}
@@ -521,7 +544,12 @@ export const ConditionBuilder = _component(
           )}
         >
           {(node.children.length > 0 || nested) && (
-            <div {...css.attrs(conditionBuilderStyles.header)} {...conditionBuilderPart('header')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: conditionBuilderStyles.header, ...conditionBuilderPart('header') },
+                propsHeader,
+              )}
+            >
               <Select
                 items={MODES.map((mode) => ({ value: mode, label: lang.conditionModes[mode] }))}
                 _value={node.mode}
@@ -554,17 +582,26 @@ export const ConditionBuilder = _component(
           {node.children.length === 0 ? (
             !nested && <Small sx={conditionBuilderStyles.empty}>{lang.conditionEmpty}</Small>
           ) : (
-            <div {...css.attrs(conditionBuilderStyles.rows)} {...conditionBuilderPart('rows')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: conditionBuilderStyles.rows, ...conditionBuilderPart('rows') },
+                propsRows,
+              )}
+            >
               {node.children.map((child, index) => (
                 <div
                   key={child.id}
-                  {...css.attrs(conditionBuilderStyles.row)}
-                  {...conditionBuilderPart('row')}
+                  {...mergeAttrs<'div'>(
+                    { sx: conditionBuilderStyles.row, ...conditionBuilderPart('row') },
+                    propsRow,
+                  )}
                 >
                   <span
-                    {...css.attrs(conditionBuilderStyles.joiner)}
-                    {...conditionBuilderPart('joiner')}
-                    aria-hidden="true"
+                    {...mergeAttrs<'span'>(
+                      { sx: conditionBuilderStyles.joiner, ...conditionBuilderPart('joiner') },
+                      propsJoiner,
+                      { 'aria-hidden': 'true' },
+                    )}
                   >
                     {index > 0 ? joiner : ''}
                   </span>
@@ -576,11 +613,16 @@ export const ConditionBuilder = _component(
             </div>
           )}
           <div
-            {...css.attrs(
-              conditionBuilderStyles.actions,
-              node.children.length === 0 && conditionBuilderStyles.actionsRoot,
+            {...mergeAttrs<'div'>(
+              {
+                sx: [
+                  conditionBuilderStyles.actions,
+                  node.children.length === 0 && conditionBuilderStyles.actionsRoot,
+                ],
+                ...conditionBuilderPart('actions'),
+              },
+              propsActions,
             )}
-            {...conditionBuilderPart('actions')}
             data-condition-part="actions"
           >
             <Button
