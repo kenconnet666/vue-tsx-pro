@@ -618,7 +618,14 @@ export {
 } from './overlay/detached';
 
 // 导航
-export { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsProps } from './navigation/Breadcrumbs';
+export {
+  Breadcrumbs,
+  breadcrumbsRecipe,
+  type BreadcrumbItem,
+  type BreadcrumbsOptions,
+  type BreadcrumbsPart,
+  type BreadcrumbsProps,
+} from './navigation/Breadcrumbs';
 export {
   NavBar,
   navBarStyles,
@@ -650,22 +657,65 @@ export {
   type NavMenuProps,
   type NavMenuTopLevels,
 } from './navigation/NavMenu';
-export { PageJump, type PageJumpProps } from './navigation/PageJump';
-export { PageSizeSelect, type PageSizeSelectProps } from './navigation/PageSizeSelect';
-export { Pager, type PagerLink, type PagerProps } from './navigation/Pager';
-export { Pagination, type PaginationProps } from './navigation/Pagination';
-export { PaginationBar, type PageRange, type PaginationBarProps } from './navigation/PaginationBar';
-export { SkipLink, type SkipLinkProps } from './navigation/SkipLink';
+export {
+  PageJump,
+  pageJumpRecipe,
+  type PageJumpOptions,
+  type PageJumpPart,
+  type PageJumpProps,
+} from './navigation/PageJump';
+export {
+  PageSizeSelect,
+  pageSizeSelectRecipe,
+  type PageSizeSelectOptions,
+  type PageSizeSelectPart,
+  type PageSizeSelectProps,
+} from './navigation/PageSizeSelect';
+export {
+  Pager,
+  pagerRecipe,
+  type PagerLink,
+  type PagerPart,
+  type PagerProps,
+} from './navigation/Pager';
+export {
+  Pagination,
+  paginationRecipe,
+  type PaginationOptions,
+  type PaginationPart,
+  type PaginationProps,
+} from './navigation/Pagination';
+export {
+  PaginationBar,
+  paginationBarRecipe,
+  type PageRange,
+  type PaginationBarOptions,
+  type PaginationBarPart,
+  type PaginationBarProps,
+} from './navigation/PaginationBar';
+export {
+  SkipLink,
+  skipLinkRecipe,
+  type SkipLinkPart,
+  type SkipLinkProps,
+} from './navigation/SkipLink';
 export {
   Steps,
-  stepsStyles,
+  stepsRecipe,
   type StepItem,
+  type StepsOptions,
   type StepsOrientations,
+  type StepsPart,
   type StepsProps,
   type StepState,
   type StepStates,
 } from './navigation/Steps';
-export { TableOfContents, type TableOfContentsProps } from './navigation/TableOfContents';
+export {
+  TableOfContents,
+  tableOfContentsRecipe,
+  type TableOfContentsPart,
+  type TableOfContentsProps,
+} from './navigation/TableOfContents';
 export {
   Tab,
   TabList,
@@ -1983,7 +2033,7 @@ export { withoutUndefined } from './utils/data/object';
 export {
   paginationItems,
   type PaginationEllipsis,
-  type PaginationOptions,
+  type PaginationItemsOptions,
 } from './utils/data/pagination';
 export {
   selectedValues,

@@ -37,6 +37,9 @@ import { paginationBarRecipe } from '../../navigation/PaginationBar';
 import { pageJumpRecipe } from '../../navigation/PageJump';
 import { pagerRecipe } from '../../navigation/Pager';
 import { pageSizeSelectRecipe } from '../../navigation/PageSizeSelect';
+import { skipLinkRecipe } from '../../navigation/SkipLink';
+import { tableOfContentsRecipe } from '../../navigation/TableOfContents';
+import { stepsRecipe } from '../../navigation/Steps';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -127,6 +130,9 @@ describe('components', () => {
       PageJump: pageJumpRecipe,
       Pager: pagerRecipe,
       PageSizeSelect: pageSizeSelectRecipe,
+      SkipLink: skipLinkRecipe,
+      TableOfContents: tableOfContentsRecipe,
+      Steps: stepsRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,

@@ -19,6 +19,7 @@ import { useActiveIndicator } from '../utils/motion/active-indicator';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { focusRingStyles } from '../utils/style/styles';
 import { t } from '../config/theme/tokens';
+import { useComponent } from '../config/components';
 
 /** 未声明的属性落到 nav 上；原生的 title 属性（悬停提示）让给目录的标题 */
 export interface TableOfContentsProps extends PartProps<'nav', 'aria-labelledby' | 'title'> {
@@ -36,37 +37,53 @@ export interface TableOfContentsProps extends PartProps<'nav', 'aria-labelledby'
   propsLink?: PartProps<'a'>;
 }
 
-/** TableOfContents 的样式：title、list、indicator、link、current */
+/**
+ * 本页目录的配方：部件 root（nav）、title、list（ul）、indicator（滑动的指示条）、item（li）、link。
+ * 当前节的颜色、按级别的缩进按项叠在后面
+ */
+export const tableOfContentsRecipe = css.recipe({
+  name: 'TableOfContents',
+  parts: ['root', 'title', 'list', 'indicator', 'item', 'link'],
+  base: {
+    root: {},
+    title: { display: 'block', marginBlockEnd: '_sm' },
+    // 指示条按链接的 offsetTop 定位：列表是它的定位容器
+    list: {
+      position: 'relative',
+      borderInlineStartWidth: '_xs',
+      borderInlineStartStyle: 'solid',
+      borderInlineStartColor: '_border',
+    },
+    indicator: {
+      position: 'absolute',
+      insetBlockStart: 0,
+      insetInlineStart: 0,
+      // 盖住列表左边的细线
+      marginInlineStart: `calc(-1 * ${t.borderWidths.xs})`,
+      width: '_borderWidths.sm',
+      borderRadius: '_full',
+      backgroundColor: '_accent',
+    },
+    item: {},
+    link: {
+      display: 'block',
+      paddingBlock: '_xs',
+      paddingInlineEnd: '_xs',
+      borderRadius: '_xs',
+      color: { default: '_textMuted', _hover: '_text' },
+      fontSize: '_sm',
+      lineHeight: '_snug',
+      textDecoration: 'none',
+      transition: `color ${t.durations.sm} ${t.easings.standard}`,
+    },
+  },
+});
+
+/** 本页目录的部件（createUi / Provider 的 components.TableOfContents.styles 按它定制） */
+export type TableOfContentsPart = (typeof tableOfContentsRecipe.parts)[number];
+
+/** 当前节的链接；按级别缩进 */
 const tableOfContentsStyles = css.create({
-  title: { display: 'block', marginBlockEnd: '_sm' },
-  // 指示条按链接的 offsetTop 定位：列表是它的定位容器
-  list: {
-    position: 'relative',
-    borderInlineStartWidth: '_xs',
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: '_border',
-  },
-  indicator: {
-    position: 'absolute',
-    insetBlockStart: 0,
-    insetInlineStart: 0,
-    // 盖住列表左边的细线
-    marginInlineStart: `calc(-1 * ${t.borderWidths.xs})`,
-    width: '_borderWidths.sm',
-    borderRadius: '_full',
-    backgroundColor: '_accent',
-  },
-  link: {
-    display: 'block',
-    paddingBlock: '_xs',
-    paddingInlineEnd: '_xs',
-    borderRadius: '_xs',
-    color: { default: '_textMuted', _hover: '_text' },
-    fontSize: '_sm',
-    lineHeight: '_snug',
-    textDecoration: 'none',
-    transition: `color ${t.durations.sm} ${t.easings.standard}`,
-  },
   current: { color: { default: '_accentText', _hover: '_accentText' } },
   // 按级别缩进：2 级贴着细线留一档，往下每级多一档
   indent: (level: number) => ({ paddingInlineStart: `calc(${Math.max(level - 1, 1)} * 0.75em)` }),
@@ -85,6 +102,7 @@ export const TableOfContents = _component(
   }: TableOfContentsProps) => {
     const lang = useLang();
     const titleId = useId();
+    const ui = useComponent(tableOfContentsRecipe, () => ({}));
     let list = _state.raw<HTMLElement | null>(null);
     let indicator = _state.raw<HTMLElement | null>(null);
     const current = useScrollSpy(() => ({
@@ -99,56 +117,58 @@ export const TableOfContents = _component(
       value: current.value,
     }));
 
-    return () => (
-      <nav {...mergeAttrs<'nav'>({}, rest, { 'aria-labelledby': titleId })}>
-        <Text
-          {...mergePartProps<TextProps>(
-            { sx: tableOfContentsStyles.title, size: 'sm', weight: 'semibold' },
-            propsTitle,
-            { id: titleId },
-          )}
-        >
-          {title ?? lang.tableOfContents}
-        </Text>
-        <FlexList
-          {...mergePartProps<FlexProps<'ul'>>(
-            { sx: tableOfContentsStyles.list, direction: 'column' },
-            propsList,
-            { ref: (value: unknown) => (list = toElement(value)) },
-          )}
-        >
-          {current.value !== undefined && (
-            <span
-              {...mergeAttrs<'span'>({ sx: tableOfContentsStyles.indicator })}
-              ref={_toRef(indicator)}
-              aria-hidden="true"
-            />
-          )}
-          {items.map((item) => (
-            <li key={item.id}>
-              <a
-                {...mergeAttrs<'a'>(
-                  {
-                    sx: [
-                      tableOfContentsStyles.link,
-                      tableOfContentsStyles.indent(item.level),
-                      current.value === item.id && tableOfContentsStyles.current,
-                      focusRingStyles.visible,
-                    ],
-                  },
-                  propsLink,
-                  {
-                    href: `#${item.id}`,
-                    'aria-current': current.value === item.id ? 'location' : undefined,
-                  },
-                )}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </FlexList>
-      </nav>
-    );
+    return () => {
+      const s = ui().parts;
+      return (
+        <nav {...mergeAttrs<'nav'>(s.root, rest, { 'aria-labelledby': titleId })}>
+          <Text
+            {...mergePartProps<TextProps>(
+              { ...s.title, size: 'sm', weight: 'semibold' },
+              propsTitle,
+              { id: titleId },
+            )}
+          >
+            {title ?? lang.tableOfContents}
+          </Text>
+          <FlexList
+            {...mergePartProps<FlexProps<'ul'>>({ ...s.list, direction: 'column' }, propsList, {
+              ref: (value: unknown) => (list = toElement(value)),
+            })}
+          >
+            {current.value !== undefined && (
+              <span
+                {...mergeAttrs<'span'>(s.indicator)}
+                ref={_toRef(indicator)}
+                aria-hidden="true"
+              />
+            )}
+            {items.map((item) => (
+              <li key={item.id} {...mergeAttrs<'li'>(s.item)}>
+                <a
+                  {...mergeAttrs<'a'>(
+                    {
+                      ...s.link,
+                      sx: [
+                        s.link.sx,
+                        tableOfContentsStyles.indent(item.level),
+                        current.value === item.id && tableOfContentsStyles.current,
+                        focusRingStyles.visible,
+                      ],
+                    },
+                    propsLink,
+                    {
+                      href: `#${item.id}`,
+                      'aria-current': current.value === item.id ? 'location' : undefined,
+                    },
+                  )}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </FlexList>
+        </nav>
+      );
+    };
   },
 );

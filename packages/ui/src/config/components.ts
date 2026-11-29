@@ -54,6 +54,9 @@ import type { PaginationBarOptions, PaginationBarPart } from '../navigation/Pagi
 import type { PageJumpOptions, PageJumpPart } from '../navigation/PageJump';
 import type { PagerPart } from '../navigation/Pager';
 import type { PageSizeSelectOptions, PageSizeSelectPart } from '../navigation/PageSizeSelect';
+import type { SkipLinkPart } from '../navigation/SkipLink';
+import type { TableOfContentsPart } from '../navigation/TableOfContents';
+import type { StepsOptions, StepsPart } from '../navigation/Steps';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -207,6 +210,12 @@ export interface UiComponents {
   Pager: ComponentConfig<PagerPart, Record<never, never>>;
   /** PageSizeSelect */
   PageSizeSelect: ComponentConfig<PageSizeSelectPart, PageSizeSelectOptions>;
+  /** SkipLink */
+  SkipLink: ComponentConfig<SkipLinkPart, Record<never, never>>;
+  /** TableOfContents */
+  TableOfContents: ComponentConfig<TableOfContentsPart, Record<never, never>>;
+  /** Steps */
+  Steps: ComponentConfig<StepsPart, StepsOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

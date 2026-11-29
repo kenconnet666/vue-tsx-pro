@@ -9,7 +9,7 @@
 export type PaginationEllipsis = 'start-ellipsis' | 'end-ellipsis';
 
 /** paginationItems 的参数 */
-export interface PaginationOptions {
+export interface PaginationItemsOptions {
   /** 当前页，从 1 开始 */
   page: number;
   /** 总页数 */
@@ -29,7 +29,7 @@ export function paginationItems({
   pageCount,
   siblings = 1,
   boundaries = 1,
-}: PaginationOptions): (number | PaginationEllipsis)[] {
+}: PaginationItemsOptions): (number | PaginationEllipsis)[] {
   const startPages = range(1, Math.min(boundaries, pageCount));
   const endPages = range(Math.max(pageCount - boundaries + 1, boundaries + 1), pageCount);
   // 当前页这一组的起止：靠近两端时向另一侧多借几页，保持总项数不变

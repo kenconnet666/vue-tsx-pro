@@ -15,6 +15,7 @@ import { useLang } from '../config/context';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import { focusRingStyles } from '../utils/style/styles';
 import { t } from '../config/theme/tokens';
+import { useComponent } from '../config/components';
 
 /** 未声明的属性落到 a 上 */
 export interface SkipLinkProps extends PartProps<'a', 'href'> {
@@ -24,33 +25,41 @@ export interface SkipLinkProps extends PartProps<'a', 'href'> {
   children?: VNodeChild;
 }
 
-/** SkipLink 的样式：root */
-const skipLinkStyles = css.create({
-  // 移出视口而不是 display: none：读屏照常能读到，Tab 能聚焦
-  root: {
-    position: 'fixed',
-    insetBlockStart: '_sm',
-    insetInlineStart: '_sm',
-    // 盖在粘性顶栏之上
-    zIndex: 100,
-    paddingBlock: '_sm',
-    paddingInline: '_md',
-    borderRadius: '_md',
-    backgroundColor: '_surfaceRaised',
-    boxShadow: '_lg',
-    color: '_accentText',
-    fontWeight: '_medium',
-    textDecoration: 'none',
-    // 移出视口之外再透明：阴影不会从顶边漏出来
-    opacity: { default: 0, _focus: 1 },
-    translate: { default: '0 calc(-100% - 1em)', _focus: 'none' },
-    transition: `translate ${t.durations.sm} ${t.easings.standard}, opacity ${t.durations.sm} ${t.easings.standard}`,
+/** 跳到正文的配方：部件 root（a） */
+export const skipLinkRecipe = css.recipe({
+  name: 'SkipLink',
+  parts: ['root'],
+  base: {
+    // 移出视口而不是 display: none：读屏照常能读到，Tab 能聚焦
+    root: {
+      position: 'fixed',
+      insetBlockStart: '_sm',
+      insetInlineStart: '_sm',
+      // 盖在粘性顶栏之上
+      zIndex: 100,
+      paddingBlock: '_sm',
+      paddingInline: '_md',
+      borderRadius: '_md',
+      backgroundColor: '_surfaceRaised',
+      boxShadow: '_lg',
+      color: '_accentText',
+      fontWeight: '_medium',
+      textDecoration: 'none',
+      // 移出视口之外再透明：阴影不会从顶边漏出来
+      opacity: { default: 0, _focus: 1 },
+      translate: { default: '0 calc(-100% - 1em)', _focus: 'none' },
+      transition: `translate ${t.durations.sm} ${t.easings.standard}, opacity ${t.durations.sm} ${t.easings.standard}`,
+    },
   },
 });
+
+/** 跳到正文的部件（createUi / Provider 的 components.SkipLink.styles 按它定制） */
+export type SkipLinkPart = (typeof skipLinkRecipe.parts)[number];
 
 /** 跳到正文的链接（a）：Tab 聚焦时出现 */
 export const SkipLink = _component(({ href, children, ...rest }: SkipLinkProps) => {
   const lang = useLang();
+  const ui = useComponent(skipLinkRecipe, () => ({}));
   function onClick(event: MouseEvent) {
     const target = document.getElementById(href.slice(1));
     if (!target) return;
@@ -58,14 +67,17 @@ export const SkipLink = _component(({ href, children, ...rest }: SkipLinkProps) 
     target.focus();
     target.scrollIntoView({ block: 'start' });
   }
-  return () => (
-    <a
-      {...mergeAttrs<'a'>({ sx: [skipLinkStyles.root, focusRingStyles.visible] }, rest, {
-        href,
-        onClick,
-      })}
-    >
-      {children ?? lang.skipToContent}
-    </a>
-  );
+  return () => {
+    const { root } = ui().parts;
+    return (
+      <a
+        {...mergeAttrs<'a'>({ ...root, sx: [root.sx, focusRingStyles.visible] }, rest, {
+          href,
+          onClick,
+        })}
+      >
+        {children ?? lang.skipToContent}
+      </a>
+    );
+  };
 });
