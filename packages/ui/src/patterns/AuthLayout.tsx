@@ -9,14 +9,14 @@
  * （主题切换、语言切换）：宽屏时就是表单这一半的上角，窄屏时落在顶部品牌区那一条上，不压住表单。表单区把 children 垂直居中（宽屏）或贴近顶部（窄屏，登录卡片不被品牌区挤到第二屏）。
  * 分栏的断点是 sizes.lg（64rem），与 AppShell 一致。
  *
- * 部件：Root（div）、Hero（div）、Main（main）、Tools（div）。
+ * 部件见 authLayoutRecipe（createUi / Provider 的 components.AuthLayout 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { breakpoints } from '../config/theme/tokens';
 import { hasContent, mergeAttrs, type PartProps } from '../utils/props';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 未声明的属性落到外层 div 上 */
 export interface AuthLayoutProps extends PartProps<'div'> {
@@ -34,82 +34,69 @@ export interface AuthLayoutProps extends PartProps<'div'> {
   children?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="auth-layout"） */
-const authLayoutPart = (part: string) => partAttrs({ name: 'AuthLayout' }, part);
-
-/** AuthLayout 的样式：root、split、hero、main、tools */
-const authLayoutStyles = css.create({
-  // 工具区按整页定位：宽屏时整页的上角就是表单区的上角，窄屏时在品牌区那一条上
-  root: {
-    position: 'relative',
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    gridTemplateRows: 'minmax(0, 1fr)',
-    minHeight: '100dvh',
-    backgroundColor: '_background',
-    color: '_text',
-  },
-  // 有品牌区：窄屏上下两行（品牌区按内容高、表单占剩下的），宽屏左右两栏
-  split: {
-    gridTemplateColumns: {
-      default: 'minmax(0, 1fr)',
-      [breakpoints.lg]: 'minmax(0, 1.15fr) minmax(0, 1fr)',
+/**
+ * 认证页版式的配方：部件 root、hero（品牌区）、main（表单区）、tools（上角的工具）；档位：split（有品牌区）
+ */
+export const authLayoutRecipe = css.recipe({
+  name: 'AuthLayout',
+  parts: ['root', 'hero', 'main', 'tools'],
+  base: {
+    // 工具区按整页定位：宽屏时整页的上角就是表单区的上角，窄屏时在品牌区那一条上
+    root: {
+      position: 'relative',
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      gridTemplateRows: 'minmax(0, 1fr)',
+      minHeight: '100dvh',
+      backgroundColor: '_background',
+      color: '_text',
     },
-    gridTemplateRows: { default: 'auto minmax(0, 1fr)', [breakpoints.lg]: 'minmax(0, 1fr)' },
+    hero: { minHeight: { default: 'auto', [breakpoints.lg]: '100dvh' } },
+    main: {
+      display: 'flex',
+      alignItems: { default: 'flex-start', [breakpoints.lg]: 'center' },
+      justifyContent: 'center',
+      boxSizing: 'border-box',
+      padding: '_lg',
+      paddingTop: { default: '_xl', [breakpoints.lg]: '_lg' },
+    },
+    tools: { position: 'absolute', top: '_md', insetInlineEnd: '_md', zIndex: 1 },
   },
-  hero: { minHeight: { default: 'auto', [breakpoints.lg]: '100dvh' } },
-  main: {
-    display: 'flex',
-    alignItems: { default: 'flex-start', [breakpoints.lg]: 'center' },
-    justifyContent: 'center',
-    boxSizing: 'border-box',
-    padding: '_lg',
-    paddingTop: { default: '_xl', [breakpoints.lg]: '_lg' },
+  variants: {
+    // 有品牌区：窄屏上下两行（品牌区按内容高、表单占剩下的），宽屏左右两栏
+    split: {
+      true: {
+        root: {
+          gridTemplateColumns: {
+            default: 'minmax(0, 1fr)',
+            [breakpoints.lg]: 'minmax(0, 1.15fr) minmax(0, 1fr)',
+          },
+          gridTemplateRows: { default: 'auto minmax(0, 1fr)', [breakpoints.lg]: 'minmax(0, 1fr)' },
+        },
+      },
+      false: {},
+    },
   },
-  tools: { position: 'absolute', top: '_md', insetInlineEnd: '_md', zIndex: 1 },
 });
+
+/** 认证页版式的部件（createUi / Provider 的 components.AuthLayout.styles 按它定制） */
+export type AuthLayoutPart = (typeof authLayoutRecipe.parts)[number];
 
 /** 认证页的整页版式：左边品牌区、右边表单；窄屏品牌区收成顶部一块 */
 export const AuthLayout = _component(
-  ({ hero, tools, propsHero, propsMain, propsTools, children, ...rest }: AuthLayoutProps) =>
-    () => (
-      <div
-        {...mergeAttrs<'div'>(
-          {
-            sx: [authLayoutStyles.root, hasContent(hero) && authLayoutStyles.split],
-            ...authLayoutPart('root'),
-          },
-          rest,
-        )}
-      >
-        {hasContent(hero) && (
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: authLayoutStyles.hero, ...authLayoutPart('hero') },
-              propsHero,
-            )}
-          >
-            {hero}
-          </div>
-        )}
-        <main
-          {...mergeAttrs<'main'>(
-            { sx: authLayoutStyles.main, ...authLayoutPart('main') },
-            propsMain,
-          )}
-        >
-          {hasContent(tools) && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: authLayoutStyles.tools, ...authLayoutPart('tools') },
-                propsTools,
-              )}
-            >
-              {tools}
-            </div>
-          )}
-          {children}
-        </main>
-      </div>
-    ),
+  ({ hero, tools, propsHero, propsMain, propsTools, children, ...rest }: AuthLayoutProps) => {
+    const ui = useComponent(authLayoutRecipe, () => ({}));
+    return () => {
+      const s = ui({ split: hasContent(hero) }).parts;
+      return (
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
+          {hasContent(hero) && <div {...mergeAttrs<'div'>(s.hero, propsHero)}>{hero}</div>}
+          <main {...mergeAttrs<'main'>(s.main, propsMain)}>
+            {hasContent(tools) && <div {...mergeAttrs<'div'>(s.tools, propsTools)}>{tools}</div>}
+            {children}
+          </main>
+        </div>
+      );
+    };
+  },
 );

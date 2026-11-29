@@ -105,6 +105,10 @@ import type { AffixOptions, AffixPart } from '../layout/Affix';
 import type { AsideLayoutOptions, AsideLayoutPart } from '../layout/AsideLayout';
 import type { FloatButtonPart } from '../layout/FloatButton';
 import type { ResizeHandleOptions, ResizeHandlePart } from '../layout/ResizeHandle';
+import type { ActionBarOptions, ActionBarPart } from '../patterns/ActionBar';
+import type { AuthLayoutPart } from '../patterns/AuthLayout';
+import type { PageHeaderOptions, PageHeaderPart } from '../patterns/PageHeader';
+import type { StepsFormPart } from '../patterns/StepsForm';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -363,6 +367,14 @@ export interface UiComponents {
   FloatButton: ComponentConfig<FloatButtonPart, Record<never, never>>;
   /** ResizeHandle */
   ResizeHandle: ComponentConfig<ResizeHandlePart, ResizeHandleOptions>;
+  /** ActionBar */
+  ActionBar: ComponentConfig<ActionBarPart, ActionBarOptions>;
+  /** AuthLayout */
+  AuthLayout: ComponentConfig<AuthLayoutPart, Record<never, never>>;
+  /** PageHeader */
+  PageHeader: ComponentConfig<PageHeaderPart, PageHeaderOptions>;
+  /** StepsForm */
+  StepsForm: ComponentConfig<StepsFormPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

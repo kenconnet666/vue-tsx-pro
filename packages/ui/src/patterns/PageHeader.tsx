@@ -15,8 +15,7 @@
  * - 返回：给 onBack 是按钮，给 backHref 是链接（能在新标签页打开）；名称取文案（“返回”）。
  * - children 放在最下面：摘要（Descriptions）、标签页（TabList）。
  *
- * 部件：Root（header）、Breadcrumbs、Main（标题行，div）、Back、Heading（hgroup）、TitleRow（div）、Title（H1–H3）、
- * Meta（div）、Description（Paragraph）、Actions（div）。
+ * 部件见 pageHeaderRecipe（createUi / Provider 的 components.PageHeader 按它定制）。
  */
 import { ArrowLeft } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -27,22 +26,26 @@ import { IconButton, type IconButtonProps } from '../base/IconButton';
 import { IconLinkButton, type IconLinkButtonProps } from '../base/IconLinkButton';
 import { Paragraph, type TextProps } from '../base/Text';
 import { useMessages } from '../config/lang/messages';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 import { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsProps } from '../navigation/Breadcrumbs';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { patternsMessages } from './messages';
 
-/** 未声明的属性落到 header 上 */
-export interface PageHeaderProps extends PartProps<'header', 'title'> {
-  /** 标题 */
-  title: VNodeChild;
-  /** 标题下面的说明 */
-  description?: VNodeChild;
+/** PageHeader 的选项：可以在 createUi / Provider 的 components.PageHeader.defaults 里统一设置 */
+export interface PageHeaderOptions {
   /**
    * 标题的级别：整页的页头是 1；嵌在页面里的一块（抽屉、分栏的右侧）用 2、3
    * @default 1
    */
   headingLevel?: 1 | 2 | 3;
+}
+
+/** 未声明的属性落到 header 上 */
+export interface PageHeaderProps extends PartProps<'header', 'title'>, PageHeaderOptions {
+  /** 标题 */
+  title: VNodeChild;
+  /** 标题下面的说明 */
+  description?: VNodeChild;
   /** 面包屑：最后一项是当前页 */
   breadcrumbs?: readonly BreadcrumbItem[];
   /** 标题后面的标记：状态、标签 */
@@ -75,40 +78,61 @@ export interface PageHeaderProps extends PartProps<'header', 'title'> {
   children?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="page-header"） */
-const pageHeaderPart = (part: string) => partAttrs({ name: 'PageHeader' }, part);
-
-/** PageHeader 的样式：root、main、back、heading、titleRow、meta、actions */
-const pageHeaderStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_md', minWidth: 0 },
-  // 标题一侧尽量宽，操作靠结束边；放不下时操作整块换到下一行
-  main: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '_md', minWidth: 0 },
-  back: { flexShrink: 0 },
-  heading: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_xs',
-    flexGrow: 1,
-    flexBasis: '16rem',
-    minWidth: 0,
-    margin: 0,
-  },
-  titleRow: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: '_md',
-    rowGap: '_xs',
-  },
-  meta: { display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '_xs' },
-  actions: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: '_sm',
-    marginInlineStart: 'auto',
+/**
+ * 页头的配方：部件 root（header）、breadcrumbs、main（标题行）、back、heading（hgroup）、titleRow、title、meta、
+ * description、actions
+ */
+export const pageHeaderRecipe = css.recipe({
+  name: 'PageHeader',
+  parts: [
+    'root',
+    'breadcrumbs',
+    'main',
+    'back',
+    'heading',
+    'titleRow',
+    'title',
+    'meta',
+    'description',
+    'actions',
+  ],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '_md', minWidth: 0 },
+    // 标题一侧尽量宽，操作靠结束边；放不下时操作整块换到下一行
+    main: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '_md', minWidth: 0 },
+    back: { flexShrink: 0 },
+    heading: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_xs',
+      flexGrow: 1,
+      flexBasis: '16rem',
+      minWidth: 0,
+      margin: 0,
+    },
+    titleRow: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      columnGap: '_md',
+      rowGap: '_xs',
+    },
+    breadcrumbs: {},
+    title: {},
+    description: {},
+    meta: { display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '_xs' },
+    actions: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: '_sm',
+      marginInlineStart: 'auto',
+    },
   },
 });
+
+/** 页头的部件（createUi / Provider 的 components.PageHeader.styles 按它定制） */
+export type PageHeaderPart = (typeof pageHeaderRecipe.parts)[number];
 
 const HEADINGS = { 1: H1, 2: H2, 3: H3 } as const;
 
@@ -117,7 +141,7 @@ export const PageHeader = _component(
   ({
     title,
     description,
-    headingLevel = 1,
+    headingLevel,
     breadcrumbs,
     meta,
     actions,
@@ -136,6 +160,7 @@ export const PageHeader = _component(
     ...rest
   }: PageHeaderProps) => {
     const messages = useMessages('patterns', patternsMessages);
+    const ui = useComponent(pageHeaderRecipe, () => ({ headingLevel }), { headingLevel: 1 });
 
     function renderBack(): VNodeChild {
       if (backHref == null && !onBack) return null;
@@ -145,8 +170,7 @@ export const PageHeader = _component(
         tone: 'neutral',
         propsIcon: { flipInRtl: true },
         'aria-label': messages.pageHeaderBack,
-        sx: pageHeaderStyles.back,
-        ...pageHeaderPart('back'),
+        ...ui().parts.back,
       } as const;
       return backHref != null ? (
         <IconLinkButton
@@ -162,61 +186,31 @@ export const PageHeader = _component(
     }
 
     return () => {
-      const Title = HEADINGS[headingLevel];
+      const { options, parts: s } = ui();
+      const Title = HEADINGS[options.headingLevel];
       return (
-        <header
-          {...mergeAttrs<'header'>({ sx: pageHeaderStyles.root, ...pageHeaderPart('root') }, rest)}
-        >
+        <header {...mergeAttrs<'header'>(s.root, rest)}>
           {breadcrumbs && breadcrumbs.length > 0 && (
             <Breadcrumbs
               {...mergePartProps<BreadcrumbsProps>(
-                { items: breadcrumbs, ...pageHeaderPart('breadcrumbs') },
+                { items: breadcrumbs, ...s.breadcrumbs },
                 propsBreadcrumbs,
               )}
             />
           )}
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: pageHeaderStyles.main, ...pageHeaderPart('main') },
-              propsMain,
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.main, propsMain)}>
             {renderBack()}
-            <hgroup
-              {...mergeAttrs<'hgroup'>(
-                { sx: pageHeaderStyles.heading, ...pageHeaderPart('heading') },
-                propsHeading,
-              )}
-            >
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: pageHeaderStyles.titleRow, ...pageHeaderPart('titleRow') },
-                  propsTitleRow,
-                )}
-              >
-                <Title
-                  {...mergePartProps<HeadingProps>(
-                    { size: 'xxl', ...pageHeaderPart('title') },
-                    propsTitle,
-                  )}
-                >
+            <hgroup {...mergeAttrs<'hgroup'>(s.heading, propsHeading)}>
+              <div {...mergeAttrs<'div'>(s.titleRow, propsTitleRow)}>
+                <Title {...mergePartProps<HeadingProps>({ size: 'xxl', ...s.title }, propsTitle)}>
                   {title}
                 </Title>
-                {hasContent(meta) && (
-                  <div
-                    {...mergeAttrs<'div'>(
-                      { sx: pageHeaderStyles.meta, ...pageHeaderPart('meta') },
-                      propsMeta,
-                    )}
-                  >
-                    {meta}
-                  </div>
-                )}
+                {hasContent(meta) && <div {...mergeAttrs<'div'>(s.meta, propsMeta)}>{meta}</div>}
               </div>
               {hasContent(description) && (
                 <Paragraph
                   {...mergePartProps<TextProps<'p'>>(
-                    { tone: 'muted', ...pageHeaderPart('description') },
+                    { tone: 'muted', ...s.description },
                     propsDescription,
                   )}
                 >
@@ -225,14 +219,7 @@ export const PageHeader = _component(
               )}
             </hgroup>
             {hasContent(actions) && (
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: pageHeaderStyles.actions, ...pageHeaderPart('actions') },
-                  propsActions,
-                )}
-              >
-                {actions}
-              </div>
+              <div {...mergeAttrs<'div'>(s.actions, propsActions)}>{actions}</div>
             )}
           </div>
           {children}

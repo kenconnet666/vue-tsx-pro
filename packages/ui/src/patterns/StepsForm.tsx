@@ -16,7 +16,8 @@
  * - 最后一步是“提交”（表单的原生提交）：整份校验没通过时跳到第一个有错的步骤，那一步在步骤条上标成出错。
  * - 换了一步焦点移到这一步的内容上（读屏念出第几步、标题），键盘接着往下填。
  *
- * 部件：Root（Form）、Steps、Panel（这一步的内容，div）、Actions（Flex）、Previous、Next、Submit（Button）。
+ * 部件见 stepsFormRecipe（createUi / Provider 的 components.StepsForm 按它定制）；步骤条、按钮是基础组件，
+ * 用 propsSteps、propsPrevious、propsNext、propsSubmit 改。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -30,7 +31,7 @@ import { Flex, type FlexProps } from '../layout/Flex';
 import { Steps, type StepItem, type StepsProps } from '../navigation/Steps';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { patternsMessages } from './messages';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 一步 */
 export interface FormStep {
@@ -71,15 +72,20 @@ export interface StepsFormProps extends Omit<FormProps, 'controller' | 'children
   propsSubmit?: Partial<ButtonProps>;
 }
 
-/** 部件的标记（data-scope="steps-form"） */
-const stepsFormPart = (part: string) => partAttrs({ name: 'StepsForm' }, part);
-
-/** StepsForm 的样式：root、panel */
-const stepsFormStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '_lg' },
-  // 换步后焦点在这里：不画焦点环（内容本身不是控件），读屏念出它的名称
-  panel: { display: 'flex', flexDirection: 'column', gap: '_md', outline: 'none' },
+/** 分步表单的配方：部件 root（表单里的一层）、panel（这一步的内容）、actions（按钮行） */
+export const stepsFormRecipe = css.recipe({
+  name: 'StepsForm',
+  parts: ['root', 'panel', 'actions'],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '_lg' },
+    // 换步后焦点在这里：不画焦点环（内容本身不是控件），读屏念出它的名称
+    panel: { display: 'flex', flexDirection: 'column', gap: '_md', outline: 'none' },
+    actions: {},
+  },
 });
+
+/** 分步表单的部件（createUi / Provider 的 components.StepsForm.styles 按它定制） */
+export type StepsFormPart = (typeof stepsFormRecipe.parts)[number];
 
 /** 字段 path 在这一步里：就是它，或是它的子路径（`address.city` 属于 `address`） */
 const inStep = (step: FormStep, path: string) =>
@@ -105,6 +111,7 @@ export const StepsForm = _component(
     const messages = useMessages('patterns', patternsMessages);
     const id = useId();
     let panel = _state.raw<HTMLElement | null>(null);
+    const ui = useComponent(stepsFormRecipe, () => ({}));
 
     /** 这一步有显示着的错误 */
     const hasError = (step: FormStep) =>
@@ -161,6 +168,7 @@ export const StepsForm = _component(
     return () => {
       const step = steps[current];
       const last = current >= steps.length - 1;
+      const s = ui().parts;
       return (
         <Form
           {...mergePartProps<Omit<FormProps, 'controller' | 'children'>>({}, rest, { onSubmit })}
@@ -168,7 +176,7 @@ export const StepsForm = _component(
           disabled={disabled}
           readonly={readonly}
         >
-          <div {...css.attrs(stepsFormStyles.root)} {...stepsFormPart('root')}>
+          <div {...mergeAttrs<'div'>(s.root)}>
             <Steps
               {...mergePartProps<StepsProps>({ items: items() }, propsSteps, {
                 items: items(),
@@ -178,7 +186,7 @@ export const StepsForm = _component(
               onUpdate:_current={(index: number) => go(index)}
             />
             <div
-              {...mergeAttrs<'div'>({ sx: stepsFormStyles.panel }, propsPanel, {
+              {...mergeAttrs<'div'>(s.panel, propsPanel, {
                 ref: _toRef(panel),
                 id: `${id}-panel`,
                 tabindex: -1,
@@ -188,7 +196,12 @@ export const StepsForm = _component(
             >
               {step?.content()}
             </div>
-            <Flex {...mergePartProps<FlexProps>({ justify: 'end', gap: 'sm' }, propsActions)}>
+            <Flex
+              {...mergePartProps<FlexProps>(
+                { justify: 'end', gap: 'sm', ...s.actions },
+                propsActions,
+              )}
+            >
               {current > 0 && (
                 <Button
                   {...mergePartProps<ButtonProps>(

@@ -88,6 +88,10 @@ import { affixRecipe } from '../../layout/Affix';
 import { asideLayoutRecipe } from '../../layout/AsideLayout';
 import { floatButtonRecipe } from '../../layout/FloatButton';
 import { resizeHandleRecipe } from '../../layout/ResizeHandle';
+import { actionBarRecipe } from '../../patterns/ActionBar';
+import { authLayoutRecipe } from '../../patterns/AuthLayout';
+import { pageHeaderRecipe } from '../../patterns/PageHeader';
+import { stepsFormRecipe } from '../../patterns/StepsForm';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -231,6 +235,10 @@ describe('components', () => {
       AsideLayout: asideLayoutRecipe,
       FloatButton: floatButtonRecipe,
       ResizeHandle: resizeHandleRecipe,
+      ActionBar: actionBarRecipe,
+      AuthLayout: authLayoutRecipe,
+      PageHeader: pageHeaderRecipe,
+      StepsForm: stepsFormRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

@@ -9,7 +9,13 @@
  * 它们只依赖主入口的组件与工具，不放在主入口：外观与交互更有主见（同 Ant Design 的 ProComponents），
  * 文案自带中英文（messages.ts），别的语言在 Lang.messages.patterns 里补。
  */
-export { ActionBar, type ActionBarProps } from './ActionBar';
+export {
+  ActionBar,
+  actionBarRecipe,
+  type ActionBarOptions,
+  type ActionBarPart,
+  type ActionBarProps,
+} from './ActionBar';
 export {
   AppShell,
   AppShellBrand,
@@ -23,7 +29,12 @@ export {
   type AppShellProps,
   type AppShellState,
 } from './AppShell';
-export { AuthLayout, type AuthLayoutProps } from './AuthLayout';
+export {
+  AuthLayout,
+  authLayoutRecipe,
+  type AuthLayoutPart,
+  type AuthLayoutProps,
+} from './AuthLayout';
 export {
   CommentComposer,
   CommentThread,
@@ -64,7 +75,13 @@ export {
   type NotificationListProps,
   type NotificationType,
 } from './NotificationCenter';
-export { PageHeader, type PageHeaderProps } from './PageHeader';
+export {
+  PageHeader,
+  pageHeaderRecipe,
+  type PageHeaderOptions,
+  type PageHeaderPart,
+  type PageHeaderProps,
+} from './PageHeader';
 export { QueryTable, type QueryTableManaged, type QueryTableProps } from './QueryTable';
 export {
   SlideCaptcha,
@@ -73,7 +90,13 @@ export {
   type SlideResult,
   type SlideStatus,
 } from './SlideCaptcha';
-export { StepsForm, type FormStep, type StepsFormProps } from './StepsForm';
+export {
+  StepsForm,
+  stepsFormRecipe,
+  type FormStep,
+  type StepsFormPart,
+  type StepsFormProps,
+} from './StepsForm';
 export { ThemeSwitcher, type ThemeSwitcherProps } from './ThemeSwitcher';
 export {
   defaultWorkbenchLayout,
