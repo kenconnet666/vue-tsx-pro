@@ -125,6 +125,16 @@ export interface CascaderProps<T>
   propsColumn?: PartProps<'div', 'role' | 'id' | 'tabindex'>;
   /** 每个选项的部件属性，可以按选项计算（搜索结果里是路径末端的节点） */
   propsOption?: CascaderOptionPart | ((node: T) => CascaderOptionPart);
+  /** 选项里名称的部件属性 */
+  propsLabel?: PartProps<'span'>;
+  /** 没选时占位文字的部件属性 */
+  propsPlaceholder?: PartProps<'span'>;
+  /** 列里加载中、搜不到时那一行的部件属性 */
+  propsEmpty?: PartProps<'div'>;
+  /** 各列的外框的部件属性 */
+  propsColumnsFrame?: PartProps<'div'>;
+  /** 各列横向滚动的那一层的部件属性 */
+  propsColumns?: PartProps<'div'>;
 }
 
 /** 选项的部件属性：角色、选中、展开由组件管 */
@@ -218,6 +228,11 @@ export const Cascader = _component(
     propsSearch,
     propsColumn,
     propsOption,
+    propsLabel,
+    propsPlaceholder,
+    propsEmpty,
+    propsColumnsFrame,
+    propsColumns,
     ...rest
   }: CascaderProps<T>) => {
     let columnsFrame = _state.raw<HTMLElement | null>(null);
@@ -547,7 +562,12 @@ export const Cascader = _component(
           )}
         >
           {parent && loading.has(parent) && list.length === 0 && (
-            <div {...css.attrs(cascaderStyles.empty)} {...cascaderPart('empty')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: cascaderStyles.empty, ...cascaderPart('empty') },
+                propsEmpty,
+              )}
+            >
               <Spinner label={lang.loading} />
             </div>
           )}
@@ -592,7 +612,12 @@ export const Cascader = _component(
                 data-active={active || undefined}
                 data-disabled={off || undefined}
               >
-                <span {...css.attrs(itemStyles.label)} {...cascaderPart('label')}>
+                <span
+                  {...mergeAttrs<'span'>(
+                    { sx: itemStyles.label, ...cascaderPart('label') },
+                    propsLabel,
+                  )}
+                >
                   {getLabel(node)}
                 </span>
                 {branch ? (
@@ -630,7 +655,12 @@ export const Cascader = _component(
           )}
         >
           {list.length === 0 && (
-            <div {...css.attrs(cascaderStyles.empty)} {...cascaderPart('empty')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: cascaderStyles.empty, ...cascaderPart('empty') },
+                propsEmpty,
+              )}
+            >
               {lang.selectNoMatch}
             </div>
           )}
@@ -658,7 +688,12 @@ export const Cascader = _component(
                 )}
                 data-highlighted={index === hit || undefined}
               >
-                <span {...css.attrs(itemStyles.label)} {...cascaderPart('label')}>
+                <span
+                  {...mergeAttrs<'span'>(
+                    { sx: itemStyles.label, ...cascaderPart('label') },
+                    propsLabel,
+                  )}
+                >
                   {item.label}
                 </span>
                 {selected && <Icon icon={Check} sx={cascaderStyles.check} />}
@@ -680,7 +715,12 @@ export const Cascader = _component(
       const labels = keys.map((key, index) => (nodes[index] ? getLabel(nodes[index]) : key));
       const shown =
         keys.length === 0 ? (
-          <span {...css.attrs(selectStyles.placeholder)} {...selectPart('placeholder')}>
+          <span
+            {...mergeAttrs<'span'>(
+              { sx: selectStyles.placeholder, ...selectPart('placeholder') },
+              propsPlaceholder,
+            )}
+          >
             {placeholder ?? lang.selectPlaceholder}
           </span>
         ) : (
@@ -794,14 +834,18 @@ export const Cascader = _component(
             )}
             {open && (
               <div
-                ref={_toRef(columnsFrame)}
-                {...css.attrs(cascaderStyles.columnsFrame)}
-                {...cascaderPart('columnsFrame')}
+                {...mergeAttrs<'div'>(
+                  { sx: cascaderStyles.columnsFrame, ...cascaderPart('columnsFrame') },
+                  propsColumnsFrame,
+                  { ref: _toRef(columnsFrame) },
+                )}
               >
                 <div
-                  ref={_toRef(columnsScroller)}
-                  {...css.attrs(cascaderStyles.columns)}
-                  {...cascaderPart('columns')}
+                  {...mergeAttrs<'div'>(
+                    { sx: cascaderStyles.columns, ...cascaderPart('columns') },
+                    propsColumns,
+                    { ref: _toRef(columnsScroller) },
+                  )}
                 >
                   {list
                     ? renderHits(list)
