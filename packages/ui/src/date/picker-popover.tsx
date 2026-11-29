@@ -8,14 +8,17 @@
  *     shown: (panel) => panel.querySelector('…')?.focus(),
  *   });
  *   <DateField propsRoot={{ ref: picker.anchorRef }} onKeydown={picker.onKeydown} suffix={picker.button(CalendarDays, propsButton)} />
- *   {picker.panel(sx, propsPopover, open && <Calendar … />)}
+ *   {picker.panel(propsPopover, open && <Calendar … />)}
+ *
+ * 弹层里的部件见 pickerRecipe（createUi / Provider 的 components.DatePicker 按它定制，三个选择器共用）。
  */
 import { useId, type VNodeChild } from 'vue';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { Button, type ButtonProps } from '../base/Button';
 import type { IconData } from '../base/Icon';
 import { IconButton, type IconButtonProps } from '../base/IconButton';
-import { useRecipe } from '../config/styles';
+import { useRecipe, type PartLayer } from '../config/styles';
+import { useComponent } from '../config/components';
 import { inputRecipe } from '../input/control';
 import { anchoredPanelSx, useAnchoredPopover, type FloatingPlacement } from '../utils/dom/floating';
 import { focusFirst } from '../utils/dom/focus';
@@ -23,6 +26,59 @@ import type { SetOpen } from '../utils/dom/open-change';
 import { toElement } from '../utils/dom/element';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import type { TextSize } from '../utils/style/typography';
+
+/**
+ * 日期、时间选择器的配方（DatePicker、DateRangePicker、TimePicker 共用）：部件 popover（弹层）、
+ * presets（快捷选项那一列）、preset、main（放日历与“今天”的那一栏）、footer（“今天”那一行）、
+ * inWeek（选周时已选那一周的另外六天）、separator（区间两段之间的“–”）、list（时间列表）、now（“此刻”）。
+ * 档位：kind（哪一种选择器：日历与快捷选项横排，时间列表竖排）
+ */
+export const pickerRecipe = css.recipe({
+  name: 'DatePicker',
+  parts: ['popover', 'presets', 'preset', 'main', 'footer', 'inWeek', 'separator', 'list', 'now'],
+  base: {
+    popover: {},
+    // 一列，靠日历那边有分隔线
+    presets: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_xs',
+      paddingInlineEnd: '_sm',
+      borderInlineEndWidth: '_xs',
+      borderInlineEndStyle: 'solid',
+      borderInlineEndColor: '_borderMuted',
+    },
+    // 按钮文字靠左
+    preset: { justifyContent: 'flex-start' },
+    main: { display: 'flex', flexDirection: 'column', gap: '_xs' },
+    footer: {
+      display: 'flex',
+      justifyContent: 'center',
+      paddingBlockStart: '_xs',
+      borderBlockStartWidth: '_xs',
+      borderBlockStartStyle: 'solid',
+      borderBlockStartColor: '_borderMuted',
+    },
+    inWeek: {
+      backgroundColor: { default: '_accentSoft', _hover: '_accentSoftHover' },
+      color: '_accentText',
+    },
+    separator: { flexShrink: 0, paddingInline: '_xs', color: '_textMuted' },
+    // 弹层与输入框同宽，列表最多十来项高，其余滚动
+    list: { maxHeight: '16em' },
+    now: { marginTop: '_xs' },
+  },
+  variants: {
+    kind: {
+      date: { popover: { display: 'flex', alignItems: 'flex-start', gap: '_sm', padding: '_sm' } },
+      range: { popover: { display: 'flex', alignItems: 'flex-start', gap: '_sm', padding: '_sm' } },
+      time: { popover: { display: 'flex', flexDirection: 'column', padding: '_xs' } },
+    },
+  },
+});
+
+/** 日期、时间选择器的部件（createUi / Provider 的 components.DatePicker.styles 按它定制） */
+export type PickerPart = (typeof pickerRecipe.parts)[number];
 
 /** 选择器上的打开按钮与弹层的部件属性 */
 export interface PickerPopoverParts {
@@ -39,6 +95,8 @@ export interface PickerPopoverParts {
 
 /** usePickerPopover 每次渲染读取的状态 */
 export interface PickerPopoverState {
+  /** 哪一种选择器：弹层的排法（pickerRecipe 的 kind） */
+  kind: 'date' | 'range' | 'time';
   /** 是否打开 */
   open: boolean;
   /** 能不能打开：不可用、只读时按钮也不可用 */
@@ -69,6 +127,9 @@ export function usePickerPopover(read: () => PickerPopoverState, events: PickerP
   let trigger = _state.raw<HTMLElement | null>(null);
   // 打开按钮放在输入框外壳里：用外壳配方的 button 部件（带 components.Input.styles 的定制）
   const shell = useRecipe(inputRecipe);
+  const ui = useComponent(pickerRecipe, () => ({}));
+  /** 弹层里各部件的默认层（按选择器的种类） */
+  const parts = () => ui({ kind: read().kind }).parts;
 
   const { onToggle } = useAnchoredPopover(
     () => {
@@ -81,6 +142,8 @@ export function usePickerPopover(read: () => PickerPopoverState, events: PickerP
   return {
     /** 弹层的 id（按钮的 aria-controls）；弹层里的元素可以据此派生自己的 id */
     id,
+    /** 弹层里各部件的默认层（pickerRecipe，跟着 components.DatePicker 的定制） */
+    parts,
     /** 输入框外壳（锚点）：放进 propsRoot 的 ref */
     anchorRef: (element: unknown) => (anchor = toElement(element)),
     /** 输入框外壳：选完日期后把焦点交给其中的某一段 */
@@ -114,13 +177,15 @@ export function usePickerPopover(read: () => PickerPopoverState, events: PickerP
       );
     },
     /** 弹层：内容只在打开时渲染（由调用方按 open 给） */
-    panel(sx: css.SxStyles, user: PickerPopoverParts['propsPopover'], children: VNodeChild) {
+    panel(user: PickerPopoverParts['propsPopover'], children: VNodeChild) {
       const { open, label, size } = read();
+      const { popover } = parts();
       return (
         <div
           {...mergeAttrs<'div'>(
             {
-              sx: [anchoredPanelSx(size), sx],
+              ...popover,
+              sx: [anchoredPanelSx(size), popover.sx],
               'aria-label': label,
             },
             user,
@@ -156,22 +221,9 @@ export interface PickerPreset {
   onPick: () => void;
 }
 
-/** 快捷选项的样式：presets（一列，靠日历那边有分隔线）、preset（按钮文字靠左）（组件之间共用，不进入口） @internal */
-export const pickerPresetStyles = css.create({
-  presets: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_xs',
-    paddingInlineEnd: '_sm',
-    borderInlineEndWidth: '_xs',
-    borderInlineEndStyle: 'solid',
-    borderInlineEndColor: '_borderMuted',
-  },
-  preset: { justifyContent: 'flex-start' },
-});
-
 /** 日历旁边的一列快捷选项（DatePicker、DateRangePicker 共用）：一组按钮，当前值对应的那一项按下 */
 export function renderPickerPresets(
+  parts: Readonly<Record<PickerPart, PartLayer>>,
   presets: readonly PickerPreset[],
   label: string,
   user?: PartProps<'div', 'role'>,
@@ -180,7 +232,7 @@ export function renderPickerPresets(
   if (presets.length === 0) return null;
   return (
     <div
-      {...mergeAttrs<'div'>({ sx: pickerPresetStyles.presets }, user, {
+      {...mergeAttrs<'div'>(parts.presets, user, {
         role: 'group',
         'aria-label': label,
       })}
@@ -190,7 +242,7 @@ export function renderPickerPresets(
           key={preset.key}
           {...mergePartProps<ButtonProps>(
             {
-              sx: pickerPresetStyles.preset,
+              ...parts.preset,
               size: 'sm',
               variant: preset.active ? 'soft' : 'ghost',
               tone: 'neutral',

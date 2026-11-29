@@ -91,6 +91,7 @@ import type { FormSectionOptions, FormSectionPart } from '../form/FormSection';
 import type { PropertyGridPart } from '../form/PropertyGrid';
 import type { SchemaFormPart } from '../form/SchemaForm';
 import type { SchemaViewPart } from '../form/SchemaView';
+import type { PickerPart } from '../date/picker-popover';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -321,6 +322,8 @@ export interface UiComponents {
   SchemaForm: ComponentConfig<SchemaFormPart, Record<never, never>>;
   /** SchemaView */
   SchemaView: ComponentConfig<SchemaViewPart, Record<never, never>>;
+  /** DatePicker、DateRangePicker、TimePicker */
+  DatePicker: ComponentConfig<PickerPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

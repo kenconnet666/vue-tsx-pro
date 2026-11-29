@@ -1358,8 +1358,10 @@ export {
 } from './date/date-segments';
 export {
   focusCalendar,
+  pickerRecipe,
   renderPickerPresets,
   usePickerPopover,
+  type PickerPart,
   type PickerPopoverEvents,
   type PickerPopoverParts,
   type PickerPopoverState,

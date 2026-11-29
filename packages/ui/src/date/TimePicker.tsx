@@ -9,12 +9,11 @@
  * 不在列表里的时间（14:47）照样能键入；isTimeUnavailable 的时间在列表里不可用、键入时显示出错。
  * 列表下方“此刻”选当前时间（此刻不可选时不可用）。选好后关闭，焦点回到按钮；Esc、点外部关闭，分段里 Alt + ↓ 打开。
  *
- * 部件：同 TimeField，另有 Button（打开按钮）、Popover（弹层）、List（Listbox）、Now（“此刻”按钮）。
+ * 部件：输入部分同 TimeField；弹层、列表、“此刻”见 pickerRecipe（createUi / Provider 的 components.DatePicker 按它定制）。
  */
 import { Clock } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { now, Time } from '@internationalized/date';
-import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { Button, type ButtonProps } from '../base/Button';
 import { useLang } from '../config/context';
 import { useFormat } from '../config/lang/format';
@@ -40,14 +39,6 @@ export interface TimePickerProps<V extends TimeInput = string>
   /** “此刻”按钮的部件属性 */
   propsNow?: Omit<Partial<ButtonProps>, 'onClick'>;
 }
-
-/** TimePicker 的样式：popover、list、now */
-const timePickerStyles = css.create({
-  popover: { display: 'flex', flexDirection: 'column', padding: '_xs' },
-  // 弹层与输入框同宽，列表最多十来项高，其余滚动
-  list: { maxHeight: '16em' },
-  now: { marginTop: '_xs' },
-});
 
 const minutesOf = (time: Time) => time.hour * 60 + time.minute;
 
@@ -92,6 +83,7 @@ export const TimePicker = _component(
     );
     const picker = usePickerPopover(
       () => ({
+        kind: 'time',
         open,
         placement,
         matchWidth: true,
@@ -176,12 +168,16 @@ export const TimePicker = _component(
           suffix={picker.button(Clock, propsButton)}
         />
         {picker.panel(
-          timePickerStyles.popover,
           propsPopover,
           open && [
             <Listbox
               {...mergePartProps<ListboxProps>(
-                { sx: timePickerStyles.list, 'aria-label': lang.timePickerOpen, items: options },
+                // 只叠样式：部件标记留给 Listbox 自己
+                {
+                  sx: picker.parts().list.sx,
+                  'aria-label': lang.timePickerOpen,
+                  items: options,
+                },
                 propsList,
                 // 在 Field 里时 Listbox 默认取 Field 的控件 id：那是输入框的，列表要自己的 id
                 {
@@ -195,7 +191,7 @@ export const TimePicker = _component(
             />,
             <Button
               {...mergePartProps<ButtonProps>(
-                { sx: timePickerStyles.now, variant: 'ghost', size: 'sm', fullWidth: true },
+                { ...picker.parts().now, variant: 'ghost', size: 'sm', fullWidth: true },
                 propsNow,
                 {
                   disabled: !nowAvailable(),

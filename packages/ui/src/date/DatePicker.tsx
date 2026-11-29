@@ -14,12 +14,12 @@
  * 选好后关闭，焦点回到按钮；带时间时焦点落到“时”那一段接着输入（没有时间时先补 00:00）。
  * Esc、点外部关闭；分段里按 Alt + ↓ 打开（同原生 select）。
  *
- * 部件：同 DateField，另有 Button（打开按钮）、Popover（弹层，role="dialog"）、Presets、Calendar、Today（“今天”按钮）。
+ * 部件：输入部分同 DateField；弹层里的见 pickerRecipe（createUi / Provider 的 components.DatePicker 按它定制），
+ * 打开按钮、日历、“今天”是基础组件，用 propsButton、propsCalendar、propsToday 改。
  */
 import { CalendarDays } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { toCalendarDateTime } from '@internationalized/date';
-import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { Button, type ButtonProps } from '../base/Button';
 import { useLang } from '../config/context';
 import { useFieldControl } from '../form/Field';
@@ -51,7 +51,6 @@ import {
   usePickerPopover,
   type PickerPopoverParts,
 } from './picker-popover';
-import { partAttrs } from '../config/styles';
 
 /** 自定义的快捷选项（一周前、上个月末） */
 export interface DatePreset<V extends DateInput = string> {
@@ -88,28 +87,6 @@ export interface DatePickerProps<V extends DateInput = string>
   /** “今天”按钮那一行的部件属性 */
   propsFooter?: PartProps<'div'>;
 }
-
-/** 部件的标记（data-scope="date-picker"） */
-const datePickerPart = (part: string) => partAttrs({ name: 'DatePicker' }, part);
-
-/** DatePicker 的样式：popover、main（日历与“今天”）、footer（快捷选项的样式见 pickerPresetStyles） */
-const datePickerStyles = css.create({
-  popover: { display: 'flex', alignItems: 'flex-start', gap: '_sm', padding: '_sm' },
-  main: { display: 'flex', flexDirection: 'column', gap: '_xs' },
-  // 选周时已选那一周的另外六天
-  inWeek: {
-    backgroundColor: { default: '_accentSoft', _hover: '_accentSoftHover' },
-    color: '_accentText',
-  },
-  footer: {
-    display: 'flex',
-    justifyContent: 'center',
-    paddingBlockStart: '_xs',
-    borderBlockStartWidth: '_xs',
-    borderBlockStartStyle: 'solid',
-    borderBlockStartColor: '_borderMuted',
-  },
-});
 
 /** 日期选择器：分段输入 + 弹出的日历 */
 export const DatePicker = _component(
@@ -156,6 +133,7 @@ export const DatePicker = _component(
     const hasTime = () => isTimeGranularity(granularity);
     const picker = usePickerPopover(
       () => ({
+        kind: 'date',
         open,
         placement,
         editable: !control().disabled && !control().readonly,
@@ -217,7 +195,8 @@ export const DatePicker = _component(
       const week = typeof value === 'string' ? value : value != null ? toIsoWeek(value) : null;
       const day = parseIsoDate(date);
       const inWeek = week != null && day != null && toIsoWeek(day) === week;
-      return inWeek && date !== fullIsoDay(week) ? { sx: datePickerStyles.inWeek } : {};
+      // 只叠样式：部件标记留给日历的格子自己
+      return inWeek && date !== fullIsoDay(week) ? { sx: picker.parts().inWeek.sx } : {};
     };
 
     /** “今天”按钮的文字：按粒度是今年、本季度、本月、本周或今天 */
@@ -237,110 +216,109 @@ export const DatePicker = _component(
       if (hasTime()) picker.anchor?.querySelector<HTMLElement>('[data-type="hour"]')?.focus();
     }
 
-    return () => (
-      <>
-        <DateField
-          {...rest}
-          _value={value}
-          granularity={granularity}
-          valueType={valueType}
-          min={min}
-          max={max}
-          isDateUnavailable={isDateUnavailable}
-          id={id}
-          disabled={disabled}
-          readonly={readonly}
-          invalid={invalid}
-          required={required}
-          onKeydown={(event) => {
-            onKeydown?.(event);
-            picker.onKeydown(event);
-          }}
-          propsRoot={mergePartProps<PartProps<'div'>>({}, propsRoot, { ref: picker.anchorRef })}
-          suffix={picker.button(CalendarDays, propsButton)}
-        />
-        {picker.panel(
-          datePickerStyles.popover,
-          propsPopover,
-          open && [
-            renderPickerPresets(
-              presets.map((preset) => {
-                const next = resolve(preset);
-                return {
-                  key: preset.label,
-                  label: preset.label,
-                  active: sameValue(next, value),
-                  disabled: !selectable(next),
-                  onPick: () => {
-                    value = next;
-                    picked();
-                  },
-                };
-              }),
-              lang.datePickerPresets,
-              propsPresets,
-              propsPreset,
-            ),
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: datePickerStyles.main, ...datePickerPart('main') },
-                propsMain,
-              )}
-            >
-              {granularity === 'quarter' ? (
-                <QuarterCalendar
-                  _value={typeof value === 'string' || value == null ? value : toIsoQuarter(value)}
-                  onUpdate:_value={pickPeriod}
-                  min={min}
-                  max={max}
-                  aria-label={lang.datePickerOpen}
-                  onPick={() => picked()}
-                />
-              ) : (
-                <Calendar<V>
-                  {...propsCalendar}
-                  // 这里的日历是单选：值是一天或空
-                  onUpdate:_value={(day) => pickDay(day as DateInput | null)}
-                  _value={calendarValue as V | null}
-                  granularity={dateUnitOf(granularity)}
-                  valueType={valueType}
-                  min={min}
-                  max={max}
-                  isDateUnavailable={isDateUnavailable}
-                  visibleMonths={visibleMonths}
-                  // 选周：按 ISO 8601 的周（周一开始）排，行首是第几周，与值 'YYYY-Www' 一致
-                  {...(granularity === 'week' && {
-                    firstDayOfWeek: 1,
-                    showWeekNumbers: true,
-                    propsCellButton: weekCellButton,
-                  })}
-                  onPick={() => picked()}
-                />
-              )}
-              {showToday && (
-                <div
-                  {...mergeAttrs<'div'>(
-                    { sx: datePickerStyles.footer, ...datePickerPart('footer') },
-                    propsFooter,
-                  )}
-                >
-                  <Button
-                    {...mergePartProps<ButtonProps>({ size: 'sm', variant: 'ghost' }, propsToday, {
-                      disabled: !selectable(periodOf(todayIso(locale.timeZone))),
-                      onClick: (event: MouseEvent) => {
-                        pickDay(todayIso(locale.timeZone));
-                        picked(event);
-                      },
+    return () => {
+      const s = picker.parts();
+      return (
+        <>
+          <DateField
+            {...rest}
+            _value={value}
+            granularity={granularity}
+            valueType={valueType}
+            min={min}
+            max={max}
+            isDateUnavailable={isDateUnavailable}
+            id={id}
+            disabled={disabled}
+            readonly={readonly}
+            invalid={invalid}
+            required={required}
+            onKeydown={(event) => {
+              onKeydown?.(event);
+              picker.onKeydown(event);
+            }}
+            propsRoot={mergePartProps<PartProps<'div'>>({}, propsRoot, { ref: picker.anchorRef })}
+            suffix={picker.button(CalendarDays, propsButton)}
+          />
+          {picker.panel(
+            propsPopover,
+            open && [
+              renderPickerPresets(
+                s,
+                presets.map((preset) => {
+                  const next = resolve(preset);
+                  return {
+                    key: preset.label,
+                    label: preset.label,
+                    active: sameValue(next, value),
+                    disabled: !selectable(next),
+                    onPick: () => {
+                      value = next;
+                      picked();
+                    },
+                  };
+                }),
+                lang.datePickerPresets,
+                propsPresets,
+                propsPreset,
+              ),
+              <div {...mergeAttrs<'div'>(s.main, propsMain)}>
+                {granularity === 'quarter' ? (
+                  <QuarterCalendar
+                    _value={
+                      typeof value === 'string' || value == null ? value : toIsoQuarter(value)
+                    }
+                    onUpdate:_value={pickPeriod}
+                    min={min}
+                    max={max}
+                    aria-label={lang.datePickerOpen}
+                    onPick={() => picked()}
+                  />
+                ) : (
+                  <Calendar<V>
+                    {...propsCalendar}
+                    // 这里的日历是单选：值是一天或空
+                    onUpdate:_value={(day) => pickDay(day as DateInput | null)}
+                    _value={calendarValue as V | null}
+                    granularity={dateUnitOf(granularity)}
+                    valueType={valueType}
+                    min={min}
+                    max={max}
+                    isDateUnavailable={isDateUnavailable}
+                    visibleMonths={visibleMonths}
+                    // 选周：按 ISO 8601 的周（周一开始）排，行首是第几周，与值 'YYYY-Www' 一致
+                    {...(granularity === 'week' && {
+                      firstDayOfWeek: 1,
+                      showWeekNumbers: true,
+                      propsCellButton: weekCellButton,
                     })}
-                  >
-                    {todayLabel()}
-                  </Button>
-                </div>
-              )}
-            </div>,
-          ],
-        )}
-      </>
-    );
+                    onPick={() => picked()}
+                  />
+                )}
+                {showToday && (
+                  <div {...mergeAttrs<'div'>(s.footer, propsFooter)}>
+                    <Button
+                      {...mergePartProps<ButtonProps>(
+                        { size: 'sm', variant: 'ghost' },
+                        propsToday,
+                        {
+                          disabled: !selectable(periodOf(todayIso(locale.timeZone))),
+                          onClick: (event: MouseEvent) => {
+                            pickDay(todayIso(locale.timeZone));
+                            picked(event);
+                          },
+                        },
+                      )}
+                    >
+                      {todayLabel()}
+                    </Button>
+                  </div>
+                )}
+              </div>,
+            ],
+          )}
+        </>
+      );
+    };
   },
 );

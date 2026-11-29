@@ -13,11 +13,11 @@
  * 结束早于开始、超出范围、是不可选的日期时外壳显示出错，值照样写回，由表单校验决定能不能提交。
  * 开始那组刚填全时焦点自动进结束那组；日历里点开始、再点结束后关闭，焦点回到按钮。Esc、点外部关闭，分段里 Alt + ↓ 打开。
  *
- * 部件：Root（外壳，role="group"，主元素）、Start / End（两组分段）、Separator、Clear、Button、Popover、Presets、Calendar。
+ * 部件：外壳同输入框（inputRecipe），两组分段用 propsStart / propsEnd；分隔符与弹层里的见 pickerRecipe
+ * （createUi / Provider 的 components.DatePicker 按它定制）。
  */
 import { CalendarRange } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
-import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { useId, watch } from 'vue';
 import type { PresetIconButtonProps } from '../base/CloseButton';
 import { VisuallyHidden } from '../base/VisuallyHidden';
@@ -142,12 +142,6 @@ export interface DateRangePickerProps<V extends DateInput = string>
   >;
 }
 
-/** DateRangePicker 的样式：separator、popover（快捷区间的样式见 pickerPresetStyles） */
-const dateRangePickerStyles = css.create({
-  separator: { flexShrink: 0, paddingInline: '_xs', color: '_textMuted' },
-  popover: { display: 'flex', alignItems: 'flex-start', gap: '_sm', padding: '_sm' },
-});
-
 /** 自定义快捷区间的值 → ISO 日期区间（DateValue 取年月日） */
 function isoRangeOf<V extends DateInput>(
   value: DateRange<V> | (() => DateRange<V>),
@@ -214,6 +208,7 @@ export const DateRangePicker = _component(
 
     const picker = usePickerPopover(
       () => ({
+        kind: 'range',
         open,
         placement,
         editable: editable(),
@@ -400,6 +395,7 @@ export const DateRangePicker = _component(
         );
       };
       const s = controlParts(appearance(), { ...state, invalid: bad });
+      const p = picker.parts();
       return (
         <>
           <div
@@ -423,10 +419,7 @@ export const DateRangePicker = _component(
             <VisuallyHidden id={ids.start}>{lang.dateRangeStart}</VisuallyHidden>
             <VisuallyHidden id={ids.end}>{lang.dateRangeEnd}</VisuallyHidden>
             {group('start')}
-            <span
-              {...mergeAttrs<'span'>({ sx: dateRangePickerStyles.separator }, propsSeparator)}
-              aria-hidden="true"
-            >
+            <span {...mergeAttrs<'span'>(p.separator, propsSeparator)} aria-hidden="true">
               –
             </span>
             {group('end')}
@@ -436,10 +429,10 @@ export const DateRangePicker = _component(
             <FormValue name={endName} value={end} disabled={state.disabled} />
           </div>
           {picker.panel(
-            dateRangePickerStyles.popover,
             propsPopover,
             open && [
               renderPickerPresets(
+                p,
                 (presets ?? []).map((preset) => {
                   const range = presetValue(preset);
                   return {
