@@ -22,7 +22,8 @@ import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } fro
 import {
   ChartTooltipBox,
   chartSvgStyles,
-  pointerIn,
+  chartHit,
+  chartHover,
   usePlotArea,
   type ChartTip,
   type ChartTooltipParts,
@@ -188,19 +189,11 @@ export const DonutChart = _component(
       });
     });
 
-    function onPointermove(event: PointerEvent) {
-      const target = (event.target as Element).closest?.('[data-index]');
-      if (!target) {
-        hovered = null;
-        return;
-      }
-      const { x, y } = pointerIn(event, event.currentTarget as Element);
-      hovered = { index: Number(target.getAttribute('data-index')), x, y };
-    }
+    const onPointermove = (event: PointerEvent) => (hovered = chartHover(event, ['index']));
 
     function onClick(event: MouseEvent) {
-      const target = (event.target as Element).closest?.('[data-index]');
-      const slice = target && arcs[Number(target.getAttribute('data-index'))]?.slice;
+      const hit = chartHit(event, ['index']);
+      const slice = hit && arcs[hit.index]?.slice;
       if (slice) onItemClick?.(slice.row, data.indexOf(slice.row));
     }
 

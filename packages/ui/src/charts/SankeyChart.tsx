@@ -22,7 +22,7 @@ import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } fro
 import {
   ChartTooltipBox,
   chartSvgStyles,
-  pointerIn,
+  chartHover,
   usePlotArea,
   type ChartTip,
   type ChartTooltipParts,
@@ -453,19 +453,7 @@ export const SankeyChart = _component(
       return { ...laid, flows: data.links };
     });
 
-    function onPointermove(event: PointerEvent) {
-      const target = (event.target as Element).closest?.('[data-node],[data-link]');
-      if (!target) {
-        hovered = null;
-        return;
-      }
-      const { x, y } = pointerIn(event, event.currentTarget as Element);
-      const node = target.getAttribute('data-node');
-      hovered =
-        node === null
-          ? { kind: 'link', index: Number(target.getAttribute('data-link')), x, y }
-          : { kind: 'node', index: Number(node), x, y };
-    }
+    const onPointermove = (event: PointerEvent) => (hovered = chartHover(event, ['node', 'link']));
 
     /** 带子与悬停的节点相连（悬停带子时只有它自己）：true 突出、false 变淡、undefined 没有悬停 */
     const linkState = (index: number) => {

@@ -27,7 +27,8 @@ import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } fro
 import {
   ChartTooltipBox,
   chartSvgStyles,
-  pointerIn,
+  chartHit,
+  chartHover,
   usePlotArea,
   type ChartTip,
   type ChartTooltipParts,
@@ -809,27 +810,16 @@ export const GraphChart = _component(
       };
     }
 
-    function onPointermove(event: PointerEvent) {
-      const target = (event.target as Element).closest?.('[data-node],[data-link]');
-      if (!target) {
-        hovered = null;
-        return;
-      }
-      const { x, y } = pointerIn(event, viewport.value ?? (event.currentTarget as Element));
-      const node = target.getAttribute('data-node');
-      hovered =
-        node === null
-          ? { kind: 'link', index: Number(target.getAttribute('data-link')), x, y }
-          : { kind: 'node', index: Number(node), x, y };
-    }
+    const onPointermove = (event: PointerEvent) =>
+      (hovered = chartHover(event, ['node', 'link'], viewport.value));
 
     function onClick(event: MouseEvent) {
-      const target = (event.target as Element).closest?.('[data-node]');
-      if (!target) {
+      const hit = chartHit(event, ['node']);
+      if (!hit) {
         selected = null;
         return;
       }
-      const node = placed[Number(target.getAttribute('data-node'))];
+      const node = placed[hit.index];
       if (!node) return;
       selected = node.id;
       onItemClick?.(nodes[node.index]!, node.index);

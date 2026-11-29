@@ -39,6 +39,7 @@ import {
   chartPart,
   chartSvgStyles,
   itemPart,
+  chartHit,
   pointerIn,
   usePlotArea,
   type AxisTick,
@@ -798,11 +799,8 @@ export const XYChart = _component(
     /** 点击下钻：点在柱上按那根柱（data-index），其余按点的位置找行（触屏点一下时指针已经离开，悬停的行清掉了） */
     function onClick(event: MouseEvent) {
       if (!onItemClick) return;
-      const target = (event.target as Element | null)?.closest?.('[data-index]');
-      const position = target
-        ? Number(target.getAttribute('data-index'))
-        : (hover ?? locate(event))?.index;
-      if (position === undefined || Number.isNaN(position)) return;
+      const position = (chartHit(event, ['index']) ?? hover ?? locate(event))?.index;
+      if (position === undefined) return;
       const offset = range()?.[0] ?? 0;
       const row = layout.rows[position];
       if (row !== undefined) onItemClick(row, offset + position);

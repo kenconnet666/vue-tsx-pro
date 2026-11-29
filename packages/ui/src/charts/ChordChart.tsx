@@ -22,7 +22,7 @@ import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } fro
 import {
   ChartTooltipBox,
   chartSvgStyles,
-  pointerIn,
+  chartHover,
   usePlotArea,
   type ChartTip,
   type ChartTooltipParts,
@@ -235,19 +235,7 @@ export const ChordChart = _component(
       return { nodes: data.nodes, flows: data.links, groups, chords };
     });
 
-    function onPointermove(event: PointerEvent) {
-      const target = (event.target as Element).closest?.('[data-node],[data-link]');
-      if (!target) {
-        hovered = null;
-        return;
-      }
-      const { x, y } = pointerIn(event, event.currentTarget as Element);
-      const node = target.getAttribute('data-node');
-      hovered =
-        node === null
-          ? { kind: 'link', index: Number(target.getAttribute('data-link')), x, y }
-          : { kind: 'node', index: Number(node), x, y };
-    }
+    const onPointermove = (event: PointerEvent) => (hovered = chartHover(event, ['node', 'link']));
 
     /** 弦与悬停的弧相连（悬停弦时只有它自己）：true 突出、false 变淡、undefined 没有悬停 */
     const chordState = (index: number) => {

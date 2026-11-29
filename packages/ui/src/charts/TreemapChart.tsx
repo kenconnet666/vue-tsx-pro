@@ -27,7 +27,7 @@ import { chartTooltip, ChartFrame, useChartValueText, type ChartFrameParts } fro
 import {
   ChartTooltipBox,
   chartSvgStyles,
-  pointerIn,
+  chartHover,
   usePlotArea,
   type ChartTip,
   type ChartTooltipParts,
@@ -382,15 +382,7 @@ export const TreemapChart = _component(
       return `color-mix(in srgb, ${base} ${Math.round(62 - rank * 30)}%, ${colors.surface})`;
     };
 
-    function onPointermove(event: PointerEvent) {
-      const target = (event.target as Element).closest?.('[data-leaf]');
-      if (!target) {
-        hovered = null;
-        return;
-      }
-      const { x, y } = pointerIn(event, event.currentTarget as Element);
-      hovered = { index: Number(target.getAttribute('data-leaf')), x, y };
-    }
+    const onPointermove = (event: PointerEvent) => (hovered = chartHover(event, ['leaf']));
 
     function renderPlot() {
       const { branches, leaves } = layout;

@@ -55,7 +55,8 @@ import { partAttrs } from '../config/styles';
 import {
   ChartTooltipBox,
   chartSvgStyles,
-  pointerIn,
+  chartHit,
+  chartHover,
   usePlotArea,
   type ChartTip,
   type ChartTooltipParts,
@@ -687,29 +688,17 @@ export const MapChart = _component(
       });
     });
 
-    function onPointermove(event: PointerEvent) {
-      const target = (event.target as Element).closest?.('[data-feature],[data-point]');
-      if (!target) {
-        hovered = null;
-        return;
-      }
-      const { x, y } = pointerIn(event, viewport.value ?? (event.currentTarget as Element));
-      const point = target.getAttribute('data-point');
-      hovered =
-        point === null
-          ? { kind: 'feature', index: Number(target.getAttribute('data-feature')), x, y }
-          : { kind: 'point', index: Number(point), x, y };
-    }
+    const onPointermove = (event: PointerEvent) =>
+      (hovered = chartHover(event, ['point', 'feature'], viewport.value));
 
     function onClick(event: MouseEvent) {
-      const target = (event.target as Element).closest?.('[data-feature],[data-point]');
-      if (!target) return;
-      const point = target.getAttribute('data-point');
-      if (point !== null) {
-        onPointClick?.(points[Number(point)]!);
+      const hit = chartHit(event, ['point', 'feature']);
+      if (!hit) return;
+      if (hit.kind === 'point') {
+        onPointClick?.(points[hit.index]!);
         return;
       }
-      const shape = geometry.shapes[Number(target.getAttribute('data-feature'))];
+      const shape = geometry.shapes[hit.index];
       const info = shape && areaById.get(shape.id);
       if (info) onAreaClick?.(info);
     }

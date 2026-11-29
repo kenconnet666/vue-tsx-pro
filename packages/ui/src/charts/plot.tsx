@@ -125,6 +125,33 @@ export function pointerIn(event: { clientX: number; clientY: number }, element: 
   return { x: event.clientX - box.left, y: event.clientY - box.top };
 }
 
+/** 事件落在的数据元素：最近的带 `data-<kind>`（值是序号）的祖先；几种都有时按 kinds 的先后 */
+export interface ChartHit<K extends string> {
+  kind: K;
+  index: number;
+}
+
+/** 事件落在哪个数据元素上（图里的点、扇区、节点……各自标着 `data-<kind>="序号"`）；不在任何一个上是 null */
+export function chartHit<K extends string>(event: Event, kinds: readonly K[]): ChartHit<K> | null {
+  const target = (event.target as Element | null)?.closest?.(
+    kinds.map((kind) => `[data-${kind}]`).join(','),
+  );
+  if (!target) return null;
+  const kind = kinds.find((k) => target.hasAttribute(`data-${k}`))!;
+  const index = Number(target.getAttribute(`data-${kind}`));
+  return Number.isNaN(index) ? null : { kind, index };
+}
+
+/** 悬停：事件落在的数据元素，加上指针在 box（默认事件绑定的元素）里的坐标，给提示框定位 */
+export function chartHover<K extends string>(
+  event: PointerEvent,
+  kinds: readonly K[],
+  box?: Element | null,
+) {
+  const hit = chartHit(event, kinds);
+  return hit && { ...hit, ...pointerIn(event, box ?? (event.currentTarget as Element)) };
+}
+
 /** 进场：淡入；还有从 0 长出来的（柱、点），时长取主题的 lg */
 const enter = `${t.durations.lg} ${t.easings.standard}`;
 
