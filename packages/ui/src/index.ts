@@ -971,7 +971,13 @@ export {
 } from './input/color/GradientField';
 
 // 输入：文件、上传、裁剪、标注、签名
-export { FileDrop, matchesAccept, type FileDropProps } from './input/media/FileDrop';
+export {
+  FileDrop,
+  fileDropRecipe,
+  matchesAccept,
+  type FileDropPart,
+  type FileDropProps,
+} from './input/media/FileDrop';
 export {
   ImageCropper,
   imageCropperStyles,

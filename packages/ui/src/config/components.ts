@@ -34,6 +34,7 @@ import type { SliderOptions, SliderPart } from '../input/choice/Slider';
 import type { ListboxPart } from '../input/select/Listbox';
 import type { ColorPickerOptions, ColorPickerPart } from '../input/color/ColorPicker';
 import type { GradientFieldOptions, GradientFieldPart } from '../input/color/GradientField';
+import type { FileDropPart } from '../input/media/FileDrop';
 import type { ControlOptions, InputPart } from '../input/control';
 import type { DataTableOptions, DataTablePart } from '../table/table-styles';
 import type { DialogOptions, DialogPart } from '../overlay/Dialog';
@@ -173,6 +174,8 @@ export interface UiComponents {
   ColorPicker: ComponentConfig<ColorPickerPart, ColorPickerOptions>;
   /** GradientField */
   GradientField: ComponentConfig<GradientFieldPart, GradientFieldOptions>;
+  /** FileDrop（Upload 的拖放区也是它） */
+  FileDrop: ComponentConfig<FileDropPart, Record<never, never>>;
   /** DataTable、TreeDataTable 共用 */
   DataTable: ComponentConfig<DataTablePart, DataTableOptions>;
   /** 静态表格 Table 及其行、单元格 */

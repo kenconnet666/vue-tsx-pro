@@ -6,7 +6,7 @@
  *   <FileDrop accept="image/*" multiple onFiles={(files) => add(files)} />
  *
  * 原生 input 只是视觉上隐藏，焦点、键盘、读屏都是浏览器的；区域的文字是它的名称。拖着文件经过时写 data-dragging。
- * 在 Field 里时关联标签、说明与错误。部件：Root（label）、Input（input）、Icon、Hint（提示文字）、Description（说明）。
+ * 在 Field 里时关联标签、说明与错误。部件见 fileDropRecipe（createUi / Provider 的 components.FileDrop 按它定制，Upload 的拖放区也跟着变）。
  */
 import { Upload as UploadIcon } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -14,6 +14,7 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { Icon, type IconProps } from '../../base/Icon';
 import { visuallyHiddenStyles } from '../../base/VisuallyHidden';
+import { useComponent } from '../../config/components';
 import { useLang } from '../../config/context';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
@@ -112,35 +113,48 @@ export interface FileDropProps extends PartProps<
   children?: VNodeChild;
 }
 
-/** FileDrop 的样式：root、dragging、disabled、invalid、icon、hint、description */
-const fileDropStyles = css.create({
-  root: {
-    boxSizing: 'border-box',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '_xs',
-    width: '_full',
-    minHeight: '8em',
-    padding: '_lg',
-    borderWidth: '_sm',
-    borderStyle: 'dashed',
-    borderColor: { default: '_borderStrong', _hover: '_accent' },
-    borderRadius: '_md',
-    backgroundColor: '_surface',
-    color: '_text',
-    textAlign: 'center',
-    cursor: 'pointer',
-    transition: `border-color ${t.durations.sm} ${t.easings.standard}, background-color ${t.durations.sm} ${t.easings.standard}`,
+/**
+ * 选文件区域的配方：部件 root（label）、input（视觉上隐藏的原生 input）、icon、hint（提示文字）、description（说明）。
+ * 档位：拖着文件经过（dragging）、校验未通过（invalid）、不可用或只读（locked）
+ */
+export const fileDropRecipe = css.recipe({
+  name: 'FileDrop',
+  parts: ['root', 'input', 'icon', 'hint', 'description'],
+  base: {
+    root: {
+      boxSizing: 'border-box',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '_xs',
+      width: '_full',
+      minHeight: '8em',
+      padding: '_lg',
+      borderWidth: '_sm',
+      borderStyle: 'dashed',
+      borderColor: { default: '_borderStrong', _hover: '_accent' },
+      borderRadius: '_md',
+      backgroundColor: '_surface',
+      color: '_text',
+      textAlign: 'center',
+      cursor: 'pointer',
+      transition: `border-color ${t.durations.sm} ${t.easings.standard}, background-color ${t.durations.sm} ${t.easings.standard}`,
+    },
+    input: [visuallyHiddenStyles.hidden],
+    icon: { width: '1.5em', height: '1.5em', color: '_textMuted' },
+    hint: { fontWeight: '_medium' },
+    description: { fontSize: '_sm', color: '_textMuted' },
   },
-  dragging: { borderColor: '_accent', backgroundColor: '_accentSoft' },
-  disabled: { opacity: '_disabled', cursor: 'not-allowed' },
-  invalid: { borderColor: '_danger' },
-  icon: { width: '1.5em', height: '1.5em', color: '_textMuted' },
-  hint: { fontWeight: '_medium' },
-  description: { fontSize: '_sm', color: '_textMuted' },
+  variants: {
+    dragging: { true: { root: { borderColor: '_accent', backgroundColor: '_accentSoft' } } },
+    invalid: { true: { root: { borderColor: '_danger' } } },
+    locked: { true: { root: { opacity: '_disabled', cursor: 'not-allowed' } } },
+  },
 });
+
+/** 选文件区域的部件（createUi / Provider 的 components.FileDrop.styles 按它定制） */
+export type FileDropPart = (typeof fileDropRecipe.parts)[number];
 
 /** 选择文件的区域：点击打开文件对话框，或把文件拖进来 */
 export const FileDrop = _component(
@@ -166,6 +180,7 @@ export const FileDrop = _component(
     const lang = useLang();
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
     const locked = () => control().disabled || control().readonly;
+    const ui = useComponent(fileDropRecipe, () => ({}));
     let dragging = _state(false);
     // dragenter / dragleave 在子元素之间也会触发：计数，回到 0 才算离开
     let depth = 0;
@@ -220,19 +235,16 @@ export const FileDrop = _component(
 
     return () => {
       const field = control();
+      const s = ui({
+        dragging,
+        invalid: field.invalid,
+        locked: field.disabled || field.readonly,
+      }).parts;
       return (
         <label
           {...mergeAttrs<'label'>(
-            {
-              sx: [
-                fileDropStyles.root,
-                // 原生 input 视觉上隐藏，焦点环画在整个区域上
-                focusRingStyles.hasVisible,
-                dragging && fileDropStyles.dragging,
-                field.invalid && fileDropStyles.invalid,
-                (field.disabled || field.readonly) && fileDropStyles.disabled,
-              ],
-            },
+            // 原生 input 视觉上隐藏，焦点环画在整个区域上
+            { ...s.root, sx: [s.root.sx, focusRingStyles.hasVisible] },
             propsRoot,
             dragHandlers,
           )}
@@ -241,7 +253,7 @@ export const FileDrop = _component(
           data-readonly={field.readonly || undefined}
         >
           <input
-            {...mergeAttrs<'input'>({ sx: visuallyHiddenStyles.hidden }, rest, {
+            {...mergeAttrs<'input'>(s.input, rest, {
               type: 'file',
               id: field.id,
               accept,
@@ -257,19 +269,10 @@ export const FileDrop = _component(
           />
           {children ?? (
             <>
-              <Icon
-                {...mergePartProps<IconProps>(
-                  { icon: UploadIcon, sx: fileDropStyles.icon },
-                  propsIcon,
-                )}
-              />
-              <span {...mergeAttrs<'span'>({ sx: fileDropStyles.hint }, propsHint)}>
-                {lang.fileDrop}
-              </span>
+              <Icon {...mergePartProps<IconProps>({ ...s.icon, icon: UploadIcon }, propsIcon)} />
+              <span {...mergeAttrs<'span'>(s.hint, propsHint)}>{lang.fileDrop}</span>
               {hasContent(description) && (
-                <span {...mergeAttrs<'span'>({ sx: fileDropStyles.description }, propsDescription)}>
-                  {description}
-                </span>
+                <span {...mergeAttrs<'span'>(s.description, propsDescription)}>{description}</span>
               )}
             </>
           )}
