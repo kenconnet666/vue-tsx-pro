@@ -74,6 +74,9 @@ export default _component(() => () => (
           <Code>focusableWhenDisabled</Code>
           ，按钮仍能聚焦，悬停或聚焦时提示照常显示。
         </Example>
+        <Example id="loading" title="加载中" demo={Loading}>
+          加载中显示旋转指示，宽度不变，点击无效，焦点留在按钮上；很快完成的操作不会闪一下。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="icons" title="图标" demo={WithIcon}>
@@ -106,9 +109,6 @@ export default _component(() => () => (
           }
         >
           常用的几种按钮带好了图标与读屏名称，直接用。
-        </Example>
-        <Example id="loading" title="加载中" demo={Loading}>
-          加载中显示旋转指示，宽度不变，点击无效，焦点留在按钮上；很快完成的操作不会闪一下。
         </Example>
         <Example id="full-width" title="占满宽度" demo={FullWidth}>
           <Code>fullWidth</Code> 让按钮占满容器宽度，并排的几个平分：登录框、移动端底部的操作。

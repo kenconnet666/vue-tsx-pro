@@ -49,6 +49,10 @@ export default _component(() => () => (
           ，颜色仍跟随文字。写好的图标数据和 Lucide 的一样用：按钮、图标按钮、标签、菜单项的{' '}
           <Code>icon</Code> 都认。
         </Example>
+        <Example id="accessibility" title="装饰与含义" demo={Labelled}>
+          旁边已有文字时图标只是装饰，默认对读屏隐藏；单独出现、表达含义的图标要给{' '}
+          <Code>aria-label</Code>。
+        </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="with-text" title="与文字、按钮搭配" demo={WithText}>
@@ -57,10 +61,6 @@ export default _component(() => () => (
         <Example id="direction" title="从右到左" demo={Direction}>
           <Code>flipInRtl</Code> 让图标在从右到左的排版里水平翻转（按所在元素的 <Code>dir</Code>{' '}
           判断）：箭头、chevron、“返回”这类有方向的图标要翻，时钟、勾号不翻。
-        </Example>
-        <Example id="accessibility" title="装饰与含义" demo={Labelled}>
-          旁边已有文字时图标只是装饰，默认对读屏隐藏；单独出现、表达含义的图标要给{' '}
-          <Code>aria-label</Code>。
         </Example>
         <Example id="draw" title="描线动画" demo={Draw}>
           <Code>draw</Code> 由 false 变为 true 时一笔画出；开启“减少动态效果”时直接画好。
