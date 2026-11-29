@@ -41,6 +41,7 @@ export {
   type GraphChartLayouts,
   type GraphChartLink,
   type GraphChartNode,
+  type GraphChartParts,
   type GraphChartProps,
   type GraphChartShapes,
 } from './GraphChart';

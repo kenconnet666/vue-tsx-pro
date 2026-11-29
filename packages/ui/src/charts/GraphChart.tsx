@@ -28,8 +28,11 @@ import {
   ChartTooltipBox,
   chartSvgStyles,
   chartHit,
+  chartNode,
   chartPointerHit,
+  itemPart,
   usePlotArea,
+  type ChartItemPart,
   type ChartTip,
   type ChartTooltipParts,
 } from './plot';
@@ -107,9 +110,39 @@ export interface GraphChartGroup {
   color?: ChartColor;
 }
 
+/** 网络图自己的部件属性：盖在组件的样式上，几何（位置、路径、粗细）由组件算；平移缩放的外层留在内部 */
+export interface GraphChartParts {
+  /** 绘图的 svg */
+  propsSvg?: PartProps<'svg'>;
+  /** 底色（也是点空白处取消选中的地方） */
+  propsBackground?: PartProps<'rect'>;
+  /** 分组的框；可以按组给 */
+  propsPanelBox?: ChartItemPart<'rect', GraphChartGroup>;
+  /** 分组框上的组名 */
+  propsPanelLabel?: ChartItemPart<'text', GraphChartGroup>;
+  /** 连线；可以按连线给 */
+  propsLink?: ChartItemPart<'path', GraphChartLink>;
+  /** 连线末端的箭头 */
+  propsLinkArrow?: ChartItemPart<'path', GraphChartLink>;
+  /** 连线标签的底 */
+  propsLinkLabelBox?: ChartItemPart<'rect', GraphChartLink>;
+  /** 连线的标签 */
+  propsLinkLabel?: ChartItemPart<'text', GraphChartLink>;
+  /** 节点的形状；可以按节点给 */
+  propsNodeShape?: ChartItemPart<'path', GraphChartNode>;
+  /** 节点下面的名称 */
+  propsNodeLabel?: ChartItemPart<'text', GraphChartNode>;
+  /** 名称下面的小字 */
+  propsNodeSublabel?: ChartItemPart<'text', GraphChartNode>;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface GraphChartProps
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
+  extends
+    PartProps<'div', 'role' | 'aria-busy'>,
+    ChartFrameParts,
+    ChartTooltipParts,
+    GraphChartParts {
   /** 节点 */
   nodes: readonly GraphChartNode[];
   /** 连线 */
@@ -617,6 +650,17 @@ export const GraphChart = _component(
     loading = false,
     empty,
     onItemClick,
+    propsSvg,
+    propsBackground,
+    propsPanelBox,
+    propsPanelLabel,
+    propsLink,
+    propsLinkArrow,
+    propsLinkLabelBox,
+    propsLinkLabel,
+    propsNodeShape,
+    propsNodeLabel,
+    propsNodeSublabel,
     ...rest
   }: GraphChartProps) => {
     const lang = useLang();
@@ -843,23 +887,33 @@ export const GraphChart = _component(
         return (
           <g key={group.id} {...graphChartPart('panel')}>
             <rect
-              x={svgNumber(x0)}
-              y={svgNumber(y0)}
-              width={svgNumber(x1 - x0)}
-              height={svgNumber(y1 - y0)}
-              rx={8}
-              {...css.attrs(
-                graphChartStyles.panel,
-                chartSvgStyles.stroke(groupColors.get(group.id) ?? colors.borderMuted),
+              {...chartNode<'rect'>(
+                graphChartPart('panelBox'),
+                [
+                  graphChartStyles.panel,
+                  chartSvgStyles.stroke(groupColors.get(group.id) ?? colors.borderMuted),
+                ],
+                itemPart(propsPanelBox, group),
+                {
+                  x: svgNumber(x0),
+                  y: svgNumber(y0),
+                  width: svgNumber(x1 - x0),
+                  height: svgNumber(y1 - y0),
+                  rx: 8,
+                },
               )}
-              {...graphChartPart('panelBox')}
             />
             <text
-              x={svgNumber(x0 + 10)}
-              y={svgNumber(y0 + PANEL_TITLE / 2 + 2)}
-              dominant-baseline="central"
-              {...css.attrs(graphChartStyles.panelLabel)}
-              {...graphChartPart('panelLabel')}
+              {...chartNode<'text'>(
+                graphChartPart('panelLabel'),
+                graphChartStyles.panelLabel,
+                itemPart(propsPanelLabel, group),
+                {
+                  x: svgNumber(x0 + 10),
+                  y: svgNumber(y0 + PANEL_TITLE / 2 + 2),
+                  'dominant-baseline': 'central',
+                },
+              )}
             >
               {truncateText(group.label, x1 - x0 - 20)}
             </text>
@@ -896,36 +950,53 @@ export const GraphChart = _component(
             {...graphChartPart('linkGroup')}
           >
             <path
-              data-link={index}
-              d={d}
-              stroke-width={svgNumber(width)}
-              {...css.attrs(
-                graphChartStyles.link,
-                chartSvgStyles.stroke(color),
-                link.dashed && graphChartStyles.linkDashed,
+              {...chartNode<'path'>(
+                graphChartPart('link'),
+                [
+                  graphChartStyles.link,
+                  chartSvgStyles.stroke(color),
+                  link.dashed && graphChartStyles.linkDashed,
+                ],
+                itemPart(propsLink, link),
+                { 'data-link': index, d, 'stroke-width': svgNumber(width) },
               )}
-              {...graphChartPart('link')}
             />
-            {withArrows && <path d={arrowPath()} {...css.attrs(chartSvgStyles.fill(color))} />}
+            {withArrows && (
+              <path
+                {...chartNode<'path'>(
+                  graphChartPart('linkArrow'),
+                  chartSvgStyles.fill(color),
+                  itemPart(propsLinkArrow, link),
+                  { d: arrowPath() },
+                )}
+              />
+            )}
             {link.label && (
               <g
                 transform={`translate(${svgNumber(middle[0])},${svgNumber(middle[1])})`}
                 {...css.attrs(chartSvgStyles.noPointer)}
               >
                 <rect
-                  x={-estimateTextWidth(link.label) / 2 - 4}
-                  y={-9}
-                  width={estimateTextWidth(link.label) + 8}
-                  height={18}
-                  rx={4}
-                  {...css.attrs(graphChartStyles.linkLabelBox)}
-                  {...graphChartPart('linkLabelBox')}
+                  {...chartNode<'rect'>(
+                    graphChartPart('linkLabelBox'),
+                    graphChartStyles.linkLabelBox,
+                    itemPart(propsLinkLabelBox, link),
+                    {
+                      x: -estimateTextWidth(link.label) / 2 - 4,
+                      y: -9,
+                      width: estimateTextWidth(link.label) + 8,
+                      height: 18,
+                      rx: 4,
+                    },
+                  )}
                 />
                 <text
-                  text-anchor="middle"
-                  dominant-baseline="central"
-                  {...css.attrs(graphChartStyles.linkLabel)}
-                  {...graphChartPart('linkLabel')}
+                  {...chartNode<'text'>(
+                    graphChartPart('linkLabel'),
+                    graphChartStyles.linkLabel,
+                    itemPart(propsLinkLabel, link),
+                    { 'text-anchor': 'middle', 'dominant-baseline': 'central' },
+                  )}
                 >
                   {link.label}
                 </text>
@@ -953,30 +1024,39 @@ export const GraphChart = _component(
             {...graphChartPart('node')}
           >
             <path
-              d={shapePath(shape, node.size)}
-              {...css.attrs(
-                graphChartStyles.nodeShape,
-                chartSvgStyles.fill(node.fill),
-                selected === node.id && graphChartStyles.nodeSelected,
+              {...chartNode<'path'>(
+                graphChartPart('nodeShape'),
+                [
+                  graphChartStyles.nodeShape,
+                  chartSvgStyles.fill(node.fill),
+                  selected === node.id && graphChartStyles.nodeSelected,
+                ],
+                itemPart(propsNodeShape, node),
+                { d: shapePath(shape, node.size) },
               )}
-              {...graphChartPart('nodeShape')}
             />
             <text
-              y={node.size / 2 + 4}
-              text-anchor="middle"
-              dominant-baseline="hanging"
-              {...css.attrs(graphChartStyles.nodeLabel, chartSvgStyles.halo)}
-              {...graphChartPart('nodeLabel')}
+              {...chartNode<'text'>(
+                graphChartPart('nodeLabel'),
+                [graphChartStyles.nodeLabel, chartSvgStyles.halo],
+                itemPart(propsNodeLabel, node),
+                { y: node.size / 2 + 4, 'text-anchor': 'middle', 'dominant-baseline': 'hanging' },
+              )}
             >
               {truncateText(node.label, LABEL_MAX)}
             </text>
             {node.sublabel && (
               <text
-                y={node.size / 2 + 4 + LINE}
-                text-anchor="middle"
-                dominant-baseline="hanging"
-                {...css.attrs(graphChartStyles.nodeSublabel, chartSvgStyles.halo)}
-                {...graphChartPart('nodeSublabel')}
+                {...chartNode<'text'>(
+                  graphChartPart('nodeSublabel'),
+                  [graphChartStyles.nodeSublabel, chartSvgStyles.halo],
+                  itemPart(propsNodeSublabel, node),
+                  {
+                    y: node.size / 2 + 4 + LINE,
+                    'text-anchor': 'middle',
+                    'dominant-baseline': 'hanging',
+                  },
+                )}
               >
                 {truncateText(node.sublabel, LABEL_MAX)}
               </text>
@@ -1034,17 +1114,19 @@ export const GraphChart = _component(
           onPointerleave={() => (hovered = null)}
         >
           <svg
-            width={area.width}
-            height={area.height}
-            {...css.attrs(chartSvgStyles.svg)}
-            {...graphChartPart('svg')}
-            onClick={onClick}
+            {...chartNode<'svg'>(graphChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+              width: area.width,
+              height: area.height,
+              onClick,
+            })}
           >
             <rect
-              width={area.width}
-              height={area.height}
-              {...css.attrs(graphChartStyles.background)}
-              {...graphChartPart('background')}
+              {...chartNode<'rect'>(
+                graphChartPart('background'),
+                graphChartStyles.background,
+                propsBackground,
+                { width: area.width, height: area.height },
+              )}
             />
             <g
               transform={`translate(${svgNumber(view.x)} ${svgNumber(view.y)}) scale(${svgNumber(view.scale)})`}
