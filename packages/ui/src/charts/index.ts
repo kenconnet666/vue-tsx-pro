@@ -39,11 +39,13 @@ export {
 } from './FunnelChart';
 export {
   GraphChart,
+  graphChartRecipe,
   graphLayout,
   type GraphChartGroup,
   type GraphChartLayouts,
   type GraphChartLink,
   type GraphChartNode,
+  type GraphChartPart,
   type GraphChartParts,
   type GraphChartProps,
   type GraphChartShapes,
@@ -94,8 +96,10 @@ export {
 export { ScatterChart, type ScatterChartProps } from './ScatterChart';
 export {
   TimelineChart,
+  timelineChartRecipe,
   type TimelineChartItem,
   type TimelineChartMarker,
+  type TimelineChartPart,
   type TimelineChartParts,
   type TimelineChartProps,
   type TimelineChartSeries,

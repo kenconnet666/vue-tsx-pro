@@ -22,7 +22,7 @@ import { Skeleton } from '../feedback/Skeleton';
 import { svgNumber } from '../utils/data/number';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
 import { usePanZoom } from '../utils/dom/pan-zoom';
-import type { PartProps } from '../utils/props';
+import { elementProps, type PartProps } from '../utils/props';
 import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } from './frame';
 import {
   ChartTooltipBox,
@@ -38,7 +38,7 @@ import {
 } from './plot';
 import { resolveColor, type ChartColor } from './series';
 import { estimateTextWidth, truncateText } from './text-size';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 节点的形状 */
 export interface GraphChartShapes {
@@ -196,43 +196,85 @@ export interface GraphChartProps
   onItemClick?: (node: GraphChartNode, index: number) => void;
 }
 
-/** 部件的标记（data-scope="graph-chart"） */
-const graphChartPart = (part: string) => partAttrs({ name: 'GraphChart' }, part);
+/** 悬停别的节点时淡下去的过渡 */
+const fade = { transition: `opacity ${t.durations.sm} ${t.easings.standard}` } as const;
 
-/** GraphChart 的样式 */
-const graphChartStyles = css.create({
-  skeleton: { display: 'block', width: '100%', height: '100%' },
-  viewport: { position: 'absolute', inset: 0 },
-  // 能缩放时拖动平移：光标是小手
-  viewportPannable: { cursor: { default: 'grab', _active: 'grabbing' } },
-  background: { fill: 'transparent' },
-  panel: { fill: '_surfaceMuted', strokeWidth: 1 },
-  panelLabel: { fill: '_textMuted', fontSize: '_xs', fontWeight: '_medium' },
-  link: { fill: 'none', transition: `opacity ${t.durations.sm} ${t.easings.standard}` },
-  linkDashed: { strokeDasharray: '5 4' },
-  linkLabelBox: { fill: '_fill' },
-  linkLabel: { fill: '_text', fontSize: '_xs' },
-  node: { transition: `opacity ${t.durations.sm} ${t.easings.standard}` },
-  nodeShape: { stroke: '_surface', strokeWidth: 2 },
-  // 选中的节点：外面一圈强调色
-  nodeSelected: { stroke: '_accent', strokeWidth: 3 },
-  nodeLabel: { fill: '_text', fontSize: '_xs', fontWeight: '_medium' },
-  nodeSublabel: { fill: '_textMuted', fontSize: '_xs' },
-  clickable: { cursor: 'pointer' },
-  wheelHint: {
-    position: 'absolute',
-    top: '_sm',
-    insetInlineEnd: '_sm',
-    paddingBlock: '_xs',
-    paddingInline: '_sm',
-    borderRadius: '_md',
-    backgroundColor: '_surfaceRaised',
-    boxShadow: '_sm',
-    color: '_textMuted',
-    fontSize: '_xs',
-    pointerEvents: 'none',
+/**
+ * 网络图的配方：部件 viewport（平移缩放的一层）、svg、background、content（进场淡入的一层）、
+ * panel / panelBox / panelLabel（分组框）、linkGroup / link / linkArrow / linkLabelBox / linkLabel（连线）、
+ * node / nodeShape / nodeLabel / nodeSublabel（节点）、wheelHint（滚轮缩放的提示）、skeleton。
+ * 档位：pannable（能拖动平移）、clickable（节点能点）、dashed（虚线的连线）、selected（选中的节点）。
+ * 外层、提示框这些共用的部分见 chartRecipe（components.Chart）
+ */
+export const graphChartRecipe = css.recipe({
+  name: 'GraphChart',
+  parts: [
+    'viewport',
+    'svg',
+    'background',
+    'content',
+    'panel',
+    'panelBox',
+    'panelLabel',
+    'linkGroup',
+    'link',
+    'linkArrow',
+    'linkLabelBox',
+    'linkLabel',
+    'node',
+    'nodeShape',
+    'nodeLabel',
+    'nodeSublabel',
+    'wheelHint',
+    'skeleton',
+  ],
+  base: {
+    viewport: { position: 'absolute', inset: 0 },
+    svg: [chartSvgStyles.svg],
+    background: { fill: 'transparent' },
+    content: [chartSvgStyles.fadeIn],
+    panel: {},
+    panelBox: { fill: '_surfaceMuted', strokeWidth: 1 },
+    panelLabel: { fill: '_textMuted', fontSize: '_xs', fontWeight: '_medium' },
+    linkGroup: fade,
+    link: { fill: 'none', ...fade },
+    linkArrow: {},
+    linkLabelBox: { fill: '_fill' },
+    linkLabel: { fill: '_text', fontSize: '_xs' },
+    node: fade,
+    nodeShape: { stroke: '_surface', strokeWidth: 2 },
+    nodeLabel: [chartSvgStyles.halo, { fill: '_text', fontSize: '_xs', fontWeight: '_medium' }],
+    nodeSublabel: [chartSvgStyles.halo, { fill: '_textMuted', fontSize: '_xs' }],
+    wheelHint: {
+      position: 'absolute',
+      top: '_sm',
+      insetInlineEnd: '_sm',
+      paddingBlock: '_xs',
+      paddingInline: '_sm',
+      borderRadius: '_md',
+      backgroundColor: '_surfaceRaised',
+      boxShadow: '_sm',
+      color: '_textMuted',
+      fontSize: '_xs',
+      pointerEvents: 'none',
+    },
+    skeleton: { display: 'block', width: '100%', height: '100%' },
+  },
+  variants: {
+    // 能缩放时拖动平移：光标是小手
+    pannable: {
+      true: { viewport: { cursor: { default: 'grab', _active: 'grabbing' } } },
+      false: {},
+    },
+    clickable: { true: { node: { cursor: 'pointer' } }, false: {} },
+    dashed: { true: { link: { strokeDasharray: '5 4' } }, false: {} },
+    // 选中的节点：外面一圈强调色
+    selected: { true: { nodeShape: { stroke: '_accent', strokeWidth: 3 } }, false: {} },
   },
 });
+
+/** 网络图的部件（createUi / Provider 的 components.GraphChart.styles 按它定制） */
+export type GraphChartPart = (typeof graphChartRecipe.parts)[number];
 
 /** 节点的默认大小、名字的行高、名字最多几个字宽（px） */
 const NODE_SIZE = 28;
@@ -665,6 +707,10 @@ export const GraphChart = _component(
   }: GraphChartProps) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(graphChartRecipe, () => ({}));
+    /** 这一次渲染的部件层：能不能平移、点节点对整张图一样 */
+    const parts = (state: { dashed?: boolean; selected?: boolean } = {}) =>
+      ui({ pannable: !!zoom, clickable: onItemClick != null, ...state }).parts;
     const valueText = useChartValueText(() => ({ valueFormat, unit }));
     const area = usePlotArea();
     const viewport = shallowRef<HTMLElement | null>(null);
@@ -871,6 +917,7 @@ export const GraphChart = _component(
 
     function renderPanels() {
       if (!framed()) return null;
+      const s = parts();
       return (groups ?? []).map((group) => {
         const members = placed.filter((node) => node.group === group.id);
         if (!members.length) return null;
@@ -885,12 +932,12 @@ export const GraphChart = _component(
             ...members.map((node) => node.y + node.size / 2 + LINE * (node.sublabel ? 2 : 1) + 4),
           ) + PANEL_PAD;
         return (
-          <g key={group.id} {...graphChartPart('panel')}>
+          <g key={group.id} {...elementProps(s.panel)}>
             <rect
               {...chartNode<'rect'>(
-                graphChartPart('panelBox'),
+                s.panelBox,
                 [
-                  graphChartStyles.panel,
+                  s.panelBox.sx,
                   chartSvgStyles.stroke(groupColors.get(group.id) ?? colors.borderMuted),
                 ],
                 itemPart(propsPanelBox, group),
@@ -905,8 +952,8 @@ export const GraphChart = _component(
             />
             <text
               {...chartNode<'text'>(
-                graphChartPart('panelLabel'),
-                graphChartStyles.panelLabel,
+                s.panelLabel,
+                s.panelLabel.sx,
                 itemPart(propsPanelLabel, group),
                 {
                   x: svgNumber(x0 + 10),
@@ -924,7 +971,11 @@ export const GraphChart = _component(
 
     function renderLinks() {
       const withArrows = arrows ?? layered();
+      // 实线、虚线各取一次部件层，不按条重算
+      const solid = parts();
+      const dashed = parts({ dashed: true });
       return shownLinks.map((link, index) => {
+        const s = link.dashed ? dashed : solid;
         const source = placedById.get(link.source)!;
         const target = placedById.get(link.target)!;
         if (source === target) return null;
@@ -946,17 +997,15 @@ export const GraphChart = _component(
         return (
           <g
             key={`${link.source}->${link.target}:${index}`}
-            {...css.attrs(graphChartStyles.node, faded && chartSvgStyles.dimmed)}
-            {...graphChartPart('linkGroup')}
+            {...elementProps({
+              ...s.linkGroup,
+              sx: [s.linkGroup.sx, faded && chartSvgStyles.dimmed],
+            })}
           >
             <path
               {...chartNode<'path'>(
-                graphChartPart('link'),
-                [
-                  graphChartStyles.link,
-                  chartSvgStyles.stroke(color),
-                  link.dashed && graphChartStyles.linkDashed,
-                ],
+                s.link,
+                [s.link.sx, chartSvgStyles.stroke(color)],
                 itemPart(propsLink, link),
                 { 'data-link': index, d, 'stroke-width': svgNumber(width) },
               )}
@@ -964,8 +1013,8 @@ export const GraphChart = _component(
             {withArrows && (
               <path
                 {...chartNode<'path'>(
-                  graphChartPart('linkArrow'),
-                  chartSvgStyles.fill(color),
+                  s.linkArrow,
+                  [s.linkArrow.sx, chartSvgStyles.fill(color)],
                   itemPart(propsLinkArrow, link),
                   { d: arrowPath() },
                 )}
@@ -978,8 +1027,8 @@ export const GraphChart = _component(
               >
                 <rect
                   {...chartNode<'rect'>(
-                    graphChartPart('linkLabelBox'),
-                    graphChartStyles.linkLabelBox,
+                    s.linkLabelBox,
+                    s.linkLabelBox.sx,
                     itemPart(propsLinkLabelBox, link),
                     {
                       x: -estimateTextWidth(link.label) / 2 - 4,
@@ -992,8 +1041,8 @@ export const GraphChart = _component(
                 />
                 <text
                   {...chartNode<'text'>(
-                    graphChartPart('linkLabel'),
-                    graphChartStyles.linkLabel,
+                    s.linkLabel,
+                    s.linkLabel.sx,
                     itemPart(propsLinkLabel, link),
                     { 'text-anchor': 'middle', 'dominant-baseline': 'central' },
                   )}
@@ -1008,48 +1057,40 @@ export const GraphChart = _component(
     }
 
     function renderNodes() {
+      const normal = parts();
       return placed.map((node, index) => {
         const faded = connected !== null && !connected.has(node.id);
+        const s = selected === node.id ? parts({ selected: true }) : normal;
         const shape = node.shape ?? 'circle';
         return (
           <g
             key={node.id}
             data-node={index}
             transform={`translate(${svgNumber(node.x)},${svgNumber(node.y)})`}
-            {...css.attrs(
-              graphChartStyles.node,
-              onItemClick && graphChartStyles.clickable,
-              faded && chartSvgStyles.dimmed,
-            )}
-            {...graphChartPart('node')}
+            {...elementProps({ ...s.node, sx: [s.node.sx, faded && chartSvgStyles.dimmed] })}
           >
             <path
               {...chartNode<'path'>(
-                graphChartPart('nodeShape'),
-                [
-                  graphChartStyles.nodeShape,
-                  chartSvgStyles.fill(node.fill),
-                  selected === node.id && graphChartStyles.nodeSelected,
-                ],
+                s.nodeShape,
+                [s.nodeShape.sx, chartSvgStyles.fill(node.fill)],
                 itemPart(propsNodeShape, node),
                 { d: shapePath(shape, node.size) },
               )}
             />
             <text
-              {...chartNode<'text'>(
-                graphChartPart('nodeLabel'),
-                [graphChartStyles.nodeLabel, chartSvgStyles.halo],
-                itemPart(propsNodeLabel, node),
-                { y: node.size / 2 + 4, 'text-anchor': 'middle', 'dominant-baseline': 'hanging' },
-              )}
+              {...chartNode<'text'>(s.nodeLabel, s.nodeLabel.sx, itemPart(propsNodeLabel, node), {
+                y: node.size / 2 + 4,
+                'text-anchor': 'middle',
+                'dominant-baseline': 'hanging',
+              })}
             >
               {truncateText(node.label, LABEL_MAX)}
             </text>
             {node.sublabel && (
               <text
                 {...chartNode<'text'>(
-                  graphChartPart('nodeSublabel'),
-                  [graphChartStyles.nodeSublabel, chartSvgStyles.halo],
+                  s.nodeSublabel,
+                  s.nodeSublabel.sx,
                   itemPart(propsNodeSublabel, node),
                   {
                     y: node.size / 2 + 4 + LINE,
@@ -1100,10 +1141,10 @@ export const GraphChart = _component(
     };
 
     function renderPlot() {
+      const s = parts();
       return (
         <div
-          {...css.attrs(graphChartStyles.viewport, zoom && graphChartStyles.viewportPannable)}
-          {...graphChartPart('viewport')}
+          {...elementProps(s.viewport)}
           {...(zoom ? view.viewportProps : {})}
           ref={(element) => (viewport.value = element as HTMLElement | null)}
           onPointermove={(event: PointerEvent) => {
@@ -1114,24 +1155,22 @@ export const GraphChart = _component(
           onPointerleave={() => (hovered = null)}
         >
           <svg
-            {...chartNode<'svg'>(graphChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+            {...chartNode<'svg'>(s.svg, s.svg.sx, propsSvg, {
               width: area.width,
               height: area.height,
               onClick,
             })}
           >
             <rect
-              {...chartNode<'rect'>(
-                graphChartPart('background'),
-                graphChartStyles.background,
-                propsBackground,
-                { width: area.width, height: area.height },
-              )}
+              {...chartNode<'rect'>(s.background, s.background.sx, propsBackground, {
+                width: area.width,
+                height: area.height,
+              })}
             />
             <g
               transform={`translate(${svgNumber(view.x)} ${svgNumber(view.y)}) scale(${svgNumber(view.scale)})`}
             >
-              <g {...css.attrs(chartSvgStyles.fadeIn)} {...graphChartPart('content')}>
+              <g {...elementProps(s.content)}>
                 {renderPanels()}
                 {renderLinks()}
                 {renderNodes()}
@@ -1140,11 +1179,7 @@ export const GraphChart = _component(
           </svg>
           <ChartTooltipBox tip={tip()} width={area.width} />
           {/* 只给指针用户的提示（读屏不用滚轮缩放）：浮在绘图区右上角，不挤动布局 */}
-          {wheelHint && (
-            <span {...css.attrs(graphChartStyles.wheelHint)} {...graphChartPart('wheelHint')}>
-              {lang.chartZoomWheelHint}
-            </span>
-          )}
+          {wheelHint && <span {...elementProps(s.wheelHint)}>{lang.chartZoomWheelHint}</span>}
         </div>
       );
     }
@@ -1158,7 +1193,7 @@ export const GraphChart = _component(
         hiddenKeys={[]}
         onLegendToggle={() => {}}
         loading={loading}
-        skeleton={<Skeleton sx={graphChartStyles.skeleton} />}
+        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
         isEmpty={nodes.length === 0}
         empty={empty}
         clickable={onItemClick != null}

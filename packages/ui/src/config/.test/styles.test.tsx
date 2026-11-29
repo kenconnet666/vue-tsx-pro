@@ -105,6 +105,8 @@ import { chordChartRecipe } from '../../charts/ChordChart';
 import { sankeyChartRecipe } from '../../charts/SankeyChart';
 import { treemapChartRecipe } from '../../charts/TreemapChart';
 import { funnelChartRecipe } from '../../charts/FunnelChart';
+import { timelineChartRecipe } from '../../charts/TimelineChart';
+import { graphChartRecipe } from '../../charts/GraphChart';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -266,6 +268,8 @@ describe('components', () => {
       SankeyChart: sankeyChartRecipe,
       TreemapChart: treemapChartRecipe,
       FunnelChart: funnelChartRecipe,
+      TimelineChart: timelineChartRecipe,
+      GraphChart: graphChartRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

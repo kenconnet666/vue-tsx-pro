@@ -25,7 +25,7 @@ import { useTimeZone } from '../config/lang/time-zone';
 import { Skeleton } from '../feedback/Skeleton';
 import { parseIsoDate, parseIsoDateTime } from '../utils/data/date';
 import { svgNumber } from '../utils/data/number';
-import type { PartProps } from '../utils/props';
+import { elementProps, type PartProps } from '../utils/props';
 import { ChartFrame, chartTooltip, type ChartFrameParts } from './frame';
 import {
   ChartTooltipBox,
@@ -44,7 +44,7 @@ import { linearScale, timeTicks } from './scale';
 import { resolveColor, type ChartColor } from './series';
 import { estimateTextWidth, truncateText } from './text-size';
 import { xyChartStyles } from './XYChart';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 一个时间点：Date、时间戳（毫秒）或 ISO 字符串（日期或日期时间） */
 export type TimelineTime = Date | number | string;
@@ -156,15 +156,42 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** 行名最宽多少（px），更长的截短 */
 const LABEL_WIDTH = 160;
 
-/** 部件的标记（data-scope="timeline-chart"） */
-const timelineChartPart = (part: string) => partAttrs({ name: 'TimelineChart' }, part);
-
-/** TimelineChart 的样式：隔行的底色、时间条 */
-const timelineChartStyles = css.create({
-  stripe: { fill: '_surfaceMuted' },
-  segment: { stroke: '_surface', strokeWidth: 0 },
-  segmentActive: { strokeWidth: 1.5, stroke: '_text' },
+/**
+ * 时间条图的配方：部件 svg、stripe（隔行的底色）、label（行名）、content（进场淡入的一层）、segment（时间条）、
+ * marker、markerLine、markerLabel（竖线标记：今天、里程碑）、skeleton。档位 active：悬停的时间条描一圈正文色。
+ * 坐标轴（网格、刻度）、外层、图例、提示框这些共用的部分见 chartRecipe（components.Chart）
+ */
+export const timelineChartRecipe = css.recipe({
+  name: 'TimelineChart',
+  parts: [
+    'svg',
+    'stripe',
+    'label',
+    'content',
+    'segment',
+    'marker',
+    'markerLine',
+    'markerLabel',
+    'skeleton',
+  ],
+  base: {
+    svg: [chartSvgStyles.svg],
+    stripe: { fill: '_surfaceMuted' },
+    label: [chartSvgStyles.label],
+    content: [chartSvgStyles.fadeIn],
+    segment: { stroke: '_surface', strokeWidth: 0 },
+    marker: {},
+    markerLine: [xyChartStyles.eventLine],
+    markerLabel: [chartSvgStyles.labelMuted, chartSvgStyles.halo, chartSvgStyles.noPointer],
+    skeleton: [xyChartStyles.skeleton],
+  },
+  variants: {
+    active: { true: { segment: { strokeWidth: 1.5, stroke: '_text' } }, false: {} },
+  },
 });
+
+/** 时间条图的部件（createUi / Provider 的 components.TimelineChart.styles 按它定制） */
+export type TimelineChartPart = (typeof timelineChartRecipe.parts)[number];
 
 /** 轨道（计划）的颜色：系列色调浅 */
 const trackColor = (color: string) => `color-mix(in srgb, ${color} 30%, transparent)`;
@@ -216,6 +243,7 @@ export const TimelineChart = _component(
     const lang = useLang();
     const format = useFormat();
     const zone = useTimeZone();
+    const ui = useComponent(timelineChartRecipe, () => ({}));
     const colorOf = (key: string | undefined) => {
       const position = series.findIndex((item) => item.key === key);
       return resolveColor(series[position]?.color, Math.max(position, 0));
@@ -296,9 +324,10 @@ export const TimelineChart = _component(
         height: rowsHeight,
       };
       const rowOf = (row: string) => rowOrder.indexOf(row);
+      const s = ui().parts;
       return (
         <svg
-          {...chartNode<'svg'>(timelineChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+          {...chartNode<'svg'>(s.svg, s.svg.sx, propsSvg, {
             width,
             height: area.height,
             onPointermove,
@@ -309,12 +338,12 @@ export const TimelineChart = _component(
             position % 2 === 0 ? (
               <rect
                 key={`stripe:${row}`}
-                {...chartNode<'rect'>(
-                  timelineChartPart('stripe'),
-                  timelineChartStyles.stripe,
-                  itemPart(propsStripe, row),
-                  { x: 0, y: position * rowHeight, width, height: rowHeight },
-                )}
+                {...chartNode<'rect'>(s.stripe, s.stripe.sx, itemPart(propsStripe, row), {
+                  x: 0,
+                  y: position * rowHeight,
+                  width,
+                  height: rowHeight,
+                })}
               />
             ) : null,
           )}
@@ -331,37 +360,32 @@ export const TimelineChart = _component(
           {rowOrder.map((row, position) => (
             <text
               key={`label:${row}`}
-              {...chartNode<'text'>(
-                timelineChartPart('label'),
-                chartSvgStyles.label,
-                itemPart(propsRowLabel, row),
-                {
-                  x: 0,
-                  y: svgNumber(position * rowHeight + rowHeight / 2),
-                  'dominant-baseline': 'central',
-                },
-              )}
+              {...chartNode<'text'>(s.label, s.label.sx, itemPart(propsRowLabel, row), {
+                x: 0,
+                y: svgNumber(position * rowHeight + rowHeight / 2),
+                'dominant-baseline': 'central',
+              })}
             >
               {truncateText(row, labelWidth - 12)}
             </text>
           ))}
-          <g {...css.attrs(chartSvgStyles.fadeIn)} {...timelineChartPart('content')}>
+          <g {...elementProps(s.content)}>
             {shown.map((segment, index) => {
               const row = rowOf(segment.item.row);
               if (row < 0) return null;
               const x = scale(segment.start);
               const length = Math.max(segment.width, scale(segment.end) - x);
+              const bar = hovered?.index === index ? ui({ active: true }).parts.segment : s.segment;
               return (
                 <rect
                   key={index}
                   {...chartNode<'rect'>(
-                    timelineChartPart('segment'),
+                    bar,
                     [
-                      timelineChartStyles.segment,
+                      bar.sx,
                       chartSvgStyles.fill(
                         segment.track ? trackColor(segment.color) : segment.color,
                       ),
-                      hovered?.index === index && timelineChartStyles.segmentActive,
                     ],
                     itemPart(propsSegment, segment.item),
                     {
@@ -381,24 +405,19 @@ export const TimelineChart = _component(
             const x = Math.round(scale(marker.time)) + 0.5;
             const color = resolveColor(marker.color ?? 'neutral', 0);
             return (
-              <g key={`marker:${position}`} {...timelineChartPart('marker')}>
+              <g key={`marker:${position}`} {...elementProps(s.marker)}>
                 <line
                   {...chartNode<'line'>(
-                    timelineChartPart('markerLine'),
-                    [xyChartStyles.eventLine, chartSvgStyles.stroke(color)],
+                    s.markerLine,
+                    [s.markerLine.sx, chartSvgStyles.stroke(color)],
                     itemPart(propsMarkerLine, marker),
                     { x1: x, x2: x, y1: 0, y2: rowsHeight },
                   )}
                 />
                 <text
                   {...chartNode<'text'>(
-                    timelineChartPart('markerLabel'),
-                    [
-                      chartSvgStyles.labelMuted,
-                      chartSvgStyles.halo,
-                      xyChartStyles.textFill(color),
-                      chartSvgStyles.noPointer,
-                    ],
+                    s.markerLabel,
+                    [s.markerLabel.sx, xyChartStyles.textFill(color)],
                     itemPart(propsMarkerLabel, marker),
                     { x: x + 4, y: 4, 'dominant-baseline': 'hanging' },
                   )}
@@ -446,7 +465,7 @@ export const TimelineChart = _component(
           hiddenKeys={hiddenSeries}
           onLegendToggle={toggle}
           loading={loading}
-          skeleton={<Skeleton sx={xyChartStyles.skeleton} />}
+          skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
           isEmpty={items.length === 0}
           empty={empty}
           table={{

@@ -25,6 +25,8 @@ import type { ChordChartPart } from '../charts/ChordChart';
 import type { SankeyChartPart } from '../charts/SankeyChart';
 import type { TreemapChartPart } from '../charts/TreemapChart';
 import type { FunnelChartPart } from '../charts/FunnelChart';
+import type { TimelineChartPart } from '../charts/TimelineChart';
+import type { GraphChartPart } from '../charts/GraphChart';
 import type { AppShellBrandPart, AppShellOptions, AppShellPart } from '../patterns/AppShell';
 import type { FilterBarOptions, FilterBarPart } from '../patterns/FilterBar';
 import type { NotificationCenterPart, NotificationListPart } from '../patterns/NotificationCenter';
@@ -418,6 +420,10 @@ export interface UiComponents {
   TreemapChart: ComponentConfig<TreemapChartPart, Record<never, never>>;
   /** FunnelChart */
   FunnelChart: ComponentConfig<FunnelChartPart, Record<never, never>>;
+  /** TimelineChart */
+  TimelineChart: ComponentConfig<TimelineChartPart, Record<never, never>>;
+  /** GraphChart */
+  GraphChart: ComponentConfig<GraphChartPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */
