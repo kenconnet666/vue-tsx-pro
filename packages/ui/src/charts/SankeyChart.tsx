@@ -16,14 +16,24 @@ import { useFormat, type NumericFormat } from '../config/lang/format';
 import { t } from '../config/theme/tokens';
 import { Skeleton } from '../feedback/Skeleton';
 import type { PartProps } from '../utils/props';
-import { flowData, resolveFlowNodes, type FlowLink, type FlowNode } from './flow';
+import {
+  flowData,
+  resolveFlowNodes,
+  type FlowLayoutLink,
+  type FlowLink,
+  type FlowNode,
+  type ResolvedFlowNode,
+} from './flow';
 import { svgNumber } from '../utils/data/number';
 import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } from './frame';
 import {
   ChartTooltipBox,
   chartSvgStyles,
+  chartNode,
   chartPointerHit,
+  itemPart,
   usePlotArea,
+  type ChartItemPart,
   type ChartTip,
   type ChartTooltipParts,
 } from './plot';
@@ -42,9 +52,27 @@ export interface SankeyAligns {
   center: unknown;
 }
 
+/** 桑基图自己的部件属性：盖在组件的样式上，几何（位置、路径、粗细）由组件算 */
+export interface SankeyChartParts {
+  /** 绘图的 svg */
+  propsSvg?: PartProps<'svg'>;
+  /** 流向的带子；可以按流向给 */
+  propsLink?: ChartItemPart<'path', FlowLayoutLink>;
+  /** 节点的矩形；可以按节点给 */
+  propsNode?: ChartItemPart<'rect', ResolvedFlowNode>;
+  /** 节点的名字；可以按节点给 */
+  propsName?: ChartItemPart<'text', ResolvedFlowNode>;
+  /** 名字下面的数值；可以按节点给 */
+  propsValue?: ChartItemPart<'text', ResolvedFlowNode>;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface SankeyChartProps
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, ChartTooltipParts {
+  extends
+    PartProps<'div', 'role' | 'aria-busy'>,
+    ChartFrameParts,
+    ChartTooltipParts,
+    SankeyChartParts {
   /** 节点 */
   nodes: readonly FlowNode[];
   /** 流向 */
@@ -423,6 +451,11 @@ export const SankeyChart = _component(
     tooltip = true,
     loading = false,
     empty,
+    propsSvg,
+    propsLink,
+    propsNode,
+    propsName,
+    propsValue,
     ...rest
   }: SankeyChartProps) => {
     const lang = useLang();
@@ -470,12 +503,12 @@ export const SankeyChart = _component(
       const { width } = area;
       return (
         <svg
-          width={width}
-          height={area.height}
-          {...css.attrs(chartSvgStyles.svg)}
-          {...sankeyChartPart('svg')}
-          onPointermove={onPointermove}
-          onPointerleave={() => (hovered = null)}
+          {...chartNode<'svg'>(sankeyChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+            width,
+            height: area.height,
+            onPointermove,
+            onPointerleave: () => (hovered = null),
+          })}
         >
           <g
             transform={`translate(0,${MARGIN})`}
@@ -488,16 +521,21 @@ export const SankeyChart = _component(
                 return (
                   <path
                     key={index}
-                    data-link={index}
-                    d={horizontalLinkPath(link.source.x1, link.y0, link.target.x0, link.y1)}
-                    stroke-width={svgNumber(Math.max(1, link.width))}
-                    {...css.attrs(
-                      sankeyChartStyles.link,
-                      chartSvgStyles.stroke(resolved.get(link.source.id)!.color),
-                      state === true && sankeyChartStyles.linkActive,
-                      state === false && sankeyChartStyles.linkFaded,
+                    {...chartNode<'path'>(
+                      sankeyChartPart('link'),
+                      [
+                        sankeyChartStyles.link,
+                        chartSvgStyles.stroke(resolved.get(link.source.id)!.color),
+                        state === true && sankeyChartStyles.linkActive,
+                        state === false && sankeyChartStyles.linkFaded,
+                      ],
+                      itemPart(propsLink, layout.flows[index]!),
+                      {
+                        'data-link': index,
+                        d: horizontalLinkPath(link.source.x1, link.y0, link.target.x0, link.y1),
+                        'stroke-width': svgNumber(Math.max(1, link.width)),
+                      },
                     )}
-                    {...sankeyChartPart('link')}
                   />
                 );
               })}
@@ -512,40 +550,47 @@ export const SankeyChart = _component(
               return (
                 <g key={node.id}>
                   <rect
-                    data-node={index}
-                    x={svgNumber(node.x0)}
-                    y={svgNumber(node.y0)}
-                    width={NODE_WIDTH}
-                    height={svgNumber(Math.max(1, node.y1 - node.y0))}
-                    rx={2}
-                    {...css.attrs(sankeyChartStyles.node, chartSvgStyles.fill(info.color))}
-                    {...sankeyChartPart('node')}
+                    {...chartNode<'rect'>(
+                      sankeyChartPart('node'),
+                      [sankeyChartStyles.node, chartSvgStyles.fill(info.color)],
+                      itemPart(propsNode, info),
+                      {
+                        'data-node': index,
+                        x: svgNumber(node.x0),
+                        y: svgNumber(node.y0),
+                        width: NODE_WIDTH,
+                        height: svgNumber(Math.max(1, node.y1 - node.y0)),
+                        rx: 2,
+                      },
+                    )}
                   />
                   <text
-                    x={x}
-                    y={svgNumber(middle - 7)}
-                    text-anchor={anchor}
-                    dominant-baseline="central"
-                    {...css.attrs(
-                      sankeyChartStyles.name,
-                      chartSvgStyles.halo,
-                      chartSvgStyles.noPointer,
+                    {...chartNode<'text'>(
+                      sankeyChartPart('name'),
+                      [sankeyChartStyles.name, chartSvgStyles.halo, chartSvgStyles.noPointer],
+                      itemPart(propsName, info),
+                      {
+                        x,
+                        y: svgNumber(middle - 7),
+                        'text-anchor': anchor,
+                        'dominant-baseline': 'central',
+                      },
                     )}
-                    {...sankeyChartPart('name')}
                   >
                     {info.label}
                   </text>
                   <text
-                    x={x}
-                    y={svgNumber(middle + 8)}
-                    text-anchor={anchor}
-                    dominant-baseline="central"
-                    {...css.attrs(
-                      sankeyChartStyles.value,
-                      chartSvgStyles.halo,
-                      chartSvgStyles.noPointer,
+                    {...chartNode<'text'>(
+                      sankeyChartPart('value'),
+                      [sankeyChartStyles.value, chartSvgStyles.halo, chartSvgStyles.noPointer],
+                      itemPart(propsValue, info),
+                      {
+                        x,
+                        y: svgNumber(middle + 8),
+                        'text-anchor': anchor,
+                        'dominant-baseline': 'central',
+                      },
                     )}
-                    {...sankeyChartPart('value')}
                   >
                     {valueText(node.value)}
                   </text>

@@ -59,6 +59,7 @@ export {
   sankeyLayout,
   type SankeyAlign,
   type SankeyAligns,
+  type SankeyChartParts,
   type SankeyChartProps,
   type SankeyInputLink,
   type SankeyLayoutLink,
