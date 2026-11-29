@@ -98,7 +98,11 @@ export interface ComponentConfig<Part extends string, Options extends object> {
   variants?: VariantStyles<Part, Options>;
 }
 
-/** 可以定制的组件与它们的部件、档位；新的配方组件在这里登记 */
+/**
+ * 可以定制的组件与它们的部件、档位；新的配方组件在这里登记。
+ * 每个键的注释里出现的组件名（大写开头的英文词）表示“共用这个配方”：文档的 API 据此把它们标成可在这个键下定制。
+ * 别的关系（跟着哪个的定制、是谁弹出的面板）用中文写，不写组件名，不然会把那个组件抢到这个键下
+ */
 export interface UiComponents {
   /** Button、LinkButton、IconButton、IconLinkButton 共用 */
   Button: ComponentConfig<
@@ -167,7 +171,7 @@ export interface UiComponents {
   Upload: ComponentConfig<UploadPart, UploadOptions>;
   /** Dialog、AlertDialog 共用：dialog 元素与标题行、标题、关闭按钮、说明、正文、页脚 */
   Dialog: ComponentConfig<DialogPart, DialogOptions>;
-  /** Drawer：同 Dialog 的部件 */
+  /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */
   Input: ComponentConfig<InputPart, ControlOptions>;
@@ -175,19 +179,19 @@ export interface UiComponents {
   Choice: ComponentConfig<ChoicePart, ChoiceOptions>;
   /** Rating */
   Rating: ComponentConfig<RatingPart, RatingOptions>;
-  /** ToggleGroup（组的底与滑块；项跟着 Button） */
+  /** ToggleGroup（组的底与滑块；项跟着按钮的定制） */
   ToggleGroup: ComponentConfig<ToggleGroupPart, ToggleGroupOptions>;
   /** Slider */
   Slider: ComponentConfig<SliderPart, SliderOptions>;
-  /** Listbox 与 Select、Combobox、Cascader 等的下拉列表 */
+  /** Listbox（也是下拉选择、输入选择、级联的选项列表） */
   Listbox: ComponentConfig<ListboxPart, Record<never, never>>;
-  /** ColorPicker（也是 ColorField 弹出的面板） */
+  /** ColorPicker（也是颜色输入弹出的面板） */
   ColorPicker: ComponentConfig<ColorPickerPart, ColorPickerOptions>;
   /** GradientField */
   GradientField: ComponentConfig<GradientFieldPart, GradientFieldOptions>;
-  /** FileDrop（Upload 的拖放区也是它） */
+  /** FileDrop（上传组件的拖放区也是它） */
   FileDrop: ComponentConfig<FileDropPart, Record<never, never>>;
-  /** SignaturePad（外壳跟着 Input） */
+  /** SignaturePad（外壳跟着输入框的定制） */
   SignaturePad: ComponentConfig<SignaturePadPart, SignaturePadOptions>;
   /** ImageCropper */
   ImageCropper: ComponentConfig<ImageCropperPart, ImageCropperOptions>;
@@ -201,7 +205,7 @@ export interface UiComponents {
   ConditionBuilder: ComponentConfig<ConditionBuilderPart, Record<never, never>>;
   /** TrackTimeline */
   TrackTimeline: ComponentConfig<TrackTimelinePart, TrackTimelineOptions>;
-  /** PeoplePickerPanel（也是 PeoplePicker 弹出的面板） */
+  /** PeoplePickerPanel（也是人员选择器弹出的面板） */
   PeoplePickerPanel: ComponentConfig<PeoplePickerPanelPart, PeoplePickerPanelOptions>;
   /** DataTable、TreeDataTable 共用 */
   DataTable: ComponentConfig<DataTablePart, DataTableOptions>;

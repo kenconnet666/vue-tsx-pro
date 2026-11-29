@@ -69,6 +69,10 @@ describe('extractComponentApi', () => {
     expect(button.parts?.names).toContain('icon');
     // IconButton 共用 Button 的配方（UiComponents 注释里写了）
     expect(extractComponentApi('IconButtonProps').customizable).toBe('Button');
+    // 注释里只列共用配方的组件：别的键的注释提到它时不该把它抢走
+    expect(extractComponentApi('DialogProps').customizable).toBe('Dialog');
+    expect(extractComponentApi('UploadProps').customizable).toBe('Upload');
+    expect(extractComponentApi('TextFieldProps').customizable).toBe('Input');
     const kanban = extractComponentApi('KanbanBoardProps');
     expect(kanban.customizable).toBeUndefined();
     expect(kanban.parts?.scope).toBe('kanban-board');
