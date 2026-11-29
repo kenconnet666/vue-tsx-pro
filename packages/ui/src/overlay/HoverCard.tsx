@@ -125,7 +125,12 @@ export const HoverCard = _component(
           <div
             {...mergeAttrs<'div'>(
               {
-                sx: [anchoredPanelSx(), hoverCardStyles.panel, arrow && floatingStyles.withArrow],
+                // 字号固定正文档：触发器常在小字、行内代码（0.9em）里，卡片不跟着缩小；嵌套的也不越来越小
+                sx: [
+                  anchoredPanelSx('md'),
+                  hoverCardStyles.panel,
+                  arrow && floatingStyles.withArrow,
+                ],
               },
               rest,
               {

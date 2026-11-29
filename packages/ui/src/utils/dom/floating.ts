@@ -137,8 +137,19 @@ export function anchoredPanelSx(size?: TextSize): SxStyles {
 export const floatingStyles = css.create({
   /** 原生 popover 默认居中显示、带外边距，改为由 anchorFloating 写入的 left / top 定位 */
   anchored: { position: 'fixed', inset: 'auto', margin: 0 },
-  /** 浮起的表面：边框、圆角、阴影（Popover、Menu、选项列表）；内边距各自定 */
+  /**
+   * 浮起的表面：边框、圆角、阴影（Popover、Menu、选项列表）；内边距各自定。
+   * 面板渲染在触发器旁边（不搬到 body），在标题、行内代码、粗体里会继承那里的排版：继承的几项重置成正文的
+   */
   surface: {
+    fontFamily: '_sans',
+    fontWeight: 'normal',
+    fontStyle: 'normal',
+    letterSpacing: 'normal',
+    textAlign: 'start',
+    textTransform: 'none',
+    whiteSpace: 'normal',
+    overflowWrap: 'normal',
     boxSizing: 'border-box',
     borderWidth: '_xs',
     borderStyle: 'solid',

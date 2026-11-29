@@ -87,7 +87,7 @@ export function useHoverLayer(
         return;
       }
       if (!anchor.value || !panel.value) return;
-      hover.opened();
+      hover.opened(anchor.value, panel.value);
       void layer.show(anchor.value, panel.value, { placement, offset, arrow: arrow.value });
       document.addEventListener('keydown', onKeydown, true);
       onCleanup(() => document.removeEventListener('keydown', onKeydown, true));
