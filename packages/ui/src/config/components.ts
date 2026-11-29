@@ -76,6 +76,7 @@ import type { ItemListOptions, ItemListPart } from '../display/list/ItemList';
 import type { InfiniteListStatusPart } from '../display/list/InfiniteListStatus';
 import type { SortableOptions, SortablePart } from '../display/list/Sortable';
 import type { VirtualListOptions, VirtualListPart } from '../display/list/VirtualList';
+import type { TreeOptions, TreePart } from '../display/list/Tree';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -273,6 +274,8 @@ export interface UiComponents {
   Sortable: ComponentConfig<SortablePart, SortableOptions>;
   /** VirtualList */
   VirtualList: ComponentConfig<VirtualListPart, VirtualListOptions>;
+  /** Tree */
+  Tree: ComponentConfig<TreePart, TreeOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

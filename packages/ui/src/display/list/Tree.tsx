@@ -21,9 +21,8 @@
  * - 懒加载：hasChildren 说有子节点、getChildren 还没有时，展开会调用 loadChildren（加载中显示加载指示）。
  * - 节点平铺渲染（虚拟滚动没法嵌套 role="group"），层级经 aria-level / aria-setsize / aria-posinset 告诉读屏。
  *
- * 展开状态与勾选联动见 utils/data/tree.ts（TreeDataTable 共用）。部件：Root（div，role="tree"）、
- * Row（虚拟滚动定位的一行，包着 Item）、Item（div，role="treeitem"）、Toggle（展开箭头）、
- * Checkbox（勾选框，只是外观，状态在 treeitem 的 aria-checked 上）、Label、ScrollArea（外层的滚动区域）。
+ * 展开状态与勾选联动见 utils/data/tree.ts（TreeDataTable 共用）。
+ * 部件见 treeRecipe（createUi / Provider 的 components.Tree 按它定制）；外层的滚动区域用 propsScrollArea 改。
  */
 import { Check, ChevronRight, Minus } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -41,7 +40,8 @@ import { useDelayedLoading } from '../../utils/motion/delayed-loading';
 import { SHIMMER_STAGGER } from '../../utils/style/shimmer';
 import { checkboxStyles } from '../../input/choice/Checkbox';
 import { choiceInputStyles, choiceRecipe } from '../../input/choice/choice-styles';
-import { partAttrs, useRecipe } from '../../config/styles';
+import { useRecipe } from '../../config/styles';
+import { useComponent } from '../../config/components';
 import { toneFillStyles } from '../../utils/style/tone-styles';
 import { inlineArrows, isRtl } from '../../utils/dom/direction';
 import { toggleSelection, type SelectionModes } from '../../utils/data/selection';
@@ -95,8 +95,22 @@ interface DropSpot {
   zone: 'before' | 'after' | 'inside';
 }
 
+/** Tree 的选项：可以在 createUi / Provider 的 components.Tree.defaults 里统一设置 */
+export interface TreeOptions {
+  /**
+   * 每一层缩进多少（em）
+   * @default 1.25
+   */
+  indent?: number;
+  /**
+   * 每项的估计高度（px）；渲染后以实际高度为准
+   * @default 32
+   */
+  estimateSize?: number;
+}
+
 /** 未声明的属性落到 div（role="tree"）上；aria-label 或 aria-labelledby 是树的名称 */
-export interface TreeProps<T> extends PartProps<'div', 'role'> {
+export interface TreeProps<T> extends PartProps<'div', 'role'>, TreeOptions {
   /** 拖放时标出放在哪里的那条线的部件属性 */
   propsDropLine?: PartProps<'span'>;
   /** 虚拟滚动撑开总高度的那一层的部件属性 */
@@ -135,10 +149,6 @@ export interface TreeProps<T> extends PartProps<'div', 'role'> {
   loading?: boolean;
   /** 没有节点时显示的内容；默认是 Empty（文案取语言包） */
   empty?: VNodeChild;
-  /** 每一层缩进多少（em），默认 1.25 */
-  indent?: number;
-  /** 每项的估计高度（px），默认 32；渲染后以实际高度为准 */
-  estimateSize?: number;
   /**
    * 搜索过滤：字符串时按节点文字匹配（忽略大小写与重音，或 createUi 的 textMatcher），函数时自己判断。
    * 留下匹配的节点与它们的祖先并展开祖先，匹配的节点文字加粗；只看已加载的节点。清空后回到原来的展开状态
@@ -174,11 +184,27 @@ export interface TreeProps<T> extends PartProps<'div', 'role'> {
   propsScrollArea?: Partial<Omit<ScrollAreaProps, 'propsViewport'>>;
 }
 
-/** 部件的标记（data-scope="tree"） */
-const treePart = (part: string) => partAttrs({ name: 'Tree' }, part);
-
-/** Tree 的样式：root、sizer、row、item、toggle、checkbox、label 等 */
-const treeStyles = css.create({
+/**
+ * 树的配方：部件 root（role="tree"，是外层 ScrollArea 的视口）、sizer（虚拟滚动撑开总高度的一层）、
+ * row（虚拟滚动定位的一行）、item（role="treeitem"）、toggle（展开箭头）、checkbox（勾选框，只是外观）、
+ * checkMark、label、dropLine（拖放的落点线）、skeleton。
+ * 档位（按项）：dragging（被拖的那一项）、drop（放在前、后、里面）、matched（搜索匹配）、marked（勾上或半选）
+ */
+export const treeRecipe = css.recipe({
+  name: 'Tree',
+  parts: [
+    'root',
+    'sizer',
+    'row',
+    'item',
+    'toggle',
+    'checkbox',
+    'checkMark',
+    'label',
+    'dropLine',
+    'skeleton',
+  ],
+  base: {
   // 树元素就是 ScrollArea 的视口（浮层滚动条）；焦点与 aria-activedescendant 在它上面
   root: {
     position: 'relative',
@@ -196,7 +222,12 @@ const treeStyles = css.create({
   },
   skeleton: { display: 'block', height: '1em', marginBlock: '0.625em', marginInline: '_sm' },
   row: { gridArea: '1 / 1', minWidth: 0, paddingBlock: '1px' },
-  item: { gap: '_xs', minHeight: '_sizes.minTarget', paddingInlineStart: '_xs' },
+  item: [
+    itemStyles.row,
+    itemStyles.hoverable,
+    { gap: '_xs', minHeight: '_sizes.minTarget', paddingInlineStart: '_xs' },
+    itemStyles.states,
+  ],
   toggle: {
     display: 'grid',
     placeItems: 'center',
@@ -207,18 +238,7 @@ const treeStyles = css.create({
   },
   checkbox: { marginInlineEnd: '_xs' },
   checkMark: { width: '0.875em', height: '0.875em', color: '_accentContrast' },
-  hidden: { visibility: 'hidden' },
-  // 搜索时匹配的节点
-  matched: { fontWeight: '_semibold' },
-  // 拖动：被拖的那一项变淡；放进某一项里时它带品牌色的框；放在前后时画一条线
-  dragging: { opacity: 0.5 },
-  dropInside: {
-    outlineStyle: 'solid',
-    outlineWidth: '_borderWidths.sm',
-    outlineColor: '_accent',
-    outlineOffset: `calc(-1 * ${t.borderWidths.sm})`,
-    backgroundColor: '_accentSoft',
-  },
+  label: [itemStyles.label],
   dropLine: {
     position: 'absolute',
     insetInlineEnd: 0,
@@ -227,11 +247,39 @@ const treeStyles = css.create({
     borderRadius: '_full',
     pointerEvents: 'none',
   },
-  dropBefore: { top: `calc(-1 * ${t.borderWidths.xs})` },
-  dropAfter: { bottom: `calc(-1 * ${t.borderWidths.xs})` },
-  // 画线的那一项要作定位参照
-  positioned: { position: 'relative' },
+  },
+  variants: {
+    // 拖动：被拖的那一项变淡
+    dragging: { true: { item: { opacity: 0.5 } }, false: {} },
+    // 放进某一项里时它带品牌色的框；放在前后时画一条线（画线的那一项作定位参照）
+    drop: {
+      inside: {
+        item: {
+          outlineStyle: 'solid',
+          outlineWidth: '_borderWidths.sm',
+          outlineColor: '_accent',
+          outlineOffset: `calc(-1 * ${t.borderWidths.sm})`,
+          backgroundColor: '_accentSoft',
+        },
+      },
+      before: {
+        item: { position: 'relative' },
+        dropLine: { top: `calc(-1 * ${t.borderWidths.xs})` },
+      },
+      after: {
+        item: { position: 'relative' },
+        dropLine: { bottom: `calc(-1 * ${t.borderWidths.xs})` },
+      },
+    },
+    // 搜索时匹配的节点
+    matched: { true: { label: { fontWeight: '_semibold' } }, false: {} },
+    // 没勾上时勾号占位不显示
+    marked: { true: {}, false: { checkMark: { visibility: 'hidden' } } },
+  },
 });
+
+/** 树的部件（createUi / Provider 的 components.Tree.styles 按它定制） */
+export type TreePart = (typeof treeRecipe.parts)[number];
 
 // 缩进与位置是任意值，用动态样式；单独一个 create，见 COMPONENTS.md §4
 /** Tree 的样式：indent（缩进）、y、height */
@@ -273,8 +321,8 @@ export const Tree = _component(
     _checked: checked = _bindable<string[]>([]),
     loading = false,
     empty,
-    indent = 1.25,
-    estimateSize = 32,
+    indent,
+    estimateSize,
     filter,
     onMove,
     onActivate,
@@ -306,6 +354,10 @@ export const Tree = _component(
     const typeahead = createTypeahead();
     // 勾选框画成 Checkbox 的样子，跟着 components.Choice.styles 的定制
     const choice = useRecipe(choiceRecipe);
+    const ui = useComponent(treeRecipe, () => ({ indent, estimateSize }), {
+      indent: 1.25,
+      estimateSize: 32,
+    });
 
     const accessors = (): TreeAccessors<T> => ({
       getKey: (node) => getKey(node),
@@ -360,7 +412,7 @@ export const Tree = _component(
       // 读一下当前项：它变了要重新算渲染范围（当前项总要渲染，aria-activedescendant 才指得到）
       const focusedRow = activeRow();
       // 先读出来：每一项都要调用一次估计高度，不要每次都经过 props 的响应式读取
-      const size = estimateSize;
+      const size = ui().options.estimateSize;
       return {
         count: current.length,
         scrollElement: root,
@@ -662,21 +714,17 @@ export const Tree = _component(
       const marked = state.checked !== 'unchecked';
       const box = choice();
       const dropZone = drop?.key === row.key ? drop.zone : undefined;
+      const { options, parts: s } = ui({
+        dragging: dragging === row.key,
+        drop: dropZone,
+        matched: filtering?.matched.has(row.key) ?? false,
+        marked,
+      });
+      const { indent } = options;
       return (
         <div
           {...mergeAttrs<'div'>(
-            {
-              sx: [
-                itemStyles.row,
-                itemStyles.hoverable,
-                treeStyles.item,
-                itemStyles.states,
-                dragging === row.key && treeStyles.dragging,
-                dropZone === 'inside' && treeStyles.dropInside,
-                dropZone && dropZone !== 'inside' && treeStyles.positioned,
-              ],
-              ...treePart('item'),
-            },
+            s.item,
             own,
             {
               id: `${prefix()}-${position}`,
@@ -710,7 +758,7 @@ export const Tree = _component(
         >
           {row.depth > 0 && <span {...css.attrs(treeDynamicStyles.indent(row.depth * indent))} />}
           <span
-            {...mergeAttrs<'span'>({ sx: treeStyles.toggle, ...treePart('toggle') }, propsToggle, {
+            {...mergeAttrs<'span'>(s.toggle, propsToggle, {
               'aria-hidden': true,
               // 连点展开箭头是展开再收起，不算打开
               onDblclick: (event: MouseEvent) => event.stopPropagation(),
@@ -739,10 +787,7 @@ export const Tree = _component(
             <span
               {...mergeAttrs<'span'>(
                 // 勾选框的实底色取色调变量（同 Checkbox 的 choiceParts）
-                {
-                  sx: [box.control.sx, toneFillStyles.accent, treeStyles.checkbox],
-                  ...treePart('checkbox'),
-                },
+                { ...s.checkbox, sx: [box.control.sx, toneFillStyles.accent, s.checkbox.sx] },
                 propsCheckbox,
                 {
                   'aria-hidden': true,
@@ -767,19 +812,14 @@ export const Tree = _component(
               <Icon
                 icon={state.checked === 'indeterminate' ? Minus : Check}
                 strokeWidth={3}
-                sx={[box.indicator.sx, treeStyles.checkMark, !marked && treeStyles.hidden]}
+                {...s.checkMark}
+                sx={[box.indicator.sx, s.checkMark.sx]}
               />
             </span>
           )}
           {icon && <Icon icon={icon} />}
           <span
-            {...mergeAttrs<'span'>(
-              {
-                sx: [itemStyles.label, filtering?.matched.has(row.key) && treeStyles.matched],
-                ...treePart('label'),
-              },
-              propsLabel,
-            )}
+            {...mergeAttrs<'span'>(s.label, propsLabel)}
           >
             {renderItem ? renderItem(row.node, state) : getLabel(row.node)}
           </span>
@@ -788,12 +828,8 @@ export const Tree = _component(
               aria-hidden="true"
               {...mergeAttrs<'span'>(
                 {
-                  sx: [
-                    treeStyles.dropLine,
-                    dropZone === 'before' ? treeStyles.dropBefore : treeStyles.dropAfter,
-                    treeDynamicStyles.lineStart(row.depth * indent + 1.75),
-                  ],
-                  ...treePart('dropLine'),
+                  ...s.dropLine,
+                  sx: [s.dropLine.sx, treeDynamicStyles.lineStart(row.depth * indent + 1.75)],
                 },
                 propsDropLine,
               )}
@@ -812,7 +848,7 @@ export const Tree = _component(
             key={row}
             {...mergePartProps<SkeletonProps>(
               {
-                sx: [treeStyles.skeleton, treeDynamicStyles.width(`${85 - row * 15}%`)],
+                sx: [ui().parts.skeleton.sx, treeDynamicStyles.width(`${85 - row * 15}%`)],
                 delay: row * SHIMMER_STAGGER,
               },
               propsSkeleton,
@@ -838,13 +874,17 @@ export const Tree = _component(
 
     return () => {
       const position = activeRow();
+      const s = ui().parts;
+      // 树元素是 ScrollArea 的视口：样式与属性给视口，部件标记给 ScrollArea 外层（不盖掉视口自己的标记）
+      const { sx: rootSx, ...rootMarks } = s.root;
       return (
         <ScrollArea
+          {...rootMarks}
           {...mergePartProps<ScrollAreaProps>({}, propsScrollArea)}
           focusable={false}
           propsViewport={
             // 树元素是滚动区域的视口，外面一圈会被滚动区域裁掉：焦点环画在里面
-            mergeProps<'div'>({ sx: [treeStyles.root, focusRingStyles.inset] }, rest, {
+            mergeProps<'div'>({ sx: [rootSx, focusRingStyles.inset] }, rest, {
               ref: _toRef(root),
               id: prefix(),
               role: 'tree',
@@ -862,10 +902,7 @@ export const Tree = _component(
           <div
             ref={_toRef(sizer)}
             {...mergeAttrs<'div'>(
-              {
-                sx: [treeStyles.sizer, treeDynamicStyles.height(virtual.total)],
-                ...treePart('sizer'),
-              },
+              { ...s.sizer, sx: [s.sizer.sx, treeDynamicStyles.height(virtual.total)] },
               propsSizer,
               { role: 'presentation' },
             )}
@@ -873,7 +910,7 @@ export const Tree = _component(
             {virtual.items.map((item) => (
               <div
                 key={item.key}
-                {...mergeAttrs<'div'>({ sx: treeStyles.row, ...treePart('row') }, propsRow, {
+                {...mergeAttrs<'div'>(s.row, propsRow, {
                   ref: virtual.measure,
                   role: 'presentation',
                   sx: treeDynamicStyles.y(item.start),

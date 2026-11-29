@@ -59,6 +59,7 @@ import { itemListRecipe } from '../../display/list/ItemList';
 import { infiniteListStatusRecipe } from '../../display/list/InfiniteListStatus';
 import { sortableRecipe } from '../../display/list/Sortable';
 import { virtualListRecipe } from '../../display/list/VirtualList';
+import { treeRecipe } from '../../display/list/Tree';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -171,6 +172,7 @@ describe('components', () => {
       InfiniteListStatus: infiniteListStatusRecipe,
       Sortable: sortableRecipe,
       VirtualList: virtualListRecipe,
+      Tree: treeRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,

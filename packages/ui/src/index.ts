@@ -427,7 +427,15 @@ export {
   type TimelinePart,
   type TimelineProps,
 } from './display/list/Timeline';
-export { Tree, type TreeItemRenderState, type TreeMove, type TreeProps } from './display/list/Tree';
+export {
+  Tree,
+  treeRecipe,
+  type TreeItemRenderState,
+  type TreeMove,
+  type TreeOptions,
+  type TreePart,
+  type TreeProps,
+} from './display/list/Tree';
 export {
   VirtualList,
   virtualListRecipe,
