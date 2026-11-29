@@ -6,12 +6,14 @@
  *   <Popover _open={open} trigger={(props) => <Button {...props}>筛选</Button>}>…</Popover>
  *
  * 弹出层是 role="dialog"，默认以触发器的文字作为名称（aria-labelledby）；内容有自己的标题时用 aria-labelledby 指向它。
+ * 部件见 popoverRecipe（createUi / Provider 的 components.Popover 按它定制；气泡确认的弹出层也是它）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { useId, type VNodeChild } from 'vue';
+import { useComponent } from '../config/components';
 import {
-  anchoredPanelSx,
+  anchoredPanelBase,
   floatingStyles,
   useAnchoredPopover,
   type FloatingOptions,
@@ -34,19 +36,27 @@ export interface PopoverTriggerProps extends TriggerProps {
   'aria-haspopup': 'dialog';
 }
 
+/** Popover 的选项：可以在 createUi / Provider 的 components.Popover.defaults 里统一设置 */
+export interface PopoverOptions {
+  /**
+   * 弹出位置；空间不够时自动翻转
+   * @default 'bottom-start'
+   */
+  placement?: FloatingPlacement;
+  /** 显示指向触发器的箭头 */
+  arrow?: boolean;
+}
+
 /** 未声明的属性落到弹出层的 div 上 */
 export interface PopoverProps
   extends
     PartProps<'div', 'id' | 'popover' | 'role'>,
     Pick<FloatingOptions, 'offset'>,
     LazyContentOptions,
-    OpenChangeProps {
+    OpenChangeProps,
+    PopoverOptions {
   /** 是否打开：父级写 _open={x}；Esc 与点击外部会关闭并写回 */
   _open?: boolean;
-  /** 弹出位置，默认 bottom-start；空间不够时自动翻转 */
-  placement?: FloatingPlacement;
-  /** 显示指向触发器的箭头 */
-  arrow?: boolean;
   /**
    * 弹出层的角色，默认 dialog；要用户在确认与取消之间选择时（Popconfirm）用 alertdialog
    * @default 'dialog'
@@ -59,19 +69,32 @@ export interface PopoverProps
   children?: VNodeChild;
 }
 
-/** Popover 的样式：panel */
-const popoverStyles = css.create({
-  panel: { padding: '_md', maxWidth: 'calc(100vw - 2em)' },
+/**
+ * 弹出框的配方：部件 root（弹出层）、arrow（指向触发器的箭头）；档位：有没有箭头
+ */
+export const popoverRecipe = css.recipe({
+  name: 'Popover',
+  parts: ['root', 'arrow'],
+  base: {
+    root: [...anchoredPanelBase, { padding: '_md', maxWidth: 'calc(100vw - 2em)' }],
+    arrow: [floatingStyles.arrow],
+  },
+  variants: {
+    arrow: { true: { root: [floatingStyles.withArrow] } },
+  },
 });
+
+/** 弹出框的部件（createUi / Provider 的 components.Popover.styles 按它定制） */
+export type PopoverPart = (typeof popoverRecipe.parts)[number];
 
 /** 弹出框：原生 popover + 自己算的定位，打开时焦点进入、关闭后回到触发器 */
 export const Popover = _component(
   ({
     _open: open = _bindable(false),
     onOpenChange,
-    placement = 'bottom-start',
+    placement,
     offset,
-    arrow = false,
+    arrow,
     role = 'dialog',
     trigger,
     propsArrow,
@@ -82,6 +105,10 @@ export const Popover = _component(
     // 面板挂载后才渲染：关着时本来就看不见；服务端渲染时也不输出，触发器在 <p> 里时 <div> 不会把段落提前截断，水合对得上
     const mounted = useMounted();
     const id = useId();
+    const ui = useComponent(popoverRecipe, () => ({ placement, arrow }), {
+      placement: 'bottom-start',
+      arrow: false,
+    });
     const showContent = useLazyContent(
       () => open,
       () => lazy,
@@ -97,50 +124,53 @@ export const Popover = _component(
     );
     // 打开时焦点移入（等第一次定位、可见之后），Esc 与点击外部关闭后写回 open、焦点回到触发器
     const { onToggle } = useAnchoredPopover(
-      () => ({
-        open,
-        anchor,
-        panel,
-        // 有箭头时面板不能裁剪溢出（箭头画在面板外），高度不限制
-        floating: { placement, offset, arrow: arrowElement, fitHeight: !arrow },
-      }),
+      () => {
+        const { placement, arrow } = ui().options;
+        return {
+          open,
+          anchor,
+          panel,
+          // 有箭头时面板不能裁剪溢出（箭头画在面板外），高度不限制
+          floating: { placement, offset, arrow: arrowElement, fitHeight: !arrow },
+        };
+      },
       { close: (reason, event) => setOpen(false, reason, event), shown: focusFirst },
     );
 
-    return () => (
-      <>
-        {trigger({
-          ref: (value) => (anchor = toElement(value)),
-          onClick: (event: MouseEvent) => setOpen(!open, 'trigger', event),
-          'aria-expanded': open,
-          id: triggerId,
-          'aria-controls': id,
-          'aria-haspopup': 'dialog',
-        })}
-        {mounted.value && (
-          <div
-            {...mergeAttrs<'div'>(
-              {
-                sx: [anchoredPanelSx(), popoverStyles.panel, arrow && floatingStyles.withArrow],
-                'aria-labelledby': defaultLabelledBy(rest, triggerId),
-              },
-              rest,
-              { ref: _toRef(panel), id, popover: 'auto', role, onToggle },
-            )}
-            data-state={open ? 'open' : 'closed'}
-          >
-            {showContent() && children}
-            {arrow && (
-              <span
-                {...mergeAttrs<'span'>({ sx: floatingStyles.arrow }, propsArrow, {
-                  ref: _toRef(arrowElement),
-                  'aria-hidden': true,
-                })}
-              />
-            )}
-          </div>
-        )}
-      </>
-    );
+    return () => {
+      const { options, parts: s } = ui();
+      return (
+        <>
+          {trigger({
+            ref: (value) => (anchor = toElement(value)),
+            onClick: (event: MouseEvent) => setOpen(!open, 'trigger', event),
+            'aria-expanded': open,
+            id: triggerId,
+            'aria-controls': id,
+            'aria-haspopup': 'dialog',
+          })}
+          {mounted.value && (
+            <div
+              {...mergeAttrs<'div'>(
+                { ...s.root, 'aria-labelledby': defaultLabelledBy(rest, triggerId) },
+                rest,
+                { ref: _toRef(panel), id, popover: 'auto', role, onToggle },
+              )}
+              data-state={open ? 'open' : 'closed'}
+            >
+              {showContent() && children}
+              {options.arrow && (
+                <span
+                  {...mergeAttrs<'span'>(s.arrow, propsArrow, {
+                    ref: _toRef(arrowElement),
+                    'aria-hidden': true,
+                  })}
+                />
+              )}
+            </div>
+          )}
+        </>
+      );
+    };
   },
 );

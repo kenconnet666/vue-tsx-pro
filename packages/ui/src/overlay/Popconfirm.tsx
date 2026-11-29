@@ -27,18 +27,33 @@ import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils
 import { statusIcons, type StatusTone } from '../utils/style/tone-styles';
 import { toneStyles } from '../utils/style/typography';
 import { Popover, type PopoverProps } from './Popover';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
+import { variantOf } from '../utils/style/styles';
+import type { FloatingPlacement } from '../utils/dom/floating';
+
+/** Popconfirm 的选项：可以在 createUi / Provider 的 components.Popconfirm.defaults 里统一设置 */
+export interface PopconfirmOptions {
+  /**
+   * 弹出位置
+   * @default 'top'
+   */
+  placement?: FloatingPlacement;
+  /**
+   * 确认按钮与图标的色调；删除这类破坏性操作用 danger
+   * @default 'warning'
+   */
+  tone?: StatusTone;
+}
 
 /** 未声明的属性落到弹出层的 div 上；位置、箭头、触发器同 Popover */
-export interface PopconfirmProps extends Omit<PopoverProps, 'role' | 'children' | 'title'> {
+export interface PopconfirmProps
+  extends Omit<PopoverProps, 'role' | 'children' | 'title' | 'placement'>, PopconfirmOptions {
   /** 图标、问题和说明那一块的部件属性 */
   propsBody?: PartProps<'div'>;
   /** 问题，同时是弹出层的无障碍名称 */
   title: VNodeChild;
   /** 补充说明（aria-describedby） */
   description?: VNodeChild;
-  /** 确认按钮与图标的色调，默认 warning；删除这类破坏性操作用 danger */
-  tone?: StatusTone;
   /** 图标；不写时按色调选，false 不显示 */
   icon?: IconData | false;
   /** 确认：返回 Promise 时等它完成再关闭；返回 false、失败时保持打开 */
@@ -63,34 +78,44 @@ export interface PopconfirmProps extends Omit<PopoverProps, 'role' | 'children' 
   propsCancel?: Partial<ButtonProps>;
 }
 
-/** 部件的标记（data-scope="popconfirm"） */
-const popconfirmPart = (part: string) => partAttrs({ name: 'Popconfirm' }, part);
-
-/** Popconfirm 的样式：body、icon、title、description、footer */
-const popconfirmStyles = css.create({
-  body: {
-    display: 'grid',
-    gridTemplateColumns: 'auto minmax(0, 1fr)',
-    columnGap: '_sm',
-    rowGap: '_xs',
-    maxWidth: '20rem',
+/**
+ * 气泡确认的配方：部件 body（图标、问题、说明那一块）、icon、title、description、footer（按钮行）；档位：色调（图标的颜色）。
+ * 弹出层本身跟着弹出框的定制，按钮跟着按钮的
+ */
+export const popconfirmRecipe = css.recipe({
+  name: 'Popconfirm',
+  parts: ['body', 'icon', 'title', 'description', 'footer'],
+  base: {
+    body: {
+      display: 'grid',
+      gridTemplateColumns: 'auto minmax(0, 1fr)',
+      columnGap: '_sm',
+      rowGap: '_xs',
+      maxWidth: '20rem',
+    },
+    icon: { gridRow: 'span 2', marginBlockStart: '0.15em' },
+    title: { gridColumn: '2', fontWeight: '_medium', lineHeight: '_tight' },
+    description: { gridColumn: '2', color: '_textMuted', fontSize: '_sm' },
+    footer: { gridColumn: '1 / -1', marginBlockStart: '_sm' },
   },
-  icon: { gridRow: 'span 2', marginBlockStart: '0.15em' },
-  title: { gridColumn: '2', fontWeight: '_medium', lineHeight: '_tight' },
-  description: { gridColumn: '2', color: '_textMuted', fontSize: '_sm' },
-  footer: { gridColumn: '1 / -1', marginBlockStart: '_sm' },
+  variants: {
+    tone: variantOf(toneStyles, 'icon'),
+  },
 });
+
+/** 气泡确认的部件（createUi / Provider 的 components.Popconfirm.styles 按它定制） */
+export type PopconfirmPart = (typeof popconfirmRecipe.parts)[number];
 
 /** 气泡确认：Popover + 问题 + 取消 / 确认 */
 export const Popconfirm = _component(
   ({
     _open: open = _bindable(false),
     onOpenChange,
-    placement = 'top',
+    placement,
     trigger,
     title,
     description,
-    tone = 'warning',
+    tone,
     icon,
     onConfirm,
     onCancel,
@@ -107,6 +132,10 @@ export const Popconfirm = _component(
   }: PopconfirmProps) => {
     const lang = useLang();
     const id = useId();
+    const ui = useComponent(popconfirmRecipe, () => ({ placement, tone }), {
+      placement: 'top',
+      tone: 'warning',
+    });
     const titleId = `${id}-title`;
     const descriptionId = `${id}-description`;
     let pending = _state(false);
@@ -148,6 +177,10 @@ export const Popconfirm = _component(
     }
 
     return () => {
+      const {
+        options: { placement, tone },
+        parts: s,
+      } = ui();
       const shownIcon = icon === false ? undefined : (icon ?? statusIcons[tone]);
       return (
         <Popover
@@ -163,28 +196,14 @@ export const Popconfirm = _component(
           _open={open}
           onOpenChange={onOpenChange}
         >
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: popconfirmStyles.body, ...popconfirmPart('body') },
-              propsBody,
-            )}
-          >
+          <div {...mergeAttrs<'div'>(s.body, propsBody)}>
             {shownIcon && (
-              <Icon
-                {...mergePartProps<IconProps>(
-                  { icon: shownIcon, sx: [popconfirmStyles.icon, toneStyles[tone]] },
-                  propsIcon,
-                )}
-              />
+              <Icon {...mergePartProps<IconProps>({ ...s.icon, icon: shownIcon }, propsIcon)} />
             )}
-            <div
-              {...mergeAttrs<'div'>({ sx: popconfirmStyles.title }, propsTitle, { id: titleId })}
-            >
-              {title}
-            </div>
+            <div {...mergeAttrs<'div'>(s.title, propsTitle, { id: titleId })}>{title}</div>
             {hasContent(description) && (
               <div
-                {...mergeAttrs<'div'>({ sx: popconfirmStyles.description }, propsDescription, {
+                {...mergeAttrs<'div'>(s.description, propsDescription, {
                   id: descriptionId,
                 })}
               >
@@ -193,7 +212,7 @@ export const Popconfirm = _component(
             )}
             <Flex
               {...mergePartProps<FlexProps>(
-                { justify: 'end', gap: 'sm', sx: popconfirmStyles.footer },
+                { ...s.footer, justify: 'end', gap: 'sm' },
                 propsFooter,
               )}
             >

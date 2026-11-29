@@ -42,6 +42,8 @@ import type { ControlGroupPart } from '../input/ControlGroup';
 import type { CurveFieldOptions, CurveFieldPart } from '../input/CurveField';
 import type { ConditionBuilderPart } from '../input/ConditionBuilder';
 import type { TrackTimelineOptions, TrackTimelinePart } from '../input/TrackTimeline';
+import type { PopoverOptions, PopoverPart } from '../overlay/Popover';
+import type { PopconfirmOptions, PopconfirmPart } from '../overlay/Popconfirm';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -171,6 +173,10 @@ export interface UiComponents {
   Upload: ComponentConfig<UploadPart, UploadOptions>;
   /** Dialog、AlertDialog 共用：dialog 元素与标题行、标题、关闭按钮、说明、正文、页脚 */
   Dialog: ComponentConfig<DialogPart, DialogOptions>;
+  /** Popover：弹出层与箭头（气泡确认的弹出层也是它） */
+  Popover: ComponentConfig<PopoverPart, PopoverOptions>;
+  /** Popconfirm：问题、说明与按钮行 */
+  Popconfirm: ComponentConfig<PopconfirmPart, PopconfirmOptions>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

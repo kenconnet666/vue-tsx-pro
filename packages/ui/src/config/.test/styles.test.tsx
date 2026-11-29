@@ -25,6 +25,8 @@ import { controlGroupRecipe } from '../../input/ControlGroup';
 import { curveFieldRecipe } from '../../input/CurveField';
 import { conditionBuilderRecipe } from '../../input/ConditionBuilder';
 import { trackTimelineRecipe } from '../../input/TrackTimeline';
+import { popoverRecipe } from '../../overlay/Popover';
+import { popconfirmRecipe } from '../../overlay/Popconfirm';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -103,6 +105,8 @@ describe('components', () => {
       CurveField: curveFieldRecipe,
       ConditionBuilder: conditionBuilderRecipe,
       TrackTimeline: trackTimelineRecipe,
+      Popover: popoverRecipe,
+      Popconfirm: popconfirmRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,

@@ -562,8 +562,21 @@ export {
   type ModalPart,
   type ModalProps,
 } from './overlay/ModalCore';
-export { Popconfirm, type PopconfirmProps } from './overlay/Popconfirm';
-export { Popover, type PopoverProps, type PopoverTriggerProps } from './overlay/Popover';
+export {
+  Popconfirm,
+  popconfirmRecipe,
+  type PopconfirmOptions,
+  type PopconfirmPart,
+  type PopconfirmProps,
+} from './overlay/Popconfirm';
+export {
+  Popover,
+  popoverRecipe,
+  type PopoverOptions,
+  type PopoverPart,
+  type PopoverProps,
+  type PopoverTriggerProps,
+} from './overlay/Popover';
 export { Tooltip, type TooltipProps, type TooltipTriggerProps } from './overlay/Tooltip';
 export {
   Tour,
@@ -1665,6 +1678,7 @@ export { downloadFile, pickFile } from './utils/dom/download';
 export { imageLoaded, isHTMLElement, revealInScrollParent, toElement } from './utils/dom/element';
 export { useEventListener, type ListenerTarget } from './utils/dom/event-listener';
 export {
+  anchoredPanelBase,
   anchoredPanelSx,
   anchorFloating,
   autoUpdate,

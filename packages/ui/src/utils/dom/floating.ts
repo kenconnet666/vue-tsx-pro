@@ -194,6 +194,16 @@ export const floatingStyles = css.create({
   scrollArea: { flexGrow: 1, minHeight: 0 },
 });
 
+/**
+ * 弹出面板的共用样式（同 anchoredPanelSx，不带字号）：配方的面板部件拿它打底，
+ * `panel: [...anchoredPanelBase, { padding: '_md' }]`
+ */
+export const anchoredPanelBase = [
+  floatingStyles.anchored,
+  floatingStyles.surface,
+  transitions.pop,
+] as const;
+
 /** 与视口边缘至少留出的距离（px） */
 const VIEWPORT_PADDING = 8;
 
