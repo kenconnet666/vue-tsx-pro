@@ -207,7 +207,7 @@ export const Carousel = _component(
     }
 
     // 父级改了 _index（或首次挂载）：滚过去；滚动本身写回的不再滚
-    let settled = index;
+    let settled = _untrack(index);
     watch(
       () => [index, viewport] as const,
       ([next, element]) => {

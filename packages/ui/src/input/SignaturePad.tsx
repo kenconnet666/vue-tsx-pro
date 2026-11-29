@@ -167,7 +167,7 @@ export const SignaturePad = _component(
     /** 读回的旧签名（父级给的 value）：画在最底下 */
     let base = _state.raw<HTMLImageElement | null>(null);
     /** 自己最后交出去的值：父级的 value 等于它时不是“换了签名” */
-    let emitted: string | null = value;
+    let emitted: string | null = _untrack(value);
     let drawing: { points: StrokePoint[]; velocity: number; time: number } | null = null;
 
     const editable = () => {

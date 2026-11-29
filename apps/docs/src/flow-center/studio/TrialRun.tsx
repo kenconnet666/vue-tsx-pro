@@ -74,7 +74,10 @@ function sampleOf(manifest: FormManifest): Record<string, unknown> {
 export const TrialRun = _component(({ files, definition, manifest }: TrialRunProps) => {
   const center = useFlowCenter();
   let initiator = _state(center.state.actor);
-  let variables = _state(JSON.stringify(manifest ? sampleOf(manifest) : {}, null, 2));
+  // 示例变量只是输入框的初始内容：之后清单变了也不重写，免得冲掉正在改的
+  let variables = _state(
+    JSON.stringify(_untrack(manifest) ? sampleOf(_untrack(manifest)!) : {}, null, 2),
+  );
   let steps = _state.raw<readonly SimulationStep[]>([]);
   let result = _state.raw<SimulationResult | null>(null);
   let running = _state(false);

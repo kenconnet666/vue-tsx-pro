@@ -79,7 +79,7 @@ const formDesignerStyles = css.create({
 /** 预览：清单变了就重建表单（useFlowForm 在 setup 里取清单） */
 const Preview = _component(({ manifest }: { manifest: FormManifest }) => {
   const config = useConfig();
-  const form = useFlowForm({ manifest, isStart: true });
+  const form = useFlowForm({ manifest: _untrack(manifest), isStart: true });
   // 人员字段要有选人的来源：应用没登记时给一个空的，预览不至于报错
   const sources = config.formSources?.people ? {} : { people: { children: async () => [] } };
   return () => <SchemaForm controller={form} columns={2} sources={sources} />;
@@ -88,7 +88,7 @@ const Preview = _component(({ manifest }: { manifest: FormManifest }) => {
 /** 表单设计器 */
 export const FormDesigner = _component(
   ({ manifest, onChange, sources = [] }: FormDesignerProps) => {
-    let selected = _state<string | null>(Object.keys(manifest)[0] ?? null);
+    let selected = _state<string | null>(Object.keys(_untrack(manifest))[0] ?? null);
     let tab = _state('design');
     const select = (path: string | null) => (selected = path);
 

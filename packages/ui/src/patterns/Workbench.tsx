@@ -311,7 +311,8 @@ export const Workbench = _component(
     ...rest
   }: WorkbenchProps) => {
     const lang = useMessages('patterns', patternsMessages);
-    if (!layout) layout = defaultWorkbenchLayout(windows);
+    // 没给布局时按窗口生成一次默认布局（之后的挪动写回 layout）
+    if (!_untrack(layout)) layout = defaultWorkbenchLayout(_untrack(windows));
     const byId = (id: string | undefined) =>
       id === undefined ? undefined : windows.find((window) => window.id === id);
     const usable = (window: WorkbenchWindow | undefined) =>

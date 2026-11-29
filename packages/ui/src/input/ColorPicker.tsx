@@ -206,7 +206,7 @@ export const ColorPicker = _component(
     const lang = useLang();
     const control = useFieldControl(() => ({ disabled }));
     let hsva = _state<Hsva>(toHsva(_untrack(value)) ?? { h: 0, s: 0, v: 0, a: 1 });
-    let format = _state<keyof ColorFormats>(initialFormat);
+    let format = _state<keyof ColorFormats>(_untrack(initialFormat));
     let draft = _state('');
     let area = _state.raw<HTMLElement | null>(null);
     /** 自己最后写出去的值：父级的 value 等于它时不重算 HSV（拖到灰色时色相不丢） */

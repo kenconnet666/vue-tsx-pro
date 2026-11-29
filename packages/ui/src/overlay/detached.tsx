@@ -49,7 +49,8 @@ const DetachedRoot = _component(
   ({ config, content }: { config: UiConfig; content: () => VNodeChild }) => {
     const instance = getCurrentInstance() as { ids?: [string, number, number] } | null;
     if (instance?.ids) instance.ids = [`d${++detachedRoots}-`, 0, 0];
-    ConfigContext.provide(config);
+    // 只要当前值：config 是调用处捕获的那个配置对象（本身是响应式的），一个根从头到尾就这一个，不会换
+    ConfigContext.provide(_untrack(config));
     return () => <ConfigScope>{content()}</ConfigScope>;
   },
 );

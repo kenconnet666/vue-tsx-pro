@@ -79,8 +79,8 @@ function conditionFields(manifest: FormManifest, except: string): ConditionField
 /** 选中字段的属性 */
 export const FieldProperties = _component(
   ({ manifest, path, sources = [], onChange, onRename, onRemove }: FieldPropertiesProps) => {
-    // 字段名在失焦、回车时才提交：边打边改会让列表与选中跟着跳
-    let nameDraft = _state(path.split('.').pop() ?? '');
+    // 字段名在失焦、回车时才提交：边打边改会让列表与选中跟着跳。换字段时父级按 key 重建本组件，所以只取一次
+    let nameDraft = _state(_untrack(path).split('.').pop() ?? '');
     let nameProblem = _state('');
 
     const patch = (update: (field: FieldDefinition) => FieldDefinition) =>

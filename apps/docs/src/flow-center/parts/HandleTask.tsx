@@ -72,8 +72,9 @@ function dialogField(field: OperationField): FormDialogField {
 export const HandleTask = _component(({ detail, item, onDone }: HandleTaskProps) => {
   const center = useFlowCenter();
   const prompt = useFormDialog();
-  const manifest = formManifest(detail.definition);
-  const node = detail.definition.nodes.find((n) => n.id === item.workItem.node);
+  // 待办只取一次：换一份待办时父级按 key 重建本组件；同一份刷新了也不冲掉正在填的表单
+  const manifest = formManifest(_untrack(detail).definition);
+  const node = _untrack(detail).definition.nodes.find((n) => n.id === _untrack(item).workItem.node);
   const timeZone = getLocalTimeZone();
   let busy = _state('');
   // 同意经表单的提交（先校验）；pending 是这次按的结果
@@ -82,7 +83,7 @@ export const HandleTask = _component(({ detail, item, onDone }: HandleTaskProps)
   const form = useFlowForm({
     manifest,
     access: node?.type === 'task' ? node.form : undefined,
-    values: { ...detail.instance.variables, ...(item.draft?.values ?? {}) },
+    values: { ..._untrack(detail).instance.variables, ...(_untrack(item).draft?.values ?? {}) },
     timeZone,
     onSubmit: (values) => finish(pending!, values),
   });

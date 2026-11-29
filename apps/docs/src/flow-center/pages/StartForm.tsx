@@ -45,20 +45,21 @@ const StartFormBody = _component(
     const prompt = useFormDialog();
     const timeZone = getLocalTimeZone();
     let busy = _state('');
-    let draftId = initialDraft;
+    // 视图、草稿只取一次：换流程、换草稿时父级按 key 重建本组件
+    let draftId = _untrack(initialDraft);
 
     const form = useFlowForm({
-      manifest: view.manifest,
-      access: view.access ?? undefined,
+      manifest: _untrack(view).manifest,
+      access: _untrack(view).access ?? undefined,
       isStart: true,
-      values: draftValues ?? view.values,
+      values: _untrack(draftValues) ?? _untrack(view).values,
       timeZone,
       onSubmit: (variables) => start(variables),
     });
 
     // 流程工程的发起页分区（views/start.tsx）：拿正在填的值
     let startView = _state.raw<ProcessView | null>(null);
-    processViews(center.client, view.process.key)
+    processViews(center.client, _untrack(view).process.key)
       .then((views) => (startView = views.start ?? null))
       .catch(showError);
 

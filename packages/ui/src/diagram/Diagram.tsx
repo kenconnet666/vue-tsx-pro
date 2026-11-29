@@ -910,7 +910,7 @@ export const Diagram = _component(
     // 能用小手拖动平移时滚轮只缩放；拖动空白处是框选时平移交给滚轮
     const diagram =
       _untrack(controller) ??
-      useDiagram({ wheel: wheel ?? (dragMode === 'select' ? 'pan' : 'zoom') });
+      useDiagram({ wheel: _untrack(wheel) ?? (_untrack(dragMode) === 'select' ? 'pan' : 'zoom') });
     const internal = diagramInternals(diagram);
     DiagramContext.provide(diagram);
 

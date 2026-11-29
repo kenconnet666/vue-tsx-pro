@@ -241,7 +241,12 @@ export const ImageRegions = _component(
       observer.observe(element);
       return () => observer.disconnect();
     });
-    controller?.attach({ fit, zoomIn: () => view.zoomIn(), zoomOut: () => view.zoomOut() });
+    // 控制器只在挂载时接上（同 Diagram）：换控制器要换一个组件
+    _untrack(controller)?.attach({
+      fit,
+      zoomIn: () => view.zoomIn(),
+      zoomOut: () => view.zoomOut(),
+    });
     onBeforeUnmount(() => controller?.attach(undefined));
 
     const round = (value: number) => Math.round(value / snap) * snap;
