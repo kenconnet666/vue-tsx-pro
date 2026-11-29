@@ -216,6 +216,16 @@ export interface JsonViewerProps extends PartProps<'div'> {
   propsExpandAll?: Partial<ButtonProps>;
   /** “全部收起”按钮的部件属性 */
   propsCollapseAll?: Partial<ButtonProps>;
+  /** 顶部工具栏的部件属性 */
+  propsToolbar?: PartProps<'div'>;
+  /** 树里一行（名字、值、项数）的部件属性，可以按节点给 */
+  propsRow?: PartProps<'span'> | ((node: JsonViewerNode) => PartProps<'span'>);
+  /** 值的部件属性，可以按节点给 */
+  propsValue?: PartProps<'span'> | ((node: JsonViewerNode) => PartProps<'span'>);
+  /** 对象、数组后面的项数的部件属性，可以按节点给 */
+  propsSummary?: PartProps<'span'> | ((node: JsonViewerNode) => PartProps<'span'>);
+  /** 路径栏里路径文字的部件属性 */
+  propsPath?: PartProps<'span'>;
 }
 
 /** 部件的标记（data-scope="json-viewer"） */
@@ -288,9 +298,19 @@ export const JsonViewer = _component(
     propsPathBar,
     propsExpandAll,
     propsCollapseAll,
+    propsToolbar,
+    propsRow,
+    propsValue,
+    propsSummary,
+    propsPath,
     'aria-label': label,
     ...rest
   }: JsonViewerProps) => {
+    /** 按节点取部件属性 */
+    const forNode = <P,>(
+      part: P | ((node: JsonViewerNode) => P) | undefined,
+      node: JsonViewerNode,
+    ) => (typeof part === 'function' ? (part as (node: JsonViewerNode) => P)(node) : part);
     const lang = useLang();
     let query = _state('');
     let expanded = _state<string[]>([]);
@@ -338,20 +358,35 @@ export const JsonViewer = _component(
       const container = CONTAINERS.has(node.kind);
       const kindStyle = KIND_STYLES[node.kind];
       return (
-        <span {...css.attrs(jsonViewerStyles.row)} {...jsonViewerPart('row')}>
+        <span
+          {...mergeAttrs<'span'>(
+            { sx: jsonViewerStyles.row, ...jsonViewerPart('row') },
+            forNode(propsRow, node),
+          )}
+        >
           <span
             {...css.attrs(/^\d+$/.test(node.name) ? jsonViewerStyles.index : jsonViewerStyles.name)}
           >
             {node.name}:
           </span>
           <span
-            {...css.attrs(jsonViewerStyles.value, kindStyle && jsonViewerStyles[kindStyle])}
-            {...jsonViewerPart('value')}
+            {...mergeAttrs<'span'>(
+              {
+                sx: [jsonViewerStyles.value, kindStyle && jsonViewerStyles[kindStyle]],
+                ...jsonViewerPart('value'),
+              },
+              forNode(propsValue, node),
+            )}
           >
             {display(node)}
           </span>
           {container && (
-            <span {...css.attrs(jsonViewerStyles.summary)} {...jsonViewerPart('summary')}>
+            <span
+              {...mergeAttrs<'span'>(
+                { sx: jsonViewerStyles.summary, ...jsonViewerPart('summary') },
+                forNode(propsSummary, node),
+              )}
+            >
               {lang.jsonItems(sizeOf(node))}
             </span>
           )}
@@ -364,7 +399,12 @@ export const JsonViewer = _component(
       return (
         <div {...mergeAttrs<'div'>({ sx: jsonViewerStyles.root, ...jsonViewerPart('root') }, rest)}>
           {toolbar && (
-            <div {...css.attrs(jsonViewerStyles.toolbar)} {...jsonViewerPart('toolbar')}>
+            <div
+              {...mergeAttrs<'div'>(
+                { sx: jsonViewerStyles.toolbar, ...jsonViewerPart('toolbar') },
+                propsToolbar,
+              )}
+            >
               <SearchField
                 {...mergePartProps<SearchFieldProps>(
                   {
@@ -426,9 +466,10 @@ export const JsonViewer = _component(
             {node ? (
               <>
                 <span
-                  {...css.attrs(jsonViewerStyles.path)}
-                  {...jsonViewerPart('path')}
-                  title={node.path}
+                  {...mergeAttrs<'span'>(
+                    { sx: jsonViewerStyles.path, ...jsonViewerPart('path'), title: node.path },
+                    propsPath,
+                  )}
                 >
                   {node.path}
                 </span>
