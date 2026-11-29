@@ -46,5 +46,13 @@
   "Rating": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Rating" },
   "Slider": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Slider" },
   "ToggleGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.ToggleGroup；项跟着 components.Button" },
-  "ToggleItem": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] }
+  "ToggleItem": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Listbox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Listbox；下拉类的列表一起跟着变；选项行缓存照旧有效" },
+  "Select": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "外壳 components.Input，列表 components.Listbox" },
+  "NativeSelect": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Combobox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Autocomplete": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Cascader": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "TreeSelect": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Transfer": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] }
 }

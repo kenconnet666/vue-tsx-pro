@@ -11,6 +11,7 @@ import Columns from './demo/Columns.tsx?demo';
 import Materials from './demo/Materials.tsx?demo';
 import Plans from './demo/Plans.tsx?demo';
 import Remote from './demo/Remote.tsx?demo';
+import Customize from './demo/Customize.tsx?demo';
 
 export const meta = {
   title: 'Listbox 列表框',
@@ -32,6 +33,12 @@ export default _component(() => () => (
           选项可以带 <Code>icon</Code>、<Code>description</Code>、<Code>group</Code>，
           <Code>disabled</Code> 的项高亮时跳过。<Code>required</Code>{' '}
           时单选至少保留一项，再点已选项不取消；在 Field 里时名称取 Field 的标签。
+        </Example>
+        <Example id="customize" title="统一定制" demo={Customize}>
+          createUi / Provider 的 <Code>components.Listbox.styles</Code>{' '}
+          按部件（root、option、content、label、description、check、groupLabel、skeleton、cells）追加样式：Select、Combobox、Cascader
+          的下拉列表用的是同一个列表，一处改处处跟着变。单个列表再用 <Code>propsOption</Code>
+          （可以按选项计算）、<Code>propsCheck</Code> 这些微调。
         </Example>
       </ExampleColumn>
       <ExampleColumn>
