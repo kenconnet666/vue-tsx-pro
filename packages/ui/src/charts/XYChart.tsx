@@ -22,7 +22,9 @@ import { Button, type ButtonProps } from '../base/Button';
 import { Slider } from '../input/choice/Slider';
 import { svgNumber } from '../utils/data/number';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
-import { mergePartProps, type PartProps } from '../utils/props';
+import { elementProps, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
+import { useComponent } from '../config/components';
+import type { PartLayer } from '../config/styles';
 import {
   ChartFrame,
   chartTooltip,
@@ -31,13 +33,13 @@ import {
   type ChartTable,
   type ChartTooltipItem,
 } from './frame';
-import { stackValues, type ChartMarkParts, type StackSegment } from './marks';
+import { chartMarkStyles, stackValues, type ChartMarkParts, type StackSegment } from './marks';
 import {
   ChartTooltipBox,
   chartAxis,
   chartNode,
-  chartPart,
   chartSvgStyles,
+  chartText,
   itemPart,
   chartHit,
   pointerIn,
@@ -246,6 +248,8 @@ export interface XYChartContext<T extends object> {
   hovered: number | null;
   /** 使用方给系列图形的部件属性（propsBar、propsLine、propsArea、propsDot） */
   parts: ChartMarkParts<T>;
+  /** 组件自己的部件层（xyChartRecipe 加上 components.XYChart 的定制），可以按档位取 */
+  layers: (state?: XYChartLayerState) => XYChartLayers;
 }
 
 /** 一种图：画什么，以及与坐标轴、十字线有关的差别 */
@@ -301,49 +305,149 @@ const POINT_REACH = 24;
 /** 骨架柱的高度（百分比）：高低错落，看起来像一组数据 */
 const SKELETON_BARS = [55, 80, 40, 70, 90, 50, 65];
 
-/** XYChart 的样式：缩放的滑块、加载中的骨架、标注（外层结构的样式见 chartStyles）（组件之间共用，不进入口） @internal */
+/**
+ * XYChart 与时间条图共用的样式：骨架、目标线与事件竖线的虚线，还有按数据算的尺寸与颜色
+ * （组件之间共用，不进入口） @internal
+ */
 export const xyChartStyles = css.create({
-  svg: { touchAction: 'pan-y' },
   skeleton: { display: 'block', width: '100%', height: '100%' },
-  // 缩放：滑块占满，“显示全部”在结束边
-  zoom: { display: 'flex', alignItems: 'center', gap: '_md', paddingInline: '_sm' },
-  zoomSlider: { flexGrow: 1, minWidth: 0 },
-  skeletonBars: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'space-around',
-    gap: '_md',
-    height: '100%',
-  },
-  skeletonBarsHorizontal: { flexDirection: 'column', alignItems: 'flex-start' },
-  skeletonBar: { display: 'block', flexGrow: 1, flexBasis: 0, borderRadius: '_sm' },
-  skeletonBarSize: (percent: string) => ({ height: percent }),
-  skeletonBarSizeHorizontal: (percent: string) => ({ width: percent }),
   targetLine: { strokeWidth: 1.5, strokeDasharray: '6 4', pointerEvents: 'none' },
   eventLine: { strokeWidth: 1, strokeDasharray: '3 3', pointerEvents: 'none' },
-  mark: { fill: 'none', strokeWidth: 2, pointerEvents: 'none' },
-  crosshairDot: { stroke: '_surface', strokeWidth: 2, pointerEvents: 'none' },
+  skeletonBarSize: (percent: string) => ({ height: percent }),
+  skeletonBarSizeHorizontal: (percent: string) => ({ width: percent }),
   bandFill: (color: string) => ({ fill: `color-mix(in srgb, ${color} 12%, transparent)` }),
   textFill: (color: string) => ({ fill: color }),
 });
 
+/** 标注文字的几种：区间、目标线、事件竖线、圈出的值 */
+type XYChartLabelKind = ChartAnnotationLabel['kind'];
+
+/**
+ * 直角坐标图表的配方（BarChart、LineChart、AreaChart、ComboChart、ScatterChart、WaterfallChart 共用）：
+ * svg、zoom / zoomSlider（缩放的滑块）、skeleton / skeletonBars / skeletonBar、
+ * band / bandFill、target / targetLine、event / eventLine、mark / markDot、label（标注）、
+ * hoverBand / crosshair / crosshairLine / crosshairDot（悬停）、axisTitle、baseline（零线）、
+ * bars / bar、lines / line、areas / area、dots / dot（系列的图形）。
+ * 档位：horizontal（横向的骨架条）、labelKind（标注的种类）、dot（实心 / 空心的数据点）。
+ * 坐标轴的网格、刻度与外层、图例、提示框这些共用的部分见 chartRecipe（components.Chart）
+ */
+export const xyChartRecipe = css.recipe({
+  name: 'XYChart',
+  parts: [
+    'svg',
+    'zoom',
+    'zoomSlider',
+    'skeleton',
+    'skeletonBars',
+    'skeletonBar',
+    'band',
+    'bandFill',
+    'target',
+    'targetLine',
+    'event',
+    'eventLine',
+    'mark',
+    'markDot',
+    'label',
+    'hoverBand',
+    'crosshair',
+    'crosshairLine',
+    'crosshairDot',
+    'axisTitle',
+    'baseline',
+    'bars',
+    'bar',
+    'lines',
+    'line',
+    'areas',
+    'area',
+    'dots',
+    'dot',
+  ],
+  base: {
+    svg: [chartSvgStyles.svg, { touchAction: 'pan-y' }],
+    // 缩放：滑块占满，“显示全部”在结束边
+    zoom: { display: 'flex', alignItems: 'center', gap: '_md', paddingInline: '_sm' },
+    zoomSlider: { flexGrow: 1, minWidth: 0 },
+    skeleton: [xyChartStyles.skeleton],
+    skeletonBars: {
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'space-around',
+      gap: '_md',
+      height: '100%',
+    },
+    skeletonBar: { display: 'block', flexGrow: 1, flexBasis: 0, borderRadius: '_sm' },
+    band: {},
+    bandFill: [chartSvgStyles.noPointer],
+    target: {},
+    targetLine: [xyChartStyles.targetLine],
+    event: {},
+    eventLine: [xyChartStyles.eventLine],
+    mark: {},
+    markDot: { fill: 'none', strokeWidth: 2, pointerEvents: 'none' },
+    label: [chartSvgStyles.noPointer],
+    hoverBand: [chartSvgStyles.hoverBand],
+    crosshair: {},
+    crosshairLine: [chartSvgStyles.crosshair],
+    crosshairDot: { stroke: '_surface', strokeWidth: 2, pointerEvents: 'none' },
+    axisTitle: [chartSvgStyles.axisTitle],
+    baseline: [chartSvgStyles.baseline],
+    bars: {},
+    bar: [chartMarkStyles.bar],
+    lines: {},
+    line: [chartMarkStyles.line],
+    areas: {},
+    area: [chartMarkStyles.area],
+    dots: {},
+    dot: [chartMarkStyles.dot],
+  },
+  variants: {
+    horizontal: {
+      true: { skeletonBars: { flexDirection: 'column', alignItems: 'flex-start' } },
+      false: {},
+    },
+    labelKind: {
+      band: { label: chartText.labelMuted },
+      target: { label: { ...chartText.labelMuted, ...chartText.halo } },
+      event: { label: { ...chartText.labelMuted, ...chartText.halo } },
+      mark: { label: { ...chartText.label, ...chartText.halo } },
+    },
+    // 实心点描一圈表面色；空心点是表面色填充、系列色描边
+    dot: {
+      filled: { dot: { stroke: '_surface', strokeWidth: 1.5 } },
+      hollow: { dot: { fill: '_surface', strokeWidth: 2 } },
+    },
+  },
+});
+
+/** 直角坐标图表的部件（createUi / Provider 的 components.XYChart.styles 按它定制） */
+export type XYChartPart = (typeof xyChartRecipe.parts)[number];
+
+/** 一次渲染里各部件的层（绘制上下文的 layers 取得） */
+export type XYChartLayers = Readonly<Record<XYChartPart, PartLayer>>;
+
+/** 取部件层时可以给的档位 */
+export interface XYChartLayerState {
+  labelKind?: XYChartLabelKind;
+  dot?: 'filled' | 'hollow';
+  horizontal?: boolean;
+}
+
 /** 加载中绘图区的骨架：柱状图是一排高低不一的柱（横向时是条），其余是一整块 */
-function chartSkeleton({
-  skeleton = 'block',
-  horizontal = false,
-}: Pick<XYChartKind<object>, 'skeleton' | 'horizontal'>) {
-  if (skeleton === 'block') return <Skeleton sx={xyChartStyles.skeleton} />;
+function chartSkeleton(
+  { skeleton = 'block', horizontal = false }: Pick<XYChartKind<object>, 'skeleton' | 'horizontal'>,
+  layers: (state?: XYChartLayerState) => XYChartLayers,
+) {
+  const s = layers({ horizontal });
+  if (skeleton === 'block') return <Skeleton sx={s.skeleton.sx} />;
   return (
-    <div
-      aria-hidden="true"
-      {...css.attrs(xyChartStyles.skeletonBars, horizontal && xyChartStyles.skeletonBarsHorizontal)}
-      {...chartPart('skeletonBars')}
-    >
+    <div aria-hidden="true" {...elementProps(s.skeletonBars)}>
       {SKELETON_BARS.map((percent, position) => (
         <Skeleton
           key={position}
           sx={[
-            xyChartStyles.skeletonBar,
+            s.skeletonBar.sx,
             horizontal
               ? xyChartStyles.skeletonBarSizeHorizontal(`${percent}%`)
               : xyChartStyles.skeletonBarSize(`${percent}%`),
@@ -416,12 +520,22 @@ export const XYChart = _component(
       propsAxisTitle,
       propsBaseline,
     });
-    /** 标注文字：样式、位置由组件定，使用方的 propsLabel 按哪一种、第几个取 */
+    const ui = useComponent(xyChartRecipe, () => ({}));
+    const layers = (state?: XYChartLayerState) => ui(state).parts;
+    /** 标注文字：样式按种类、位置由组件定，使用方的 propsLabel 按哪一种、第几个取；color 是目标线的颜色 */
     const labelAttrs = (
-      sx: Parameters<typeof chartNode>[1],
       which: ChartAnnotationLabel,
       place: Record<string, unknown>,
-    ) => chartNode<'text'>('label', sx, itemPart(propsLabel, which), place);
+      color?: string,
+    ) => {
+      const label = layers({ labelKind: which.kind }).label;
+      return chartNode<'text'>(
+        label,
+        [label.sx, color !== undefined && xyChartStyles.textFill(color)],
+        itemPart(propsLabel, which),
+        place,
+      );
+    };
     const lang = useLang();
     const format = useFormat();
     const area = usePlotArea();
@@ -465,7 +579,7 @@ export const XYChart = _component(
     const zoomBar = () => {
       const last = data.length - 1;
       return (
-        <div {...chartNode<'div'>('zoom', xyChartStyles.zoom, propsZoom)}>
+        <div {...mergeAttrs<'div'>(layers().zoom, propsZoom)}>
           <Slider
             _value={zoomRange ?? [0, last]}
             onUpdate:_value={(next: [number, number]) =>
@@ -477,7 +591,7 @@ export const XYChart = _component(
             size="sm"
             valueText={(position) => categoryText(data[position])}
             aria-label={lang.chartZoom}
-            propsRoot={{ sx: xyChartStyles.zoomSlider }}
+            propsRoot={{ sx: layers().zoomSlider.sx }}
           />
           {zoomRange && (
             <Button
@@ -809,6 +923,7 @@ export const XYChart = _component(
     /** 区间：浅色的带，文字在左下角（类目轴）或左上角（数值轴） */
     function renderBands() {
       const { plot, horizontal, step, valueScale } = layout;
+      const s = layers();
       return (bands ?? []).map((band, position) => {
         const onIndex = band.axis !== 'value';
         const color = resolveColor(band.color ?? 'neutral', 0);
@@ -837,11 +952,11 @@ export const XYChart = _component(
           : { x: plot.left, y: clampedFrom, width: plot.width, height: clampedTo - clampedFrom };
         if (rect.width <= 0 || rect.height <= 0) return null;
         return (
-          <g key={`band-${position}`} {...chartPart('band')}>
+          <g key={`band-${position}`} {...elementProps(s.band)}>
             <rect
               {...chartNode<'rect'>(
-                'bandFill',
-                [xyChartStyles.bandFill(color), chartSvgStyles.noPointer],
+                s.bandFill,
+                [s.bandFill.sx, xyChartStyles.bandFill(color)],
                 propsBandFill,
                 rect,
               )}
@@ -849,7 +964,6 @@ export const XYChart = _component(
             {band.label && (
               <text
                 {...labelAttrs(
-                  [chartSvgStyles.labelMuted, chartSvgStyles.noPointer],
                   { kind: 'band', position },
                   {
                     x: rect.x + 6,
@@ -871,6 +985,7 @@ export const XYChart = _component(
       const { plot, horizontal, valueScale } = layout;
       const right = plot.left + plot.width;
       const bottom = plot.top + plot.height;
+      const s = layers();
       const targetLines = (targets ?? []).map((target, position) => {
         const color = resolveColor(target.color ?? 'danger', 0);
         const at = svgNumber(valueScale(toNumber(target.value)));
@@ -878,11 +993,11 @@ export const XYChart = _component(
           ? `${target.label} ${valueText(target.value)}`
           : valueText(target.value);
         return (
-          <g key={`target-${position}`} {...chartPart('target')}>
+          <g key={`target-${position}`} {...elementProps(s.target)}>
             <line
               {...chartNode<'line'>(
-                'targetLine',
-                [xyChartStyles.targetLine, chartSvgStyles.stroke(color)],
+                s.targetLine,
+                [s.targetLine.sx, chartSvgStyles.stroke(color)],
                 propsTargetLine,
                 horizontal
                   ? { x1: at, x2: at, y1: plot.top, y2: bottom }
@@ -891,18 +1006,13 @@ export const XYChart = _component(
             />
             <text
               {...labelAttrs(
-                [
-                  chartSvgStyles.labelMuted,
-                  chartSvgStyles.halo,
-                  xyChartStyles.textFill(color),
-                  chartSvgStyles.noPointer,
-                ],
                 { kind: 'target', position },
                 {
                   x: horizontal ? at + 4 : plot.left + 4,
                   y: horizontal ? plot.top + 4 : at - 5,
                   'dominant-baseline': horizontal ? 'hanging' : 'auto',
                 },
+                color,
               )}
             >
               {label}
@@ -917,11 +1027,11 @@ export const XYChart = _component(
         const color = resolveColor(item.color ?? 'neutral', 0);
         const p = svgNumber(at);
         return (
-          <g key={`event-${position}`} {...chartPart('event')}>
+          <g key={`event-${position}`} {...elementProps(s.event)}>
             <line
               {...chartNode<'line'>(
-                'eventLine',
-                [xyChartStyles.eventLine, chartSvgStyles.stroke(color)],
+                s.eventLine,
+                [s.eventLine.sx, chartSvgStyles.stroke(color)],
                 propsEventLine,
                 horizontal
                   ? { x1: plot.left, x2: right, y1: p, y2: p }
@@ -930,7 +1040,6 @@ export const XYChart = _component(
             />
             <text
               {...labelAttrs(
-                [chartSvgStyles.labelMuted, chartSvgStyles.halo, chartSvgStyles.noPointer],
                 { kind: 'event', position },
                 {
                   x: horizontal ? right - 4 : p + 4,
@@ -963,6 +1072,7 @@ export const XYChart = _component(
     /** 标注圈出的值：空心圈，文字在上方 */
     function renderMarks() {
       if (layout.horizontal) return null;
+      const s = layers();
       return (annotations ?? []).map((item, position) => {
         if (item.series === undefined) return null;
         const series = layout.shown.find((entry) => entry.key === item.series);
@@ -984,18 +1094,17 @@ export const XYChart = _component(
         const anchor = x + half > left + width ? 'end' : x - half < left ? 'start' : 'middle';
         const textX = anchor === 'end' ? x + 8 : anchor === 'start' ? x - 8 : x;
         return (
-          <g key={`mark-${position}`} {...chartPart('mark')}>
+          <g key={`mark-${position}`} {...elementProps(s.mark)}>
             <circle
               {...chartNode<'circle'>(
-                'markDot',
-                [xyChartStyles.mark, chartSvgStyles.stroke(color)],
+                s.markDot,
+                [s.markDot.sx, chartSvgStyles.stroke(color)],
                 propsMarkDot,
                 { cx: x, cy: y, r: 8 },
               )}
             />
             <text
               {...labelAttrs(
-                [chartSvgStyles.label, chartSvgStyles.halo, chartSvgStyles.noPointer],
                 { kind: 'mark', position },
                 { x: textX, y: y - 14, 'text-anchor': anchor },
               )}
@@ -1015,14 +1124,15 @@ export const XYChart = _component(
       const row = rows[current.index];
       if (row === undefined) return null;
       const center = category(row, current.index);
+      const s = layers();
       if (!front) {
         if (kind.crosshairDots && !kind.band) return null;
         const half = Math.max(step / 2, 1);
         return (
           <rect
             {...chartNode<'rect'>(
-              'hoverBand',
-              chartSvgStyles.hoverBand,
+              s.hoverBand,
+              s.hoverBand.sx,
               propsHoverBand,
               horizontal
                 ? { x: plot.left, y: center - half, width: plot.width, height: half * 2 }
@@ -1037,10 +1147,10 @@ export const XYChart = _component(
         : layout.shown;
       const p = Math.round(center) + 0.5;
       return (
-        <g {...chartPart('crosshair')}>
+        <g {...elementProps(s.crosshair)}>
           {!kind.band && (
             <line
-              {...chartNode<'line'>('crosshairLine', chartSvgStyles.crosshair, propsCrosshairLine, {
+              {...chartNode<'line'>(s.crosshairLine, s.crosshairLine.sx, propsCrosshairLine, {
                 x1: p,
                 x2: p,
                 y1: plot.top,
@@ -1055,8 +1165,8 @@ export const XYChart = _component(
               <circle
                 key={item.key}
                 {...chartNode<'circle'>(
-                  'crosshairDot',
-                  [xyChartStyles.crosshairDot, chartSvgStyles.fill(item.color)],
+                  s.crosshairDot,
+                  [s.crosshairDot.sx, chartSvgStyles.fill(item.color)],
                   propsCrosshairDot,
                   { cx: svgNumber(center), cy: svgNumber(valueScale(value)), r: 4.5 },
                 )}
@@ -1085,12 +1195,14 @@ export const XYChart = _component(
         point: (c, v) => (horizontal ? [v, c] : [c, v]),
         hovered: hover?.index ?? null,
         parts: { propsBar, propsLine, propsArea, propsDot },
+        layers,
       };
       const zero = valueScale(0);
       const showZero = domain[0] < 0 && domain[1] > 0;
+      const s = layers();
       return (
         <svg
-          {...chartNode<'svg'>('svg', [chartSvgStyles.svg, xyChartStyles.svg], propsSvg, {
+          {...chartNode<'svg'>(s.svg, s.svg.sx, propsSvg, {
             width: area.width,
             height: area.height,
             onPointermove,
@@ -1117,7 +1229,7 @@ export const XYChart = _component(
             chartAxis({ side: 'right', ticks: layout.secondaryTicks, plot, parts: axisParts() })}
           {kind.continuousX?.title && (
             <text
-              {...chartNode<'text'>('axisTitle', chartSvgStyles.axisTitle, propsAxisTitle, {
+              {...chartNode<'text'>(s.axisTitle, s.axisTitle.sx, propsAxisTitle, {
                 x: plot.left + plot.width / 2,
                 y: area.height - 2,
                 'text-anchor': 'middle',
@@ -1129,8 +1241,8 @@ export const XYChart = _component(
           {showZero && (
             <line
               {...chartNode<'line'>(
-                'baseline',
-                chartSvgStyles.baseline,
+                s.baseline,
+                s.baseline.sx,
                 propsBaseline,
                 horizontal
                   ? {
@@ -1177,7 +1289,7 @@ export const XYChart = _component(
         hiddenKeys={hiddenSeries}
         onLegendToggle={toggle}
         loading={loading}
-        skeleton={chartSkeleton(kind)}
+        skeleton={chartSkeleton(kind, layers)}
         isEmpty={data.length === 0}
         empty={empty}
         clickable={onItemClick != null}

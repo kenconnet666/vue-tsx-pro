@@ -357,6 +357,17 @@ export function useChartTooltipParts(): () => ProvidedTooltipParts {
   return inject(tooltipPartsKey, () => ({}));
 }
 
+/**
+ * SVG 文字的几种样子（原样的样式对象）：配方的档位里只能写原样的对象，按种类变的文字（标注）从这里取；
+ * chartSvgStyles 里同名的是编译好的 @internal
+ */
+export const chartText = {
+  // 文字描一圈表面色的边：压在图形上也看得清
+  halo: { paintOrder: 'stroke', stroke: '_surface', strokeWidth: 3, strokeLinejoin: 'round' },
+  label: { fill: '_text', fontSize: '_xs' },
+  labelMuted: { fill: '_textMuted', fontSize: '_xs' },
+} as const;
+
 /** 图表 SVG 的共用样式（组件之间共用，不进入口） @internal */
 export const chartSvgStyles = css.create({
   // 坐标是物理方向（时间从左到右）：从右到左的页面里不镜像，不然 text-anchor 的 start / end 左右对调
@@ -382,15 +393,9 @@ export const chartSvgStyles = css.create({
   },
   // 柱状图悬停的类目：整格一层浅底
   hoverBand: { fill: '_fill', pointerEvents: 'none' },
-  // 文字描一圈表面色的边：压在图形上也看得清
-  halo: {
-    paintOrder: 'stroke',
-    stroke: '_surface',
-    strokeWidth: 3,
-    strokeLinejoin: 'round',
-  },
-  label: { fill: '_text', fontSize: '_xs' },
-  labelMuted: { fill: '_textMuted', fontSize: '_xs' },
+  halo: chartText.halo,
+  label: chartText.label,
+  labelMuted: chartText.labelMuted,
   labelStrong: { fill: '_text', fontSize: '_xs', fontWeight: '_medium' },
   noPointer: { pointerEvents: 'none' },
   fadeIn: {

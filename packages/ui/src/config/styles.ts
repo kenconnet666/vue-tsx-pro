@@ -123,9 +123,10 @@ export function partAttrs(recipe: { readonly name: string | undefined }, part: s
     partBase = true;
     css.globalRule('part-box-sizing', ':where([data-part])', { boxSizing: 'border-box' });
   }
-  const scope = (recipe.name ?? '').replace(/[A-Z]/g, (c, index: number) =>
-    index ? `-${c.toLowerCase()}` : c.toLowerCase(),
-  );
+  // 连着的大写是一个词：XYChart → xy-chart、QRCode → qr-code（不是 x-y-chart）
+  const scope = (recipe.name ?? '')
+    .replace(/([a-z0-9])([A-Z])|([A-Z])([A-Z][a-z])/g, '$1$3-$2$4')
+    .toLowerCase();
   const key = `${scope}\0${part}`;
   let attrs = partCache.get(key);
   if (!attrs)

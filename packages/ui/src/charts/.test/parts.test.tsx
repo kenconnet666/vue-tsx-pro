@@ -5,7 +5,11 @@ import { mount } from '../../utils/.test/mount';
 import { ChartFrame, chartTooltip } from '../frame';
 import { chartBars } from '../marks';
 import { ChartTooltipBox, chartAxis } from '../plot';
-import type { XYChartContext } from '../XYChart';
+import { useRecipe } from '../../config/styles';
+import { xyChartRecipe, type XYChartContext } from '../XYChart';
+
+/** 没有定制时的部件层（不在组件里，直接给一份空的定制） */
+const layers = useRecipe(xyChartRecipe, { styles: {} } as never);
 
 const plot = { left: 40, top: 10, width: 200, height: 100 };
 
@@ -35,6 +39,7 @@ function context(parts: XYChartContext<Row>['parts']): XYChartContext<Row> {
     point: (c, v) => [c, v],
     hovered: null,
     parts,
+    layers,
   };
 }
 

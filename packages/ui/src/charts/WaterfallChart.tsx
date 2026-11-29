@@ -24,8 +24,10 @@ import { useLang } from '../config/context';
 import { useFormat } from '../config/lang/format';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
 import { useChartValueText } from './frame';
-import { chartBar, chartMarkStyles } from './marks';
-import { chartPart, chartSvgStyles } from './plot';
+import { useComponent } from '../config/components';
+import { elementProps } from '../utils/props';
+import { chartBar } from './marks';
+import { chartSvgStyles } from './plot';
 import { resolveColor, type ChartColor } from './series';
 import { XYChart, type XYChartKind, type XYChartProps } from './XYChart';
 
@@ -83,15 +85,25 @@ export interface WaterfallChartProps extends Omit<
   onItemClick?: (step: WaterfallStep, index: number) => void;
 }
 
-/** WaterfallChart 的样式 */
-const waterfallChartStyles = css.create({
-  connector: {
-    stroke: '_borderStrong',
-    strokeWidth: 1,
-    strokeDasharray: '2 2',
-    pointerEvents: 'none',
+/**
+ * 瀑布图自己的配方：部件 connector（一步的累计接到下一根柱子的虚线）。
+ * 柱（bars、bar）、坐标轴、标注这些见 xyChartRecipe（components.XYChart）
+ */
+export const waterfallChartRecipe = css.recipe({
+  name: 'WaterfallChart',
+  parts: ['connector'],
+  base: {
+    connector: {
+      stroke: '_borderStrong',
+      strokeWidth: 1,
+      strokeDasharray: '2 2',
+      pointerEvents: 'none',
+    },
   },
 });
+
+/** 瀑布图的部件（createUi / Provider 的 components.WaterfallChart.styles 按它定制） */
+export type WaterfallChartPart = (typeof waterfallChartRecipe.parts)[number];
 
 /** 各步算成画图用的行：累计、每根柱子的上下沿 */
 export function waterfallRows(steps: readonly WaterfallStep[]): WaterfallRow[] {
@@ -126,6 +138,7 @@ export const WaterfallChart = _component(
   }: WaterfallChartProps) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(waterfallChartRecipe, () => ({}));
     const valueText = useChartValueText(() => ({ valueFormat: rest.valueFormat, unit: rest.unit }));
     const rows = _derived(waterfallRows(steps));
     const colorOf = (row: WaterfallRow) =>
@@ -154,8 +167,10 @@ export const WaterfallChart = _component(
       domainValues: (list) => list.flatMap((row) => [row.low, row.high]),
       render: (context) => {
         const width = Math.min(context.step * 0.7, 56);
+        const s = context.layers();
+        const own = ui().parts;
         return (
-          <g {...chartPart('bars')}>
+          <g {...elementProps(s.bars)}>
             {context.rows.map((row, index) => {
               const center = context.category(row, index);
               const next = context.rows[index + 1];
@@ -187,18 +202,14 @@ export const WaterfallChart = _component(
               });
               return (
                 <g key={index}>
-                  {connector && (
-                    <line
-                      {...connector}
-                      {...css.attrs(waterfallChartStyles.connector)}
-                      {...chartPart('connector')}
-                    />
-                  )}
+                  {connector && <line {...connector} {...elementProps(own.connector)} />}
                   <path
-                    {...chartPart('bar')}
                     data-index={index}
                     d={d}
-                    {...css.attrs(chartMarkStyles.bar, grow, chartSvgStyles.fill(colorOf(row)))}
+                    {...elementProps({
+                      ...s.bar,
+                      sx: [s.bar.sx, grow, chartSvgStyles.fill(colorOf(row))],
+                    })}
                   />
                 </g>
               );

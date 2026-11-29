@@ -56,6 +56,7 @@ export {
 export { LineChart, type LineChartProps, type LineDots } from './LineChart';
 export {
   MapChart,
+  mapChartRecipe,
   placeLabels,
   rectsOverlap,
   type LabelAnchor,
@@ -64,6 +65,7 @@ export {
   type LabelRect,
   type MapArea,
   type MapChartFeature,
+  type MapChartPart,
   type MapChartParts,
   type MapChartProps,
   type MapLink,
@@ -93,7 +95,12 @@ export {
   type SankeyLayoutNode,
   type SankeyLayoutOptions,
 } from './SankeyChart';
-export { ScatterChart, type ScatterChartProps } from './ScatterChart';
+export {
+  ScatterChart,
+  scatterChartRecipe,
+  type ScatterChartPart,
+  type ScatterChartProps,
+} from './ScatterChart';
 export {
   TimelineChart,
   timelineChartRecipe,
@@ -118,13 +125,16 @@ export {
 } from './TreemapChart';
 export {
   WaterfallChart,
+  waterfallChartRecipe,
   waterfallRows,
+  type WaterfallChartPart,
   type WaterfallChartProps,
   type WaterfallRow,
   type WaterfallStep,
 } from './WaterfallChart';
 export {
   XYChart,
+  xyChartRecipe,
   type ChartAnnotation,
   type ChartAnnotationLabel,
   type ChartBand,
@@ -133,6 +143,9 @@ export {
   type ChartTarget,
   type XYChartContext,
   type XYChartKind,
+  type XYChartLayers,
+  type XYChartLayerState,
+  type XYChartPart,
   type XYChartParts,
   type XYChartProps,
 } from './XYChart';

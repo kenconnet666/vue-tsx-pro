@@ -10,7 +10,8 @@
 import { css, type SxStyles } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { t } from '../config/theme/tokens';
-import { chartNode, chartPart, chartSvgStyles, itemPart, type ChartItemPart } from './plot';
+import { elementProps } from '../utils/props';
+import { chartNode, chartSvgStyles, itemPart, type ChartItemPart } from './plot';
 import type { ResolvedSeries } from './series';
 import {
   areaPath,
@@ -46,7 +47,10 @@ export interface ChartMarkParts<T> {
   propsDot?: ChartItemPart<'circle', ChartMarkItem<T>>;
 }
 
-/** 图形的样式（组件之间共用，不进入口） @internal */
+/**
+ * 图形的样式：进场动画、柱从哪一端长出来、线宽与不透明度（组件之间共用，不进入口）。
+ * 柱、线、面积、点部件的样式在 xyChartRecipe 里（从绘制上下文的 layers 取） @internal
+ */
 export const chartMarkStyles = css.create({
   // 柱：从基线那一端长出来
   bar: {
@@ -80,8 +84,6 @@ export const chartMarkStyles = css.create({
     transition: `scale ${enter}`,
     pointerEvents: 'none',
   },
-  hollowDot: { fill: '_surface', strokeWidth: 2 },
-  filledDot: { stroke: '_surface', strokeWidth: 1.5 },
   lineWidth: (width: number) => ({ strokeWidth: width }),
   fillOpacity: (opacity: number) => ({ fillOpacity: opacity }),
 });
@@ -188,8 +190,9 @@ export function chartBars<T extends object>(
     return -1;
   };
   const barWidth = stacked ? groupWidth : groupWidth / (series.length + (series.length - 1) * 0.1);
+  const layer = context.layers();
   return (
-    <g {...chartPart('bars')}>
+    <g {...elementProps(layer.bars)}>
       {context.rows.flatMap((row, index) => {
         const groupStart = context.category(row, index) - groupWidth / 2;
         return series.map((item, s) => {
@@ -210,8 +213,8 @@ export function chartBars<T extends object>(
             <path
               key={`${item.key}:${index}`}
               {...chartNode<'path'>(
-                'bar',
-                [chartMarkStyles.bar, grow, chartSvgStyles.fill(item.color)],
+                layer.bar,
+                [layer.bar.sx, grow, chartSvgStyles.fill(item.color)],
                 itemPart(context.parts.propsBar, { series: item.key, row, index }),
                 { d, 'data-index': index },
               )}
@@ -237,8 +240,9 @@ export function chartLines<T extends object>(
   series: readonly ResolvedSeries<T>[],
   { curve, width }: ChartLineOptions,
 ): VNodeChild {
+  const s = context.layers();
   return (
-    <g {...chartPart('lines')}>
+    <g {...elementProps(s.lines)}>
       {series.map((item) => {
         const parts = segments(context, (row) => context.valueOf(item, row));
         const d = parts
@@ -253,12 +257,8 @@ export function chartLines<T extends object>(
           <path
             key={item.key}
             {...chartNode<'path'>(
-              'line',
-              [
-                chartMarkStyles.line,
-                chartSvgStyles.stroke(item.color),
-                chartMarkStyles.lineWidth(width),
-              ],
+              s.line,
+              [s.line.sx, chartSvgStyles.stroke(item.color), chartMarkStyles.lineWidth(width)],
               itemPart(context.parts.propsLine, { series: item.key }),
               { d, pathLength: 1 },
             )}
@@ -287,8 +287,9 @@ export function chartAreas<T extends object>(
 ): VNodeChild {
   const [d0, d1] = context.domain;
   const floor = Math.min(Math.max(0, d0), d1);
+  const s = context.layers();
   return (
-    <g {...chartPart('areas')}>
+    <g {...elementProps(s.areas)}>
       {series.map((item) => {
         const stack = context.stacks.get(item.key);
         // 堆叠时空值是 0 厚度（面积连续）；重叠时空值处断开
@@ -320,24 +321,16 @@ export function chartAreas<T extends object>(
           <g key={item.key}>
             <path
               {...chartNode<'path'>(
-                'area',
-                [
-                  chartMarkStyles.area,
-                  chartSvgStyles.fill(item.color),
-                  chartMarkStyles.fillOpacity(opacity),
-                ],
+                s.area,
+                [s.area.sx, chartSvgStyles.fill(item.color), chartMarkStyles.fillOpacity(opacity)],
                 itemPart(context.parts.propsArea, { series: item.key }),
                 { d: area },
               )}
             />
             <path
               {...chartNode<'path'>(
-                'line',
-                [
-                  chartMarkStyles.line,
-                  chartSvgStyles.stroke(item.color),
-                  chartMarkStyles.lineWidth(2),
-                ],
+                s.line,
+                [s.line.sx, chartSvgStyles.stroke(item.color), chartMarkStyles.lineWidth(2)],
                 itemPart(context.parts.propsLine, { series: item.key }),
                 { d: top, pathLength: 1 },
               )}
@@ -355,8 +348,9 @@ export function chartDots<T extends object>(
   series: readonly ResolvedSeries<T>[],
   variant: 'filled' | 'hollow',
 ): VNodeChild {
+  const s = context.layers({ dot: variant });
   return (
-    <g {...chartPart('dots')}>
+    <g {...elementProps(s.dots)}>
       {series.flatMap((item) =>
         context.rows.map((row, index) => {
           const value = context.valueOf(item, row);
@@ -366,12 +360,12 @@ export function chartDots<T extends object>(
             <circle
               key={`${item.key}:${index}`}
               {...chartNode<'circle'>(
-                'dot',
+                s.dot,
                 [
-                  chartMarkStyles.dot,
+                  s.dot.sx,
                   variant === 'hollow'
-                    ? [chartMarkStyles.hollowDot, chartSvgStyles.stroke(item.color)]
-                    : [chartMarkStyles.filledDot, chartSvgStyles.fill(item.color)],
+                    ? chartSvgStyles.stroke(item.color)
+                    : chartSvgStyles.fill(item.color),
                 ],
                 itemPart(context.parts.propsDot, { series: item.key, row, index }),
                 { cx: x, cy: y, r: variant === 'hollow' ? 3.5 : 4 },

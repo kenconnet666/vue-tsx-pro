@@ -40,7 +40,7 @@ import { svgNumber } from '../utils/data/number';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
 import { useReducedMotion } from '../utils/dom/media-query';
 import { usePanZoom } from '../utils/dom/pan-zoom';
-import { mergePartProps, type PartProps } from '../utils/props';
+import { elementProps, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { chartTooltip, ChartFrame, useChartValueText, type ChartFrameParts } from './frame';
 import {
   createProjection,
@@ -51,7 +51,7 @@ import {
   type MapProjectionName,
   type MapTopology,
 } from './geo';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 import {
   ChartTooltipBox,
   chartSvgStyles,
@@ -215,55 +215,101 @@ export interface MapChartProps
   propsControl?: Partial<IconButtonProps>;
 }
 
-/** 部件的标记 */
-const mapChartPart = (part: string) => partAttrs({ name: 'MapChart' }, part);
+/**
+ * 地图的配方：部件 viewport（平移缩放的一层）、svg、features / sphere / feature / featureHover（区域）、
+ * links / link / particle（连线与流动的点）、points / point（地点）、areaLabels / areaLabel、pointLabels / pointLabel / leader（名字与引线）、
+ * legend / bin / swatch / ramp（色带图例）、zoom / wheelHint（缩放按钮与提示）、skeleton。
+ * 档位：pannable（能拖动平移）、clickable（区域、地点能点）。外层、提示框这些共用的部分见 chartRecipe（components.Chart）
+ */
+export const mapChartRecipe = css.recipe({
+  name: 'MapChart',
+  parts: [
+    'viewport',
+    'svg',
+    'features',
+    'sphere',
+    'feature',
+    'featureHover',
+    'links',
+    'link',
+    'particle',
+    'points',
+    'point',
+    'areaLabels',
+    'areaLabel',
+    'pointLabels',
+    'pointLabel',
+    'leader',
+    'legend',
+    'bin',
+    'swatch',
+    'ramp',
+    'zoom',
+    'wheelHint',
+    'skeleton',
+  ],
+  base: {
+    viewport: { position: 'absolute', inset: 0 },
+    svg: [chartSvgStyles.svg],
+    features: [chartSvgStyles.fadeIn],
+    sphere: { fill: '_surfaceMuted', stroke: '_border', strokeWidth: 1 },
+    // 地图跟随主题：底色、边界是表面色；缩放时边界不跟着变粗
+    feature: {
+      stroke: '_surface',
+      strokeWidth: 0.8,
+      fillRule: 'evenodd',
+      transition: `fill ${t.durations.md} ${t.easings.standard}`,
+    },
+    featureHover: { fill: 'none', stroke: '_text', strokeWidth: 1.5, pointerEvents: 'none' },
+    links: {},
+    link: { fill: 'none', strokeOpacity: 0.7, strokeLinecap: 'round', pointerEvents: 'none' },
+    particle: { pointerEvents: 'none' },
+    points: {},
+    point: { stroke: '_surface', strokeWidth: 1.5 },
+    areaLabels: [chartSvgStyles.noPointer],
+    areaLabel: [chartSvgStyles.halo, { fill: '_text', fontSize: '10px' }],
+    pointLabels: [chartSvgStyles.noPointer],
+    // 地点的名字：描一圈表面色的边，压在区域、连线上也看得清
+    pointLabel: [chartSvgStyles.halo, { fill: '_text', fontSize: '11px', fontWeight: '_semibold' }],
+    leader: { stroke: '_textMuted', strokeWidth: 1 },
+    // 图例：连续是色带，分档是一排色块
+    legend: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      columnGap: '_md',
+      rowGap: '_xs',
+      fontSize: '_xs',
+      color: '_textMuted',
+      paddingInline: '_sm',
+    },
+    bin: { display: 'inline-flex', alignItems: 'center', gap: '0.375em', whiteSpace: 'nowrap' },
+    swatch: { width: '0.875rem', height: '0.625rem', borderRadius: '2px' },
+    ramp: { flexGrow: 1, maxWidth: '16rem', height: '0.5rem', borderRadius: '_full' },
+    // 缩放按钮：在标题行的结束边（导出菜单前面）
+    zoom: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginInlineStart: 'auto' },
+    wheelHint: { marginInlineEnd: '_sm', color: '_textMuted', fontSize: '_xs' },
+    skeleton: { display: 'block', width: '100%', height: '100%' },
+  },
+  variants: {
+    // 能缩放时拖动平移：光标是小手
+    pannable: {
+      true: { viewport: { cursor: { default: 'grab', _active: 'grabbing' } } },
+      false: {},
+    },
+    clickable: {
+      true: { feature: { cursor: 'pointer' }, point: { cursor: 'pointer' } },
+      false: {},
+    },
+  },
+});
 
-/** MapChart 的样式 */
-const mapChartStyles = css.create({
-  skeleton: { display: 'block', width: '100%', height: '100%' },
-  viewport: { position: 'absolute', inset: 0 },
-  // 能缩放时拖动平移：光标是小手
-  viewportPannable: { cursor: { default: 'grab', _active: 'grabbing' } },
-  // 地图跟随主题：底色、边界是表面色；缩放时边界不跟着变粗
-  feature: {
-    stroke: '_surface',
-    strokeWidth: 0.8,
-    fillRule: 'evenodd',
-    transition: `fill ${t.durations.md} ${t.easings.standard}`,
-  },
-  featureHover: {
-    fill: 'none',
-    stroke: '_text',
-    strokeWidth: 1.5,
-    pointerEvents: 'none',
-  },
-  sphere: { fill: '_surfaceMuted', stroke: '_border', strokeWidth: 1 },
-  link: { fill: 'none', strokeOpacity: 0.7, strokeLinecap: 'round', pointerEvents: 'none' },
-  particle: { pointerEvents: 'none' },
-  point: { stroke: '_surface', strokeWidth: 1.5 },
-  clickable: { cursor: 'pointer' },
-  // 地点的名字：描一圈表面色的边，压在区域、连线上也看得清
-  pointLabel: { fill: '_text', fontSize: '11px', fontWeight: '_semibold' },
-  areaLabel: { fill: '_text', fontSize: '10px' },
-  leader: { stroke: '_textMuted', strokeWidth: 1 },
-  // 缩放按钮：在标题行的结束边（导出菜单前面）
-  zoom: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginInlineStart: 'auto' },
-  wheelHint: { marginInlineEnd: '_sm', color: '_textMuted', fontSize: '_xs' },
-  // 图例：连续是色带，分档是一排色块
-  legend: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: '_md',
-    rowGap: '_xs',
-    fontSize: '_xs',
-    color: '_textMuted',
-    paddingInline: '_sm',
-  },
-  ramp: { flexGrow: 1, maxWidth: '16rem', height: '0.5rem', borderRadius: '_full' },
+/** 地图的部件（createUi / Provider 的 components.MapChart.styles 按它定制） */
+export type MapChartPart = (typeof mapChartRecipe.parts)[number];
+
+/** 按数据算的颜色：色带的渐变、分档色块 */
+const mapChartDynamicStyles = css.create({
   rampColors: (gradient: string) => ({ backgroundImage: gradient }),
-  bin: { display: 'inline-flex', alignItems: 'center', gap: '0.375em', whiteSpace: 'nowrap' },
-  swatch: { width: '0.875rem', height: '0.625rem', borderRadius: '2px' },
   swatchColor: (color: string) => ({ backgroundColor: color }),
 });
 
@@ -484,6 +530,7 @@ export const MapChart = _component(
   }: MapChartProps) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(mapChartRecipe, () => ({}));
     const area = usePlotArea();
     const reducedMotion = useReducedMotion();
     const viewport = shallowRef<HTMLElement | null>(null);
@@ -755,45 +802,39 @@ export const MapChart = _component(
       const { shapes, sphere } = geometry;
       const current = hovered;
       const hoveredShape = current?.kind === 'feature' ? shapes[current.index] : undefined;
+      // 能点、不能点各取一次部件层：区域一多就是几千个
+      const s = ui({ clickable: false }).parts;
+      const clickable = ui({ clickable: true }).parts;
       return (
         <svg
-          {...chartNode<'svg'>(mapChartPart('svg'), chartSvgStyles.svg, propsSvg, {
+          {...chartNode<'svg'>(s.svg, s.svg.sx, propsSvg, {
             width,
             height: plotHeight,
             onClick,
           })}
         >
           <g
-            {...mapChartPart('features')}
+            {...elementProps(s.features)}
             transform={`translate(${svgNumber(view.x)} ${svgNumber(view.y)}) scale(${svgNumber(view.scale)})`}
-            {...css.attrs(chartSvgStyles.fadeIn)}
           >
             {sphere && (
               <circle
-                {...chartNode<'circle'>(
-                  mapChartPart('sphere'),
-                  mapChartStyles.sphere,
-                  propsSphere,
-                  {
-                    cx: sphere.cx,
-                    cy: sphere.cy,
-                    r: sphere.r,
-                  },
-                )}
+                {...chartNode<'circle'>(s.sphere, s.sphere.sx, propsSphere, {
+                  cx: sphere.cx,
+                  cy: sphere.cy,
+                  r: sphere.r,
+                })}
               />
             )}
             {shapes.map((shape, index) => {
               const info = areaById.get(shape.id);
+              const feature = (info && onAreaClick ? clickable : s).feature;
               return (
                 <path
                   key={`${shape.id}:${index}`}
                   {...chartNode<'path'>(
-                    mapChartPart('feature'),
-                    [
-                      mapChartStyles.feature,
-                      chartSvgStyles.fill(areaColor(info) ?? colors.fill),
-                      info && onAreaClick && mapChartStyles.clickable,
-                    ],
+                    feature,
+                    [feature.sx, chartSvgStyles.fill(areaColor(info) ?? colors.fill)],
                     propsFeature && itemPart(propsFeature, { id: shape.id, area: info }),
                     { 'data-feature': index, d: shape.d, 'vector-effect': 'non-scaling-stroke' },
                   )}
@@ -802,24 +843,22 @@ export const MapChart = _component(
             })}
             {hoveredShape && (
               <path
-                {...chartNode<'path'>(
-                  mapChartPart('featureHover'),
-                  mapChartStyles.featureHover,
-                  propsFeatureHover,
-                  { d: hoveredShape.d, 'vector-effect': 'non-scaling-stroke' },
-                )}
+                {...chartNode<'path'>(s.featureHover, s.featureHover.sx, propsFeatureHover, {
+                  d: hoveredShape.d,
+                  'vector-effect': 'non-scaling-stroke',
+                })}
               />
             )}
           </g>
-          <g {...mapChartPart('links')}>
+          <g {...elementProps(s.links)}>
             {linkShapes.map((shape) => {
               const tone = resolveColor(shape.link.color ?? 'neutral', 0);
               return (
                 <path
                   key={shape.index}
                   {...chartNode<'path'>(
-                    mapChartPart('link'),
-                    [mapChartStyles.link, chartSvgStyles.stroke(tone)],
+                    s.link,
+                    [s.link.sx, chartSvgStyles.stroke(tone)],
                     itemPart(propsLink, shape.link),
                     { d: shape.d, 'stroke-width': svgNumber(shape.width) },
                   )}
@@ -837,8 +876,10 @@ export const MapChart = _component(
                   <circle
                     key={`${shape.index}:${k}`}
                     r={2}
-                    {...css.attrs(mapChartStyles.particle, chartSvgStyles.fill(tone))}
-                    {...mapChartPart('particle')}
+                    {...elementProps({
+                      ...s.particle,
+                      sx: [s.particle.sx, chartSvgStyles.fill(tone)],
+                    })}
                   >
                     <animateMotion
                       dur={`${svgNumber(duration)}s`}
@@ -851,16 +892,15 @@ export const MapChart = _component(
                 ));
               })}
           </g>
-          <g {...mapChartPart('points')}>
+          <g {...elementProps(s.points)}>
             {placedPoints.map((item) => (
               <path
                 key={item.point.id}
                 {...chartNode<'path'>(
-                  mapChartPart('point'),
+                  (onPointClick ? clickable : s).point,
                   [
-                    mapChartStyles.point,
+                    (onPointClick ? clickable : s).point.sx,
                     chartSvgStyles.fill(resolveColor(item.point.color ?? 'danger', 0)),
-                    onPointClick && mapChartStyles.clickable,
                   ],
                   itemPart(propsPoint, item.point),
                   {
@@ -871,13 +911,13 @@ export const MapChart = _component(
               />
             ))}
           </g>
-          <g {...css.attrs(chartSvgStyles.noPointer)} {...mapChartPart('areaLabels')}>
+          <g {...elementProps(s.areaLabels)}>
             {labels.areas.map((item) => (
               <text
                 key={item.label}
                 {...chartNode<'text'>(
-                  mapChartPart('areaLabel'),
-                  [mapChartStyles.areaLabel, chartSvgStyles.halo],
+                  s.areaLabel,
+                  s.areaLabel.sx,
                   itemPart(propsAreaLabel, item.label),
                   {
                     x: svgNumber(item.rect.x + item.rect.width / 2),
@@ -891,7 +931,7 @@ export const MapChart = _component(
               </text>
             ))}
           </g>
-          <g {...css.attrs(chartSvgStyles.noPointer)} {...mapChartPart('pointLabels')}>
+          <g {...elementProps(s.pointLabels)}>
             {labels.points.map(({ placement, anchor, item }) => {
               if (!placement) return null;
               const { box, leader } = placement;
@@ -904,8 +944,8 @@ export const MapChart = _component(
                   {leader && (
                     <line
                       {...chartNode<'line'>(
-                        mapChartPart('leader'),
-                        mapChartStyles.leader,
+                        s.leader,
+                        s.leader.sx,
                         itemPart(propsLeader, item.point),
                         {
                           x1: svgNumber(anchor.x + ((toX - anchor.x) / length) * anchor.radius),
@@ -918,8 +958,8 @@ export const MapChart = _component(
                   )}
                   <text
                     {...chartNode<'text'>(
-                      mapChartPart('pointLabel'),
-                      [mapChartStyles.pointLabel, chartSvgStyles.halo],
+                      s.pointLabel,
+                      s.pointLabel.sx,
                       itemPart(propsPointLabel, item.point),
                       {
                         x: svgNumber(box.x + box.width / 2),
@@ -977,25 +1017,24 @@ export const MapChart = _component(
     function legend() {
       if (!extent || areas.every((item) => item.color)) return null;
       const [low, high] = extent;
+      const s = ui().parts;
       if (bins) {
         const step = (high - low) / bins;
         return (
-          <div
-            {...chartNode<'div'>(mapChartPart('legend'), mapChartStyles.legend, propsColorLegend, {
-              'aria-hidden': 'true',
-            })}
-          >
+          <div {...mergeAttrs<'div'>(s.legend, propsColorLegend, { 'aria-hidden': 'true' })}>
             {Array.from({ length: bins }, (_, index) => {
               const from = low + step * index;
               const to = index === bins - 1 ? high : from + step;
               return (
-                <span key={index} {...css.attrs(mapChartStyles.bin)} {...mapChartPart('bin')}>
+                <span key={index} {...elementProps(s.bin)}>
                   <span
-                    {...css.attrs(
-                      mapChartStyles.swatch,
-                      mapChartStyles.swatchColor(colorOf((from + to) / 2)),
-                    )}
-                    {...mapChartPart('swatch')}
+                    {...elementProps({
+                      ...s.swatch,
+                      sx: [
+                        s.swatch.sx,
+                        mapChartDynamicStyles.swatchColor(colorOf((from + to) / 2)),
+                      ],
+                    })}
                   />
                   {numberText(from)} – {numberText(to)}
                 </span>
@@ -1009,18 +1048,16 @@ export const MapChart = _component(
           ? [colorOf(low), colors.fill, colorOf(high)]
           : [colorOf(low), colorOf(high)];
       return (
-        <div
-          {...chartNode<'div'>(mapChartPart('legend'), mapChartStyles.legend, propsColorLegend, {
-            'aria-hidden': 'true',
-          })}
-        >
+        <div {...mergeAttrs<'div'>(s.legend, propsColorLegend, { 'aria-hidden': 'true' })}>
           <span>{numberText(low)}</span>
           <span
-            {...css.attrs(
-              mapChartStyles.ramp,
-              mapChartStyles.rampColors(`linear-gradient(to right, ${stops.join(', ')})`),
-            )}
-            {...mapChartPart('ramp')}
+            {...elementProps({
+              ...s.ramp,
+              sx: [
+                s.ramp.sx,
+                mapChartDynamicStyles.rampColors(`linear-gradient(to right, ${stops.join(', ')})`),
+              ],
+            })}
           />
           <span>{numberText(high)}</span>
         </div>
@@ -1029,13 +1066,9 @@ export const MapChart = _component(
 
     /** 缩放按钮：放大、缩小、复位；前面是滚轮的提示 */
     const zoomButtons = () => (
-      <span {...css.attrs(mapChartStyles.zoom)} {...mapChartPart('zoom')}>
+      <span {...elementProps(ui().parts.zoom)}>
         {wheelHint && (
-          <span
-            {...css.attrs(mapChartStyles.wheelHint)}
-            {...mapChartPart('wheelHint')}
-            role="status"
-          >
+          <span {...elementProps(ui().parts.wheelHint)} role="status">
             {lang.chartZoomWheelHint}
           </span>
         )}
@@ -1067,7 +1100,7 @@ export const MapChart = _component(
         hiddenKeys={[]}
         onLegendToggle={() => {}}
         loading={loading}
-        skeleton={<Skeleton sx={mapChartStyles.skeleton} />}
+        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
         // 只有底图也是一张图：写了 empty 才在没有任何数据时换成它
         isEmpty={empty != null && areas.length + points.length + links.length === 0}
         empty={empty}
@@ -1096,8 +1129,7 @@ export const MapChart = _component(
         plot={
           area.ready ? (
             <div
-              {...css.attrs(mapChartStyles.viewport, zoomable && mapChartStyles.viewportPannable)}
-              {...mapChartPart('viewport')}
+              {...elementProps(ui({ pannable: !!zoomable }).parts.viewport)}
               {...(zoomable ? view.viewportProps : {})}
               ref={(element) => (viewport.value = element as HTMLElement | null)}
               onPointermove={(event: PointerEvent) => {

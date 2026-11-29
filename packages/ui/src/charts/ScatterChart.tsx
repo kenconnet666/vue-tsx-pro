@@ -13,7 +13,9 @@ import { t } from '../config/theme/tokens';
 import { useFormat } from '../config/lang/format';
 import { svgNumber } from '../utils/data/number';
 import { chartMarkStyles } from './marks';
-import { chartSvgStyles, chartPart } from './plot';
+import { useComponent } from '../config/components';
+import { elementProps } from '../utils/props';
+import { chartNode, chartSvgStyles } from './plot';
 import { seriesNumber, type NumericKey } from './series';
 import { XYChart, type XYChartKind, type XYChartProps } from './XYChart';
 
@@ -35,17 +37,33 @@ export interface ScatterChartProps<T extends object> extends XYChartProps<T> {
 /** 气泡图的直径范围（px） */
 const BUBBLE_RANGE: [number, number] = [6, 32];
 
-/** ScatterChart 的样式 */
-const scatterChartStyles = css.create({
-  // 气泡互相重叠时用表面色描一圈边分开；悬停的点描粗一点
-  point: {
-    stroke: '_surface',
-    strokeWidth: 1,
-    fillOpacity: 0.85,
-    transition: `stroke-width ${t.durations.sm} ${t.easings.standard}`,
+/**
+ * 散点图自己的配方：部件 points、point（一个点或气泡）；档位 active：悬停的点描粗一点。
+ * 坐标轴、标注、缩放这些见 xyChartRecipe（components.XYChart）
+ */
+export const scatterChartRecipe = css.recipe({
+  name: 'ScatterChart',
+  parts: ['points', 'point'],
+  base: {
+    points: {},
+    // 气泡互相重叠时用表面色描一圈边分开
+    point: [
+      chartMarkStyles.dot,
+      {
+        stroke: '_surface',
+        strokeWidth: 1,
+        fillOpacity: 0.85,
+        transition: `stroke-width ${t.durations.sm} ${t.easings.standard}`,
+      },
+    ],
   },
-  active: { strokeWidth: 2.5, fillOpacity: 1 },
+  variants: {
+    active: { true: { point: { strokeWidth: 2.5, fillOpacity: 1 } }, false: {} },
+  },
 });
+
+/** 散点图的部件（createUi / Provider 的 components.ScatterChart.styles 按它定制） */
+export type ScatterChartPart = (typeof scatterChartRecipe.parts)[number];
 
 /** 散点图 */
 export const ScatterChart = _component(
@@ -58,6 +76,7 @@ export const ScatterChart = _component(
     ...rest
   }: ScatterChartProps<T>) => {
     const format = useFormat();
+    const ui = useComponent(scatterChartRecipe, () => ({}));
     /** 点的半径：固定直径，或按字段的值让面积成比例 */
     const radiusOf = (row: T, sizes: readonly number[]) => {
       if (typeof size === 'number') return size / 2;
@@ -80,8 +99,10 @@ export const ScatterChart = _component(
       render: (context) => {
         const sizes =
           typeof size === 'number' ? [] : context.rows.map((row) => seriesNumber(row, size) ?? 0);
+        const s = ui().parts;
+        const active = ui({ active: true }).parts;
         return (
-          <g {...chartPart('points')}>
+          <g {...elementProps(s.points)}>
             {context.series.flatMap((item) =>
               context.rows.map((row, index) => {
                 const value = context.valueOf(item, row);
@@ -90,17 +111,14 @@ export const ScatterChart = _component(
                 return (
                   <circle
                     key={`${item.key}:${index}`}
-                    {...chartPart('point')}
                     data-index={index}
                     cx={svgNumber(cx)}
                     cy={svgNumber(context.value(value))}
                     r={radiusOf(row, sizes)}
-                    {...css.attrs(
-                      chartMarkStyles.dot,
-                      scatterChartStyles.point,
+                    {...chartNode<'circle'>((context.hovered === index ? active : s).point, [
+                      (context.hovered === index ? active : s).point.sx,
                       chartSvgStyles.fill(item.color),
-                      context.hovered === index && scatterChartStyles.active,
-                    )}
+                    ])}
                   />
                 );
               }),

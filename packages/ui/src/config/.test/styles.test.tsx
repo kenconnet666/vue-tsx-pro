@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Plus } from '@lucide/icons';
 import { nextTick, ref } from 'vue';
 import { alertRecipe } from '../../feedback/Alert';
+import { partAttrs } from '../styles';
 import { avatarRecipe } from '../../display/media/Avatar';
 import { Badge } from '../../base/Badge';
 import { badgeRecipe } from '../../base/badge-styles';
@@ -107,6 +108,10 @@ import { treemapChartRecipe } from '../../charts/TreemapChart';
 import { funnelChartRecipe } from '../../charts/FunnelChart';
 import { timelineChartRecipe } from '../../charts/TimelineChart';
 import { graphChartRecipe } from '../../charts/GraphChart';
+import { mapChartRecipe } from '../../charts/MapChart';
+import { xyChartRecipe } from '../../charts/XYChart';
+import { scatterChartRecipe } from '../../charts/ScatterChart';
+import { waterfallChartRecipe } from '../../charts/WaterfallChart';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -270,6 +275,10 @@ describe('components', () => {
       FunnelChart: funnelChartRecipe,
       TimelineChart: timelineChartRecipe,
       GraphChart: graphChartRecipe,
+      MapChart: mapChartRecipe,
+      XYChart: xyChartRecipe,
+      ScatterChart: scatterChartRecipe,
+      WaterfallChart: waterfallChartRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
@@ -400,5 +409,13 @@ describe('组件的主题定制', () => {
     expect(host.querySelector('[data-scope="badge"][data-part="dot"]')).not.toBeNull();
     expect(host.querySelector('[role="tab"][data-scope="tabs"][data-part="root"]')).not.toBeNull();
     expect(host.querySelector('[data-scope="tabs"][data-part="close"]')).not.toBeNull();
+  });
+
+  it('data-scope 是组件名的连字符小写：连着的大写算一个词', () => {
+    const scope = (name: string) => partAttrs({ name }, 'root')['data-scope'];
+    expect(scope('DatePicker')).toBe('date-picker');
+    expect(scope('XYChart')).toBe('xy-chart');
+    expect(scope('QRCode')).toBe('qr-code');
+    expect(scope('Button')).toBe('button');
   });
 });

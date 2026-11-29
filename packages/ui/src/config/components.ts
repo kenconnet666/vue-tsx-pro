@@ -27,6 +27,10 @@ import type { TreemapChartPart } from '../charts/TreemapChart';
 import type { FunnelChartPart } from '../charts/FunnelChart';
 import type { TimelineChartPart } from '../charts/TimelineChart';
 import type { GraphChartPart } from '../charts/GraphChart';
+import type { MapChartPart } from '../charts/MapChart';
+import type { XYChartPart } from '../charts/XYChart';
+import type { ScatterChartPart } from '../charts/ScatterChart';
+import type { WaterfallChartPart } from '../charts/WaterfallChart';
 import type { AppShellBrandPart, AppShellOptions, AppShellPart } from '../patterns/AppShell';
 import type { FilterBarOptions, FilterBarPart } from '../patterns/FilterBar';
 import type { NotificationCenterPart, NotificationListPart } from '../patterns/NotificationCenter';
@@ -424,6 +428,14 @@ export interface UiComponents {
   TimelineChart: ComponentConfig<TimelineChartPart, Record<never, never>>;
   /** GraphChart */
   GraphChart: ComponentConfig<GraphChartPart, Record<never, never>>;
+  /** MapChart */
+  MapChart: ComponentConfig<MapChartPart, Record<never, never>>;
+  /** BarChart、LineChart、AreaChart、ComboChart、ScatterChart、WaterfallChart */
+  XYChart: ComponentConfig<XYChartPart, Record<never, never>>;
+  /** ScatterChart */
+  ScatterChart: ComponentConfig<ScatterChartPart, Record<never, never>>;
+  /** WaterfallChart */
+  WaterfallChart: ComponentConfig<WaterfallChartPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */
