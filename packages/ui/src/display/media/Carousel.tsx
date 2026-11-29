@@ -10,7 +10,7 @@
  *   不自动播放时滚动区域是 aria-live="polite"，换张会念；自动播放时关掉播报。
  * - 自动播放：指针停在上面、焦点进到里面时暂停，前面有暂停 / 播放按钮；偏好减少动态效果时一开始就是暂停的。
  * - _index 是最前面那张的序号（一次看几张时最大是 items.length - slidesPerView）；滚动、点按钮、页点都会写回。
- * - 从右到左排版时方向跟着换。部件：Root（section）、Viewport（滚动区域）、Slide、Previous、Next、Controls、Dot、Pause。
+ * - 从右到左排版时方向跟着换。部件见 carouselRecipe（createUi / Provider 的 components.Carousel 按它定制）。
  */
 import { ChevronLeft, ChevronRight, Pause, Play } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -24,10 +24,44 @@ import { isRtl } from '../../utils/dom/direction';
 import { useReducedMotion } from '../../utils/dom/media-query';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
+
+/** Carousel 的选项：可以在 createUi / Provider 的 components.Carousel.defaults 里统一设置 */
+export interface CarouselOptions {
+  /**
+   * 一次看几张
+   * @default 1
+   */
+  slidesPerView?: number;
+  /**
+   * 张与张之间的间距（CSS 长度）；一次看几张时常用 1em
+   * @default '0px'
+   */
+  gap?: string;
+  /**
+   * 到头后接着从另一头开始
+   * @default true
+   */
+  loop?: boolean;
+  /**
+   * 自动播放：true 是每 5 秒，数字是毫秒
+   * @default false
+   */
+  autoplay?: boolean | number;
+  /**
+   * 两侧的上一张 / 下一张按钮
+   * @default true
+   */
+  arrows?: boolean;
+  /**
+   * 底部的页点
+   * @default true
+   */
+  dots?: boolean;
+}
 
 /** 未声明的属性落到根元素（section）上；aria-label 是轮播的名称 */
-export interface CarouselProps<T> extends PartProps<'section', 'role'> {
+export interface CarouselProps<T> extends PartProps<'section', 'role'>, CarouselOptions {
   /** 每一张的数据 */
   items: readonly T[];
   /** 渲染一张：`{(item, index) => …}` */
@@ -36,18 +70,6 @@ export interface CarouselProps<T> extends PartProps<'section', 'role'> {
   getKey?: (item: T, index: number) => PropertyKey;
   /** 最前面那张的序号：父级写 _index={x} */
   _index?: number;
-  /** 一次看几张，默认 1 */
-  slidesPerView?: number;
-  /** 张与张之间的间距（CSS 长度），默认 0；一次看几张时常用 1em */
-  gap?: string;
-  /** 到头后接着从另一头开始，默认 true */
-  loop?: boolean;
-  /** 自动播放：true 是每 5 秒，数字是毫秒；默认不自动播放 */
-  autoplay?: boolean | number;
-  /** 两侧的上一张 / 下一张按钮，默认显示 */
-  arrows?: boolean;
-  /** 底部的页点，默认显示 */
-  dots?: boolean;
   /** 滚动区域的部件属性 */
   propsViewport?: PartProps<'div', 'tabindex' | 'aria-live'>;
   /** 每一张外层的部件属性 */
@@ -64,63 +86,78 @@ export interface CarouselProps<T> extends PartProps<'section', 'role'> {
   propsDot?: Partial<ButtonBaseProps>;
 }
 
-/** 部件的标记（data-scope="carousel"） */
-const carouselPart = (part: string) => partAttrs({ name: 'Carousel' }, part);
+/** 上一张 / 下一张按钮共用的位置与阴影 */
+const arrowBase = {
+  position: 'absolute',
+  insetBlockStart: '50%',
+  translate: '0 -50%',
+  boxShadow: '_md',
+} as const;
 
-/** Carousel 的样式：root、viewport、slide、arrow、previous、next、controls、dot、dotActive */
-export const carouselStyles = css.create({
-  root: { position: 'relative', minWidth: 0 },
-  viewport: {
-    position: 'relative',
-    display: 'flex',
-    overflowX: 'auto',
-    overflowY: 'hidden',
-    scrollSnapType: 'x mandatory',
-    overscrollBehaviorX: 'contain',
-    scrollbarWidth: 'none',
-    '::-webkit-scrollbar': { display: 'none' },
-  },
-  slide: { flexShrink: 0, minWidth: 0, scrollSnapAlign: 'start' },
-  arrow: {
-    position: 'absolute',
-    insetBlockStart: '50%',
-    translate: '0 -50%',
-    boxShadow: '_md',
-  },
-  previous: { insetInlineStart: '_sm' },
-  next: { insetInlineEnd: '_sm' },
-  controls: {
-    position: 'absolute',
-    insetBlockEnd: '_sm',
-    insetInlineStart: '50%',
-    translate: '-50% 0',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 0,
-    paddingInline: '_xs',
-    borderRadius: '_full',
-    backgroundColor: `color-mix(in srgb, ${t.colors.surface} 75%, transparent)`,
-    backdropFilter: 'blur(4px)',
-  },
-  // 点击区域够大（24px），看得见的点是 ::after
-  dot: {
-    display: 'grid',
-    placeItems: 'center',
-    width: '1.25em',
-    height: `max(1.5em, ${t.sizes.minTarget})`,
-    transition: `width ${t.durations.md} ${t.easings.standard}`,
-    '::after': {
-      content: '""',
-      width: '0.5em',
-      height: '0.5em',
+/**
+ * 轮播的配方：部件 root（section）、viewport（滚动区域）、slide、previous、next（两侧按钮）、
+ * controls（底部的暂停按钮与页点）、pause、dot。档位：每个页点的 current（当前那张）
+ */
+export const carouselRecipe = css.recipe({
+  name: 'Carousel',
+  parts: ['root', 'viewport', 'slide', 'previous', 'next', 'controls', 'pause', 'dot'],
+  base: {
+    root: { position: 'relative', minWidth: 0 },
+    viewport: {
+      position: 'relative',
+      display: 'flex',
+      overflowX: 'auto',
+      overflowY: 'hidden',
+      scrollSnapType: 'x mandatory',
+      overscrollBehaviorX: 'contain',
+      scrollbarWidth: 'none',
+      '::-webkit-scrollbar': { display: 'none' },
+    },
+    slide: { flexShrink: 0, minWidth: 0, scrollSnapAlign: 'start' },
+    previous: { ...arrowBase, insetInlineStart: '_sm' },
+    next: { ...arrowBase, insetInlineEnd: '_sm' },
+    controls: {
+      position: 'absolute',
+      insetBlockEnd: '_sm',
+      insetInlineStart: '50%',
+      translate: '-50% 0',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 0,
+      paddingInline: '_xs',
       borderRadius: '_full',
-      // 悬停时圆点加深：页点也是按钮
-      backgroundColor: { default: '_borderStrong', _hover: '_textMuted' },
-      transition: `width ${t.durations.md} ${t.easings.standard}, background-color ${t.durations.md} ${t.easings.standard}`,
+      backgroundColor: `color-mix(in srgb, ${t.colors.surface} 75%, transparent)`,
+      backdropFilter: 'blur(4px)',
+    },
+    pause: {},
+    // 点击区域够大（24px），看得见的点是 ::after
+    dot: {
+      display: 'grid',
+      placeItems: 'center',
+      width: '1.25em',
+      height: `max(1.5em, ${t.sizes.minTarget})`,
+      transition: `width ${t.durations.md} ${t.easings.standard}`,
+      '::after': {
+        content: '""',
+        width: '0.5em',
+        height: '0.5em',
+        borderRadius: '_full',
+        // 悬停时圆点加深：页点也是按钮
+        backgroundColor: { default: '_borderStrong', _hover: '_textMuted' },
+        transition: `width ${t.durations.md} ${t.easings.standard}, background-color ${t.durations.md} ${t.easings.standard}`,
+      },
     },
   },
-  dotActive: { width: '2em', '::after': { width: '1.25em', backgroundColor: '_accent' } },
+  variants: {
+    current: {
+      true: { dot: { width: '2em', '::after': { width: '1.25em', backgroundColor: '_accent' } } },
+      false: {},
+    },
+  },
 });
+
+/** 轮播的部件（createUi / Provider 的 components.Carousel.styles 按它定制） */
+export type CarouselPart = (typeof carouselRecipe.parts)[number];
 
 /** 动态样式（任意值，单独一个 create，见 COMPONENTS.md §4） */
 const carouselSizeStyles = css.create({
@@ -137,12 +174,12 @@ export const Carousel = _component(
     children,
     getKey,
     _index: index = _bindable(0),
-    slidesPerView = 1,
-    gap = '0px',
-    loop = true,
-    autoplay = false,
-    arrows = true,
-    dots = true,
+    slidesPerView,
+    gap,
+    loop,
+    autoplay,
+    arrows,
+    dots,
     propsViewport,
     propsSlide,
     propsPrevious,
@@ -155,6 +192,12 @@ export const Carousel = _component(
   }: CarouselProps<T>) => {
     const lang = useLang();
     const reduced = useReducedMotion();
+    const ui = useComponent(
+      carouselRecipe,
+      () => ({ slidesPerView, gap, loop, autoplay, arrows, dots }),
+      { slidesPerView: 1, gap: '0px', loop: true, autoplay: false, arrows: true, dots: true },
+    );
+    const option = () => ui().options;
     let viewport = _state.raw<HTMLElement | null>(null);
     // 偏好减少动态效果时一开始就暂停（挂载后）；用户点了播放照样播
     let paused = _state(false);
@@ -166,8 +209,11 @@ export const Carousel = _component(
     let focused = _state(false);
 
     // 一次看 1.5 张这种：最后一个序号向上取整，滚到底就算到了最后
-    const last = () => Math.max(0, Math.ceil(items.length - slidesPerView));
-    const interval = () => (autoplay === true ? 5000 : autoplay || 0);
+    const last = () => Math.max(0, Math.ceil(items.length - option().slidesPerView));
+    const interval = () => {
+      const { autoplay } = option();
+      return autoplay === true ? 5000 : autoplay || 0;
+    };
     const playing = () => interval() > 0 && last() > 0 && !paused && !hovering && !focused;
 
     /** 第 i 张对齐到起始边时的 scrollLeft（从右到左排版时是负数） */
@@ -201,7 +247,7 @@ export const Carousel = _component(
     /** 换到第 target 张：loop 时绕回另一头 */
     function go(target: number) {
       const count = last() + 1;
-      const next = loop ? (target + count) % count : Math.min(Math.max(target, 0), last());
+      const next = option().loop ? (target + count) % count : Math.min(Math.max(target, 0), last());
       index = next;
       scrollTo(next);
     }
@@ -245,7 +291,8 @@ export const Carousel = _component(
     });
 
     const arrow = (direction: -1 | 1) => {
-      const disabled = !loop && (direction < 0 ? index <= 0 : index >= last());
+      const s = ui().parts;
+      const disabled = !option().loop && (direction < 0 ? index <= 0 : index >= last());
       return (
         <IconButton
           {...mergePartProps<IconButtonProps>(
@@ -256,10 +303,7 @@ export const Carousel = _component(
               variant: 'surface',
               tone: 'neutral',
               radius: 'full',
-              sx: [
-                carouselStyles.arrow,
-                direction < 0 ? carouselStyles.previous : carouselStyles.next,
-              ],
+              ...(direction < 0 ? s.previous : s.next),
             },
             direction < 0 ? propsPrevious : propsNext,
             { disabled, onClick: () => go(index + direction) },
@@ -271,10 +315,12 @@ export const Carousel = _component(
     return () => {
       const total = items.length;
       const pages = last() + 1;
+      const { options, parts: s } = ui();
+      const { dots, gap, slidesPerView } = options;
       const showControls = (dots && pages > 1) || interval() > 0;
       return (
         <section
-          {...mergeAttrs<'section'>({ sx: carouselStyles.root, ...carouselPart('root') }, rest, {
+          {...mergeAttrs<'section'>(s.root, rest, {
             'aria-roledescription': 'carousel',
             'aria-label': label ?? lang.carousel,
             onPointerenter: (event: PointerEvent) =>
@@ -293,8 +339,8 @@ export const Carousel = _component(
           <div
             {...mergeAttrs<'div'>(
               {
-                sx: [carouselStyles.viewport, focusRingStyles.visible, carouselSizeStyles.gap(gap)],
-                ...carouselPart('viewport'),
+                ...s.viewport,
+                sx: [s.viewport.sx, focusRingStyles.visible, carouselSizeStyles.gap(gap)],
               },
               propsViewport,
               {
@@ -311,8 +357,8 @@ export const Carousel = _component(
                 key={getKey ? getKey(item, i) : i}
                 {...mergeAttrs<'div'>(
                   {
-                    sx: [carouselStyles.slide, carouselSizeStyles.slide(slidesPerView, gap)],
-                    ...carouselPart('slide'),
+                    ...s.slide,
+                    sx: [s.slide.sx, carouselSizeStyles.slide(slidesPerView, gap)],
                   },
                   propsSlide,
                   {
@@ -326,14 +372,9 @@ export const Carousel = _component(
               </div>
             ))}
           </div>
-          {arrows && pages > 1 && [arrow(-1), arrow(1)]}
+          {options.arrows && pages > 1 && [arrow(-1), arrow(1)]}
           {showControls && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: carouselStyles.controls, ...carouselPart('controls') },
-                propsControls,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(s.controls, propsControls)}>
               {interval() > 0 && (
                 <IconButton
                   {...mergePartProps<IconButtonProps>(
@@ -344,6 +385,7 @@ export const Carousel = _component(
                       variant: 'ghost',
                       tone: 'neutral',
                       radius: 'full',
+                      ...s.pause,
                     },
                     propsPause,
                     {
@@ -363,7 +405,7 @@ export const Carousel = _component(
                     key={i}
                     {...mergePartProps<ButtonBaseProps>(
                       {
-                        sx: [carouselStyles.dot, i === index && carouselStyles.dotActive],
+                        ...ui({ current: i === index }).parts.dot,
                         'aria-label': lang.slideCounter(i + 1, total),
                       },
                       propsDot,

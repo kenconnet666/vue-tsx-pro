@@ -8,7 +8,7 @@
  *   </ImageGroup>
  *
  * 可以预览的图片是按钮：名称“查看大图：alt”，键盘能到。尺寸写 width、height（数字是 px），object-fit 用 fit。
- * 部件：Root（span，可以预览时是 button）、Image（img）、Fallback（span）。
+ * 部件见 imageRecipe（createUi / Provider 的 components.Image 按它定制，Image 与 ImageGroup 共用）。
  */
 import { ImageOff } from '@lucide/icons';
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -21,8 +21,9 @@ import { Lightbox, type LightboxItem, type LightboxProps } from '../../overlay/L
 import { imageLoaded } from '../../utils/dom/element';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { shimmerStyles } from '../../utils/style/shimmer';
-import { focusRingStyles, radiusStyles, type Radius } from '../../utils/style/styles';
+import { focusRingStyles, radiusStyles, variantOf, type Radius } from '../../utils/style/styles';
 import { t } from '../../config/theme/tokens';
+import { useComponent } from '../../config/components';
 
 /** object-fit 的取值 */
 export interface ImageFits {
@@ -60,8 +61,23 @@ export interface ImageSource {
   sizes?: string;
 }
 
+/** Image 的选项：可以在 createUi / Provider 的 components.Image.defaults 里统一设置 */
+export interface ImageOptions {
+  /**
+   * 图片在框里怎么放
+   * @default 'cover'
+   */
+  fit?: keyof ImageFits;
+  /**
+   * 圆角档位
+   * @default 'md'
+   */
+  radius?: Radius;
+}
+
 /** 未声明的属性落到 img 上；外层用 propsRoot */
-export interface ImageProps extends PartProps<'img', 'src' | 'alt' | 'width' | 'height'> {
+export interface ImageProps
+  extends PartProps<'img', 'src' | 'alt' | 'width' | 'height'>, ImageOptions {
   /** 图片地址；写了 sources 时是都不符合、都不认得时的后备 */
   src: string;
   /**
@@ -75,10 +91,6 @@ export interface ImageProps extends PartProps<'img', 'src' | 'alt' | 'width' | '
   width?: number | string;
   /** 高度：数字是 px，也可以写 CSS 长度 */
   height?: number | string;
-  /** 图片在框里怎么放，默认 cover */
-  fit?: keyof ImageFits;
-  /** 圆角档位，默认 md */
-  radius?: Radius;
   /** 点击看大图：true 或预览的选项（大图地址、说明、下载） */
   preview?: boolean | ImagePreviewOptions;
   /** 加载失败时显示的内容；默认是图标与 alt */
@@ -89,42 +101,6 @@ export interface ImageProps extends PartProps<'img', 'src' | 'alt' | 'width' | '
   propsFallback?: PartProps<'span'>;
 }
 
-/** Image 的样式：root、button、image、hidden、fallback */
-export const imageStyles = css.create({
-  root: {
-    position: 'relative',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    verticalAlign: 'middle',
-    backgroundColor: '_fill',
-    color: '_textMuted',
-  },
-  // 可以预览：去掉按钮外观，指针变成放大镜
-  // 能看大图的：悬停时略微压暗（同 Ant Design 图片预览的遮罩），配合放大镜指针
-  // 去掉按钮外观的部分在 buttonBaseStyles（排在最前面）
-  button: {
-    cursor: 'zoom-in',
-    filter: { default: 'none', _hover: 'brightness(0.9)' },
-    transition: `filter ${t.durations.sm} ${t.easings.standard}`,
-  },
-  image: { display: 'block', width: '100%', height: '100%' },
-  picture: { display: 'contents' },
-  // 加载完之前不显示（占位在扫光）；没写尺寸时仍占位，量得出图片大小
-  hidden: { opacity: 0 },
-  fallback: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '_xs',
-    padding: '_sm',
-    fontSize: '_xs',
-    textAlign: 'center',
-  },
-});
-
 /** Image 的 object-fit：cover、contain、fill、none、scale-down */
 const imageFitStyles = css.create({
   cover: { objectFit: 'cover' },
@@ -133,6 +109,67 @@ const imageFitStyles = css.create({
   none: { objectFit: 'none' },
   'scale-down': { objectFit: 'scale-down' },
 });
+
+/**
+ * 图片的配方（Image 与 ImageGroup 共用）：部件 root（span，可以预览时是 button）、image（img）、
+ * picture（有 sources 时）、fallback（加载失败的占位）、group（ImageGroup 的外层）。
+ * 档位：fit、radius；每张的 status（加载中扫光、加载完淡入）、preview（能看大图）
+ */
+export const imageRecipe = css.recipe({
+  name: 'Image',
+  parts: ['root', 'image', 'picture', 'fallback', 'group'],
+  base: {
+    root: {
+      position: 'relative',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+      verticalAlign: 'middle',
+      backgroundColor: '_fill',
+      color: '_textMuted',
+    },
+    image: { display: 'block', width: '100%', height: '100%' },
+    // picture 不参与布局（display: contents）：img 照常按外层的宽高铺满
+    picture: { display: 'contents' },
+    fallback: {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '_xs',
+      padding: '_sm',
+      fontSize: '_xs',
+      textAlign: 'center',
+    },
+    group: { display: 'flex', flexWrap: 'wrap', gap: '_sm' },
+  },
+  variants: {
+    fit: variantOf(imageFitStyles, 'image'),
+    radius: variantOf(radiusStyles, 'root'),
+    status: {
+      // 加载完之前不显示（占位在扫光）；没写尺寸时仍占位，量得出图片大小
+      // 扫光（shimmerStyles.wave）与淡入（shimmerStyles.reveal）是共用的动画样式，渲染时叠在后面
+      loading: { image: { opacity: 0 } },
+      loaded: {},
+      error: {},
+    },
+    // 能看大图的：指针变成放大镜，悬停时略微压暗（同 Ant Design 图片预览的遮罩）
+    preview: {
+      true: {
+        root: {
+          cursor: 'zoom-in',
+          filter: { default: 'none', _hover: 'brightness(0.9)' },
+          transition: `filter ${t.durations.sm} ${t.easings.standard}`,
+        },
+      },
+      false: {},
+    },
+  },
+});
+
+/** 图片的部件（createUi / Provider 的 components.Image.styles 按它定制） */
+export type ImagePart = (typeof imageRecipe.parts)[number];
 
 /** Image 的动态样式：尺寸 */
 const imageDynamicStyles = css.create({
@@ -160,8 +197,8 @@ export const Image = _component(
     alt,
     width,
     height,
-    fit = 'cover',
-    radius = 'md',
+    fit,
+    radius,
     preview = false,
     fallback,
     propsRoot,
@@ -170,6 +207,7 @@ export const Image = _component(
   }: ImageProps) => {
     const lang = useLang();
     const group = ImageGroupContext.inject(null);
+    const ui = useComponent(imageRecipe, () => ({ fit, radius }), { fit: 'cover', radius: 'md' });
     let status = _state<'loading' | 'loaded' | 'error'>('loading');
     let viewing = _state(false);
     const options = () => (typeof preview === 'object' ? preview : {});
@@ -195,9 +233,11 @@ export const Image = _component(
     }
 
     return () => {
+      const previewing = !!preview && status !== 'error';
+      const s = ui({ status, preview: previewing }).parts;
+      const { sx: rootSx, ...rootMarks } = s.root;
       const sx = [
-        imageStyles.root,
-        radiusStyles[radius],
+        rootSx,
         imageDynamicStyles.size(toLength(width), toLength(height)),
         status === 'loading' && shimmerStyles.wave,
       ];
@@ -205,12 +245,8 @@ export const Image = _component(
         <img
           {...mergeAttrs<'img'>(
             {
-              sx: [
-                imageStyles.image,
-                imageFitStyles[fit],
-                status === 'loading' && imageStyles.hidden,
-                status === 'loaded' && shimmerStyles.reveal,
-              ],
+              ...s.image,
+              sx: [s.image.sx, status === 'loaded' && shimmerStyles.reveal],
               loading: 'lazy',
               decoding: 'async',
             },
@@ -231,8 +267,7 @@ export const Image = _component(
         <>
           {status !== 'error' &&
             (sources?.length ? (
-              // picture 不参与布局（display: contents）：img 照常按外层的宽高铺满
-              <picture {...css.attrs(imageStyles.picture)}>
+              <picture {...mergeAttrs<'picture'>(s.picture)}>
                 {sources.map((source) => (
                   <source
                     key={`${source.media ?? ''}|${source.type ?? ''}|${source.srcset}`}
@@ -246,7 +281,7 @@ export const Image = _component(
             ))}
           {status === 'error' && (
             <span
-              {...mergeAttrs<'span'>({ sx: imageStyles.fallback }, propsFallback, {
+              {...mergeAttrs<'span'>(s.fallback, propsFallback, {
                 role: 'img',
                 'aria-label': alt,
               })}
@@ -262,14 +297,16 @@ export const Image = _component(
           )}
         </>
       );
-      if (!preview || status === 'error')
-        return <span {...mergeAttrs<'span'>({ sx }, propsRoot)}>{content}</span>;
+      if (!previewing)
+        return <span {...mergeAttrs<'span'>({ ...rootMarks, sx }, propsRoot)}>{content}</span>;
       return (
         <>
           <button
             {...mergeAttrs<'button'>(
               {
-                sx: [buttonBaseStyles.root, ...sx, imageStyles.button, focusRingStyles.visible],
+                ...rootMarks,
+                // 去掉按钮外观的 buttonBaseStyles 排在最前面，配方的样式盖在上面
+                sx: [buttonBaseStyles.root, ...sx, focusRingStyles.visible],
                 'aria-label': lang.imagePreview(alt),
               },
               propsRoot as PartProps<'button'>,
@@ -295,11 +332,6 @@ export interface ImageGroupProps extends PartProps<'div'> {
   children?: VNodeChild;
 }
 
-/** ImageGroup 的样式：root */
-const imageGroupStyles = css.create({
-  root: { display: 'flex', flexWrap: 'wrap', gap: '_sm' },
-});
-
 /** 一组图片：共用一个预览，大图里左右切换 */
 export const ImageGroup = _component(
   ({ loop = false, propsLightbox, children, ...rest }: ImageGroupProps) => {
@@ -310,6 +342,7 @@ export const ImageGroup = _component(
     let items = _state.raw<LightboxItem[]>([]);
     let open = _state(false);
     let index = _state(0);
+    const ui = useComponent(imageRecipe, () => ({}));
 
     ImageGroupContext.provide({
       register(read) {
@@ -328,7 +361,7 @@ export const ImageGroup = _component(
     });
 
     return () => (
-      <div {...mergeAttrs<'div'>({ sx: imageGroupStyles.root }, rest)}>
+      <div {...mergeAttrs<'div'>(ui().parts.group, rest)}>
         {children}
         <Lightbox
           {...mergePartProps<Partial<LightboxProps>>({ loop }, propsLightbox)}

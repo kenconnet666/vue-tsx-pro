@@ -78,6 +78,10 @@ import type { SortableOptions, SortablePart } from '../display/list/Sortable';
 import type { VirtualListOptions, VirtualListPart } from '../display/list/VirtualList';
 import type { TreeOptions, TreePart } from '../display/list/Tree';
 import type { QRCodeOptions, QRCodePart } from '../display/media/QRCode';
+import type { CarouselOptions, CarouselPart } from '../display/media/Carousel';
+import type { ImageOptions, ImagePart } from '../display/media/Image';
+import type { VideoOptions, VideoPart } from '../display/media/Video';
+import type { MarqueeOptions, MarqueePart } from '../display/Marquee';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -280,6 +284,14 @@ export interface UiComponents {
   Tree: ComponentConfig<TreePart, TreeOptions>;
   /** QRCode */
   QRCode: ComponentConfig<QRCodePart, QRCodeOptions>;
+  /** Carousel */
+  Carousel: ComponentConfig<CarouselPart, CarouselOptions>;
+  /** Image、ImageGroup */
+  Image: ComponentConfig<ImagePart, ImageOptions>;
+  /** Video */
+  Video: ComponentConfig<VideoPart, VideoOptions>;
+  /** Marquee */
+  Marquee: ComponentConfig<MarqueePart, MarqueeOptions>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

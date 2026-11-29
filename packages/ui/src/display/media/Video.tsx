@@ -18,7 +18,7 @@
  *   播放中鼠标离开画面、或几秒不动就收起；暂停、移动鼠标、键盘聚焦、菜单开着时留着。点画面切换播放。键盘见文档的键盘一节。
  *   各家浏览器的原生控制条长得不一样、也不跟主题：要统一外观时用它；只要能播，用默认的原生控制条更稳。
  *
- * 部件：Root（AspectRatio 的 div）、Media（video）、Controls（控制条）、Play、Time、Seek、Mute、Volume、Captions、Speed、Fullscreen。
+ * 部件见 videoRecipe（createUi / Provider 的 components.Video 按它定制）。
  */
 import { Captions, Gauge, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -26,7 +26,7 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onBeforeUnmount, onMounted } from 'vue';
 import { IconButton, type IconButtonProps } from '../../base/IconButton';
 import { useLang } from '../../config/context';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 import { t } from '../../config/theme/tokens';
 import { Slider, type SliderProps } from '../../input/choice/Slider';
 import { AspectRatio, type AspectRatioProps } from '../../layout/AspectRatio';
@@ -65,18 +65,8 @@ export interface VideoTrack {
   default?: boolean;
 }
 
-/** 未声明的属性落到 video 上；外层用 propsRoot */
-export interface VideoProps extends PartProps<'video', 'src' | 'poster' | 'controls'> {
-  /** 控制栏里播放时间的部件属性 */
-  propsTime?: PartProps<'span'>;
-  /** 视频地址；有几种格式时用 sources */
-  src?: string;
-  /** 几种格式的视频源（写了它就不用 src） */
-  sources?: readonly VideoSource[];
-  /** 封面：开始播放前显示 */
-  poster?: string;
-  /** 文本轨道：字幕、说明 */
-  tracks?: readonly VideoTrack[];
+/** Video 的选项：可以在 createUi / Provider 的 components.Video.defaults 里统一设置 */
+export interface VideoOptions {
   /**
    * 宽高比；null 时不定比例，按视频自己的尺寸（自绘的控制条需要外框，这时仍用原生的）
    * @default 16 / 9
@@ -87,13 +77,28 @@ export interface VideoProps extends PartProps<'video', 'src' | 'poster' | 'contr
    * @default true
    */
   controls?: boolean | 'custom';
-  /** 自动播放：默认静音、行内播放；减少动态效果时不自动播放 */
-  autoplay?: boolean;
   /**
    * 倍速菜单里的选项（controls="custom"）
    * @default [0.5, 0.75, 1, 1.25, 1.5, 2]
    */
   speeds?: readonly number[];
+}
+
+/** 未声明的属性落到 video 上；外层用 propsRoot */
+export interface VideoProps
+  extends PartProps<'video', 'src' | 'poster' | 'controls'>, VideoOptions {
+  /** 控制栏里播放时间的部件属性 */
+  propsTime?: PartProps<'span'>;
+  /** 视频地址；有几种格式时用 sources */
+  src?: string;
+  /** 几种格式的视频源（写了它就不用 src） */
+  sources?: readonly VideoSource[];
+  /** 封面：开始播放前显示 */
+  poster?: string;
+  /** 文本轨道：字幕、说明 */
+  tracks?: readonly VideoTrack[];
+  /** 自动播放：默认静音、行内播放；减少动态效果时不自动播放 */
+  autoplay?: boolean;
   /** 外层（AspectRatio）的部件属性 */
   propsRoot?: Partial<AspectRatioProps>;
   /** 自绘控制条的部件属性 */
@@ -106,68 +111,106 @@ export interface VideoProps extends PartProps<'video', 'src' | 'poster' | 'contr
   propsVolume?: Partial<Omit<SliderProps, 'min' | 'max'>>;
 }
 
-/** 部件的标记（data-scope="video"） */
-const videoPart = (part: string) => partAttrs({ name: 'Video' }, part);
-
 /** 方向键一次快进、快退多少秒 */
 const SEEK_STEP = 5;
 /** 播放中多久不动就收起控制条（ms） */
 const IDLE = 2500;
 const DEFAULT_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 
-/** Video 的样式：root、media、natural，以及自绘控制条的 controls、hidden、button、time、seek、volume、track、range */
-const videoStyles = css.create({
-  root: { borderRadius: '_md', backgroundColor: 'black' },
-  // 画面完整放进框里，不裁切（AspectRatio 默认给 video 的是 cover）
-  media: { display: 'block', objectFit: 'contain' },
-  // 不定比例：按视频自己的尺寸，宽度不超过容器
-  natural: { display: 'block', maxWidth: '_full', height: 'auto', borderRadius: '_md' },
-  // 自绘控制条的外框：收起时连鼠标指针一起藏起来
-  custom: { outlineStyle: 'none' },
-  idle: { cursor: 'none' },
-  // 控制条：贴在底边，下面压一层由透明到深色的渐变，白字在任何画面上都读得清
-  controls: {
-    position: 'absolute',
-    insetInline: 0,
-    top: 'auto',
-    bottom: 0,
-    height: 'auto',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '_xs',
-    paddingBlock: '_xs',
-    paddingInline: '_sm',
-    color: '_onScrim',
-    backgroundImage: `linear-gradient(to top, ${t.colors.scrimStrong}, transparent)`,
-    transition: `opacity ${t.durations.md} ${t.easings.standard}`,
+/** 按钮：深色画面上的白色图标，悬停是一层浅白（同 Lightbox 的工具栏） */
+const controlButton = {
+  flexShrink: 0,
+  color: '_onScrim',
+  backgroundColor: {
+    default: 'transparent',
+    _hover: `color-mix(in srgb, ${t.colors.onScrim} 16%, transparent)`,
   },
-  // 收起：看不见、点不到。键盘聚焦到里面时仍然出现；鼠标点过按钮留下的焦点不算（否则点了播放就再也不收起）
-  hidden: {
-    opacity: { default: 0, ':has(:focus-visible)': 1 },
-    pointerEvents: { default: 'none', ':has(:focus-visible)': 'auto' },
+} as const;
+
+/**
+ * 视频的配方：部件 root（AspectRatio 的外框）、media（video）、controls（自绘控制条）、play、time、seek、
+ * mute、volume、captions、speed、fullscreen，以及控制条里滑块的 sliderTrack、sliderRange。
+ * 档位：natural（不定比例）、custom（自绘控制条）、idle（播放中收起了控制条）、shown（控制条露着）
+ */
+export const videoRecipe = css.recipe({
+  name: 'Video',
+  parts: [
+    'root',
+    'media',
+    'controls',
+    'play',
+    'time',
+    'seek',
+    'mute',
+    'volume',
+    'captions',
+    'speed',
+    'fullscreen',
+    'sliderTrack',
+    'sliderRange',
+  ],
+  base: {
+    root: { borderRadius: '_md', backgroundColor: 'black' },
+    // 画面完整放进框里，不裁切（AspectRatio 默认给 video 的是 cover）
+    media: { display: 'block', objectFit: 'contain' },
+    // 控制条：贴在底边，下面压一层由透明到深色的渐变，白字在任何画面上都读得清
+    controls: {
+      position: 'absolute',
+      insetInline: 0,
+      top: 'auto',
+      bottom: 0,
+      height: 'auto',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '_xs',
+      paddingBlock: '_xs',
+      paddingInline: '_sm',
+      color: '_onScrim',
+      backgroundImage: `linear-gradient(to top, ${t.colors.scrimStrong}, transparent)`,
+      transition: `opacity ${t.durations.md} ${t.easings.standard}`,
+    },
+    play: controlButton,
+    mute: controlButton,
+    captions: controlButton,
+    speed: controlButton,
+    fullscreen: controlButton,
+    time: {
+      flexShrink: 0,
+      fontSize: '_xs',
+      fontVariantNumeric: 'tabular-nums',
+      whiteSpace: 'nowrap',
+    },
+    seek: { flexGrow: 1, minWidth: '4em' },
+    // 音量滑块只给鼠标：手机上用机身的音量键（iOS 也不让网页改音量）
+    volume: { width: '4.5em', flexShrink: 0, display: { default: null, [coarsePointer]: 'none' } },
+    // 滑块在深色画面上：轨道是半透明的白，走过的一段是白
+    sliderTrack: { backgroundColor: `color-mix(in srgb, ${t.colors.onScrim} 30%, transparent)` },
+    sliderRange: { backgroundColor: '_onScrim' },
   },
-  // 按钮：深色画面上的白色图标，悬停是一层浅白（同 Lightbox 的工具栏）
-  button: {
-    flexShrink: 0,
-    color: '_onScrim',
-    backgroundColor: {
-      default: 'transparent',
-      _hover: `color-mix(in srgb, ${t.colors.onScrim} 16%, transparent)`,
+  variants: {
+    // 不定比例：按视频自己的尺寸，宽度不超过容器
+    natural: {
+      true: { media: { maxWidth: '_full', height: 'auto', borderRadius: '_md' } },
+      false: {},
+    },
+    // 自绘控制条的外框：收起时连鼠标指针一起藏起来
+    custom: { true: { root: { outlineStyle: 'none' } }, false: {} },
+    idle: { true: { root: { cursor: 'none' } }, false: {} },
+    // 收起：看不见、点不到。键盘聚焦到里面时仍然出现；鼠标点过按钮留下的焦点不算（否则点了播放就再也不收起）
+    shown: {
+      true: {},
+      false: {
+        controls: {
+          opacity: { default: 0, ':has(:focus-visible)': 1 },
+          pointerEvents: { default: 'none', ':has(:focus-visible)': 'auto' },
+        },
+      },
     },
   },
-  time: {
-    flexShrink: 0,
-    fontSize: '_xs',
-    fontVariantNumeric: 'tabular-nums',
-    whiteSpace: 'nowrap',
-  },
-  seek: { flexGrow: 1, minWidth: '4em' },
-  // 音量滑块只给鼠标：手机上用机身的音量键（iOS 也不让网页改音量）
-  volume: { width: '4.5em', flexShrink: 0, display: { default: null, [coarsePointer]: 'none' } },
-  // 滑块在深色画面上：轨道是半透明的白，走过的一段是白
-  track: { backgroundColor: `color-mix(in srgb, ${t.colors.onScrim} 30%, transparent)` },
-  range: { backgroundColor: '_onScrim' },
 });
+
+/** 视频的部件（createUi / Provider 的 components.Video.styles 按它定制） */
+export type VideoPart = (typeof videoRecipe.parts)[number];
 
 /** 秒 → 1:05、1:02:03 */
 function clock(seconds: number): string {
@@ -199,10 +242,10 @@ export const Video = _component(
     sources,
     poster,
     tracks,
-    ratio = 16 / 9,
-    controls = true,
+    ratio,
+    controls,
     autoplay = false,
-    speeds = DEFAULT_SPEEDS,
+    speeds,
     propsRoot,
     propsControls,
     propsButton,
@@ -213,6 +256,11 @@ export const Video = _component(
   }: VideoProps) => {
     const lang = useLang();
     const reducedMotion = useReducedMotion();
+    const ui = useComponent(videoRecipe, () => ({ ratio, controls, speeds }), {
+      ratio: 16 / 9,
+      controls: true,
+      speeds: DEFAULT_SPEEDS,
+    });
     let video = _state.raw<HTMLVideoElement | null>(null);
     let frame = _state.raw<HTMLElement | null>(null);
     const fullscreen = useFullscreen(() => frame);
@@ -315,32 +363,29 @@ export const Video = _component(
     }
 
     function renderControls() {
+      const { options, parts: s } = ui({ shown });
       const button = (
         props: Partial<IconButtonProps> & Pick<IconButtonProps, 'icon'>,
-        part: string,
+        part: 'play' | 'mute' | 'captions' | 'speed' | 'fullscreen',
       ) =>
         mergePartProps<IconButtonProps>(
           {
             size: 'sm',
             variant: 'ghost',
             tone: 'neutral',
-            sx: videoStyles.button,
-            ...videoPart(part),
+            ...s[part],
             ...props,
           } as IconButtonProps,
           propsButton,
         );
       const slider = {
-        propsTrack: { sx: videoStyles.track },
-        propsRange: { sx: videoStyles.range },
+        propsTrack: { sx: s.sliderTrack.sx },
+        propsRange: { sx: s.sliderRange.sx },
       };
       return (
         <div
           {...mergeAttrs<'div'>(
-            {
-              sx: [videoStyles.controls, !shown && videoStyles.hidden],
-              ...videoPart('controls'),
-            },
+            s.controls,
             propsControls,
             // 点控制条不算点画面（不切换播放）
             { ref: _toRef(bar), onClick: (event: MouseEvent) => event.stopPropagation() },
@@ -357,7 +402,7 @@ export const Video = _component(
               'play',
             )}
           />
-          <span {...mergeAttrs<'span'>({ sx: videoStyles.time, ...videoPart('time') }, propsTime)}>
+          <span {...mergeAttrs<'span'>(s.time, propsTime)}>
             {duration > 0 ? `${clock(current)} / ${clock(duration)}` : clock(current)}
           </span>
           <Slider
@@ -369,7 +414,7 @@ export const Video = _component(
                 bigStep: 10,
                 'aria-label': lang.videoSeek,
                 valueText: (value: number) => lang.videoTime(clock(value), clock(duration)),
-                propsRoot: { sx: videoStyles.seek, ...videoPart('seek') },
+                propsRoot: s.seek,
               },
               propsSeek,
               { min: 0, max: duration || 1, disabled: duration === 0 },
@@ -397,7 +442,7 @@ export const Video = _component(
                 bigStep: 0.2,
                 'aria-label': lang.videoVolume,
                 valueText: (value: number) => `${Math.round(value * 100)}%`,
-                propsRoot: { sx: videoStyles.volume, ...videoPart('volume') },
+                propsRoot: s.volume,
               },
               propsVolume,
               { min: 0, max: 1 },
@@ -445,7 +490,7 @@ export const Video = _component(
               _value={String(speed)}
               onUpdate:_value={(value: string) => video && (video.playbackRate = Number(value))}
             >
-              {speeds.map((value) => (
+              {options.speeds.map((value) => (
                 <MenuRadioItem key={value} value={String(value)}>
                   {value}×
                 </MenuRadioItem>
@@ -471,19 +516,24 @@ export const Video = _component(
     return () => {
       // 减少动态效果：不自动播放，交给人自己点
       const plays = autoplay && !reducedMotion.value;
+      const { ratio, controls } = ui().options;
       // 自绘的控制条要画在外框里：不定比例（没有外框）时用原生的
       const custom = controls === 'custom' && ratio != null;
+      const s = ui({
+        natural: ratio == null,
+        custom,
+        idle: custom && playing && !shown,
+      }).parts;
       const native = custom ? false : controls !== false || (autoplay && !plays);
       const media = (
         <video
           {...mergeAttrs<'video'>(
             {
-              sx: ratio == null ? videoStyles.natural : videoStyles.media,
+              ...s.media,
               preload: 'metadata',
               // 自动播放要静音才被浏览器允许；手机上行内播放，不自动进全屏
               muted: autoplay || undefined,
               playsinline: true,
-              ...videoPart('media'),
             },
             rest,
             {
@@ -532,15 +582,7 @@ export const Video = _component(
       return (
         <AspectRatio
           {...mergePartProps<AspectRatioProps>(
-            {
-              ratio,
-              sx: [
-                videoStyles.root,
-                custom && videoStyles.custom,
-                custom && playing && !shown && videoStyles.idle,
-              ],
-              ...videoPart('root'),
-            },
+            { ratio, ...s.root },
             propsRoot,
             custom
               ? {

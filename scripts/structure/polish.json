@@ -1,33 +1,81 @@
 {
-  "Abbr": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Blockquote": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Kbd": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "List": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "OrderedList": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "ListItem": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Mark": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Link": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Abbr": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Blockquote": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Kbd": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "List": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "OrderedList": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "ListItem": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Mark": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Link": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "LinkUnderlineScope": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
   },
-  "Button": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "ButtonGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "IconButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "LinkButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Button": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "ButtonGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "IconButton": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "LinkButton": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "IconLinkButton": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
   },
-  "CopyButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "CopyButton": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Icon": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.Icon；一千个图标挂载耗时回到接入前"
   },
-  "Badge": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "StatusBadge": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Tag": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Badge": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "StatusBadge": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Tag": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "StatusDot": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -38,8 +86,14 @@
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.Code"
   },
-  "CodeBlock": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "CodeText": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "CodeBlock": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "CodeText": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "ButtonBase": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -49,7 +103,10 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
   },
-  "ClientOnly": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "ClientOnly": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Indicator": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf"],
@@ -70,13 +127,22 @@
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "外壳走 components.Input；文档补「统一定制」"
   },
-  "SearchField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Textarea": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "SearchField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Textarea": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "CharacterCount": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
   },
-  "NumberField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "NumberField": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "NumberRangeField": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
@@ -86,9 +152,18 @@
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "格子用输入框配方，跟着 components.Input"
   },
-  "TagsInput": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Mentions": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "MentionText": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "TagsInput": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Mentions": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "MentionText": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Checkbox": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -98,9 +173,18 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
   },
-  "Radio": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "RadioGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Switch": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Radio": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "RadioGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Switch": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Rating": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -116,7 +200,10 @@
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.ToggleGroup；项跟着 components.Button"
   },
-  "ToggleItem": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "ToggleItem": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Listbox": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -131,14 +218,26 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
   },
-  "Combobox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Combobox": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Autocomplete": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
   },
-  "Cascader": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "TreeSelect": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Transfer": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Cascader": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "TreeSelect": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Transfer": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "ColorField": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -159,7 +258,10 @@
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.FileDrop；补部件标记"
   },
-  "Upload": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Upload": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "SignaturePad": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -205,12 +307,30 @@
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.TrackTimeline；文档示例改整行"
   },
-  "Dialog": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "AlertDialog": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Drawer": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Menu": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "ContextMenu": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Tour": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Dialog": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "AlertDialog": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Drawer": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Menu": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "ContextMenu": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Tour": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "Popover": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -241,9 +361,18 @@
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.Lightbox"
   },
-  "Tabs": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Toolbar": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "NavList": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Tabs": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "Toolbar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
+  "NavList": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"]
+  },
   "NavMenu": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -298,5 +427,170 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "接入 components.TableOfContents"
+  },
+  "Card": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Card"
+  },
+  "UserButton": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.UserButton"
+  },
+  "Stat": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Stat"
+  },
+  "Timeline": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Timeline"
+  },
+  "Avatar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Avatar"
+  },
+  "AvatarGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.AvatarGroup"
+  },
+  "ValueChange": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ValueChange"
+  },
+  "Figure": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Figure"
+  },
+  "Embed": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Embed"
+  },
+  "Collapse": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Collapse"
+  },
+  "Accordion": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Accordion"
+  },
+  "Ellipsis": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Ellipsis"
+  },
+  "AnimatedNumber": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.AnimatedNumber"
+  },
+  "Descriptions": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Descriptions"
+  },
+  "ProportionBar": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ProportionBar"
+  },
+  "Gauge": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Gauge"
+  },
+  "Sparkline": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Sparkline"
+  },
+  "FieldCompare": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.FieldCompare"
+  },
+  "JsonViewer": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.JsonViewer"
+  },
+  "Checklist": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Checklist"
+  },
+  "ItemList": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ItemList"
+  },
+  "ItemListItem": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ItemListItem"
+  },
+  "InfiniteListStatus": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.InfiniteListStatus"
+  },
+  "Sortable": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Sortable"
+  },
+  "VirtualList": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.VirtualList"
+  },
+  "Tree": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Tree"
+  },
+  "QRCode": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.QRCode"
+  },
+  "Watermark": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Watermark"
+  },
+  "Carousel": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Carousel"
+  },
+  "Image": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Image"
+  },
+  "ImageGroup": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ImageGroup"
+  },
+  "Video": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Video"
+  },
+  "Marquee": {
+    "date": "2026-11-29",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Marquee"
   }
 }

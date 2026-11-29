@@ -61,6 +61,10 @@ import { sortableRecipe } from '../../display/list/Sortable';
 import { virtualListRecipe } from '../../display/list/VirtualList';
 import { treeRecipe } from '../../display/list/Tree';
 import { qrCodeRecipe } from '../../display/media/QRCode';
+import { carouselRecipe } from '../../display/media/Carousel';
+import { imageRecipe } from '../../display/media/Image';
+import { videoRecipe } from '../../display/media/Video';
+import { marqueeRecipe } from '../../display/Marquee';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -176,6 +180,10 @@ describe('components', () => {
       VirtualList: virtualListRecipe,
       Tree: treeRecipe,
       QRCode: qrCodeRecipe,
+      Carousel: carouselRecipe,
+      Image: imageRecipe,
+      Video: videoRecipe,
+      Marquee: marqueeRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

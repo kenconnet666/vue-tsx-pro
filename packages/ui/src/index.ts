@@ -239,8 +239,11 @@ export {
 } from './display/Card';
 export {
   Marquee,
+  marqueeRecipe,
   marqueeTrailStyles,
   type MarqueeDirections,
+  type MarqueeOptions,
+  type MarqueePart,
   type MarqueeProps,
 } from './display/Marquee';
 export {
@@ -346,7 +349,13 @@ export {
   type AvatarGroupManaged,
   type AvatarGroupProps,
 } from './display/media/AvatarGroup';
-export { Carousel, carouselStyles, type CarouselProps } from './display/media/Carousel';
+export {
+  Carousel,
+  carouselRecipe,
+  type CarouselOptions,
+  type CarouselPart,
+  type CarouselProps,
+} from './display/media/Carousel';
 export {
   Embed,
   embedRecipe,
@@ -366,9 +375,11 @@ export {
 export {
   Image,
   ImageGroup,
-  imageStyles,
+  imageRecipe,
   type ImageFits,
   type ImageGroupProps,
+  type ImageOptions,
+  type ImagePart,
   type ImagePreviewOptions,
   type ImageProps,
   type ImageSource,
@@ -381,7 +392,15 @@ export {
   type QRCodeProps,
   type QRCodeStatus,
 } from './display/media/QRCode';
-export { Video, type VideoProps, type VideoSource, type VideoTrack } from './display/media/Video';
+export {
+  Video,
+  videoRecipe,
+  type VideoOptions,
+  type VideoPart,
+  type VideoProps,
+  type VideoSource,
+  type VideoTrack,
+} from './display/media/Video';
 export {
   Watermark,
   watermarkRecipe,
