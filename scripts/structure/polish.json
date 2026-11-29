@@ -80,5 +80,19 @@
   "Tooltip": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Tooltip" },
   "HoverCard": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.HoverCard" },
   "CommandPalette": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.CommandPalette" },
-  "Lightbox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Lightbox" }
+  "Lightbox": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Lightbox" },
+  "Tabs": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Toolbar": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "NavList": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "NavMenu": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "建在 NavList 上" },
+  "NavBar": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.NavBar" },
+  "Breadcrumbs": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Breadcrumbs" },
+  "Steps": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Steps；状态做档位" },
+  "Pagination": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Pagination" },
+  "PaginationBar": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.PaginationBar" },
+  "PageJump": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.PageJump" },
+  "PageSizeSelect": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.PageSizeSelect" },
+  "Pager": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.Pager" },
+  "SkipLink": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.SkipLink" },
+  "TableOfContents": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"], "notes": "接入 components.TableOfContents" }
 }

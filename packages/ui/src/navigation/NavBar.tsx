@@ -15,7 +15,7 @@
  * - 下拉菜单是 Menu（↑↓ 移动、Esc 关闭回到按钮），菜单项是链接（MenuLinkItem）。
  * - 放不下：useOverflowItems 量出前几项，其余收进“更多”（菜单里有子项的项按分组列出）；藏起来的项不占位、读屏与 Tab 跳过。
  *
- * 部件：Root（nav）、List（ul）、Item（li）、Link（a）、Trigger（有子项时的按钮）、More（“更多”按钮）。
+ * 部件见 navBarRecipe（createUi / Provider 的 components.NavBar 按它定制）；下拉菜单跟着菜单的定制。
  */
 import { ChevronDown, Ellipsis } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -27,10 +27,10 @@ import { useLang } from '../config/context';
 import { Menu, MenuGroup, MenuLinkItem } from '../overlay/Menu';
 import { useRouterLink } from '../utils/dom/link';
 import { useOverflowItems } from '../utils/dom/overflow';
-import { dataAttrs, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
+import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { focusRingStyles } from '../utils/style/styles';
 import { t } from '../config/theme/tokens';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 横向导航的一项：有 href 是链接，有 children 是下拉菜单（一层） */
 export interface NavBarItem {
@@ -81,51 +81,65 @@ const partOf = <P,>(
   item: NavBarItem,
 ) => (typeof part === 'function' ? (part as (item: NavBarItem) => P | undefined)(item) : part);
 
-/** 部件的标记（data-scope="nav-bar"） */
-const navBarPart = (part: string) => partAttrs({ name: 'NavBar' }, part);
-
-/** NavBar 的样式：list、item、link、current、badge、more */
-export const navBarStyles = css.create({
-  // 一行：放不下的项由 useOverflowItems 移出排版（容器要 position: relative，间距用 column-gap）
-  list: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'stretch',
-    columnGap: '_xs',
-    minWidth: 0,
-    margin: 0,
-    padding: 0,
-    listStyle: 'none',
+/** 链接、菜单按钮、“更多”按钮同一个样子 */
+const link = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '_xs',
+  minHeight: `max(${t.sizes.control}, ${t.sizes.minTarget})`,
+  paddingInline: '_md',
+  borderRadius: '_md',
+  // 当前页（aria-current、data-current）：品牌色文字，悬停也不变；下划线画在底边（与 Tabs 的下划线同色）
+  color: {
+    default: '_textMuted',
+    _hover: '_text',
+    _current: { default: '_accentText', _hover: '_accentText' },
   },
-  item: { display: 'flex', flexShrink: 0 },
-  link: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '_xs',
-    minHeight: `max(${t.sizes.control}, ${t.sizes.minTarget})`,
-    paddingInline: '_md',
-    borderRadius: '_md',
-    // 当前页（aria-current、data-current）：品牌色文字，悬停也不变；下划线画在底边（与 Tabs 的下划线同色）
-    color: {
-      default: '_textMuted',
-      _hover: '_text',
-      _current: { default: '_accentText', _hover: '_accentText' },
+  fontWeight: '_medium',
+  whiteSpace: 'nowrap',
+  textDecoration: 'none',
+  backgroundColor: { default: 'transparent', _hover: '_fillHover' },
+  boxShadow: {
+    default: 'none',
+    _current: `inset 0 calc(-1 * ${t.borderWidths.sm}) 0 ${t.colors.accent}`,
+  },
+  borderEndStartRadius: { default: null, _current: 0 },
+  borderEndEndRadius: { default: null, _current: 0 },
+  opacity: { default: null, _disabled: '_disabled' },
+  pointerEvents: { default: null, _disabled: 'none' },
+  transition: `color ${t.durations.sm} ${t.easings.standard}, background-color ${t.durations.sm} ${t.easings.standard}`,
+} as const;
+
+/**
+ * 横向导航的配方：部件 root（nav）、list（ul）、item（li）、link（a）、trigger（有子项时的菜单按钮）、
+ * more（“更多”按钮）、badge（计数角标）
+ */
+export const navBarRecipe = css.recipe({
+  name: 'NavBar',
+  parts: ['root', 'list', 'item', 'link', 'trigger', 'more', 'badge'],
+  base: {
+    root: {},
+    // 一行：放不下的项由 useOverflowItems 移出排版（容器要 position: relative，间距用 column-gap）
+    list: {
+      position: 'relative',
+      display: 'flex',
+      alignItems: 'stretch',
+      columnGap: '_xs',
+      minWidth: 0,
+      margin: 0,
+      padding: 0,
+      listStyle: 'none',
     },
-    fontWeight: '_medium',
-    whiteSpace: 'nowrap',
-    textDecoration: 'none',
-    backgroundColor: { default: 'transparent', _hover: '_fillHover' },
-    boxShadow: {
-      default: 'none',
-      _current: `inset 0 calc(-1 * ${t.borderWidths.sm}) 0 ${t.colors.accent}`,
-    },
-    borderEndStartRadius: { default: null, _current: 0 },
-    borderEndEndRadius: { default: null, _current: 0 },
-    opacity: { default: null, _disabled: '_disabled' },
-    pointerEvents: { default: null, _disabled: 'none' },
-    transition: `color ${t.durations.sm} ${t.easings.standard}, background-color ${t.durations.sm} ${t.easings.standard}`,
+    item: { display: 'flex', flexShrink: 0 },
+    link: [link, focusRingStyles.visible],
+    trigger: [link, focusRingStyles.visible],
+    more: [link, focusRingStyles.visible],
+    badge: {},
   },
 });
+
+/** 横向导航的部件（createUi / Provider 的 components.NavBar.styles 按它定制） */
+export type NavBarPart = (typeof navBarRecipe.parts)[number];
 
 /** 子项里有没有当前页 */
 const hasActive = (item: NavBarItem, isActive: (href: string) => boolean): boolean =>
@@ -148,17 +162,20 @@ export const NavBar = _component(
     const router = useRouterLink();
     let list = _state.raw<HTMLElement | null>(null);
     const overflow = useOverflowItems({ container: () => list, count: () => items.length });
+    const ui = useComponent(navBarRecipe, () => ({}));
+    /** 这次渲染的部件层：渲染时算一次，各项共用 */
+    let s = ui().parts;
 
     const badge = (count = 0) =>
       count > 0 && (
         <Badge
           {...mergePartProps<BadgeProps>(
             {
+              ...s.badge,
               size: 'xs',
               variant: 'solid',
               tone: 'danger',
               radius: 'full',
-              ...navBarPart('badge'),
             },
             propsBadge,
           )}
@@ -184,14 +201,13 @@ export const NavBar = _component(
 
     function renderItem(item: NavBarItem) {
       const current = hasActive(item, router.isActive);
-      const sx = [navBarStyles.link, focusRingStyles.visible];
       const content = [item.icon && <Icon icon={item.icon} />, item.label, badge(item.badge)];
       if (item.children?.length) {
         return (
           <Menu
             trigger={(props) => (
               <ButtonBase
-                {...mergePartProps<ButtonBaseProps>({ sx }, partOf(propsTrigger, item), {
+                {...mergePartProps<ButtonBaseProps>(s.trigger, partOf(propsTrigger, item), {
                   ...props,
                   disabled: item.disabled,
                 })}
@@ -209,7 +225,7 @@ export const NavBar = _component(
       }
       return (
         <a
-          {...mergeAttrs<'a'>({ sx }, partOf(propsLink, item), {
+          {...mergeAttrs<'a'>(s.link, partOf(propsLink, item), {
             href: item.disabled || item.href == null ? undefined : router.href(item.href),
             'aria-current': current ? 'page' : undefined,
             'aria-disabled': item.disabled || undefined,
@@ -233,7 +249,7 @@ export const NavBar = _component(
           trigger={(props) => (
             <ButtonBase
               {...mergePartProps<ButtonBaseProps>(
-                { sx: [navBarStyles.link, focusRingStyles.visible], 'aria-label': lang.navBarMore },
+                { ...s.more, 'aria-label': lang.navBarMore },
                 propsMore,
                 props,
               )}
@@ -256,30 +272,23 @@ export const NavBar = _component(
       );
     }
 
-    return () => (
-      <nav {...mergeAttrs<'nav'>(dataAttrs(navBarPart('root')), rest)}>
-        <ul
-          {...mergeAttrs<'ul'>({ sx: navBarStyles.list, ...navBarPart('list') }, propsList, {
-            ref: _toRef(list),
-          })}
-        >
-          {items.map((item, index) => (
-            <li
-              key={item.href ?? item.label}
-              {...mergeAttrs<'li'>(
-                { sx: navBarStyles.item, ...navBarPart('item') },
-                partOf(propsItem, item),
-                overflow.itemProps(index),
-              )}
-            >
-              {renderItem(item)}
-            </li>
-          ))}
-          <li {...css.attrs(navBarStyles.item)} {...navBarPart('item')} {...overflow.restProps()}>
-            {renderMore()}
-          </li>
-        </ul>
-      </nav>
-    );
+    return () => {
+      s = ui().parts;
+      return (
+        <nav {...mergeAttrs<'nav'>(s.root, rest)}>
+          <ul {...mergeAttrs<'ul'>(s.list, propsList, { ref: _toRef(list) })}>
+            {items.map((item, index) => (
+              <li
+                key={item.href ?? item.label}
+                {...mergeAttrs<'li'>(s.item, partOf(propsItem, item), overflow.itemProps(index))}
+              >
+                {renderItem(item)}
+              </li>
+            ))}
+            <li {...mergeAttrs<'li'>(s.item, overflow.restProps())}>{renderMore()}</li>
+          </ul>
+        </nav>
+      );
+    };
   },
 );

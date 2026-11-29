@@ -57,6 +57,7 @@ import type { PageSizeSelectOptions, PageSizeSelectPart } from '../navigation/Pa
 import type { SkipLinkPart } from '../navigation/SkipLink';
 import type { TableOfContentsPart } from '../navigation/TableOfContents';
 import type { StepsOptions, StepsPart } from '../navigation/Steps';
+import type { NavBarPart } from '../navigation/NavBar';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -216,6 +217,8 @@ export interface UiComponents {
   TableOfContents: ComponentConfig<TableOfContentsPart, Record<never, never>>;
   /** Steps */
   Steps: ComponentConfig<StepsPart, StepsOptions>;
+  /** NavBar */
+  NavBar: ComponentConfig<NavBarPart, Record<never, never>>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */

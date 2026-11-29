@@ -628,10 +628,11 @@ export {
 } from './navigation/Breadcrumbs';
 export {
   NavBar,
-  navBarStyles,
+  navBarRecipe,
   type NavBarButtonPart,
   type NavBarItem,
   type NavBarLinkPart,
+  type NavBarPart,
   type NavBarProps,
 } from './navigation/NavBar';
 export {

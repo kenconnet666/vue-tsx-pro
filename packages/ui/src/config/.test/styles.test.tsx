@@ -40,6 +40,7 @@ import { pageSizeSelectRecipe } from '../../navigation/PageSizeSelect';
 import { skipLinkRecipe } from '../../navigation/SkipLink';
 import { tableOfContentsRecipe } from '../../navigation/TableOfContents';
 import { stepsRecipe } from '../../navigation/Steps';
+import { navBarRecipe } from '../../navigation/NavBar';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -133,6 +134,7 @@ describe('components', () => {
       SkipLink: skipLinkRecipe,
       TableOfContents: tableOfContentsRecipe,
       Steps: stepsRecipe,
+      NavBar: navBarRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
