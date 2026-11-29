@@ -17,6 +17,7 @@ import { dialogRecipe } from '../../overlay/Dialog';
 import { drawerRecipe } from '../../overlay/Drawer';
 import { emptyRecipe } from '../../feedback/Empty';
 import { iconRecipe } from '../../base/Icon';
+import { statusDotRecipe } from '../../base/StatusDot';
 import { indicatorRecipe } from '../../base/Indicator';
 import { linkRecipe } from '../../base/Link';
 import { progressRecipe } from '../../feedback/Progress';
@@ -57,6 +58,7 @@ describe('components', () => {
       Tabs: tabsRecipe,
       Link: linkRecipe,
       Icon: iconRecipe,
+      StatusDot: statusDotRecipe,
       Indicator: indicatorRecipe,
       Avatar: avatarRecipe,
       Calendar: calendarRecipe,

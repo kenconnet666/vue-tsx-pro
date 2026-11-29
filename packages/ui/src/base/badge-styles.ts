@@ -68,5 +68,5 @@ export const badgeRecipe = css.recipe({
   defaults: { variant: 'soft', tone: 'neutral', size: 'sm', radius: 'sm' },
 });
 
-/** 标记的部件（createUi / Provider 的 styles.Badge 按它定制） */
+/** 标记的部件（createUi / Provider 的 components.Badge.styles 按它定制） */
 export type BadgePart = (typeof badgeRecipe.parts)[number];

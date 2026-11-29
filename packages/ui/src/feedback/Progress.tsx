@@ -285,7 +285,7 @@ export const progressRecipe = css.recipe({
   },
 });
 
-/** 进度的部件（createUi / Provider 的 styles.Progress 按它定制） */
+/** 进度的部件（createUi / Provider 的 components.Progress.styles 按它定制） */
 export type ProgressPart = (typeof progressRecipe.parts)[number];
 
 /** 条形进度目标线的位置 */

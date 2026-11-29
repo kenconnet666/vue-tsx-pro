@@ -133,7 +133,7 @@ export const tableRecipe = css.recipe({
   },
 });
 
-/** 静态表格的部件（createUi / Provider 的 styles.Table 按它定制） */
+/** 静态表格的部件（createUi / Provider 的 components.Table.styles 按它定制） */
 export type TablePart = (typeof tableRecipe.parts)[number];
 
 /** 静态表格的动态样式：列宽 */

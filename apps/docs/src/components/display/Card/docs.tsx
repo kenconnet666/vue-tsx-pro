@@ -25,7 +25,7 @@ export default _component(() => () => (
         <Example id="variants" title="样式" demo={Variants}>
           <Code>variant</Code> 有
           surface（默认）、outline、elevated、ghost，颜色与阴影都取主题；可以用{' '}
-          <Code>defaults.Card</Code> 统一改。
+          <Code>components.Card.defaults</Code> 统一改。
         </Example>
         <Example id="sections" title="页头与页脚" demo={Sections}>
           <Code>header</Code>、<Code>footer</Code> 与正文之间有分隔线；需要语义容器时把标题放进

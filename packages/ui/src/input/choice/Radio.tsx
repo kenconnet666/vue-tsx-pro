@@ -85,7 +85,7 @@ export interface RadioGroupBaseProps<T> extends PartProps<'div', 'role'> {
   invalid?: boolean;
   /** 字号档位；不写时继承上下文字号 */
   size?: TextSize;
-  /** 选中时的色调（与 Button、Badge 等同一套），默认 accent；可以用 defaults.Choice 统一改 */
+  /** 选中时的色调（与 Button、Badge 等同一套），默认 accent；可以用 createUi / Provider 的 components.Choice.defaults 统一改 */
   tone?: StatusTone;
   /** 排列方向，默认 vertical；卡片外观横排时按宽度分列 */
   orientation?: keyof ChoiceOrientations;

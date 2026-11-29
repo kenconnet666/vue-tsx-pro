@@ -59,7 +59,7 @@ export default _component(() => () => (
           给筛选的下拉选项。接口多给了不认识的状态时显示成中性色、名字就是 key，不报错。
         </Example>
         <Example id="tag" title="Tag 标签" demo={TagBasic}>
-          <Code>Tag</Code> 的外观选项与 Badge 相同，<Code>defaults.Badge</Code>{' '}
+          <Code>Tag</Code> 的外观选项与 Badge 相同，<Code>components.Badge.defaults</Code>{' '}
           一起改两者的默认值；技能、分类、关键词这类成组出现的短文字用它。
         </Example>
         <Example id="tag-removable" title="可移除的标签" demo={TagRemovable}>

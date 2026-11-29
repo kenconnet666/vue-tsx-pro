@@ -49,7 +49,7 @@ export interface AlertLives {
   assertive: unknown;
 }
 
-/** 提示条的外观选项；可以用 createUi / Provider 的 defaults.Alert 统一改默认值 */
+/** 提示条的外观选项；可以用 createUi / Provider 的 components.Alert.defaults 统一改默认值 */
 export interface AlertOptions {
   /** 样式，默认 soft */
   variant?: keyof AlertVariants;
@@ -101,7 +101,7 @@ export interface AlertProps extends PartProps<'div', AlertManaged>, AlertOptions
 
 /**
  * 提示条的配方：各部件的布局；样式 × 色调取共用的色表（组合档位，statusToneCompound），
- * createUi / Provider 的 styles.Alert 排在配方之后，盖得过它
+ * createUi / Provider 的 components.Alert.styles 排在配方之后，盖得过它
  */
 export const alertRecipe = css.recipe({
   name: 'Alert',
@@ -142,7 +142,7 @@ export const alertRecipe = css.recipe({
   compound: statusToneCompound(['root'], ['soft', 'surface', 'outline']),
 });
 
-/** 提示条的部件（createUi / Provider 的 styles.Alert 按它定制） */
+/** 提示条的部件（createUi / Provider 的 components.Alert.styles 按它定制） */
 export type AlertPart = (typeof alertRecipe.parts)[number];
 
 const ROLES = { off: undefined, polite: 'status', assertive: 'alert' } as const;

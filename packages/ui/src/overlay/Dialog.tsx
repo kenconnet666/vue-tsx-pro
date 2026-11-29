@@ -33,7 +33,7 @@ export interface DialogSizes extends ContainerSizes {
   full: unknown;
 }
 
-/** 对话框的外观选项；可以用 createUi / Provider 的 defaults.Dialog 统一改默认值（AlertDialog 也用它） */
+/** 对话框的外观选项；可以用 createUi / Provider 的 components.Dialog.defaults 统一改默认值（AlertDialog 也用它） */
 export interface DialogOptions {
   /** 宽度档位，默认 xs（30rem）；窄屏时不超出视口 */
   size?: keyof DialogSizes;
@@ -85,7 +85,7 @@ export const dialogRecipe = css.recipe({
   },
 });
 
-/** 对话框的部件（createUi / Provider 的 styles.Dialog 按它定制，AlertDialog 也用它） */
+/** 对话框的部件（createUi / Provider 的 components.Dialog.styles 按它定制，AlertDialog 也用它） */
 export type DialogPart = (typeof dialogRecipe.parts)[number];
 
 /** 模态对话框：居中显示，淡入放大 */

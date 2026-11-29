@@ -24,7 +24,7 @@ export interface DataTableVariants {
   ghost: unknown;
 }
 
-/** 表格的外观选项；可以用 createUi / Provider 的 defaults.DataTable 统一改默认值（TreeDataTable 也用它） */
+/** 表格的外观选项；可以用 createUi / Provider 的 components.DataTable.defaults 统一改默认值（TreeDataTable 也用它） */
 export interface DataTableOptions {
   /** 密度，默认 standard */
   density?: keyof DataTableDensities;
@@ -303,7 +303,7 @@ export const dataTableRecipe = css.recipe({
   },
 });
 
-/** DataTable、TreeDataTable 的部件（createUi / Provider 的 styles.DataTable 按它定制） */
+/** DataTable、TreeDataTable 的部件（createUi / Provider 的 components.DataTable.styles 按它定制） */
 export type DataTablePart = (typeof dataTableRecipe.parts)[number];
 
 /**

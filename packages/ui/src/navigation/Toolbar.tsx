@@ -151,7 +151,7 @@ export const toolbarRecipe = css.recipe({
   },
 });
 
-/** 工具栏的部件（createUi / Provider 的 styles.Toolbar 按它定制） */
+/** 工具栏的部件（createUi / Provider 的 components.Toolbar.styles 按它定制） */
 export type ToolbarPart = (typeof toolbarRecipe.parts)[number];
 
 /** 默认参与方向键移动的项：按钮、链接、自定义的 role="button" */

@@ -53,7 +53,7 @@ export interface SwitchProps extends PartProps<'input', SwitchManaged> {
   uncheckedContent?: VNodeChild;
   /** 字号档位；不写时继承上下文字号 */
   size?: TextSize;
-  /** 打开时轨道的色调（与 Button、Badge 等同一套），默认 accent；可以用 defaults.Choice 统一改 */
+  /** 打开时轨道的色调（与 Button、Badge 等同一套），默认 accent；可以用 createUi / Provider 的 components.Choice.defaults 统一改 */
   tone?: StatusTone;
   /** 外层 label 的部件属性 */
   propsRoot?: PartProps<'label'>;

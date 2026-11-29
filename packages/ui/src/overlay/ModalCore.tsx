@@ -110,7 +110,7 @@ export interface ModalCoreProps extends ModalProps {
 
 /**
  * 模态面板共有的样式：Dialog、Drawer 的配方把它并进 base（各自的 root 再加上居中或贴边的样式），
- * 所以 createUi / Provider 的 styles.Dialog、styles.Drawer 能定制标题行、正文、页脚
+ * 所以 createUi / Provider 的 components.Dialog.styles、components.Drawer.styles 能定制标题行、正文、页脚
  */
 export const modalPartStyles = {
   root: {

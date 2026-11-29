@@ -48,7 +48,7 @@ export interface CardEffects {
   beam: unknown;
 }
 
-/** 卡片的外观选项；可以用 createUi / Provider 的 defaults.Card 统一改默认值 */
+/** 卡片的外观选项；可以用 createUi / Provider 的 components.Card.defaults 统一改默认值 */
 export interface CardOptions {
   /** 样式，默认 surface */
   variant?: keyof CardVariants;
@@ -216,7 +216,7 @@ export const cardRecipe = css.recipe({
   },
 });
 
-/** 卡片的部件（createUi / Provider 的 styles.Card 按它定制） */
+/** 卡片的部件（createUi / Provider 的 components.Card.styles 按它定制） */
 export type CardPart = (typeof cardRecipe.parts)[number];
 
 /** 一次渲染里各部件的默认层（useComponent 的 parts） */

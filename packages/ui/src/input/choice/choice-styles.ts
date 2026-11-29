@@ -7,7 +7,7 @@
  *
  * 用原生 input：键盘（空格切换、单选组的方向键）、表单提交与重置、label 点击、读屏语义都是浏览器的；
  * 组件只画外观。勾选状态的样式由组件按自己的状态加（样式里不写兄弟选择器）。尺寸用 em。
- * 部件与样式见 choiceRecipe（createUi / Provider 的 styles.Choice 按它定制）。
+ * 部件与样式见 choiceRecipe（createUi / Provider 的 components.Choice.styles 按它定制）。
  */
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { SxStyles } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -19,7 +19,7 @@ import { toneFillStyles, type StatusTone } from '../../utils/style/tone-styles';
 import { fontSizeStyles, relativeFontSizes, type TextSize } from '../../utils/style/typography';
 import { t } from '../../config/theme/tokens';
 
-/** 勾选类控件的外观选项；可以用 createUi / Provider 的 defaults.Choice 统一改默认值 */
+/** 勾选类控件的外观选项；可以用 createUi / Provider 的 components.Choice.defaults 统一改默认值 */
 export interface ChoiceOptions {
   /** 字号档位（方框、圆、开关随之缩放）；不写时继承上下文字号 */
   size?: TextSize;
@@ -135,7 +135,7 @@ export const choiceRecipe = css.recipe({
   defaults: { tone: 'accent' },
 });
 
-/** 勾选类控件的部件（createUi / Provider 的 styles.Choice 按它定制） */
+/** 勾选类控件的部件（createUi / Provider 的 components.Choice.styles 按它定制） */
 export type ChoicePart = (typeof choiceRecipe.parts)[number];
 
 /**
@@ -173,11 +173,11 @@ export const choiceCardDynamicStyles = css.create({
 /** 合并后的外观：tone 总有值，size 不写时继承字号 */
 export type ChoiceAppearance = Pick<ChoiceOptions, 'size'> &
   Required<Pick<ChoiceOptions, 'tone'>> & {
-    /** 勾选类控件的配方，带上 createUi / Provider 里 styles.Choice 的定制 */
+    /** 勾选类控件的配方，带上 createUi / Provider 里 components.Choice.styles 的定制 */
     recipe: RecipeLayers<ChoicePart>;
   };
 
-/** 勾选类控件的外观：显式写的 > defaults.Choice > 默认。在 setup 里调用，返回的函数在渲染时调用 */
+/** 勾选类控件的外观：显式写的 > createUi / Provider 的 components.Choice.defaults > 默认。在 setup 里调用，返回的函数在渲染时调用 */
 export function useChoiceAppearance(read: () => ChoiceOptions): () => ChoiceAppearance {
   const recipe = useRecipe(choiceRecipe);
   const appearance = useDefaults('Choice', read, { tone: 'accent' });

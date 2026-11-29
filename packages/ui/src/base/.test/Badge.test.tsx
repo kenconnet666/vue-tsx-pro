@@ -9,7 +9,7 @@ import { radiusStyles } from '../../utils/style/styles';
 import { Tag } from '../Tag';
 
 describe('Badge', () => {
-  it('radius 有直角（none）：表格里的状态与表格的直线对齐；Provider 的 defaults.Badge 可以统一改', () => {
+  it('radius 有直角（none）：表格里的状态与表格的直线对齐；Provider 的 components.Badge.defaults 可以统一改', () => {
     const square = mount(() => <Badge radius="none">待启动</Badge>).firstElementChild!;
     expect(hasStyles(square, radiusStyles.none)).toBe(true);
     const fromDefaults = mount(() => (
@@ -37,7 +37,7 @@ describe('Badge', () => {
     expect(plain!.className).not.toBe(solid!.className);
   });
 
-  it('Provider 的 defaults.Badge 改默认外观', () => {
+  it('Provider 的 components.Badge.defaults 改默认外观', () => {
     const root = mount(() => (
       <>
         <Badge class="a">a</Badge>

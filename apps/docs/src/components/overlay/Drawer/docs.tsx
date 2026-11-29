@@ -38,7 +38,7 @@ export default _component(() => () => (
         <Example id="edit" title="编辑：拖宽度与关闭前确认" demo={Edit}>
           左右两侧的抽屉靠正文的一边默认可以拖动（也能聚焦后用方向键，双击回到初始宽度），一直拖到只剩一窄条、让出后面的页面，再拖回来接着填；内容不会挤成一列，多出的部分被裁掉。
           <Code>width</Code> 双向绑定、交给 <Code>usePersistentState</Code> 记住；
-          <Code>{'resizable={false}'}</Code> 或 <Code>defaults.Drawer</Code> 关掉。
+          <Code>{'resizable={false}'}</Code> 或 <Code>components.Drawer.defaults</Code> 关掉。
           <Code>onConfirm</Code> 是保存：返回 Promise 时按钮加载中、关不掉。<Code>beforeClose</Code>{' '}
           在取消、关闭按钮、<Kbd>Esc</Kbd>、点遮罩时先问一次，返回 false
           不关——有未保存的改动时确认。

@@ -54,8 +54,8 @@ export default _component(() => () => (
           加 <Code>inputmode="numeric"</Code>），手机上弹出数字键盘，输入法打的全角数字也认。
         </Example>
         <Example id="appearance" title="外观与状态" demo={Appearance}>
-          和 TextField 同一个输入框外壳，<Code>createUi</Code> 的 <Code>defaults.Input</Code>{' '}
-          一起生效。
+          和 TextField 同一个输入框外壳，<Code>createUi</Code> 的{' '}
+          <Code>components.Input.defaults</Code> 一起生效。
         </Example>
       </ExampleColumn>
     </Examples>

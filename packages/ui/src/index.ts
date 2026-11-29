@@ -89,7 +89,14 @@ export {
 } from './base/List';
 export { Mark, type MarkProps } from './base/Mark';
 export { Spinner, type SpinnerProps } from './base/Spinner';
-export { StatusDot, type StatusDotProps, type StatusDotSizes } from './base/StatusDot';
+export {
+  StatusDot,
+  statusDotRecipe,
+  type StatusDotOptions,
+  type StatusDotPart,
+  type StatusDotProps,
+  type StatusDotSizes,
+} from './base/StatusDot';
 export { Tag, type TagProps } from './base/Tag';
 export {
   createText,

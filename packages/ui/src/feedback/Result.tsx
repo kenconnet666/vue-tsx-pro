@@ -93,7 +93,7 @@ export interface ResultProps extends PartProps<'div', 'title'>, ResultOptions {
 
 /**
  * 结果页的配方：各部件的布局与颜色。图标的色调用共用的 toneStyles，排在配方之前，
- * createUi / Provider 的 styles.Result 能盖过它；字号档位用共用的 fontSizeStyles 另外叠加
+ * createUi / Provider 的 components.Result.styles 能盖过它；字号档位用共用的 fontSizeStyles 另外叠加
  */
 export const resultRecipe = css.recipe({
   name: 'Result',
@@ -132,7 +132,7 @@ export const resultRecipe = css.recipe({
   variants: { size: variantOf(fontSizeStyles, 'root') },
 });
 
-/** 结果页的部件（createUi / Provider 的 styles.Result 按它定制） */
+/** 结果页的部件（createUi / Provider 的 components.Result.styles 按它定制） */
 export type ResultPart = (typeof resultRecipe.parts)[number];
 
 /** 结果页：状态图标、标题、说明、操作，居中排列 */

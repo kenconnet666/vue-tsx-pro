@@ -7,7 +7,7 @@
  * 按钮样式的链接用 LinkButton。站内链接经 createUi 的 router 不刷新页面地跳转（utils/dom/link.ts）。
  *
  * 界面里的链接（列表的标题、卡片页头的操作、描述列表的值）一列下来都带下划线太重：这些容器用 LinkUnderlineScope
- * 把里面的 Link 默认改成悬停才有下划线。下划线的取值：显式写的 > 所在容器给的 > defaults.Link > always。
+ * 把里面的 Link 默认改成悬停才有下划线。下划线的取值：显式写的 > 所在容器给的 > createUi / Provider 的 components.Link.defaults > always。
  */
 import { ArrowUpRight } from '@lucide/icons';
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -53,7 +53,7 @@ export interface LinkProps extends PartProps<'a', 'href'>, LinkOptions {
 
 /**
  * 链接的配方：部件 root（a）、icon（外链图标），下划线是档位。色调的文字色来自共用的 toneStyles，
- * 排在配方之前，createUi / Provider 的 styles.Link 能盖过它
+ * 排在配方之前，createUi / Provider 的 components.Link.styles 能盖过它
  */
 export const linkRecipe = css.recipe({
   name: 'Link',
@@ -84,7 +84,7 @@ export const linkRecipe = css.recipe({
   },
 });
 
-/** 链接的部件（createUi / Provider 的 styles.Link 按它定制） */
+/** 链接的部件（createUi / Provider 的 components.Link.styles 按它定制） */
 export type LinkPart = (typeof linkRecipe.parts)[number];
 
 /** 所在容器给里面的 Link 的默认下划线（列表、卡片页头这类界面区域给 hover）：读它的函数，容器的属性变了也跟着变 */

@@ -69,7 +69,7 @@ export const emptyRecipe = css.recipe({
   variants: { size: variantOf(fontSizeStyles, 'root') },
 });
 
-/** 空状态的部件（createUi / Provider 的 styles.Empty 按它定制） */
+/** 空状态的部件（createUi / Provider 的 components.Empty.styles 按它定制） */
 export type EmptyPart = (typeof emptyRecipe.parts)[number];
 
 /** 空状态：图标、标题、说明、操作，居中排列 */

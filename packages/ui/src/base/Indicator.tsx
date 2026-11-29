@@ -70,7 +70,7 @@ export interface IndicatorProps extends PartProps<'span'>, IndicatorOptions {
 
 /**
  * 角标的配方：部件 root（外层）、badge（角标）、count（计数文字）；位置、形状、圆点是档位。
- * 角标的实底色调来自共用的 statusToneSx，排在配方之前，createUi / Provider 的 styles.Indicator 能盖过它
+ * 角标的实底色调来自共用的 statusToneSx，排在配方之前，createUi / Provider 的 components.Indicator.styles 能盖过它
  */
 export const indicatorRecipe = css.recipe({
   name: 'Indicator',
@@ -143,7 +143,7 @@ export const indicatorRecipe = css.recipe({
   },
 });
 
-/** 角标的部件（createUi / Provider 的 styles.Indicator 按它定制） */
+/** 角标的部件（createUi / Provider 的 components.Indicator.styles 按它定制） */
 export type IndicatorPart = (typeof indicatorRecipe.parts)[number];
 
 /** 角标：叠在被标记元素角上的计数或小圆点 */

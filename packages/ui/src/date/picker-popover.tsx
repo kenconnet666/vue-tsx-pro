@@ -67,7 +67,7 @@ export function usePickerPopover(read: () => PickerPopoverState, events: PickerP
   let anchor = _state.raw<HTMLElement | null>(null);
   let panel = _state.raw<HTMLElement | null>(null);
   let trigger = _state.raw<HTMLElement | null>(null);
-  // 打开按钮放在输入框外壳里：用外壳配方的 button 部件（带 styles.Input 的定制）
+  // 打开按钮放在输入框外壳里：用外壳配方的 button 部件（带 components.Input.styles 的定制）
   const shell = useRecipe(inputRecipe);
 
   const { onToggle } = useAnchoredPopover(

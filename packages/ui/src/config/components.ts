@@ -34,6 +34,7 @@ import type { DialogOptions, DialogPart } from '../overlay/Dialog';
 import type { DrawerOptions, DrawerPart } from '../overlay/Drawer';
 import type { EmptyOptions, EmptyPart } from '../feedback/Empty';
 import type { IconOptions, IconPart } from '../base/Icon';
+import type { StatusDotOptions, StatusDotPart } from '../base/StatusDot';
 import type { IndicatorOptions, IndicatorPart } from '../base/Indicator';
 import type { LinkOptions, LinkPart } from '../base/Link';
 import type { MenuOptions, MenuPart } from '../overlay/Menu';
@@ -97,6 +98,8 @@ export interface UiComponents {
   Link: ComponentConfig<LinkPart, LinkOptions>;
   /** Icon（按钮、菜单项、标签里的图标也是它）：统一改线宽、尺寸 */
   Icon: ComponentConfig<IconPart, IconOptions>;
+  /** StatusDot（列表、通知、图例里的状态色点） */
+  StatusDot: ComponentConfig<StatusDotPart, StatusDotOptions>;
   /** Indicator */
   Indicator: ComponentConfig<IndicatorPart, IndicatorOptions>;
   /** Avatar（AvatarGroup 的“+N”也取它的外层样式） */

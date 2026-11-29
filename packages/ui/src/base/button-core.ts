@@ -41,10 +41,10 @@ export interface ButtonVariants {
   link: unknown;
 }
 
-/** 按钮家族共用的外观选项；可以用 createUi / Provider 的 defaults.Button 统一改默认值 */
+/** 按钮家族共用的外观选项；可以用 createUi / Provider 的 components.Button.defaults 统一改默认值 */
 export interface ButtonOptions {
   /**
-   * 样式；可以用 createUi / Provider 的 defaults.Button 统一改
+   * 样式；可以用 createUi / Provider 的 components.Button.defaults 统一改
    * @default 'solid'
    */
   variant?: keyof ButtonVariants;
@@ -422,7 +422,7 @@ export const buttonRecipe = css.recipe({
   ],
 });
 
-/** 按钮的部件（createUi / Provider 的 styles.Button 按它定制） */
+/** 按钮的部件（createUi / Provider 的 components.Button.styles 按它定制） */
 export type ButtonPart = (typeof buttonRecipe.parts)[number];
 
 /** 按钮根元素的部件标记：`data-scope="button" data-part="root"` */
@@ -441,12 +441,12 @@ export const ButtonGroupContext = createContext<ButtonGroupState>('ButtonGroup')
 export type ButtonAppearance = Required<Pick<ButtonOptions, 'variant' | 'tone' | 'radius'>> &
   Pick<ButtonOptions, 'size'> & {
     attached?: keyof AttachedOrientations;
-    /** 按钮的配方，带上 createUi / Provider 里 styles.Button 的定制 */
+    /** 按钮的配方，带上 createUi / Provider 里 components.Button.styles 的定制 */
     recipe: RecipeLayers<ButtonPart>;
   };
 
 /**
- * 按钮的外观：显式写的 prop > 所在 ButtonGroup 写的 > createUi / Provider 的 defaults.Button > 组件自己的默认样式。
+ * 按钮的外观：显式写的 prop > 所在 ButtonGroup 写的 > createUi / Provider 的 components.Button.defaults > 组件自己的默认样式。
  * 在 setup 里调用，返回的函数在渲染时调用（读到最新的 prop 与配置）
  */
 export function useButtonAppearance(

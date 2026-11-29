@@ -26,7 +26,7 @@ export interface ColumnDisplay<T> {
     columns: readonly DataTableColumn<T>[],
     types: readonly (keyof ColumnTypes)[],
   ): DataTableColumn<T>[];
-  /** 一个值的显示：空值显示 empty，状态显示成 StatusBadge（外观跟随 defaults.Badge），其余按类型与 format 格式化 */
+  /** 一个值的显示：空值显示 empty，状态显示成 StatusBadge（外观跟随 createUi / Provider 的 components.Badge.defaults），其余按类型与 format 格式化 */
   value(column: DataTableColumn<T>, type: keyof ColumnTypes, value: SortValue): VNodeChild;
 }
 

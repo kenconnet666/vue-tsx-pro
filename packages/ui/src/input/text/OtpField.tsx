@@ -7,7 +7,7 @@
  * 参考 input-otp（shadcn 的 InputOTP）的做法：只有一个真正的 input（透明、盖在格子上面），格子只是显示。
  * 所以短信验证码的自动填充（autocomplete="one-time-code"）、整段粘贴、退格、选中都是原生的，读屏看到的是一个输入框；
  * 输入时只留数字（或字母数字），填满时调用 onComplete。焦点在框里时当前格画焦点环，空格里有闪烁的光标。
- * 格子用输入框的配方（同 TextField 的外壳）：样式、圆角、出错、只读、不可用与输入框一致，也跟着 styles.Input 的定制。
+ * 格子用输入框的配方（同 TextField 的外壳）：样式、圆角、出错、只读、不可用与输入框一致，也跟着 components.Input.styles 的定制。
  * 部件：Root（div：格子的容器）、Input（主元素）、Slot（div，每格一个）、Separator（groups 之间）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';

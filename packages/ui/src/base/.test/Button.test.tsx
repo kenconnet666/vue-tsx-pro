@@ -74,7 +74,7 @@ describe('Button', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('组件默认值：Provider 的 defaults.Button 改默认外观，显式 prop 优先', () => {
+  it('组件默认值：Provider 的 components.Button.defaults 改默认外观，显式 prop 优先', () => {
     const root = mount(() => (
       <>
         <Button class="plain">a</Button>

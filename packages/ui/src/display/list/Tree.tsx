@@ -304,7 +304,7 @@ export const Tree = _component(
     let active = _state<string | undefined>(undefined);
     let focused = _state(false);
     const typeahead = createTypeahead();
-    // 勾选框画成 Checkbox 的样子，跟着 styles.Choice 的定制
+    // 勾选框画成 Checkbox 的样子，跟着 components.Choice.styles 的定制
     const choice = useRecipe(choiceRecipe);
 
     const accessors = (): TreeAccessors<T> => ({

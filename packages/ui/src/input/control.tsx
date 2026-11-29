@@ -35,7 +35,7 @@ export interface ControlVariants {
   soft: unknown;
 }
 
-/** 输入框的外观选项；可以用 createUi / Provider 的 defaults.Input 统一改默认值 */
+/** 输入框的外观选项；可以用 createUi / Provider 的 components.Input.defaults 统一改默认值 */
 export interface ControlOptions {
   /** 样式，默认 surface */
   variant?: keyof ControlVariants;
@@ -177,7 +177,7 @@ export const inputRecipe = css.recipe({
   },
 });
 
-/** 输入框外壳的部件（createUi / Provider 的 styles.Input 按它定制） */
+/** 输入框外壳的部件（createUi / Provider 的 components.Input.styles 按它定制） */
 export type InputPart = (typeof inputRecipe.parts)[number];
 
 /**
@@ -231,12 +231,12 @@ export function controlAffix(
 export type ControlAppearance = Required<Pick<ControlOptions, 'variant' | 'radius'>> &
   Pick<ControlOptions, 'size'> & {
     attached?: keyof AttachedOrientations;
-    /** 外壳的配方，带上 createUi / Provider 里 styles.Input 的定制 */
+    /** 外壳的配方，带上 createUi / Provider 里 components.Input.styles 的定制 */
     recipe: RecipeLayers<InputPart>;
   };
 
 /**
- * 输入框的外观：显式写的 prop > createUi / Provider 的 defaults.Input > 默认（surface）。
+ * 输入框的外观：显式写的 prop > createUi / Provider 的 components.Input.defaults > 默认（surface）。
  * 在 setup 里调用，返回的函数在渲染时调用
  */
 export function useControlAppearance(read: () => ControlOptions): () => ControlAppearance {

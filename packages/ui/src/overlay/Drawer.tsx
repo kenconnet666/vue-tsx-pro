@@ -30,7 +30,7 @@ export interface DrawerSides {
   bottom: unknown;
 }
 
-/** 抽屉的外观选项；可以用 createUi / Provider 的 defaults.Drawer 统一改默认值 */
+/** 抽屉的外观选项；可以用 createUi / Provider 的 components.Drawer.defaults 统一改默认值 */
 export interface DrawerOptions {
   /** 宽度（左右两侧）档位，与 Container 相同，默认 xs（30rem）；上下两侧时高度由内容决定，最多到视口高度 */
   size?: keyof ContainerSizes;
@@ -173,7 +173,7 @@ export const drawerRecipe = css.recipe({
   },
 });
 
-/** 抽屉的部件（createUi / Provider 的 styles.Drawer 按它定制） */
+/** 抽屉的部件（createUi / Provider 的 components.Drawer.styles 按它定制） */
 export type DrawerPart = (typeof drawerRecipe.parts)[number];
 
 /** 抽屉：贴着视口一侧滑入的模态面板 */

@@ -65,7 +65,7 @@ export interface TabsVariants {
   soft: unknown;
 }
 
-/** Tabs 的外观选项；可以用 createUi / Provider 的 defaults.Tabs 统一改默认值 */
+/** Tabs 的外观选项；可以用 createUi / Provider 的 components.Tabs.defaults 统一改默认值 */
 export interface TabsOptions {
   /** 样式，默认 line */
   variant?: keyof TabsVariants;
@@ -691,7 +691,7 @@ export const tabsRecipe = css.recipe({
   ],
 });
 
-/** 标签的部件（createUi / Provider 的 styles.Tab 按它定制） */
+/** 标签的部件（createUi / Provider 的 components.Tabs.styles 按它定制） */
 export type TabPart = (typeof tabsRecipe.parts)[number];
 
 /** 标签（role="tab" 的 button） */

@@ -90,7 +90,7 @@ export interface CheckboxProps extends PartProps<'input', CheckboxManaged> {
   invalid?: boolean;
   /** 字号档位；不写时继承上下文字号 */
   size?: TextSize;
-  /** 选中时的色调（与 Button、Badge 等同一套），默认 accent；可以用 defaults.Choice 统一改 */
+  /** 选中时的色调（与 Button、Badge 等同一套），默认 accent；可以用 createUi / Provider 的 components.Choice.defaults 统一改 */
   tone?: StatusTone;
   /** 卡片外观：整块是一张带边框的卡片，勾选时边框与底色换成色调色；在复选组里不写时跟随组的 card */
   card?: boolean;

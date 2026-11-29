@@ -258,7 +258,7 @@ describe('色调', () => {
   const hasTone = (element: Element, tone: keyof typeof toneFillStyles) =>
     hasStyles(element, toneFillStyles[tone]);
 
-  it('tone 加在外层 label 上；不写时 accent，defaults.Choice 统一改，显式写的优先', () => {
+  it('tone 加在外层 label 上；不写时 accent，createUi / Provider 的 components.Choice.defaults 统一改，显式写的优先', () => {
     const root = mount(() => (
       <>
         <Checkbox class="plain">a</Checkbox>

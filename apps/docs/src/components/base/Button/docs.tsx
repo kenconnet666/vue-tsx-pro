@@ -61,7 +61,7 @@ export default _component(() => () => (
         <Example id="radius" title="圆角" demo={Radius}>
           <Code>radius</Code> 从直角到胶囊形，七档与 Badge、Card、输入框共用（对应主题的
           radii，随字号缩放）；图标按钮写 <Code>full</Code> 是圆形。整个应用统一改用{' '}
-          <Code>createUi</Code> 的 <Code>defaults.Button</Code>。
+          <Code>createUi</Code> 的 <Code>components.Button.defaults</Code>。
         </Example>
         <Example id="types" title="表单里的按钮与波纹" demo={Types}>
           <Code>type</Code> 默认是 <Code>button</Code>，放在表单里也不会误提交；

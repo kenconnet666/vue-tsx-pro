@@ -27,7 +27,7 @@ export interface AvatarVariants {
   solid: unknown;
 }
 
-/** 头像的外观选项；可以用 createUi / Provider 的 defaults.Avatar 统一改默认值 */
+/** 头像的外观选项；可以用 createUi / Provider 的 components.Avatar.defaults 统一改默认值 */
 export interface AvatarOptions {
   /** 字号档位，头像边长是它的 2.5 倍；不写时继承 */
   size?: TextSize;
@@ -63,7 +63,7 @@ export const AvatarGroupContext = createContext<{ readonly grouped: true }>('Ava
 
 /**
  * 头像的配方：部件 root（外层）、image（图片）、fallback（后备内容）；在头像组里、图片加载中是档位。
- * 后备内容的底色来自共用的 statusToneStyles，排在配方之前，createUi / Provider 的 styles.Avatar 能盖过它
+ * 后备内容的底色来自共用的 statusToneStyles，排在配方之前，createUi / Provider 的 components.Avatar.styles 能盖过它
  */
 export const avatarRecipe = css.recipe({
   name: 'Avatar',
@@ -101,7 +101,7 @@ export const avatarRecipe = css.recipe({
   },
 });
 
-/** 头像的部件（createUi / Provider 的 styles.Avatar 按它定制） */
+/** 头像的部件（createUi / Provider 的 components.Avatar.styles 按它定制） */
 export type AvatarPart = (typeof avatarRecipe.parts)[number];
 
 /** 名字的首字母：中文取最后一个字（通常是名），其他语言取前两个词的首字母 */
