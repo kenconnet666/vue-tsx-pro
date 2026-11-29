@@ -74,7 +74,9 @@ describe('extractComponentApi', () => {
     expect(extractComponentApi('UploadProps').customizable).toBe('Upload');
     expect(extractComponentApi('TextFieldProps').customizable).toBe('Input');
     const kanban = extractComponentApi('KanbanBoardProps');
-    expect(kanban.customizable).toBeUndefined();
+    expect(kanban.customizable).toBe('KanbanBoard');
+    // 布局原件不接 components：没有登记的不标可定制
+    expect(extractComponentApi('FlexProps').customizable).toBeUndefined();
     expect(kanban.parts?.scope).toBe('kanban-board');
     expect(kanban.parts?.names).toEqual(
       expect.arrayContaining(['root', 'column', 'card', 'handle']),
