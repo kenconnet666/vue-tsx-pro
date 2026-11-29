@@ -15,6 +15,8 @@
  *   真人拖动有加减速和抖动，服务端据此区分脚本。
  * - `status` 由父级控制：verifying 时不能拖，success 时锁定，error 时滑块晃一下；父级换了新的 challenge 或设回 idle 时滑块回到起点。
  * - 键盘：聚焦滑块后 ←/→ 微调、Home/End、Enter 或空格松手。这类验证对读屏和运动障碍的用户不友好，应用应当另外提供别的方式。
+ *
+ * 部件见 slideCaptchaRecipe（createUi / Provider 的 components.SlideCaptcha 按它定制）。
  */
 import { Check, ChevronsRight, RefreshCw, X } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -29,6 +31,7 @@ import { t } from '../config/theme/tokens';
 import { focusRingStyles } from '../utils/style/styles';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { patternsMessages } from './messages';
+import { useComponent } from '../config/components';
 
 /** 服务端给的一张拼图 */
 export interface SlideChallenge {
@@ -86,123 +89,165 @@ const HANDLE = '2.75rem';
 /** 松手回到起点时的过渡：带一点回弹 */
 const SETTLE = '0.28s cubic-bezier(0.34, 1.4, 0.64, 1)';
 
-/** SlideCaptcha 的样式：root、picture、image、piece、banner、track、fill、handle 等 */
-const slideCaptchaStyles = css.create({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_sm',
-    width: '_full',
-    userSelect: 'none',
+/** 松手后回到起点、或键盘微调时有过渡；拖动中跟手，不加过渡 */
+const settle = { transition: `left ${SETTLE}, width ${SETTLE}` } as const;
+
+/**
+ * 拼图滑块验证的配方：部件 root、picture（画面）、image（背景图）、piece（拼图）、refresh（“换一张”）、
+ * banner（盖在图上的结果条）、loading、track（滑块条）、fill（滑过的一段）、hint、handle（滑块）。
+ * 档位：status、dragging、locked、settling（松手回到起点的过渡）
+ */
+export const slideCaptchaRecipe = css.recipe({
+  name: 'SlideCaptcha',
+  parts: [
+    'root',
+    'picture',
+    'image',
+    'piece',
+    'refresh',
+    'banner',
+    'loading',
+    'track',
+    'fill',
+    'hint',
+    'handle',
+  ],
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_sm',
+      width: '_full',
+      userSelect: 'none',
+    },
+    picture: {
+      position: 'relative',
+      boxSizing: 'border-box',
+      width: '_full',
+      overflow: 'hidden',
+      borderRadius: '_md',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_border',
+      backgroundColor: '_fill',
+    },
+    image: {
+      display: 'block',
+      width: '_full',
+      height: '_full',
+      objectFit: 'cover',
+      pointerEvents: 'none',
+      userSelect: 'none',
+    },
+    piece: {
+      position: 'absolute',
+      top: 0,
+      height: '_full',
+      pointerEvents: 'none',
+      filter: 'drop-shadow(0 2px 6px rgb(0 0 0 / 0.45))',
+    },
+    // 贴着图的角，图为圆角裁掉了溢出：焦点环画在里面
+    refresh: [focusRingStyles.inset, { position: 'absolute', top: '_xs', insetInlineEnd: '_xs' }],
+    // 盖在图上的结果条：主题的状态色（实色）略透一点，字用它的对比色，在任何背景图上都读得清
+    banner: {
+      position: 'absolute',
+      insetInline: 0,
+      bottom: 0,
+      paddingBlock: '_xs',
+      paddingInline: '_md',
+      fontSize: '_sm',
+      textAlign: 'center',
+    },
+    loading: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '_sm',
+      height: '_full',
+      color: '_textMuted',
+      fontSize: '_sm',
+    },
+    track: {
+      position: 'relative',
+      boxSizing: 'border-box',
+      height: HANDLE,
+      overflow: 'hidden',
+      borderRadius: '_md',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_border',
+      backgroundColor: '_fill',
+    },
+    // 滑块按画面的左右走（缺口在图上的位置是物理的），滑过的一段也从左边起
+    fill: {
+      position: 'absolute',
+      insetBlock: 0,
+      left: 0,
+      backgroundColor: '_accentSoft',
+    },
+    hint: {
+      position: 'absolute',
+      inset: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingInline: HANDLE,
+      color: '_textMuted',
+      fontSize: '_sm',
+      pointerEvents: 'none',
+    },
+    handle: [
+      focusRingStyles.inset,
+      {
+        position: 'absolute',
+        insetBlock: 0,
+        boxSizing: 'border-box',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: HANDLE,
+        borderRadius: '_md',
+        backgroundColor: '_surface',
+        boxShadow: '_sm',
+        color: '_accentText',
+        cursor: 'grab',
+        touchAction: 'none',
+      },
+    ],
   },
-  picture: {
-    position: 'relative',
-    boxSizing: 'border-box',
-    width: '_full',
-    overflow: 'hidden',
-    borderRadius: '_md',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_border',
-    backgroundColor: '_fill',
+  variants: {
+    // 盖在图上的结果条：主题的状态色（实色）略透一点，字用它的对比色，在任何背景图上都读得清
+    status: {
+      idle: {},
+      verifying: {},
+      success: {
+        banner: {
+          backgroundColor: `color-mix(in srgb, ${t.colors.success} 88%, transparent)`,
+          color: '_successContrast',
+        },
+        fill: { backgroundColor: '_successSoft' },
+        handle: { color: '_successText' },
+      },
+      error: {
+        banner: {
+          backgroundColor: `color-mix(in srgb, ${t.colors.danger} 88%, transparent)`,
+          color: '_dangerContrast',
+        },
+        fill: { backgroundColor: '_dangerSoft' },
+        handle: { color: '_dangerText' },
+      },
+    },
+    dragging: { true: { handle: { cursor: 'grabbing', boxShadow: '_md' } }, false: {} },
+    locked: { true: { handle: { cursor: 'default' } }, false: {} },
+    settling: {
+      true: { piece: { transition: `left ${SETTLE}` }, fill: settle, handle: settle },
+      false: {},
+    },
   },
-  image: {
-    display: 'block',
-    width: '_full',
-    height: '_full',
-    objectFit: 'cover',
-    pointerEvents: 'none',
-    userSelect: 'none',
-  },
-  piece: {
-    position: 'absolute',
-    top: 0,
-    height: '_full',
-    pointerEvents: 'none',
-    filter: 'drop-shadow(0 2px 6px rgb(0 0 0 / 0.45))',
-  },
-  pieceSettle: { transition: `left ${SETTLE}` },
-  refresh: { position: 'absolute', top: '_xs', insetInlineEnd: '_xs' },
-  // 盖在图上的结果条：主题的状态色（实色）略透一点，字用它的对比色，在任何背景图上都读得清
-  banner: {
-    position: 'absolute',
-    insetInline: 0,
-    bottom: 0,
-    paddingBlock: '_xs',
-    paddingInline: '_md',
-    fontSize: '_sm',
-    textAlign: 'center',
-  },
-  bannerSuccess: {
-    backgroundColor: `color-mix(in srgb, ${t.colors.success} 88%, transparent)`,
-    color: '_successContrast',
-  },
-  bannerError: {
-    backgroundColor: `color-mix(in srgb, ${t.colors.danger} 88%, transparent)`,
-    color: '_dangerContrast',
-  },
-  loading: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '_sm',
-    height: '_full',
-    color: '_textMuted',
-    fontSize: '_sm',
-  },
-  track: {
-    position: 'relative',
-    boxSizing: 'border-box',
-    height: HANDLE,
-    overflow: 'hidden',
-    borderRadius: '_md',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_border',
-    backgroundColor: '_fill',
-  },
-  // 滑块按画面的左右走（缺口在图上的位置是物理的），滑过的一段也从左边起
-  fill: {
-    position: 'absolute',
-    insetBlock: 0,
-    left: 0,
-    backgroundColor: '_accentSoft',
-  },
-  fillSuccess: { backgroundColor: '_successSoft' },
-  fillError: { backgroundColor: '_dangerSoft' },
-  hint: {
-    position: 'absolute',
-    inset: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingInline: HANDLE,
-    color: '_textMuted',
-    fontSize: '_sm',
-    pointerEvents: 'none',
-  },
-  handle: {
-    position: 'absolute',
-    insetBlock: 0,
-    boxSizing: 'border-box',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: HANDLE,
-    borderRadius: '_md',
-    backgroundColor: '_surface',
-    boxShadow: '_sm',
-    color: '_accentText',
-    cursor: 'grab',
-    touchAction: 'none',
-  },
-  handleActive: { cursor: 'grabbing', boxShadow: '_md' },
-  handleSuccess: { color: '_successText' },
-  handleError: { color: '_dangerText' },
-  locked: { cursor: 'default' },
-  // 松手后回到起点、或键盘微调时有过渡；拖动中跟手，不加过渡
-  settle: { transition: `left ${SETTLE}, width ${SETTLE}` },
 });
+
+/** 拼图滑块验证的部件（createUi / Provider 的 components.SlideCaptcha.styles 按它定制） */
+export type SlideCaptchaPart = (typeof slideCaptchaRecipe.parts)[number];
 
 /** SlideCaptcha 的动态样式：位置用百分比，画面和滑块条按容器宽度缩放 */
 const slideCaptchaDynamicStyles = css.create({
@@ -229,6 +274,7 @@ export const SlideCaptcha = _component(
     ...rest
   }: SlideCaptchaProps) => {
     const messages = useMessages('patterns', patternsMessages);
+    const ui = useComponent(slideCaptchaRecipe, () => ({}));
     let trackElement = _state.raw<HTMLElement | null>(null);
     let handleElement = _state.raw<HTMLElement | null>(null);
     // 拼图左边缘的位置占“可移动距离”的比例（0 到 1）
@@ -369,31 +415,30 @@ export const SlideCaptcha = _component(
       const piecePercent = challenge ? ((position * travel()) / challenge.width) * 100 : 0;
       const pieceWidthPercent = challenge ? (challenge.pieceWidth / challenge.width) * 100 : 0;
       const aspect = challenge ? challenge.width / challenge.height : 2;
+      const s = ui({ status, dragging, locked, settling }).parts;
       return (
-        <div
-          {...mergeAttrs<'div'>({ sx: slideCaptchaStyles.root }, rest)}
-          aria-busy={status === 'verifying' || undefined}
-        >
+        <div {...mergeAttrs<'div'>(s.root, rest)} aria-busy={status === 'verifying' || undefined}>
           <div
             {...mergeAttrs<'div'>({
-              sx: [slideCaptchaStyles.picture, slideCaptchaDynamicStyles.ratio(aspect)],
+              ...s.picture,
+              sx: [s.picture.sx, slideCaptchaDynamicStyles.ratio(aspect)],
             })}
           >
             {challenge ? (
               <>
                 <img
-                  {...mergeAttrs<'img'>({ sx: slideCaptchaStyles.image })}
+                  {...mergeAttrs<'img'>(s.image)}
                   src={challenge.background}
                   alt=""
                   draggable={false}
                 />
                 <img
                   {...mergeAttrs<'img'>({
+                    ...s.piece,
                     sx: [
-                      slideCaptchaStyles.piece,
+                      s.piece.sx,
                       slideCaptchaDynamicStyles.pieceWidth(pieceWidthPercent),
                       slideCaptchaDynamicStyles.at(piecePercent),
-                      settling && slideCaptchaStyles.pieceSettle,
                     ],
                   })}
                   src={challenge.piece}
@@ -402,7 +447,7 @@ export const SlideCaptcha = _component(
                 />
               </>
             ) : (
-              <div {...mergeAttrs<'div'>({ sx: slideCaptchaStyles.loading })}>
+              <div {...mergeAttrs<'div'>(s.loading)}>
                 <Spinner />
                 {messages.slideLoading}
               </div>
@@ -410,8 +455,7 @@ export const SlideCaptcha = _component(
             <IconButton
               {...mergePartProps<IconButtonProps>(
                 {
-                  // 贴着图的角，图为圆角裁掉了溢出：焦点环画在里面
-                  sx: [slideCaptchaStyles.refresh, focusRingStyles.inset],
+                  ...s.refresh,
                   icon: RefreshCw,
                   size: 'sm',
                   variant: 'ghost',
@@ -423,52 +467,28 @@ export const SlideCaptcha = _component(
               )}
             />
             {(status === 'success' || status === 'error') && (
-              <div
-                {...mergeAttrs<'div'>({
-                  sx: [
-                    slideCaptchaStyles.banner,
-                    status === 'success'
-                      ? slideCaptchaStyles.bannerSuccess
-                      : slideCaptchaStyles.bannerError,
-                  ],
-                })}
-              >
-                {text}
-              </div>
+              <div {...mergeAttrs<'div'>(s.banner)}>{text}</div>
             )}
           </div>
           <div
-            {...mergeAttrs<'div'>({ sx: slideCaptchaStyles.track }, undefined, {
+            {...mergeAttrs<'div'>(s.track, undefined, {
               ref: _toRef(trackElement),
             })}
           >
             <div
               {...mergeAttrs<'div'>({
-                sx: [
-                  slideCaptchaStyles.fill,
-                  status === 'success' && slideCaptchaStyles.fillSuccess,
-                  status === 'error' && slideCaptchaStyles.fillError,
-                  settling && slideCaptchaStyles.settle,
-                  slideCaptchaDynamicStyles.fillTo(position),
-                ],
+                ...s.fill,
+                sx: [s.fill.sx, slideCaptchaDynamicStyles.fillTo(position)],
               })}
             />
-            <span {...mergeAttrs<'span'>({ sx: slideCaptchaStyles.hint })} aria-hidden="true">
+            <span {...mergeAttrs<'span'>(s.hint)} aria-hidden="true">
               {position === 0 || status !== 'idle' ? text : null}
             </span>
             <div
               {...mergeAttrs<'div'>(
                 {
-                  sx: [
-                    slideCaptchaStyles.handle,
-                    focusRingStyles.inset,
-                    dragging && slideCaptchaStyles.handleActive,
-                    status === 'success' && slideCaptchaStyles.handleSuccess,
-                    status === 'error' && slideCaptchaStyles.handleError,
-                    locked && slideCaptchaStyles.locked,
-                    settling && slideCaptchaStyles.settle,
-                    slideCaptchaDynamicStyles.handleAt(position),
-                  ],
+                  ...s.handle,
+                  sx: [s.handle.sx, slideCaptchaDynamicStyles.handleAt(position)],
                 },
                 undefined,
                 { ref: _toRef(handleElement) },

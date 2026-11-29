@@ -113,6 +113,8 @@ import type { QueryTablePart } from '../patterns/QueryTable';
 import type { KanbanBoardOptions, KanbanBoardPart } from '../patterns/KanbanBoard';
 import type { DataImportPart } from '../patterns/DataImport';
 import type { CommentComposerPart, CommentThreadPart } from '../patterns/CommentThread';
+import type { SlideCaptchaPart } from '../patterns/SlideCaptcha';
+import type { WorkbenchPart } from '../patterns/Workbench';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -389,6 +391,10 @@ export interface UiComponents {
   CommentThread: ComponentConfig<CommentThreadPart, Record<never, never>>;
   /** CommentComposer */
   CommentComposer: ComponentConfig<CommentComposerPart, Record<never, never>>;
+  /** SlideCaptcha */
+  SlideCaptcha: ComponentConfig<SlideCaptchaPart, Record<never, never>>;
+  /** Workbench */
+  Workbench: ComponentConfig<WorkbenchPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

@@ -96,6 +96,8 @@ import { queryTableRecipe } from '../../patterns/QueryTable';
 import { kanbanBoardRecipe } from '../../patterns/KanbanBoard';
 import { dataImportRecipe } from '../../patterns/DataImport';
 import { commentComposerRecipe, commentThreadRecipe } from '../../patterns/CommentThread';
+import { slideCaptchaRecipe } from '../../patterns/SlideCaptcha';
+import { workbenchRecipe } from '../../patterns/Workbench';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -248,6 +250,8 @@ describe('components', () => {
       DataImport: dataImportRecipe,
       CommentThread: commentThreadRecipe,
       CommentComposer: commentComposerRecipe,
+      SlideCaptcha: slideCaptchaRecipe,
+      Workbench: workbenchRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

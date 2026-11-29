@@ -28,8 +28,7 @@
  *   下三条边和下面两个角改大小（记在布局的 floating 里），"停靠"放回原处。
  * - 子组件经 WorkbenchContext 拿到 show / hide / toggle / moveTo / float / dock，在别处打开某个工具窗口（"在属性面板里查看"）。
  *
- * 部件（data-scope="workbench"）：Root、Body、Stripe（两侧的竖条）、StripeButton、Main（主内容）、Window（工具窗口）、
- * WindowHeader、WindowTitle、WindowDetail、WindowActions、WindowBody、Float（浮动窗口的外框），各有 propsXxx；
+ * 部件见 workbenchRecipe（createUi / Provider 的 components.Workbench 按它定制），各有 propsXxx；
  * 工具窗口里的部件属性可以写成函数按窗口给（`propsWindow={(w) => w.id === 'log' ? { sx: dim } : {}}`）。
  */
 import { _component, createContext } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -41,7 +40,7 @@ import { IconButton, type IconButtonProps } from '../base/IconButton';
 import { Menu, MenuGroup, MenuItem } from '../overlay/Menu';
 import { startMove } from '../utils/dom/move';
 import { useMessages } from '../config/lang/messages';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 import { ScrollArea } from '../layout/ScrollArea';
 import { Splitter } from '../layout/Splitter';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
@@ -184,98 +183,143 @@ export interface WorkbenchProps extends PartProps<'div'>, WorkbenchParts {
   children?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="workbench"） */
-const workbenchPart = (part: string) => partAttrs({ name: 'Workbench' }, part);
+/** 竖条上的一组按钮、窗口标题栏的按钮之间的间隔：紧挑着 */
+const tight = '2px';
+/** 铺满所在的那一层（分栏里套的分栏、工具窗口：栏是滚动区域，内容层按内容定高，height: 100% 撑不住） */
+const fill = { position: 'absolute', inset: 0 } as const;
 
-/** Workbench 的样式：root、body、stripe、main、window 等 */
-export const workbenchStyles = css.create({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '_full',
-    minHeight: 0,
-    backgroundColor: '_background',
-    color: '_text',
+/**
+ * 工作台的配方：部件 root、body（两侧竖条与工作区）、stripe（竖条）、stripeButton、group（竖条上的一组按钮）、
+ * window（工具窗口）、windowHeader、windowTitle、windowDetail、windowActions、windowBody、main（主内容）、
+ * float（浮动的窗口）。档位：竖条的 side、一组的 groupKind、dropTarget（拖着按钮经过）、
+ * movable（浮动窗口的标题栏可以拖动）
+ */
+export const workbenchRecipe = css.recipe({
+  name: 'Workbench',
+  parts: [
+    'root',
+    'body',
+    'stripe',
+    'stripeButton',
+    'group',
+    'window',
+    'windowHeader',
+    'windowTitle',
+    'windowDetail',
+    'windowActions',
+    'windowBody',
+    'main',
+    'float',
+  ],
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      height: '_full',
+      minHeight: 0,
+      backgroundColor: '_background',
+      color: '_text',
+    },
+    body: { flex: 1, minHeight: 0, display: 'flex' },
+    stripe: {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: tight,
+      paddingBlock: '_xs',
+      width: '2.25rem',
+      flexShrink: 0,
+      backgroundColor: '_surfaceRaised',
+    },
+    stripeButton: {},
+    main: fill,
+    window: {
+      ...fill,
+      display: 'flex',
+      flexDirection: 'column',
+      backgroundColor: '_surface',
+    },
+    windowHeader: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: tight,
+      minHeight: '1.875rem',
+      flexShrink: 0,
+      paddingInlineStart: '_sm',
+      paddingInlineEnd: '2px',
+      borderBlockEndWidth: 1,
+      borderBlockEndStyle: 'solid',
+      borderBlockEndColor: '_borderMuted',
+    },
+    windowTitle: { fontWeight: '_semibold', fontSize: '_sm', whiteSpace: 'nowrap' },
+    windowDetail: {
+      color: '_textMuted',
+      fontSize: '_sm',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      marginInlineStart: '_xs',
+      minWidth: 0,
+    },
+    windowActions: { display: 'flex', alignItems: 'center', gap: tight, marginInlineStart: 'auto' },
+    windowBody: { flex: 1, minHeight: 0, position: 'relative' },
+    // 竖条上的一组按钮：拖按钮进来就停到这一处
+    group: {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: tight,
+      width: '_full',
+    },
+    float: {
+      position: 'absolute',
+      pointerEvents: 'auto',
+      borderWidth: 1,
+      borderStyle: 'solid',
+      borderColor: '_border',
+      borderRadius: '_md',
+      overflow: 'hidden',
+      boxShadow: '_lg',
+    },
   },
-  body: { flex: 1, minHeight: 0, display: 'flex' },
-  stripe: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '2px',
-    paddingBlock: '_xs',
-    width: '2.25rem',
-    flexShrink: 0,
-    backgroundColor: '_surfaceRaised',
+  variants: {
+    side: {
+      start: {
+        stripe: {
+          borderInlineEndWidth: 1,
+          borderInlineEndStyle: 'solid',
+          borderInlineEndColor: '_borderMuted',
+        },
+      },
+      end: {
+        stripe: {
+          borderInlineStartWidth: 1,
+          borderInlineStartStyle: 'solid',
+          borderInlineStartColor: '_borderMuted',
+        },
+      },
+    },
+    groupKind: {
+      fill: { group: { flex: 1 } },
+      end: { group: { minHeight: '2.5rem', justifyContent: 'flex-end' } },
+    },
+    // 拖着按钮经过时高亮
+    dropTarget: {
+      true: { group: { backgroundColor: '_accentSoft', borderRadius: '_sm' } },
+      false: {},
+    },
+    movable: { true: { windowHeader: { cursor: 'move', touchAction: 'none' } }, false: {} },
   },
-  stripeStart: {
-    borderInlineEndWidth: 1,
-    borderInlineEndStyle: 'solid',
-    borderInlineEndColor: '_borderMuted',
-  },
-  stripeEnd: {
-    borderInlineStartWidth: 1,
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: '_borderMuted',
-  },
-  push: { flex: 1 },
+});
+
+/** 工作台的部件（createUi / Provider 的 components.Workbench.styles 按它定制） */
+export type WorkbenchPart = (typeof workbenchRecipe.parts)[number];
+
+/** 工作台里撑起结构的层：work（工作区）、fill、floatLayer（浮动窗口所在的层）、改大小的把手 */
+const workbenchLayoutStyles = css.create({
   work: { flex: 1, minWidth: 0, position: 'relative' },
-  // 分栏里套的分栏、工具窗口铺满那一栏（栏是滚动区域，内容层按内容定高，height: 100% 撑不住）
-  fill: { position: 'absolute', inset: 0 },
-  window: {
-    position: 'absolute',
-    inset: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: '_surface',
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '2px',
-    minHeight: '1.875rem',
-    flexShrink: 0,
-    paddingInlineStart: '_sm',
-    paddingInlineEnd: '2px',
-    borderBlockEndWidth: 1,
-    borderBlockEndStyle: 'solid',
-    borderBlockEndColor: '_borderMuted',
-  },
-  title: { fontWeight: '_semibold', fontSize: '_sm', whiteSpace: 'nowrap' },
-  detail: {
-    color: '_textMuted',
-    fontSize: '_sm',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    marginInlineStart: '_xs',
-    minWidth: 0,
-  },
-  actions: { display: 'flex', alignItems: 'center', gap: '2px', marginInlineStart: 'auto' },
-  windowBody: { flex: 1, minHeight: 0, position: 'relative' },
-  // 竖条上的一组按钮：拖按钮进来就停到这一处；拖着经过时高亮
-  group: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '2px',
-    width: '_full',
-  },
-  groupFill: { flex: 1 },
-  groupEnd: { minHeight: '2.5rem', justifyContent: 'flex-end' },
-  dropTarget: { backgroundColor: '_accentSoft', borderRadius: '_sm' },
-  floatLayer: { position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 2 },
-  float: {
-    position: 'absolute',
-    pointerEvents: 'auto',
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: '_border',
-    borderRadius: '_md',
-    overflow: 'hidden',
-    boxShadow: '_lg',
-  },
-  floatHeader: { cursor: 'move', touchAction: 'none' },
+  fill,
+  floatLayer: { ...fill, pointerEvents: 'none', zIndex: 2 },
   // 改大小的把手：左、右、下三条边和下面两个角（上边是标题栏，拖它挪窗口）；边是细条，角盖在边上面
   resize: { position: 'absolute', touchAction: 'none', zIndex: 1 },
   resizeLeft: { left: 0, top: 0, bottom: 0, width: '6px', cursor: 'ew-resize' },
@@ -309,11 +353,11 @@ const FLOAT_EDGES = {
 } as const satisfies Record<string, { left?: true; right?: true; bottom?: true }>;
 type FloatEdge = keyof typeof FLOAT_EDGES;
 const FLOAT_EDGE_STYLES = {
-  left: workbenchStyles.resizeLeft,
-  right: workbenchStyles.resizeRight,
-  bottom: workbenchStyles.resizeBottom,
-  bottomLeft: workbenchStyles.resizeBottomLeft,
-  bottomRight: workbenchStyles.resizeBottomRight,
+  left: workbenchLayoutStyles.resizeLeft,
+  right: workbenchLayoutStyles.resizeRight,
+  bottom: workbenchLayoutStyles.resizeBottom,
+  bottomLeft: workbenchLayoutStyles.resizeBottomLeft,
+  bottomRight: workbenchLayoutStyles.resizeBottomRight,
 } as const;
 
 /** 竖条的按钮拖动时 dataTransfer 里的种类（只认自己拖的） */
@@ -353,6 +397,7 @@ export const Workbench = _component(
     propsFloat,
     ...rest
   }: WorkbenchProps) => {
+    const ui = useComponent(workbenchRecipe, () => ({}));
     /** 按窗口取部件属性 */
     const forWindow = <P,>(part: WorkbenchWindowPart<P> | undefined, window: WorkbenchWindow) =>
       typeof part === 'function' ? (part as (window: WorkbenchWindow) => P)(window) : part;
@@ -466,7 +511,7 @@ export const Workbench = _component(
         <IconButton
           {...mergePartProps<IconButtonProps>(
             {
-              ...workbenchPart('stripeButton'),
+              ...ui().parts.stripeButton,
               icon: window.icon,
               size: 'sm',
               variant: isShown(window.id) ? 'soft' : 'ghost',
@@ -490,13 +535,13 @@ export const Workbench = _component(
     /** 拖着按钮经过的那一组（高亮） */
     let dropOver = _state<WorkbenchAnchor | undefined>(undefined);
     /** 竖条上的一组：停在 anchors 里的窗口的按钮；拖按钮进来就停到 drop 那一处 */
-    const group = (anchors: readonly WorkbenchAnchor[], drop: WorkbenchAnchor, sx: object) => (
+    const group = (
+      anchors: readonly WorkbenchAnchor[],
+      drop: WorkbenchAnchor,
+      groupKind: 'fill' | 'end',
+    ) => (
       <div
-        {...css.attrs(
-          workbenchStyles.group,
-          sx as never,
-          dropOver === drop && workbenchStyles.dropTarget,
-        )}
+        {...mergeAttrs<'div'>(ui({ groupKind, dropTarget: dropOver === drop }).parts.group)}
         onDragover={(event: DragEvent) => {
           if (!event.dataTransfer?.types.includes(DRAG_TYPE)) return;
           event.preventDefault();
@@ -519,111 +564,87 @@ export const Workbench = _component(
     );
 
     // 按窗口 id 加 key：一处换了窗口时整个框（标题栏的菜单、内容）换新的，不复用上一个窗口的组件
-    const frame = (window: WorkbenchWindow, header?: (event: PointerEvent) => void) => (
-      <section
-        key={window.id}
-        {...mergeAttrs<'section'>(
-          { sx: workbenchStyles.window, ...workbenchPart('window'), 'aria-label': window.title },
-          forWindow(propsWindow, window),
-        )}
-      >
-        <header
-          {...mergeAttrs<'header'>(
-            {
-              sx: [workbenchStyles.header, header && workbenchStyles.floatHeader],
-              ...workbenchPart('windowHeader'),
-            },
-            forWindow(propsWindowHeader, window),
-            header ? { onPointerdown: header } : undefined,
+    const frame = (window: WorkbenchWindow, header?: (event: PointerEvent) => void) => {
+      const s = ui({ movable: !!header }).parts;
+      return (
+        <section
+          key={window.id}
+          {...mergeAttrs<'section'>(
+            { ...s.window, 'aria-label': window.title },
+            forWindow(propsWindow, window),
           )}
         >
-          <span
-            {...mergeAttrs<'span'>(
-              { sx: workbenchStyles.title, ...workbenchPart('windowTitle') },
-              forWindow(propsWindowTitle, window),
+          <header
+            {...mergeAttrs<'header'>(
+              s.windowHeader,
+              forWindow(propsWindowHeader, window),
+              header ? { onPointerdown: header } : undefined,
             )}
           >
-            {window.title}
-          </span>
-          {window.detail && (
-            <span
-              {...mergeAttrs<'span'>(
-                {
-                  sx: workbenchStyles.detail,
-                  ...workbenchPart('windowDetail'),
-                  title: window.detail,
-                },
-                forWindow(propsWindowDetail, window),
-              )}
-            >
-              {window.detail}
+            <span {...mergeAttrs<'span'>(s.windowTitle, forWindow(propsWindowTitle, window))}>
+              {window.title}
             </span>
+            {window.detail && (
+              <span
+                {...mergeAttrs<'span'>(
+                  { ...s.windowDetail, title: window.detail },
+                  forWindow(propsWindowDetail, window),
+                )}
+              >
+                {window.detail}
+              </span>
+            )}
+            <span {...mergeAttrs<'span'>(s.windowActions, forWindow(propsWindowActions, window))}>
+              {window.actions?.()}
+              <Menu
+                trigger={(props) => (
+                  <IconButton
+                    {...props}
+                    icon={Ellipsis}
+                    size="sm"
+                    variant="ghost"
+                    tone="neutral"
+                    aria-label={lang.workbenchOptions(window.title)}
+                    title={lang.workbenchOptions(window.title)}
+                  />
+                )}
+              >
+                <MenuGroup label={lang.workbenchMoveTo}>
+                  {ANCHORS.map((anchor) => (
+                    <MenuItem onAction={() => moveTo(window.id, anchor)}>
+                      {lang.workbenchAnchors[anchor]}
+                    </MenuItem>
+                  ))}
+                </MenuGroup>
+                {floatOf(window.id) ? (
+                  <MenuItem onAction={() => dock(window.id)}>{lang.workbenchDock}</MenuItem>
+                ) : (
+                  <MenuItem onAction={() => float(window.id)}>{lang.workbenchFloat}</MenuItem>
+                )}
+              </Menu>
+              <IconButton
+                icon={Minus}
+                size="sm"
+                variant="ghost"
+                tone="neutral"
+                aria-label={lang.workbenchHide(window.title)}
+                title={lang.workbenchHide(window.title)}
+                onClick={() => hide(window.id)}
+              />
+            </span>
+          </header>
+          {window.scroll === 'self' ? (
+            <div {...mergeAttrs<'div'>(s.windowBody, forWindow(propsWindowBody, window))}>
+              <div {...css.attrs(workbenchLayoutStyles.fill)}>{window.content()}</div>
+            </div>
+          ) : (
+            <ScrollArea {...mergeAttrs<'div'>(s.windowBody, forWindow(propsWindowBody, window))}>
+              {window.content()}
+            </ScrollArea>
           )}
-          <span
-            {...mergeAttrs<'span'>(
-              { sx: workbenchStyles.actions, ...workbenchPart('windowActions') },
-              forWindow(propsWindowActions, window),
-            )}
-          >
-            {window.actions?.()}
-            <Menu
-              trigger={(props) => (
-                <IconButton
-                  {...props}
-                  icon={Ellipsis}
-                  size="sm"
-                  variant="ghost"
-                  tone="neutral"
-                  aria-label={lang.workbenchOptions(window.title)}
-                  title={lang.workbenchOptions(window.title)}
-                />
-              )}
-            >
-              <MenuGroup label={lang.workbenchMoveTo}>
-                {ANCHORS.map((anchor) => (
-                  <MenuItem onAction={() => moveTo(window.id, anchor)}>
-                    {lang.workbenchAnchors[anchor]}
-                  </MenuItem>
-                ))}
-              </MenuGroup>
-              {floatOf(window.id) ? (
-                <MenuItem onAction={() => dock(window.id)}>{lang.workbenchDock}</MenuItem>
-              ) : (
-                <MenuItem onAction={() => float(window.id)}>{lang.workbenchFloat}</MenuItem>
-              )}
-            </Menu>
-            <IconButton
-              icon={Minus}
-              size="sm"
-              variant="ghost"
-              tone="neutral"
-              aria-label={lang.workbenchHide(window.title)}
-              title={lang.workbenchHide(window.title)}
-              onClick={() => hide(window.id)}
-            />
-          </span>
-        </header>
-        {window.scroll === 'self' ? (
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: workbenchStyles.windowBody, ...workbenchPart('windowBody') },
-              forWindow(propsWindowBody, window),
-            )}
-          >
-            <div {...css.attrs(workbenchStyles.fill)}>{window.content()}</div>
-          </div>
-        ) : (
-          <ScrollArea
-            {...mergeAttrs<'div'>(
-              { sx: workbenchStyles.windowBody, ...workbenchPart('windowBody') },
-              forWindow(propsWindowBody, window),
-            )}
-          >
-            {window.content()}
-          </ScrollArea>
-        )}
-      </section>
-    );
+        </section>
+      );
+    };
 
     /** 一边（左或右）：上下两个都显示时分开 */
     const side = (top: WorkbenchAnchor, bottom: WorkbenchAnchor, split: keyof Sizes) => {
@@ -632,7 +653,7 @@ export const Workbench = _component(
       if (a && b) {
         return (
           <Splitter
-            {...css.attrs(workbenchStyles.fill)}
+            {...css.attrs(workbenchLayoutStyles.fill)}
             orientation="vertical"
             _size={layout!.sizes[split]}
             minSize={15}
@@ -653,16 +674,10 @@ export const Workbench = _component(
       const left = side('left', 'leftBottom', 'leftSplit');
       const right = side('right', 'rightBottom', 'rightSplit');
       const bottom = shownAt('bottom');
-      const main = (
-        <div
-          {...mergeAttrs<'div'>({ sx: workbenchStyles.fill, ...workbenchPart('main') }, propsMain)}
-        >
-          {children}
-        </div>
-      );
+      const main = <div {...mergeAttrs<'div'>(ui().parts.main, propsMain)}>{children}</div>;
       const middle = (
         <Splitter
-          {...css.attrs(workbenchStyles.fill)}
+          {...css.attrs(workbenchLayoutStyles.fill)}
           _size={100 - sizes.right}
           minSize={30}
           maxSize={95}
@@ -676,7 +691,7 @@ export const Workbench = _component(
       );
       const top = (
         <Splitter
-          {...css.attrs(workbenchStyles.fill)}
+          {...css.attrs(workbenchLayoutStyles.fill)}
           _size={sizes.left}
           minSize={5}
           maxSize={60}
@@ -690,7 +705,7 @@ export const Workbench = _component(
       );
       return (
         <Splitter
-          {...css.attrs(workbenchStyles.fill)}
+          {...css.attrs(workbenchLayoutStyles.fill)}
           orientation="vertical"
           _size={100 - sizes.bottom}
           minSize={15}
@@ -761,27 +776,23 @@ export const Workbench = _component(
           return (
             <div
               key={window.id}
-              {...mergeAttrs<'div'>(
-                { sx: workbenchStyles.float, ...workbenchPart('float') },
-                forWindow(propsFloat, window),
-                {
-                  style: {
-                    left: `${rect.x}px`,
-                    top: `${rect.y}px`,
-                    width: `${rect.width}px`,
-                    height: `${rect.height}px`,
-                    // 工作区比记下的大小小（新浮动的默认大小、工作台变小了）时收进工作区，右边、下边的把手总能拖到
-                    maxWidth: `calc(100% - ${rect.x}px)`,
-                    maxHeight: `calc(100% - ${rect.y}px)`,
-                  },
+              {...mergeAttrs<'div'>(ui().parts.float, forWindow(propsFloat, window), {
+                style: {
+                  left: `${rect.x}px`,
+                  top: `${rect.y}px`,
+                  width: `${rect.width}px`,
+                  height: `${rect.height}px`,
+                  // 工作区比记下的大小小（新浮动的默认大小、工作台变小了）时收进工作区，右边、下边的把手总能拖到
+                  maxWidth: `calc(100% - ${rect.x}px)`,
+                  maxHeight: `calc(100% - ${rect.y}px)`,
                 },
-              )}
+              })}
             >
               {frame(window, (event) => drag(event))}
               {(Object.keys(FLOAT_EDGES) as FloatEdge[]).map((edge) => (
                 <div
                   key={edge}
-                  {...css.attrs(workbenchStyles.resize, FLOAT_EDGE_STYLES[edge])}
+                  {...css.attrs(workbenchLayoutStyles.resize, FLOAT_EDGE_STYLES[edge])}
                   aria-hidden="true"
                   data-edge={edge}
                   onPointerdown={(event: PointerEvent) => drag(event, edge)}
@@ -791,49 +802,42 @@ export const Workbench = _component(
           );
         });
 
-    return () => (
-      <div {...mergeAttrs<'div'>({ sx: workbenchStyles.root, ...workbenchPart('root') }, rest)}>
-        {header}
-        <div
-          {...mergeAttrs<'div'>({ sx: workbenchStyles.body, ...workbenchPart('body') }, propsBody)}
-        >
-          <nav
-            {...mergeAttrs<'nav'>(
-              {
-                sx: [workbenchStyles.stripe, workbenchStyles.stripeStart],
-                ...workbenchPart('stripe'),
-                'aria-label': lang.workbenchStripeStart,
-              },
-              propsStripe,
-            )}
-          >
-            {group(['left', 'leftBottom'], 'left', workbenchStyles.groupFill)}
-            {group(['bottom'], 'bottom', workbenchStyles.groupEnd)}
-          </nav>
-          <div {...css.attrs(workbenchStyles.work)}>
-            {work()}
-            <div
-              ref={(element: unknown) => (floatLayer = element as HTMLElement | null)}
-              {...css.attrs(workbenchStyles.floatLayer)}
+    return () => {
+      const s = ui().parts;
+      return (
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
+          {header}
+          <div {...mergeAttrs<'div'>(s.body, propsBody)}>
+            <nav
+              {...mergeAttrs<'nav'>(
+                { ...ui({ side: 'start' }).parts.stripe, 'aria-label': lang.workbenchStripeStart },
+                propsStripe,
+              )}
             >
-              {floats()}
+              {group(['left', 'leftBottom'], 'left', 'fill')}
+              {group(['bottom'], 'bottom', 'end')}
+            </nav>
+            <div {...css.attrs(workbenchLayoutStyles.work)}>
+              {work()}
+              <div
+                ref={(element: unknown) => (floatLayer = element as HTMLElement | null)}
+                {...css.attrs(workbenchLayoutStyles.floatLayer)}
+              >
+                {floats()}
+              </div>
             </div>
+            <nav
+              {...mergeAttrs<'nav'>(
+                { ...ui({ side: 'end' }).parts.stripe, 'aria-label': lang.workbenchStripeEnd },
+                propsStripe,
+              )}
+            >
+              {group(['right', 'rightBottom'], 'right', 'fill')}
+            </nav>
           </div>
-          <nav
-            {...mergeAttrs<'nav'>(
-              {
-                sx: [workbenchStyles.stripe, workbenchStyles.stripeEnd],
-                ...workbenchPart('stripe'),
-                'aria-label': lang.workbenchStripeEnd,
-              },
-              propsStripe,
-            )}
-          >
-            {group(['right', 'rightBottom'], 'right', workbenchStyles.groupFill)}
-          </nav>
+          {footer}
         </div>
-        {footer}
-      </div>
-    );
+      );
+    };
   },
 );

@@ -104,6 +104,8 @@ export {
 } from './QueryTable';
 export {
   SlideCaptcha,
+  slideCaptchaRecipe,
+  type SlideCaptchaPart,
   type SlideCaptchaProps,
   type SlideChallenge,
   type SlideResult,
@@ -121,10 +123,11 @@ export {
   defaultWorkbenchLayout,
   Workbench,
   WorkbenchContext,
-  workbenchStyles,
+  workbenchRecipe,
   type WorkbenchAnchor,
   type WorkbenchFloat,
   type WorkbenchLayout,
+  type WorkbenchPart,
   type WorkbenchParts,
   type WorkbenchProps,
   type WorkbenchState,
