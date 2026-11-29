@@ -22,13 +22,56 @@ import { Skeleton } from '../feedback/Skeleton';
 import type { PartProps } from '../utils/props';
 import { niceStep } from './scale';
 import { ChartFrame, type ChartFrameParts } from './frame';
-import { resolveSeries, seriesNumber, seriesValue, type ChartSeries } from './series';
+import { chartNode, itemPart, type ChartItemPart } from './plot';
+import {
+  resolveSeries,
+  seriesNumber,
+  seriesValue,
+  type ChartSeries,
+  type ResolvedSeries,
+} from './series';
+import type { NumericValue } from '../utils/data/numeric';
 import { svgNumber } from '../utils/data/number';
 import { partAttrs } from '../config/styles';
 
+/** 一个维度（一根轴）：那一行数据、它的位置和名字 */
+export interface RadarAxis<T> {
+  row: T;
+  /** 在 data 里的位置 */
+  index: number;
+  label: string;
+}
+
+/** 一个系列在一个维度上的点 */
+export interface RadarPoint<T> {
+  series: ResolvedSeries<T>;
+  axis: RadarAxis<T>;
+  value: NumericValue | undefined;
+}
+
+/** 雷达图自己的部件属性：盖在组件的样式上，几何（坐标、半径）由组件算 */
+export interface RadarChartParts<T> {
+  /** 绘图的 svg */
+  propsSvg?: PartProps<'svg'>;
+  /** 网格：polygon 网格是多边形，circle 网格是圆，属性一样落上去 */
+  propsGrid?: PartProps<'polygon'>;
+  /** 每个维度的轴线；可以按维度给 */
+  propsSpoke?: ChartItemPart<'line', RadarAxis<T>>;
+  /** 维度名；可以按维度给 */
+  propsLabel?: ChartItemPart<'text', RadarAxis<T>>;
+  /** 刻度文字 */
+  propsTick?: PartProps<'text'>;
+  /** 每个系列的多边形；可以按系列给 */
+  propsArea?: ChartItemPart<'polygon', ResolvedSeries<T>>;
+  /** 顶点；可以按点给 */
+  propsVertex?: ChartItemPart<'circle', RadarPoint<T>>;
+  /** 悬停维度时顶点旁的数值；可以按点给 */
+  propsValue?: ChartItemPart<'text', RadarPoint<T>>;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上；aria-label 是图表的名称 */
 export interface RadarChartProps<T extends object>
-  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, RadarChartParts<T> {
   /** 数据：每一行是一个维度（质量、交期…） */
   data: readonly T[];
   /** 维度名的字段 */
@@ -126,6 +169,14 @@ export const RadarChart = _component(
     _hiddenSeries: hiddenSeries = _bindable<string[]>([]),
     loading = false,
     empty,
+    propsSvg,
+    propsGrid,
+    propsSpoke,
+    propsLabel,
+    propsTick,
+    propsArea,
+    propsVertex,
+    propsValue,
     ...rest
   }: RadarChartProps<T>) => {
     const lang = useLang();
@@ -156,64 +207,64 @@ export const RadarChart = _component(
               .map((p) => `${p.x},${p.y}`)
               .join(' ');
 
+      const axes: RadarAxis<T>[] = data.map((row, position) => ({
+        row,
+        index: position,
+        label: String(row[index] ?? ''),
+      }));
       const plot =
         count < 3 ? null : (
           <svg
-            {...css.attrs(radarChartStyles.svg)}
-            {...radarChartPart('svg')}
-            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            aria-hidden="true"
-            onPointerleave={() => (active = null)}
+            {...chartNode<'svg'>(radarChartPart('svg'), radarChartStyles.svg, propsSvg, {
+              viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
+              'aria-hidden': 'true',
+              onPointerleave: () => (active = null),
+            })}
           >
             {Array.from({ length: levels }, (_, level) => {
               const ratio = (level + 1) / levels;
+              // 圆和多边形用同一份部件属性：合并的是 class、sx、事件这些公共属性
+              const attrs = (geometry: Record<string, unknown>) =>
+                chartNode<'polygon'>(
+                  radarChartPart('grid'),
+                  radarChartStyles.grid,
+                  propsGrid,
+                  geometry,
+                );
               return grid === 'circle' ? (
-                <circle
-                  key={level}
-                  cx={CX}
-                  cy={CY}
-                  r={RADIUS * ratio}
-                  {...css.attrs(radarChartStyles.grid)}
-                  {...radarChartPart('grid')}
-                />
+                <circle key={level} {...attrs({ cx: CX, cy: CY, r: RADIUS * ratio })} />
               ) : (
-                <polygon
-                  key={level}
-                  points={ring(ratio)!}
-                  {...css.attrs(radarChartStyles.grid)}
-                  {...radarChartPart('grid')}
-                />
+                <polygon key={level} {...attrs({ points: ring(ratio)! })} />
               );
             })}
-            {data.map((row, position) => {
+            {axes.map((axis, position) => {
               const end = polar(position, count, 1);
               const label = polar(position, count, LABEL_RADIUS / RADIUS);
               const cos = Math.cos(label.angle);
               return (
                 <g key={position}>
                   <line
-                    x1={CX}
-                    y1={CY}
-                    x2={end.x}
-                    y2={end.y}
-                    {...css.attrs(
-                      radarChartStyles.spoke,
-                      active === position && radarChartStyles.spokeActive,
+                    {...chartNode<'line'>(
+                      radarChartPart('spoke'),
+                      [radarChartStyles.spoke, active === position && radarChartStyles.spokeActive],
+                      itemPart(propsSpoke, axis),
+                      { x1: CX, y1: CY, x2: end.x, y2: end.y },
                     )}
-                    {...radarChartPart('spoke')}
                   />
                   <text
-                    x={label.x}
-                    y={label.y}
-                    text-anchor={Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end'}
-                    dominant-baseline="middle"
-                    {...css.attrs(
-                      radarChartStyles.label,
-                      active === position && radarChartStyles.labelActive,
+                    {...chartNode<'text'>(
+                      radarChartPart('label'),
+                      [radarChartStyles.label, active === position && radarChartStyles.labelActive],
+                      itemPart(propsLabel, axis),
+                      {
+                        x: label.x,
+                        y: label.y,
+                        'text-anchor': Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end',
+                        'dominant-baseline': 'middle',
+                      },
                     )}
-                    {...radarChartPart('label')}
                   >
-                    {String(row[index] ?? '')}
+                    {axis.label}
                   </text>
                 </g>
               );
@@ -221,11 +272,11 @@ export const RadarChart = _component(
             {Array.from({ length: levels }, (_, level) => (
               <text
                 key={`tick-${level}`}
-                x={CX + 3}
-                y={CY - (RADIUS * (level + 1)) / levels}
-                dominant-baseline="middle"
-                {...css.attrs(radarChartStyles.tick)}
-                {...radarChartPart('tick')}
+                {...chartNode<'text'>(radarChartPart('tick'), radarChartStyles.tick, propsTick, {
+                  x: CX + 3,
+                  y: CY - (RADIUS * (level + 1)) / levels,
+                  'dominant-baseline': 'middle',
+                })}
               >
                 {format.number((top * (level + 1)) / levels, valueFormat)}
               </text>
@@ -234,34 +285,44 @@ export const RadarChart = _component(
               const points = data.map((row, position) =>
                 polar(position, count, ratioOf(seriesNumber(row, item.key) ?? 0)),
               );
+              const pointAt = (position: number): RadarPoint<T> => ({
+                series: item,
+                axis: axes[position]!,
+                value: seriesValue(data[position]!, item.key),
+              });
               return (
                 <g key={item.key}>
                   <polygon
-                    points={points.map((p) => `${p.x},${p.y}`).join(' ')}
-                    {...css.attrs(radarChartStyles.area, radarChartStyles.stroke(item.color))}
-                    {...radarChartPart('area')}
+                    {...chartNode<'polygon'>(
+                      radarChartPart('area'),
+                      [radarChartStyles.area, radarChartStyles.stroke(item.color)],
+                      itemPart(propsArea, item),
+                      { points: points.map((p) => `${p.x},${p.y}`).join(' ') },
+                    )}
                   />
                   {points.map((p, position) => (
                     <circle
                       key={position}
-                      cx={p.x}
-                      cy={p.y}
-                      r={active === position ? 4 : 2.5}
-                      {...css.attrs(radarChartStyles.vertex, radarChartStyles.stroke(item.color))}
-                      {...radarChartPart('vertex')}
+                      {...chartNode<'circle'>(
+                        radarChartPart('vertex'),
+                        [radarChartStyles.vertex, radarChartStyles.stroke(item.color)],
+                        itemPart(propsVertex, pointAt(position)),
+                        { cx: p.x, cy: p.y, r: active === position ? 4 : 2.5 },
+                      )}
                     />
                   ))}
                   {active !== null && (
                     <text
-                      x={points[active]!.x}
-                      y={points[active]!.y - 8}
-                      text-anchor="middle"
-                      {...css.attrs(
-                        radarChartStyles.value,
-                        radarChartStyles.stroke(item.color),
-                        radarChartStyles.surfaceStroke,
+                      {...chartNode<'text'>(
+                        radarChartPart('value'),
+                        [
+                          radarChartStyles.value,
+                          radarChartStyles.stroke(item.color),
+                          radarChartStyles.surfaceStroke,
+                        ],
+                        itemPart(propsValue, pointAt(active)),
+                        { x: points[active]!.x, y: points[active]!.y - 8, 'text-anchor': 'middle' },
                       )}
-                      {...radarChartPart('value')}
                     >
                       {format.number(seriesValue(data[active]!, item.key) ?? 0, valueFormat)}
                     </text>

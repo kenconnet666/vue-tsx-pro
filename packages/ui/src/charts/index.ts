@@ -59,7 +59,13 @@ export {
   type MapPoint,
   type MapProjections,
 } from './MapChart';
-export { RadarChart, type RadarChartProps } from './RadarChart';
+export {
+  RadarChart,
+  type RadarAxis,
+  type RadarChartParts,
+  type RadarChartProps,
+  type RadarPoint,
+} from './RadarChart';
 export {
   SankeyChart,
   sankeyLayout,
