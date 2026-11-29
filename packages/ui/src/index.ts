@@ -525,7 +525,13 @@ export {
   type HoverCardProps,
   type HoverCardTriggerProps,
 } from './overlay/HoverCard';
-export { Lightbox, type LightboxItem, type LightboxProps } from './overlay/Lightbox';
+export {
+  Lightbox,
+  lightboxRecipe,
+  type LightboxItem,
+  type LightboxPart,
+  type LightboxProps,
+} from './overlay/Lightbox';
 export {
   Menu,
   MenuCheckboxItem,

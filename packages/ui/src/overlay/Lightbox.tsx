@@ -35,7 +35,8 @@ import { usePanZoom } from '../utils/dom/pan-zoom';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { transitions } from '../utils/style/transitions';
 import { t } from '../config/theme/tokens';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
+import type { PartLayer } from '../config/styles';
 
 /** 一张图 */
 export interface LightboxItem {
@@ -78,93 +79,117 @@ export interface LightboxProps
   propsImage?: PartProps<'img', 'src' | 'draggable' | 'onLoad'>;
 }
 
-/** 部件的标记（data-scope="lightbox"） */
-const lightboxPart = (part: string) => partAttrs({ name: 'Lightbox' }, part);
+/** 左右翻页按钮：竖直居中压在图片上 */
+const side = { position: 'absolute', top: '50%', translate: '0 -50%', zIndex: 1 } as const;
 
-/** Lightbox 的样式：root、toolbar、counter、viewport、content、image、side、previous、next、caption、button */
-const lightboxStyles = css.create({
-  root: {
-    // 占满视口：原生 dialog 默认有最大宽高与边框
-    boxSizing: 'border-box',
-    width: '100vw',
-    height: '100dvh',
-    maxWidth: 'none',
-    maxHeight: 'none',
-    margin: 0,
-    padding: 0,
-    borderWidth: 0,
-    display: { default: 'none', ':modal': 'flex' },
-    flexDirection: 'column',
-    // 图片预览总是深色背景：不跟主题变（看图片本身的颜色）
-    backgroundColor: '_scrimStrong',
-    color: '_onScrim',
-    colorScheme: 'dark',
-  },
-  toolbar: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: '_xs',
-    paddingBlock: '_sm',
-    paddingInline: '_md',
-    flexShrink: 0,
-  },
-  counter: {
-    marginInlineEnd: 'auto',
-    fontVariantNumeric: 'tabular-nums',
-    fontSize: '_sm',
-    opacity: 0.8,
-  },
-  zoom: {
-    minWidth: '3.5em',
-    textAlign: 'center',
-    fontSize: '_sm',
-    fontVariantNumeric: 'tabular-nums',
-  },
-  viewport: {
-    position: 'relative',
-    flexGrow: 1,
-    minHeight: 0,
-    overflow: 'hidden',
-    cursor: { default: 'grab', _active: 'grabbing' },
-    outline: 'none',
-  },
-  // 平移与缩放作用在它上面（transform-origin 左上角）；它的大小是旋转之后图片占的框
-  content: { position: 'absolute', top: 0, left: 0, transformOrigin: '0 0' },
-  // 图片以框的中心旋转
-  image: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    maxWidth: 'none',
-    userSelect: 'none',
-    pointerEvents: 'none',
-  },
-  smooth: { transitionProperty: 'transform', transitionDuration: '_md' },
-  side: {
-    position: 'absolute',
-    top: '50%',
-    translate: '0 -50%',
-    zIndex: 1,
-  },
-  previous: { insetInlineStart: '_md' },
-  next: { insetInlineEnd: '_md' },
-  caption: {
-    flexShrink: 0,
-    paddingBlock: '_md',
-    paddingInline: '_xl',
-    textAlign: 'center',
-    fontSize: '_sm',
-    opacity: 0.9,
-  },
-  // 深色背景上的按钮：文字白色，悬停时浅一点的底
-  button: {
-    color: '_onScrim',
-    backgroundColor: {
-      default: 'transparent',
-      _hover: `color-mix(in srgb, ${t.colors.onScrim} 12%, transparent)`,
+/**
+ * 图片预览的配方：部件 root（dialog）、toolbar、counter（第几张）、zoom（缩放比例）、viewport（拖动、缩放的区域）、
+ * content（跟着平移缩放的那层）、image、button（深色背景上的按钮）、previous / next（左右翻页）、caption。
+ * 拖动中不要过渡的动画、位置与大小叠在后面
+ */
+export const lightboxRecipe = css.recipe({
+  name: 'Lightbox',
+  parts: [
+    'root',
+    'toolbar',
+    'counter',
+    'zoom',
+    'viewport',
+    'content',
+    'image',
+    'button',
+    'previous',
+    'next',
+    'caption',
+  ],
+  base: {
+    root: [
+      {
+        // 占满视口：原生 dialog 默认有最大宽高与边框
+        boxSizing: 'border-box',
+        width: '100vw',
+        height: '100dvh',
+        maxWidth: 'none',
+        maxHeight: 'none',
+        margin: 0,
+        padding: 0,
+        borderWidth: 0,
+        display: { default: 'none', ':modal': 'flex' },
+        flexDirection: 'column',
+        // 图片预览总是深色背景：不跟主题变（看图片本身的颜色）
+        backgroundColor: '_scrimStrong',
+        color: '_onScrim',
+        colorScheme: 'dark',
+      },
+      transitions.backdrop,
+    ],
+    toolbar: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      gap: '_xs',
+      paddingBlock: '_sm',
+      paddingInline: '_md',
+      flexShrink: 0,
+    },
+    counter: {
+      marginInlineEnd: 'auto',
+      fontVariantNumeric: 'tabular-nums',
+      fontSize: '_sm',
+      opacity: 0.8,
+    },
+    zoom: {
+      minWidth: '3.5em',
+      textAlign: 'center',
+      fontSize: '_sm',
+      fontVariantNumeric: 'tabular-nums',
+    },
+    viewport: {
+      position: 'relative',
+      flexGrow: 1,
+      minHeight: 0,
+      overflow: 'hidden',
+      cursor: { default: 'grab', _active: 'grabbing' },
+      outline: 'none',
+    },
+    // 平移与缩放作用在它上面（transform-origin 左上角）；它的大小是旋转之后图片占的框
+    content: { position: 'absolute', top: 0, left: 0, transformOrigin: '0 0' },
+    // 图片以框的中心旋转
+    image: {
+      position: 'absolute',
+      top: '50%',
+      left: '50%',
+      maxWidth: 'none',
+      userSelect: 'none',
+      pointerEvents: 'none',
+    },
+    previous: { ...side, insetInlineStart: '_md' },
+    next: { ...side, insetInlineEnd: '_md' },
+    caption: {
+      flexShrink: 0,
+      paddingBlock: '_md',
+      paddingInline: '_xl',
+      textAlign: 'center',
+      fontSize: '_sm',
+      opacity: 0.9,
+    },
+    // 深色背景上的按钮：文字白色，悬停时浅一点的底
+    button: {
+      color: '_onScrim',
+      backgroundColor: {
+        default: 'transparent',
+        _hover: `color-mix(in srgb, ${t.colors.onScrim} 12%, transparent)`,
+      },
     },
   },
+});
+
+/** 图片预览的部件（createUi / Provider 的 components.Lightbox.styles 按它定制） */
+export type LightboxPart = (typeof lightboxRecipe.parts)[number];
+
+/** 不在拖动、缩放时（按钮、键盘改的）：平移缩放带过渡 */
+const lightboxStyles = css.create({
+  smooth: { transitionProperty: 'transform', transitionDuration: '_md' },
 });
 
 /** Lightbox 的动态样式：平移缩放、框的大小、图片的大小与旋转 */
@@ -311,13 +336,16 @@ export const Lightbox = _component(
     });
     onBeforeUnmount(() => release?.());
 
+    const ui = useComponent(lightboxRecipe, () => ({}));
+    /** 这次渲染的部件层：渲染时算一次，各按钮共用 */
+    let s = {} as Readonly<Record<LightboxPart, PartLayer>>;
     const button = (props: Partial<IconButtonProps>) =>
       mergePartProps<IconButtonProps>(
         {
           icon: X,
           variant: 'ghost',
           tone: 'neutral',
-          sx: lightboxStyles.button,
+          ...s.button,
           'aria-label': '',
         },
         propsButton,
@@ -325,36 +353,22 @@ export const Lightbox = _component(
       );
 
     return () => {
+      s = ui().parts;
       const item = current();
       const total = items.length;
       const { width, height } = box();
       const canDownload = item && item.download !== false;
       return (
         <dialog
-          {...mergeAttrs<'dialog'>(
-            { sx: [lightboxStyles.root, transitions.backdrop], ...lightboxPart('root') },
-            rest,
-            {
-              ref: _toRef(dialog),
-              'aria-label': lang.lightboxLabel,
-              onClose,
-              onKeydown,
-            },
-          )}
+          {...mergeAttrs<'dialog'>(s.root, rest, {
+            ref: _toRef(dialog),
+            'aria-label': lang.lightboxLabel,
+            onClose,
+            onKeydown,
+          })}
         >
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: lightboxStyles.toolbar, ...lightboxPart('toolbar') },
-              propsToolbar,
-            )}
-          >
-            <span
-              {...mergeAttrs<'span'>(
-                { sx: lightboxStyles.counter, ...lightboxPart('counter') },
-                propsCounter,
-                { 'aria-live': 'polite' },
-              )}
-            >
+          <div {...mergeAttrs<'div'>(s.toolbar, propsToolbar)}>
+            <span {...mergeAttrs<'span'>(s.counter, propsCounter, { 'aria-live': 'polite' })}>
               {total > 1 ? lang.slideCounter(index + 1, total) : ''}
             </span>
             <IconButton
@@ -365,13 +379,9 @@ export const Lightbox = _component(
               })}
             />
             <span
-              {...mergeAttrs<'span'>(
-                { sx: lightboxStyles.zoom, ...lightboxPart('zoom') },
-                propsZoom,
-                {
-                  'aria-hidden': 'true',
-                },
-              )}
+              {...mergeAttrs<'span'>(s.zoom, propsZoom, {
+                'aria-hidden': 'true',
+              })}
             >
               {Math.round(view.scale * 100)}%
             </span>
@@ -406,7 +416,7 @@ export const Lightbox = _component(
                     icon: Download,
                     variant: 'ghost',
                     tone: 'neutral',
-                    sx: lightboxStyles.button,
+                    ...s.button,
                     'aria-label': lang.lightboxDownload,
                     href: item.src,
                   },
@@ -424,29 +434,25 @@ export const Lightbox = _component(
             />
           </div>
           <div
-            {...mergeAttrs<'div'>(
-              { sx: lightboxStyles.viewport, ...lightboxPart('viewport') },
-              propsViewport,
-              {
-                ...view.viewportProps,
-                ref: _toRef(viewport),
-                tabindex: 0,
-                role: 'img',
-                'aria-label': item?.alt,
-              },
-            )}
+            {...mergeAttrs<'div'>(s.viewport, propsViewport, {
+              ...view.viewportProps,
+              ref: _toRef(viewport),
+              tabindex: 0,
+              role: 'img',
+              'aria-label': item?.alt,
+            })}
           >
             {item && (
               <div
                 {...mergeAttrs<'div'>(
                   {
+                    ...s.content,
                     sx: [
-                      lightboxStyles.content,
+                      s.content.sx,
                       !view.interacting && lightboxStyles.smooth,
                       lightboxDynamicStyles.transform(view.transform),
                       lightboxDynamicStyles.box(width, height),
                     ],
-                    ...lightboxPart('content'),
                   },
                   propsContent,
                 )}
@@ -455,12 +461,12 @@ export const Lightbox = _component(
                   key={item.src}
                   {...mergeAttrs<'img'>(
                     {
+                      ...s.image,
                       sx: [
-                        lightboxStyles.image,
+                        s.image.sx,
                         natural &&
                           lightboxDynamicStyles.image(natural.width, natural.height, rotation),
                       ],
-                      ...lightboxPart('image'),
                       alt: '',
                     },
                     propsImage,
@@ -476,7 +482,8 @@ export const Lightbox = _component(
                 icon: ChevronLeft,
                 propsIcon: { flipInRtl: true },
                 radius: 'full',
-                sx: [lightboxStyles.button, lightboxStyles.side, lightboxStyles.previous],
+                ...s.previous,
+                sx: [s.button.sx, s.previous.sx],
                 'aria-label': lang.lightboxPrevious,
                 onClick: () => go(-1),
               })}
@@ -488,21 +495,15 @@ export const Lightbox = _component(
                 icon: ChevronRight,
                 propsIcon: { flipInRtl: true },
                 radius: 'full',
-                sx: [lightboxStyles.button, lightboxStyles.side, lightboxStyles.next],
+                ...s.next,
+                sx: [s.button.sx, s.next.sx],
                 'aria-label': lang.lightboxNext,
                 onClick: () => go(1),
               })}
             />
           )}
           {item?.caption != null && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: lightboxStyles.caption, ...lightboxPart('caption') },
-                propsCaption,
-              )}
-            >
-              {item.caption}
-            </div>
+            <div {...mergeAttrs<'div'>(s.caption, propsCaption)}>{item.caption}</div>
           )}
         </dialog>
       );

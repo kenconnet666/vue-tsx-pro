@@ -47,6 +47,7 @@ import type { PopconfirmOptions, PopconfirmPart } from '../overlay/Popconfirm';
 import type { TooltipOptions, TooltipPart } from '../overlay/Tooltip';
 import type { HoverCardOptions, HoverCardPart } from '../overlay/HoverCard';
 import type { CommandPalettePart } from '../overlay/CommandPalette';
+import type { LightboxPart } from '../overlay/Lightbox';
 import type {
   PeoplePickerPanelOptions,
   PeoplePickerPanelPart,
@@ -186,6 +187,8 @@ export interface UiComponents {
   HoverCard: ComponentConfig<HoverCardPart, HoverCardOptions>;
   /** CommandPalette */
   CommandPalette: ComponentConfig<CommandPalettePart, Record<never, never>>;
+  /** Lightbox */
+  Lightbox: ComponentConfig<LightboxPart, Record<never, never>>;
   /** Drawer：部件同对话框 */
   Drawer: ComponentConfig<DrawerPart, DrawerOptions>;
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */
