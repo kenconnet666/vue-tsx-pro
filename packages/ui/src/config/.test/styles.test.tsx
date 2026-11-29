@@ -18,6 +18,7 @@ import { listboxRecipe } from '../../input/select/Listbox';
 import { colorPickerRecipe } from '../../input/color/ColorPicker';
 import { gradientFieldRecipe } from '../../input/color/GradientField';
 import { fileDropRecipe } from '../../input/media/FileDrop';
+import { signaturePadRecipe } from '../../input/media/SignaturePad';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
 import { dialogRecipe } from '../../overlay/Dialog';
@@ -88,6 +89,7 @@ describe('components', () => {
       ColorPicker: colorPickerRecipe,
       GradientField: gradientFieldRecipe,
       FileDrop: fileDropRecipe,
+      SignaturePad: signaturePadRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
       Toolbar: toolbarRecipe,

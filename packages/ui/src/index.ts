@@ -1000,8 +1000,10 @@ export {
 } from './input/media/ImageRegions';
 export {
   SignaturePad,
-  signaturePadStyles,
+  signaturePadRecipe,
   type SignaturePadHandle,
+  type SignaturePadOptions,
+  type SignaturePadPart,
   type SignaturePadProps,
 } from './input/media/SignaturePad';
 export {

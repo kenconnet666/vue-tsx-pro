@@ -24,7 +24,7 @@ import { useResizeObserver } from '../../utils/dom/resize';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { paperStyles } from '../../utils/style/paper';
 import { controlParts, useControlAppearance, type ControlOptions } from '../control';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 
 /** 笔画上的一个点（相对画布左上角，CSS px）与它的笔宽 */
 interface StrokePoint {
@@ -53,22 +53,36 @@ export interface SignaturePadHandle {
   clear: () => void;
 }
 
+/** SignaturePad 的选项：可以在 createUi / Provider 的 components.SignaturePad.defaults 里统一设置 */
+export interface SignaturePadOptions {
+  /**
+   * 画布的高度；宽度占满
+   * @default '10rem'
+   */
+  height?: string;
+  /** 墨色（CSS 颜色）；默认是纸面的墨色 */
+  penColor?: string;
+  /**
+   * 最细的笔宽（px）
+   * @default 0.75
+   */
+  minWidth?: number;
+  /**
+   * 最粗的笔宽（px）
+   * @default 2.75
+   */
+  maxWidth?: number;
+}
+
 /** 未声明的属性落到外壳 div 上；名称写 aria-label，或放在 Field 里 */
-export interface SignaturePadProps extends PartProps<'div'>, Pick<ControlOptions, 'radius'> {
+export interface SignaturePadProps
+  extends PartProps<'div'>, Pick<ControlOptions, 'radius'>, SignaturePadOptions {
   /** 没签时画布上的提示文字的部件属性 */
   propsPlaceholder?: PartProps<'span'>;
   /** 签了以后角上那排按钮（撤销、清空）的部件属性 */
   propsToolbar?: PartProps<'div'>;
   /** 签名（透明底的 PNG data URL）：父级写 _value={x}；没签时 null。每写完一笔更新 */
   _value?: string | null;
-  /** 画布的高度，默认 10rem；宽度占满 */
-  height?: string;
-  /** 墨色（CSS 颜色）；默认是纸面的墨色 */
-  penColor?: string;
-  /** 最细的笔宽（px），默认 0.75 */
-  minWidth?: number;
-  /** 最粗的笔宽（px），默认 2.75 */
-  maxWidth?: number;
   /** 只读：显示已签的图，不能写 */
   readonly?: boolean;
   /** 不可用（不写时取 Field 的） */
@@ -87,32 +101,44 @@ export interface SignaturePadProps extends PartProps<'div'>, Pick<ControlOptions
   propsClear?: Partial<IconButtonProps>;
 }
 
-/** 部件的标记（data-scope="signature-pad"） */
-const signaturePadPart = (part: string) => partAttrs({ name: 'SignaturePad' }, part);
-
-/** SignaturePad 的样式：root、writable、canvas、placeholder、toolbar */
-export const signaturePadStyles = css.create({
-  root: { position: 'relative', display: 'block', width: '_full', padding: 0, overflow: 'hidden' },
-  writable: { cursor: 'crosshair' },
-  // 触摸时不滚动页面、不缩放：手指的移动都是笔画
-  canvas: { display: 'block', width: '_full', touchAction: 'none' },
-  placeholder: {
-    position: 'absolute',
-    inset: 0,
-    display: 'grid',
-    placeItems: 'center',
-    color: '_textPlaceholder',
-    pointerEvents: 'none',
-    userSelect: 'none',
+/**
+ * 手写签名的配方：部件 root（叠在输入框外壳之后的样式；外壳的边框、圆角、出错跟着 components.Input）、
+ * canvas（画布）、placeholder（没签时的提示）、toolbar（撤销、清空那排按钮）。档位：能不能写（writable）
+ */
+export const signaturePadRecipe = css.recipe({
+  name: 'SignaturePad',
+  parts: ['root', 'canvas', 'placeholder', 'toolbar'],
+  base: {
+    root: [
+      paperStyles.paper,
+      { position: 'relative', display: 'block', width: '_full', padding: 0, overflow: 'hidden' },
+    ],
+    // 触摸时不滚动页面、不缩放：手指的移动都是笔画
+    canvas: { display: 'block', width: '_full', touchAction: 'none' },
+    placeholder: {
+      position: 'absolute',
+      inset: 0,
+      display: 'grid',
+      placeItems: 'center',
+      color: '_textPlaceholder',
+      pointerEvents: 'none',
+      userSelect: 'none',
+    },
+    toolbar: {
+      position: 'absolute',
+      insetBlockStart: '_xs',
+      insetInlineEnd: '_xs',
+      display: 'flex',
+      gap: '_xs',
+    },
   },
-  toolbar: {
-    position: 'absolute',
-    insetBlockStart: '_xs',
-    insetInlineEnd: '_xs',
-    display: 'flex',
-    gap: '_xs',
+  variants: {
+    writable: { true: { root: { cursor: 'crosshair' } } },
   },
 });
+
+/** 手写签名的部件（createUi / Provider 的 components.SignaturePad.styles 按它定制） */
+export type SignaturePadPart = (typeof signaturePadRecipe.parts)[number];
 
 /** 动态样式（任意值，单独一个 create，见 COMPONENTS.md §4） */
 const signaturePadSizeStyles = css.create({ height: (value: string) => ({ height: value }) });
@@ -145,10 +171,10 @@ function segmentsOf(stroke: readonly StrokePoint[]): Segment[] {
 export const SignaturePad = _component(
   ({
     _value: value = _bindable<string | null>(null),
-    height = '10rem',
+    height,
     penColor,
-    minWidth = 0.75,
-    maxWidth = 2.75,
+    minWidth,
+    maxWidth,
     readonly,
     disabled,
     invalid,
@@ -167,6 +193,13 @@ export const SignaturePad = _component(
     const lang = useLang();
     const statusId = useId();
     const appearance = useControlAppearance(() => ({ radius }));
+    const ui = useComponent(signaturePadRecipe, () => ({ height, penColor, minWidth, maxWidth }), {
+      height: '10rem',
+      minWidth: 0.75,
+      maxWidth: 2.75,
+    });
+    /** 合并后的选项（显式写的 > components.SignaturePad.defaults > 默认） */
+    const options = () => ui().options;
     const control = useFieldControl(() => ({ id, invalid, disabled, readonly }));
     let canvas = _state.raw<HTMLCanvasElement | null>(null);
     let strokes = _state.raw<StrokePoint[][]>([]);
@@ -181,7 +214,7 @@ export const SignaturePad = _component(
       return !state.disabled && !state.readonly;
     };
     const empty = () => strokes.length === 0 && base === null;
-    const ink = () => penColor ?? (canvas ? getComputedStyle(canvas).color : '#000');
+    const ink = () => options().penColor ?? (canvas ? getComputedStyle(canvas).color : '#000');
 
     function context() {
       const context = canvas?.getContext('2d');
@@ -306,6 +339,7 @@ export const SignaturePad = _component(
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       const previous = drawing?.points.at(-1);
+      const { minWidth, maxWidth } = options();
       if (!drawing || !previous) return { x, y, width: (minWidth + maxWidth) / 2 };
       const elapsed = Math.max(event.timeStamp - drawing.time, 1);
       const speed = Math.hypot(x - previous.x, y - previous.y) / elapsed;
@@ -370,19 +404,13 @@ export const SignaturePad = _component(
       const state = control();
       const s = controlParts(appearance(), state);
       const writable = editable();
+      const { options: o, parts: own } = ui({ writable });
       const signed = !empty();
       return (
         <div
           {...mergeAttrs<'div'>(
-            {
-              ...s.root,
-              sx: [
-                s.root.sx,
-                paperStyles.paper,
-                signaturePadStyles.root,
-                writable && signaturePadStyles.writable,
-              ],
-            },
+            // 先叠输入框外壳的样式（边框、圆角、出错），再叠自己的；部件标记用自己的（data-scope="signature-pad"）
+            { ...own.root, sx: [s.root.sx, own.root.sx] },
             rest,
           )}
           data-disabled={state.disabled || undefined}
@@ -390,7 +418,7 @@ export const SignaturePad = _component(
         >
           <canvas
             {...mergeAttrs<'canvas'>(
-              { sx: [signaturePadStyles.canvas, signaturePadSizeStyles.height(height)] },
+              { ...own.canvas, sx: [own.canvas.sx, signaturePadSizeStyles.height(o.height)] },
               propsCanvas,
               {
                 ref: _toRef(canvas),
@@ -407,23 +435,12 @@ export const SignaturePad = _component(
             {signed ? lang.signatureSigned : lang.signatureEmpty}
           </span>
           {!signed && (
-            <span
-              {...mergeAttrs<'span'>(
-                { sx: signaturePadStyles.placeholder, ...signaturePadPart('placeholder') },
-                propsPlaceholder,
-              )}
-              aria-hidden="true"
-            >
+            <span {...mergeAttrs<'span'>(own.placeholder, propsPlaceholder)} aria-hidden="true">
               {writable ? lang.signaturePlaceholder : lang.signatureEmpty}
             </span>
           )}
           {writable && signed && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: signaturePadStyles.toolbar, ...signaturePadPart('toolbar') },
-                propsToolbar,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(own.toolbar, propsToolbar)}>
               <IconButton
                 {...mergePartProps<IconButtonProps>(
                   {
