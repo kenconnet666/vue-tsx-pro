@@ -16,6 +16,7 @@ import { Skeleton } from '../feedback/Skeleton';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
 import type { PartProps } from '../utils/props';
 import { ChartFrame, useChartValueText, type ChartFrameParts } from './frame';
+import { chartNode, itemPart, type ChartItemPart } from './plot';
 import { resolveColor, type ChartColor } from './series';
 import { t } from '../config/theme/tokens';
 import { partAttrs } from '../config/styles';
@@ -30,8 +31,37 @@ export interface FunnelStage {
   color?: ChartColor;
 }
 
+/** 一个环节和它的位置：部件属性按环节给时拿到它 */
+export interface FunnelStageItem extends FunnelStage {
+  /** 在 stages 里的位置 */
+  index: number;
+}
+
+/** 漏斗图自己的部件属性：盖在组件的样式上；横条的长短、颜色由组件算 */
+export interface FunnelChartParts {
+  /** 所有环节的列表 */
+  propsList?: PartProps<'div'>;
+  /** 一个环节的一行（名称、横条、数值）；可以按环节给 */
+  propsRow?: ChartItemPart<'div', FunnelStageItem>;
+  /** 环节的名称 */
+  propsLabel?: ChartItemPart<'span', FunnelStageItem>;
+  /** 横条的轨道（占满的那一格） */
+  propsTrack?: ChartItemPart<'span', FunnelStageItem>;
+  /** 横条 */
+  propsBar?: ChartItemPart<'span', FunnelStageItem>;
+  /** 横条旁的数值 */
+  propsValue?: ChartItemPart<'span', FunnelStageItem>;
+  /** 环节之间、末尾写转化率的那一行 */
+  propsRate?: PartProps<'div'>;
+  /** 环节之间的转化率 */
+  propsRateText?: PartProps<'span'>;
+  /** 末尾的总转化 */
+  propsOverall?: PartProps<'span'>;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
-export interface FunnelChartProps extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts {
+export interface FunnelChartProps
+  extends PartProps<'div', 'role' | 'aria-busy'>, ChartFrameParts, FunnelChartParts {
   /** 各环节：从上到下 */
   stages: readonly FunnelStage[];
   /** 数值的格式（可缩放）：横条旁的数值与数据表共用 */
@@ -130,6 +160,15 @@ export const FunnelChart = _component(
     loading = false,
     empty,
     onItemClick,
+    propsList,
+    propsRow,
+    propsLabel,
+    propsTrack,
+    propsBar,
+    propsValue,
+    propsRate,
+    propsRateText,
+    propsOverall,
     ...rest
   }: FunnelChartProps) => {
     const lang = useLang();
@@ -185,48 +224,92 @@ export const FunnelChart = _component(
           })),
         }}
         plot={
-          <div {...css.attrs(funnelChartStyles.list)} {...funnelChartPart('list')}>
-            {stages.map((stage, index) => [
-              index > 0 && rates && (
-                <div
-                  key={`rate-${index}`}
-                  {...css.attrs(funnelChartStyles.rate)}
-                  {...funnelChartPart('rate')}
-                >
-                  <span {...css.attrs(funnelChartStyles.rateText)} {...funnelChartPart('rateText')}>
-                    ↓ {rate(index, index - 1)}
-                  </span>
-                </div>
-              ),
-              <div
-                key={`stage-${index}`}
-                {...css.attrs(funnelChartStyles.row, onItemClick && funnelChartStyles.rowClickable)}
-                {...funnelChartPart('row')}
-                onClick={onItemClick && (() => onItemClick(stage, index))}
-              >
-                <span {...css.attrs(funnelChartStyles.label)} {...funnelChartPart('label')}>
-                  {stage.label}
-                </span>
-                <span {...css.attrs(funnelChartStyles.track)} {...funnelChartPart('track')}>
-                  <span
-                    {...css.attrs(
-                      funnelChartStyles.bar,
-                      funnelChartDynamicStyles.barSize(
-                        max ? `${(numbers[index]! / max) * 100}%` : '0%',
-                        resolveColor(stage.color ?? color, index),
-                      ),
+          <div {...chartNode<'div'>(funnelChartPart('list'), funnelChartStyles.list, propsList)}>
+            {stages.map((stage, index) => {
+              const item: FunnelStageItem = { ...stage, index };
+              return [
+                index > 0 && rates && (
+                  <div
+                    key={`rate-${index}`}
+                    {...chartNode<'div'>(
+                      funnelChartPart('rate'),
+                      funnelChartStyles.rate,
+                      propsRate,
                     )}
-                    {...funnelChartPart('bar')}
-                  />
-                </span>
-                <span {...css.attrs(funnelChartStyles.value)} {...funnelChartPart('value')}>
-                  {valueText(stage.value)}
-                </span>
-              </div>,
-            ])}
+                  >
+                    <span
+                      {...chartNode<'span'>(
+                        funnelChartPart('rateText'),
+                        funnelChartStyles.rateText,
+                        propsRateText,
+                      )}
+                    >
+                      ↓ {rate(index, index - 1)}
+                    </span>
+                  </div>
+                ),
+                <div
+                  key={`stage-${index}`}
+                  {...chartNode<'div'>(
+                    funnelChartPart('row'),
+                    [funnelChartStyles.row, onItemClick && funnelChartStyles.rowClickable],
+                    itemPart(propsRow, item),
+                    { onClick: onItemClick && (() => onItemClick(stage, index)) },
+                  )}
+                >
+                  <span
+                    {...chartNode<'span'>(
+                      funnelChartPart('label'),
+                      funnelChartStyles.label,
+                      itemPart(propsLabel, item),
+                    )}
+                  >
+                    {stage.label}
+                  </span>
+                  <span
+                    {...chartNode<'span'>(
+                      funnelChartPart('track'),
+                      funnelChartStyles.track,
+                      itemPart(propsTrack, item),
+                    )}
+                  >
+                    <span
+                      {...chartNode<'span'>(
+                        funnelChartPart('bar'),
+                        [
+                          funnelChartStyles.bar,
+                          funnelChartDynamicStyles.barSize(
+                            max ? `${(numbers[index]! / max) * 100}%` : '0%',
+                            resolveColor(stage.color ?? color, index),
+                          ),
+                        ],
+                        itemPart(propsBar, item),
+                      )}
+                    />
+                  </span>
+                  <span
+                    {...chartNode<'span'>(
+                      funnelChartPart('value'),
+                      funnelChartStyles.value,
+                      itemPart(propsValue, item),
+                    )}
+                  >
+                    {valueText(stage.value)}
+                  </span>
+                </div>,
+              ];
+            })}
             {rates && stages.length > 1 && (
-              <div {...css.attrs(funnelChartStyles.rate)} {...funnelChartPart('rate')}>
-                <span {...css.attrs(funnelChartStyles.overall)} {...funnelChartPart('overall')}>
+              <div
+                {...chartNode<'div'>(funnelChartPart('rate'), funnelChartStyles.rate, propsRate)}
+              >
+                <span
+                  {...chartNode<'span'>(
+                    funnelChartPart('overall'),
+                    funnelChartStyles.overall,
+                    propsOverall,
+                  )}
+                >
                   {lang.chartOverallRate} {rate(stages.length - 1, 0)}
                 </span>
               </div>

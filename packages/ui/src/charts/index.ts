@@ -24,7 +24,13 @@ export {
   type DonutChartProps,
   type DonutChartSlice,
 } from './DonutChart';
-export { FunnelChart, type FunnelChartProps, type FunnelStage } from './FunnelChart';
+export {
+  FunnelChart,
+  type FunnelChartParts,
+  type FunnelChartProps,
+  type FunnelStage,
+  type FunnelStageItem,
+} from './FunnelChart';
 export {
   GraphChart,
   graphLayout,
