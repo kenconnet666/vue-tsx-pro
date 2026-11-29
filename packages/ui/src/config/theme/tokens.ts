@@ -368,6 +368,8 @@ export const sizes = css.defineVars('vtp-sizes', {
   lg: '64rem',
   /** `80rem`（1280px）：宽表格、仪表盘 */
   xl: '80rem',
+  /** `96rem`（1536px）：宽屏上分栏的页面（文档的两栏、大仪表盘） */
+  xxl: '96rem',
   /** `100%`：占满容器 */
   full: '100%',
 });

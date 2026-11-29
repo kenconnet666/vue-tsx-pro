@@ -23,11 +23,13 @@ export interface ContainerSizes {
   lg: unknown;
   /** 80rem（1280px）：宽表格、仪表盘 */
   xl: unknown;
+  /** 96rem（1536px）：宽屏上分栏的页面（文档的两栏、大仪表盘） */
+  xxl: unknown;
 }
 
 /** 容器的选项，Container 与 createContainer 生成的组件共用 */
 export interface ContainerOptions {
-  /** 最大宽度档位，对应主题 sizes 的容器宽度（30/40/48/64/80rem），默认 lg */
+  /** 最大宽度档位，对应主题 sizes 的容器宽度（30/40/48/64/80/96rem），默认 lg */
   size?: keyof ContainerSizes;
   /** 左右内边距档位，对应主题的 space，默认 lg；窄屏时内容不会贴边 */
   padding?: Space;
@@ -42,13 +44,14 @@ const containerStyles = css.create({
   root: { boxSizing: 'border-box', width: '_full', marginInline: 'auto' },
 });
 
-/** Container 的样式：xs、sm、md、lg、xl */
+/** Container 的样式：xs、sm、md、lg、xl、xxl */
 const containerSizeStyles = css.create({
   xs: { maxWidth: '_xs' },
   sm: { maxWidth: '_sm' },
   md: { maxWidth: '_md' },
   lg: { maxWidth: '_lg' },
   xl: { maxWidth: '_xl' },
+  xxl: { maxWidth: '_xxl' },
 });
 
 /** Container 的样式：none、xs、sm、md、lg、xl */

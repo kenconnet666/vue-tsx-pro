@@ -2,11 +2,17 @@
  * 文档页的骨架：一篇文章（DocArticle：标题、简介、正文）与里面的一节（DocSection：带锚点的标题、内容）。
  * 字号比界面文字大一号、行距宽松，间距以 em 计随之放大；页面的宽度由外面的 Container 决定。
  *
- *   <DocArticle title="快速开始" description="两分钟跑起来">
+ *   <DocArticle title="快速开始" description="两分钟跑起来" columns>
  *     <DocSection id="install" title="安装">…</DocSection>
+ *     <DocSection id="playground" title="演练场" wide>…</DocSection>
  *   </DocArticle>
  *
- * 部件：DocArticle 是 Root（article）、Header（div）、Title（H1）、Description（Paragraph）；
+ * columns：正文用多栏布局（Columns）——每栏至少 30rem、最多两栏，宽屏上各节排成两栏、一节不拆开、先左栏后右栏，
+ * 不再只占中间一窄条；宽的节（长代码、演练场、大表格）写 wide 跨两栏。节以外的引言放进 lead，在两栏上面。
+ * 成对的两节（左边说明、右边它的示例）放进 DocRow：跨两栏的一行，里面两节并排，窄屏时上下排——
+ * 交给多栏自动排，说明与示例会被分到不同的栏里。
+ *
+ * 部件：DocArticle 是 Root（article）、Header（Flex）、Title（H1）、Description（Paragraph）、Body（Columns 或 Flex）；
  * DocSection 是 Root（section）、Title（H2）。标题的 id 进 TableOfContents。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -14,7 +20,10 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { H1, H2, type HeadingProps } from '../base/Heading';
 import { Paragraph, type TextProps } from '../base/Text';
-import { hasContent, mergeAttrs, mergeProps, type PartProps } from '../utils/props';
+import { Columns, useColumnsBoundary, useColumnsItem, type ColumnsProps } from '../layout/Columns';
+import { createFlex, Flex, type FlexProps } from '../layout/Flex';
+import { Grid, type GridProps } from '../layout/Grid';
+import { hasContent, mergeProps, type PartProps } from '../utils/props';
 
 /** 未声明的属性落到 article 上 */
 export interface DocArticleProps extends PartProps<'article', 'title'> {
@@ -22,33 +31,38 @@ export interface DocArticleProps extends PartProps<'article', 'title'> {
   title?: VNodeChild;
   /** 简介 */
   description?: VNodeChild;
-  /** 简介下面、正文之前的内容：导入语句之类 */
+  /** 简介下面、正文之前的内容：导入语句、引言之类（columns 时在两栏上面） */
   lead?: VNodeChild;
-  /** 头部（标题、简介、lead 外面的 div）的部件属性 */
-  propsHeader?: PartProps<'div'>;
+  /** 正文放得下时各节分两栏（见文件开头） */
+  columns?: boolean;
+  /** 头部（标题、简介、lead 外面那一层）的部件属性 */
+  propsHeader?: Partial<FlexProps>;
   /** 标题的部件属性 */
   propsTitle?: Partial<HeadingProps>;
   /** 简介的部件属性 */
   propsDescription?: Partial<TextProps>;
+  /** 正文（各节外面那一层：分栏时是 Columns，不分栏时是 Flex）的部件属性 */
+  propsBody?: PartProps<'div'>;
   children?: VNodeChild;
 }
 
-/** DocArticle、DocSection 的样式：article、header、description、section */
+/** 节与节之间、头部与正文之间的距离：比间距档位大，长文的段落感 */
+const BLOCK_GAP = '3rem';
+
+/** DocArticle、DocSection 的样式：article、description、body、section */
 const docArticleStyles = css.create({
   // 长文阅读：比界面文字（14px）大一号、行距宽松
-  article: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '3rem',
-    minWidth: 0,
-    fontSize: '15px',
-    lineHeight: '_relaxed',
-  },
-  header: { display: 'flex', flexDirection: 'column', gap: '_lg' },
+  article: { gap: BLOCK_GAP, minWidth: 0, fontSize: '15px', lineHeight: '_relaxed' },
   // 简介保持适合阅读的行宽，宽版面时也不拉满
   description: { maxWidth: '48rem', lineHeight: '_relaxed' },
-  section: { display: 'flex', flexDirection: 'column', gap: '_lg', minWidth: 0 },
+  body: { gap: BLOCK_GAP, minWidth: 0 },
+  section: { minWidth: 0 },
+  row: { columnGap: BLOCK_GAP, rowGap: BLOCK_GAP },
 });
+
+/** 文章（article）与节（section）：竖排的 flex */
+const Article = createFlex('article', 'DocArticleRoot');
+const Section = createFlex('section', 'DocSectionRoot');
 
 /** 文档页的骨架：标题、简介与正文 */
 export const DocArticle = _component(
@@ -56,15 +70,17 @@ export const DocArticle = _component(
     title,
     description,
     lead,
+    columns = false,
     propsHeader,
     propsTitle,
     propsDescription,
+    propsBody,
     children,
     ...rest
   }: DocArticleProps) =>
     () => (
-      <article {...mergeAttrs<'article'>({ sx: docArticleStyles.article }, rest)}>
-        <div {...mergeAttrs<'div'>({ sx: docArticleStyles.header }, propsHeader)}>
+      <Article direction="column" {...mergeProps({ sx: docArticleStyles.article }, rest)}>
+        <Flex {...mergeProps<FlexProps>({ direction: 'column', gap: 'lg' }, propsHeader)}>
           <H1 {...propsTitle}>{title}</H1>
           {hasContent(description) && (
             <Paragraph
@@ -77,11 +93,51 @@ export const DocArticle = _component(
             </Paragraph>
           )}
           {lead}
-        </div>
-        {children}
-      </article>
+        </Flex>
+        {columns ? (
+          <Columns
+            {...mergeProps<ColumnsProps>(
+              { minColumnWidth: '30rem', maxColumns: 2, gap: BLOCK_GAP },
+              propsBody,
+            )}
+          >
+            {children}
+          </Columns>
+        ) : (
+          <Flex
+            {...mergeProps<FlexProps>(
+              { direction: 'column', sx: docArticleStyles.body },
+              propsBody,
+            )}
+          >
+            {children}
+          </Flex>
+        )}
+      </Article>
     ),
 );
+
+/** 未声明的属性落到外层 div 上（Grid） */
+export type DocRowProps = Partial<GridProps>;
+
+/**
+ * 成对的两节（说明与它的示例）：在分栏的文章里跨两栏、里面并排（每节至少 30rem，窄时上下排），
+ * 里面的节不再当成多栏的项
+ */
+export const DocRow = _component(({ children, ...rest }: DocRowProps) => {
+  const item = useColumnsItem();
+  useColumnsBoundary();
+  return () => (
+    <Grid
+      {...mergeProps<GridProps>(
+        { minItemWidth: '30rem', align: 'start', sx: [docArticleStyles.row, item('all')] },
+        rest,
+      )}
+    >
+      {children}
+    </Grid>
+  );
+});
 
 /** 未声明的属性落到 section 上 */
 export interface DocSectionProps extends PartProps<'section', 'id' | 'title'> {
@@ -89,18 +145,27 @@ export interface DocSectionProps extends PartProps<'section', 'id' | 'title'> {
   id: string;
   /** 标题 */
   title?: VNodeChild;
+  /** 分栏的文章里跨两栏（长代码、演练场、大表格） */
+  wide?: boolean;
   /** 标题的部件属性 */
   propsTitle?: Partial<HeadingProps>;
   children?: VNodeChild;
 }
 
-/** 文档页的一节：带锚点的标题与内容 */
+/** 文档页的一节：带锚点的标题与内容；在分栏的文章里不拆开，wide 时跨两栏 */
 export const DocSection = _component(
-  ({ id, title, propsTitle, children, ...rest }: DocSectionProps) =>
-    () => (
-      <section {...mergeAttrs<'section'>({ sx: docArticleStyles.section }, rest)}>
+  ({ id, title, wide = false, propsTitle, children, ...rest }: DocSectionProps) => {
+    const item = useColumnsItem();
+    return () => (
+      <Section
+        direction="column"
+        gap="md"
+        {...mergeProps({ sx: [docArticleStyles.section, item(wide ? 'all' : undefined)] }, rest)}
+        data-wide={wide || undefined}
+      >
         <H2 {...mergeProps<HeadingProps>({ id, size: 'xl', anchor: true }, propsTitle)}>{title}</H2>
         {children}
-      </section>
-    ),
+      </Section>
+    );
+  },
 );

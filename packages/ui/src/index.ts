@@ -136,6 +136,18 @@ export { AsideLayout, type AsideLayoutProps } from './layout/AsideLayout';
 export { AspectRatio, type AspectRatioProps } from './layout/AspectRatio';
 export { BackTop, backTopStyles, type BackTopProps } from './layout/BackTop';
 export {
+  Columns,
+  ColumnsItem,
+  createColumns,
+  createColumnsItem,
+  useColumnsBoundary,
+  useColumnsItem,
+  type ColumnsItemOptions,
+  type ColumnsItemProps,
+  type ColumnsOptions,
+  type ColumnsProps,
+} from './layout/Columns';
+export {
   Container,
   createContainer,
   type ContainerOptions,

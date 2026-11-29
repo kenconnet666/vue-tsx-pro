@@ -1,7 +1,7 @@
 // DocArticle、DocSection、TextTable：文档页的骨架与说明用的表格
 import { describe, expect, it } from 'vitest';
 import { mount } from '../../utils/.test/mount';
-import { DocArticle, DocSection } from '../DocArticle';
+import { DocArticle, DocRow, DocSection } from '../DocArticle';
 import { TextTable } from '../TextTable';
 
 describe('DocArticle', () => {
@@ -19,6 +19,41 @@ describe('DocArticle', () => {
     expect(article.querySelector('pre')!.textContent).toBe('导入');
     expect(article.querySelector('section h2')!.id).toBe('install');
     expect(article.querySelector('section p')!.textContent).toBe('内容');
+  });
+
+  it('columns：正文是多栏布局，节不拆开、wide 的节跨栏；DocRow 跨栏、里面的节不再当成栏里的项', () => {
+    const root = mount(() => (
+      <DocArticle title="指南" columns>
+        <DocSection id="a" title="一">
+          一
+        </DocSection>
+        <DocSection id="b" title="二" wide>
+          二
+        </DocSection>
+        <DocRow>
+          <DocSection id="c" title="三">
+            三
+          </DocSection>
+          <DocSection id="d" title="四">
+            四
+          </DocSection>
+        </DocRow>
+      </DocArticle>
+    ));
+    const sections = [...root.querySelectorAll('section')];
+    const [plain, wide, inRow] = sections;
+    // 每个元素合成一个类：栏里的节、跨栏的节、行里的节各不相同
+    expect(new Set([plain!.className, wide!.className, inRow!.className]).size).toBe(3);
+    expect(wide!.getAttribute('data-wide')).toBe('true');
+    // 不分栏的文章里，节与行里的节样式一样（都不是栏里的项）
+    const flat = mount(() => (
+      <DocArticle title="指南">
+        <DocSection id="e" title="五">
+          五
+        </DocSection>
+      </DocArticle>
+    ));
+    expect(flat.querySelector('section')!.className).toBe(inRow!.className);
   });
 });
 

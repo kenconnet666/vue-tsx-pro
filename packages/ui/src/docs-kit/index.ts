@@ -9,7 +9,14 @@
 export { CodeGroup, type CodeGroupItem, type CodeGroupProps } from './CodeGroup';
 export { CodePreview, type CodePreviewAligns, type CodePreviewProps } from './CodePreview';
 export { ColorSwatch, type ColorSwatchProps } from './ColorSwatch';
-export { DocArticle, DocSection, type DocArticleProps, type DocSectionProps } from './DocArticle';
+export {
+  DocArticle,
+  DocRow,
+  DocSection,
+  type DocArticleProps,
+  type DocRowProps,
+  type DocSectionProps,
+} from './DocArticle';
 export { GithubIcon } from './GithubIcon';
 export {
   PropsTable,
