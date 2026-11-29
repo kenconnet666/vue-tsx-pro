@@ -936,7 +936,13 @@ export { useRemoteItems, type OptionsLoader } from './input/select/remote-items'
 
 // 输入：人员与组织
 export { PeoplePicker, type PeoplePickerProps } from './input/people/PeoplePicker';
-export { PeoplePickerPanel, type PeoplePickerPanelProps } from './input/people/PeoplePickerPanel';
+export {
+  PeoplePickerPanel,
+  peoplePickerPanelRecipe,
+  type PeoplePickerPanelOptions,
+  type PeoplePickerPanelPart,
+  type PeoplePickerPanelProps,
+} from './input/people/PeoplePickerPanel';
 export {
   localPeopleSource,
   peopleKey,

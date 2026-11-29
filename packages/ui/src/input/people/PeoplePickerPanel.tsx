@@ -39,10 +39,20 @@ import {
 } from './people';
 import { SearchField, type SearchFieldProps } from '../text/SearchField';
 import { ToggleGroup, ToggleItem } from '../choice/ToggleGroup';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
+import type { PartLayer } from '../../config/styles';
+
+/** PeoplePickerPanel 的选项：可以在 createUi / Provider 的 components.PeoplePickerPanel.defaults 里统一设置 */
+export interface PeoplePickerPanelOptions {
+  /**
+   * 两边列表的高度（CSS 长度）
+   * @default '20rem'
+   */
+  listHeight?: string;
+}
 
 /** 未声明的属性落到外层 div 上 */
-export interface PeoplePickerPanelProps extends PartProps<'div'> {
+export interface PeoplePickerPanelProps extends PartProps<'div'>, PeoplePickerPanelOptions {
   /** 每一项起始边（勾选框与头像）的部件属性 */
   propsStart?: PartProps<'span'>;
   /** 加载中的状态区的部件属性 */
@@ -61,8 +71,6 @@ export interface PeoplePickerPanelProps extends PartProps<'div'> {
   max?: number;
   /** 记“最近选过的”用的键（存在浏览器里）；不写时没有“最近”页 */
   recentKey?: string;
-  /** 两边列表的高度（CSS 长度），默认 '20rem' */
-  listHeight?: string;
   /** 左边的部件属性 */
   propsBrowse?: PartProps<'div'>;
   /** 右边的部件属性 */
@@ -88,49 +96,61 @@ type Page = 'org' | 'roles' | 'recent';
 /** “最近”最多记几个 */
 const RECENT_LIMIT = 20;
 
-/** 部件的标记（data-scope="people-picker-panel"） */
-const peoplePickerPanelPart = (part: string) => partAttrs({ name: 'PeoplePickerPanel' }, part);
-
-/** PeoplePickerPanel 的样式：root、grid、browse、selected、header、list、start */
-const peoplePickerPanelStyles = css.create({
-  // 按自己的宽度决定左右排还是上下排
-  root: { containerType: 'inline-size', minWidth: 0 },
-  grid: {
-    display: 'grid',
-    gap: '_md',
-    gridTemplateColumns: {
-      default: 'minmax(0, 1fr)',
-      '@container (min-width: 36rem)': 'minmax(0, 3fr) minmax(0, 2fr)',
+/**
+ * 人员与组织选择面板的配方：部件 root、grid（左右两栏）、browse（左边浏览）、selected（右边已选）、header（已选那栏顶上）、
+ * selectAll（全选）、list（两边的滚动列表）、start（每一行的勾选框与头像）、status（加载中、空的提示）。
+ * 搜索框、分页、面包屑、列表项、按钮跟着各自的 components.X
+ */
+export const peoplePickerPanelRecipe = css.recipe({
+  name: 'PeoplePickerPanel',
+  parts: ['root', 'grid', 'browse', 'selected', 'header', 'selectAll', 'list', 'start', 'status'],
+  base: {
+    // 按自己的宽度决定左右排还是上下排
+    root: { containerType: 'inline-size', minWidth: 0 },
+    grid: {
+      display: 'grid',
+      gap: '_md',
+      gridTemplateColumns: {
+        default: 'minmax(0, 1fr)',
+        '@container (min-width: 36rem)': 'minmax(0, 3fr) minmax(0, 2fr)',
+      },
     },
+    browse: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
+    selected: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_sm',
+      minWidth: 0,
+      // 左右不留：列表自己留（滚动条贴着边，行尾按钮的焦点环不被滚动区域裁掉），表头跟它对齐
+      paddingBlock: '_sm',
+      backgroundColor: '_surfaceMuted',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_borderMuted',
+      borderRadius: '_md',
+    },
+    header: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '_sm',
+      minHeight: '2em',
+      paddingInline: '_sm',
+    },
+    // 与列表里条目的勾选框对齐（可悬停的条目两侧留 sm）
+    selectAll: { paddingInline: '_sm' },
+    list: { minWidth: 0 },
+    start: { display: 'flex', alignItems: 'center', gap: '_sm' },
+    status: { display: 'flex', justifyContent: 'center', paddingBlock: '_lg', color: '_textMuted' },
   },
-  browse: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
-  selected: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_sm',
-    minWidth: 0,
-    // 左右不留：列表自己留（滚动条贴着边，行尾按钮的焦点环不被滚动区域裁掉），表头跟它对齐
-    paddingBlock: '_sm',
-    backgroundColor: '_surfaceMuted',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_borderMuted',
-    borderRadius: '_md',
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '_sm',
-    minHeight: '2em',
-    paddingInline: '_sm',
-  },
-  // 与列表里条目的勾选框对齐（可悬停的条目两侧留 sm）
-  selectAll: { paddingInline: '_sm' },
-  list: { minWidth: 0 },
+});
+
+/** 人员与组织选择面板的部件（createUi / Provider 的 components.PeoplePickerPanel.styles 按它定制） */
+export type PeoplePickerPanelPart = (typeof peoplePickerPanelRecipe.parts)[number];
+
+/** 列表的视口：焦点只是用来滚动定位，不画焦点环 */
+const peoplePickerPanelStyles = css.create({
   listViewport: { outlineStyle: 'none' },
-  start: { display: 'flex', alignItems: 'center', gap: '_sm' },
-  status: { display: 'flex', justifyContent: 'center', paddingBlock: '_lg', color: '_textMuted' },
 });
 
 /** 随属性变的样式：列表的高度 */
@@ -146,7 +166,7 @@ export const PeoplePickerPanel = _component(
     types = ['user'],
     max,
     recentKey,
-    listHeight = '20rem',
+    listHeight,
     propsBrowse,
     propsSelected,
     propsSearch,
@@ -163,6 +183,12 @@ export const PeoplePickerPanel = _component(
     ...rest
   }: PeoplePickerPanelProps) => {
     const lang = useLang();
+    const ui = useComponent(peoplePickerPanelRecipe, () => ({ listHeight }), {
+      listHeight: '20rem',
+    });
+    /** 这次渲染的部件层与列表高度：渲染时算一次，各栏共用 */
+    let s = {} as Readonly<Record<PeoplePickerPanelPart, PartLayer>>;
+    let height = peoplePickerPanelDynamicStyles.height('20rem');
     // 存的键只在创建时取：换键要换一个面板
     const key = _untrack(recentKey);
     let recent = _fromRef(
@@ -306,12 +332,7 @@ export const PeoplePickerPanel = _component(
         <ItemListItem
           key={id}
           start={
-            <span
-              {...mergeAttrs<'span'>(
-                { sx: peoplePickerPanelStyles.start, ...peoplePickerPanelPart('start') },
-                propsStart,
-              )}
-            >
+            <span {...mergeAttrs<'span'>(s.start, propsStart)}>
               {pickable(entry) && (
                 <Checkbox
                   {...mergePartProps<CheckboxProps>({ 'aria-label': entry.name }, propsCheckbox, {
@@ -353,14 +374,8 @@ export const PeoplePickerPanel = _component(
       const { items, loading } = shown();
       const candidates = items.filter(pickable);
       const checkedCount = candidates.filter((entry) => selectedKeys.has(peopleKey(entry))).length;
-      const height = peoplePickerPanelDynamicStyles.height(listHeight);
       return (
-        <div
-          {...mergeAttrs<'div'>(
-            { sx: peoplePickerPanelStyles.browse, ...peoplePickerPanelPart('browse') },
-            propsBrowse,
-          )}
-        >
+        <div {...mergeAttrs<'div'>(s.browse, propsBrowse)}>
           {source.search && (
             <SearchField
               {...mergePartProps<SearchFieldProps>(
@@ -399,11 +414,9 @@ export const PeoplePickerPanel = _component(
           )}
           {max !== 1 && candidates.length > 1 && (
             <Checkbox
-              {...mergePartProps<CheckboxProps>(
-                { size: 'sm', sx: peoplePickerPanelStyles.selectAll },
-                propsSelectAll,
-                { indeterminate: checkedCount > 0 && checkedCount < candidates.length },
-              )}
+              {...mergePartProps<CheckboxProps>({ ...s.selectAll, size: 'sm' }, propsSelectAll, {
+                indeterminate: checkedCount > 0 && checkedCount < candidates.length,
+              })}
               _checked={checkedCount === candidates.length}
               onUpdate:_checked={() => toggleAll(items)}
             >
@@ -412,7 +425,8 @@ export const PeoplePickerPanel = _component(
           )}
           <ScrollArea
             focusable={false}
-            sx={[peoplePickerPanelStyles.list, height]}
+            {...s.list}
+            sx={[s.list.sx, height]}
             propsViewport={{
               sx: peoplePickerPanelStyles.listViewport,
               ref: (element: unknown) => (list = element as HTMLElement | null),
@@ -420,18 +434,11 @@ export const PeoplePickerPanel = _component(
             }}
           >
             {loading ? (
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: peoplePickerPanelStyles.status, ...peoplePickerPanelPart('status') },
-                  propsStatus,
-                )}
-              >
+              <div {...mergeAttrs<'div'>(s.status, propsStatus)}>
                 <Spinner label={lang.loading} />
               </div>
             ) : items.length === 0 ? (
-              <Small sx={peoplePickerPanelStyles.status}>
-                {searching() ? lang.peopleNoResult : lang.peopleEmpty}
-              </Small>
+              <Small {...s.status}>{searching() ? lang.peopleNoResult : lang.peopleEmpty}</Small>
             ) : (
               <ItemList
                 hoverable
@@ -448,18 +455,8 @@ export const PeoplePickerPanel = _component(
 
     function renderSelected(): VNodeChild {
       return (
-        <div
-          {...mergeAttrs<'div'>(
-            { sx: peoplePickerPanelStyles.selected, ...peoplePickerPanelPart('selected') },
-            propsSelected,
-          )}
-        >
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: peoplePickerPanelStyles.header, ...peoplePickerPanelPart('header') },
-              propsHeader,
-            )}
-          >
+        <div {...mergeAttrs<'div'>(s.selected, propsSelected)}>
+          <div {...mergeAttrs<'div'>(s.header, propsHeader)}>
             <Strong size="sm">{lang.peopleCount(value.length, max)}</Strong>
             {value.length > 0 && (
               <Button
@@ -471,11 +468,9 @@ export const PeoplePickerPanel = _component(
               </Button>
             )}
           </div>
-          <ScrollArea
-            sx={[peoplePickerPanelStyles.list, peoplePickerPanelDynamicStyles.height(listHeight)]}
-          >
+          <ScrollArea {...s.list} sx={[s.list.sx, height]}>
             {value.length === 0 ? (
-              <Small sx={peoplePickerPanelStyles.status}>{lang.peopleNothingSelected}</Small>
+              <Small {...s.status}>{lang.peopleNothingSelected}</Small>
             ) : (
               <ItemList density="compact" inset="sm" aria-label={lang.peopleSelected}>
                 {value.map((entry) => (
@@ -507,23 +502,18 @@ export const PeoplePickerPanel = _component(
       );
     }
 
-    return () => (
-      <div
-        {...mergeAttrs<'div'>(
-          { sx: peoplePickerPanelStyles.root, ...peoplePickerPanelPart('root') },
-          rest,
-        )}
-      >
-        <div
-          {...mergeAttrs<'div'>(
-            { sx: peoplePickerPanelStyles.grid, ...peoplePickerPanelPart('grid') },
-            propsGrid,
-          )}
-        >
-          {renderBrowse()}
-          {renderSelected()}
+    return () => {
+      const current = ui();
+      s = current.parts;
+      height = peoplePickerPanelDynamicStyles.height(current.options.listHeight);
+      return (
+        <div {...mergeAttrs<'div'>(s.root, rest)}>
+          <div {...mergeAttrs<'div'>(s.grid, propsGrid)}>
+            {renderBrowse()}
+            {renderSelected()}
+          </div>
         </div>
-      </div>
-    );
+      );
+    };
   },
 );

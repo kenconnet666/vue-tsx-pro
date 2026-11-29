@@ -38,6 +38,10 @@ import type { FileDropPart } from '../input/media/FileDrop';
 import type { SignaturePadOptions, SignaturePadPart } from '../input/media/SignaturePad';
 import type { ImageCropperOptions, ImageCropperPart } from '../input/media/ImageCropper';
 import type { ImageRegionsPart } from '../input/media/ImageRegions';
+import type {
+  PeoplePickerPanelOptions,
+  PeoplePickerPanelPart,
+} from '../input/people/PeoplePickerPanel';
 import type { ControlOptions, InputPart } from '../input/control';
 import type { DataTableOptions, DataTablePart } from '../table/table-styles';
 import type { DialogOptions, DialogPart } from '../overlay/Dialog';
@@ -185,6 +189,8 @@ export interface UiComponents {
   ImageCropper: ComponentConfig<ImageCropperPart, ImageCropperOptions>;
   /** ImageRegions */
   ImageRegions: ComponentConfig<ImageRegionsPart, Record<never, never>>;
+  /** PeoplePickerPanel（也是 PeoplePicker 弹出的面板） */
+  PeoplePickerPanel: ComponentConfig<PeoplePickerPanelPart, PeoplePickerPanelOptions>;
   /** DataTable、TreeDataTable 共用 */
   DataTable: ComponentConfig<DataTablePart, DataTableOptions>;
   /** 静态表格 Table 及其行、单元格 */
