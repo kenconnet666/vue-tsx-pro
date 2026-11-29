@@ -948,6 +948,7 @@ export {
   type CountdownParts,
   type CountdownPrecisions,
   type CountdownProps,
+  type CountdownTypes,
 } from './date/Countdown';
 export {
   DateField,

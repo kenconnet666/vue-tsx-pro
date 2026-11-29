@@ -99,9 +99,9 @@ describe('RelativeTime 与 Countdown（假时钟）', () => {
     expect(ended).toHaveBeenCalledTimes(1);
   });
 
-  it('Countdown variant="blocks"：天数一格、时分秒各一格，中间是冒号；部件带标记', () => {
+  it('Countdown type="blocks"：天数一格、时分秒各一格，中间是冒号；部件带标记', () => {
     const root = mount(() => (
-      <Countdown to={new Date(NOW + 2 * 86_400_000 + 3_723_000)} variant="blocks" />
+      <Countdown to={new Date(NOW + 2 * 86_400_000 + 3_723_000)} type="blocks" />
     ));
     const timer = root.querySelector('[role="timer"]')!;
     const segments = [...timer.querySelectorAll('[data-part="segment"]')];

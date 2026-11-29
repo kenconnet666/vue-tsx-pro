@@ -1,4 +1,4 @@
-// 限时抢购：variant="blocks" 一格一格的数字；待支付的订单：默认的“时:分:秒”；优惠券：precision="minute" 精确到分、每分钟更新；
+// 限时抢购：type="blocks" 一格一格的数字；待支付的订单：默认的“时:分:秒”；优惠券：precision="minute" 精确到分、每分钟更新；
 // 验证码：60 秒后才能重发，到点时 onEnd 恢复按钮。截止时刻相对页面打开的时刻，倒计时只在浏览器里画（ClientOnly）
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import {
@@ -29,7 +29,7 @@ export default _component(() => {
           <Flex direction="column" gap="sm">
             <Small tone="muted">双十一抢购距开始</Small>
             <Text size="lg">
-              <Countdown to={saleStartsAt} variant="blocks" aria-label="距抢购开始" />
+              <Countdown to={saleStartsAt} type="blocks" aria-label="距抢购开始" />
             </Text>
           </Flex>
         </Card>

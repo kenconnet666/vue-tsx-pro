@@ -25,7 +25,9 @@
 
 发版时 `release.mjs` 把下面的条目搬进 CHANGELOG.md（也是 GitHub Release 的说明）。组件库照样能在不做服务端渲染的普通 Vue 项目里用，下面是能察觉到的行为变化：
 
-（暂无）
+- **破坏性**：`Countdown` 的 `variant` 改名 `type`（`<Countdown type="blocks" />`），`components.Countdown` 里的默认值、按档位追加的样式同样改叫 `type`。`variant` 只表示外观（solid、outline……），而这里变的是结构（一串文字 / 一格一格的数字块），和 `ComboChart`、`TimelineChart` 的 `type` 一致。把 `variant="blocks"` 换成 `type="blocks"` 即可。
+- `Checklist`：勾选按钮、正文、负责人、日期都是部件，能用 `propsToggle`、`propsBody`、`propsOwner`、`propsDate` 传属性、用 `components.Checklist.styles` 按部件改样式；完成、跳过、逾期写在 `data-status` 上（自定义样式写 `'[data-status="done"]'`）。勾选按钮、`Ellipsis` 的展开按钮、`Image` 的操作按钮和其他按钮一样有焦点环、不可用时的样子。
+- `Cascader`：列里直接按字母跳到以它开头的项（反复按同一个字母轮换），和 `Listbox`、`Tree`、`Menu` 一样。
 
 ## 临时版
 

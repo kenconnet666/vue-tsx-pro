@@ -4,7 +4,7 @@
  *
  *   <Countdown to={sale.startsAt} onEnd={refresh} />          // 2天 03:15:42
  *   <Countdown to={deadline} precision="minute" />            // 2天 03:15
- *   <Countdown to={sale.startsAt} variant="blocks" />          // [2天] [03]:[15]:[42]，限时抢购的数字块
+ *   <Countdown to={sale.startsAt} type="blocks" />             // [2天] [03]:[15]:[42]，限时抢购的数字块
  *   <Countdown to={deadline}>{({ days, hours }) => `还剩 ${days} 天 ${hours} 小时`}</Countdown>
  *
  * 目标时刻同 DateTime 的值（Date、DateValue 或 ISO 字符串）。默认显示 时:分:秒，超过一天时前面加天数（Intl 的单位写法）。
@@ -45,10 +45,18 @@ export interface CountdownPrecisions {
   minute: unknown;
 }
 
+/** 展示形式 */
+export interface CountdownTypes {
+  /** 一串“时:分:秒”（默认），超过一天时前面加天数 */
+  text: unknown;
+  /** 一格一格的数字块（限时抢购），天数单独一格；字号随上下文 */
+  blocks: unknown;
+}
+
 /** Countdown 的档位（createUi / Provider 的 components.Countdown.defaults） */
 export interface CountdownOptions {
-  /** 外观：text（默认）是一串“时:分:秒”；blocks 是一格一格的数字块（限时抢购），天数单独一格。字号随上下文 */
-  variant?: 'text' | 'blocks';
+  /** 展示形式，默认 text。不叫 variant：variant 只表示外观（solid、outline……），这里变的是结构 */
+  type?: keyof CountdownTypes;
 }
 
 /** 未声明的属性落到 span（role="timer"）上 */
@@ -65,7 +73,7 @@ export interface CountdownProps extends PartProps<'span', 'role'>, CountdownOpti
 
 /**
  * Countdown 的配方（createUi / Provider 的 components.Countdown 按它定制）：root（role="timer"）、segment（blocks 的一格）、
- * separator（格之间的冒号）。外观（variant）是档位
+ * separator（格之间的冒号）。展示形式（type）是档位
  */
 export const countdownRecipe = css.recipe({
   name: 'Countdown',
@@ -86,7 +94,7 @@ export const countdownRecipe = css.recipe({
     separator: { fontWeight: '_semibold' },
   },
   variants: {
-    variant: {
+    type: {
       text: {},
       blocks: { root: { display: 'inline-flex', alignItems: 'center', gap: '_xs' } },
     },
@@ -121,8 +129,8 @@ const pad = (value: number) => String(value).padStart(2, '0');
 
 /** 倒计时 */
 export const Countdown = _component(
-  ({ to, precision = 'second', variant, onEnd, children, ...rest }: CountdownProps) => {
-    const ui = useComponent(countdownRecipe, () => ({ variant }), { variant: 'text' });
+  ({ to, precision = 'second', type, onEnd, children, ...rest }: CountdownProps) => {
+    const ui = useComponent(countdownRecipe, () => ({ type }), { type: 'text' });
     const format = useFormat();
     const zone = useTimeZone();
     const target = () => toInstant(to, zone());
@@ -159,7 +167,7 @@ export const Countdown = _component(
         >
           {children
             ? children(parts)
-            : options.variant === 'blocks'
+            : options.type === 'blocks'
               ? blocks()
               : `${dayText && `${dayText} `}${clock.join(':')}`}
         </span>
