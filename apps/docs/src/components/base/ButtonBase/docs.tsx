@@ -1,5 +1,6 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
-import { Code, CodeBlock } from '@zerodep-dev/vue-tsx-pro-ui';
+import { Code, CodeBlock, Paragraph } from '@zerodep-dev/vue-tsx-pro-ui';
+import { DocSection } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import api from 'virtual:api/ButtonBaseProps';
 import hiddenApi from 'virtual:api/VisuallyHiddenProps';
 import { ApiReference } from '../../../site/ApiReference';
@@ -32,15 +33,15 @@ export default _component(() => () => (
     meta={meta}
     imports="import { ButtonBase, VisuallyHidden } from '@zerodep-dev/vue-tsx-pro-ui';"
   >
-    <Example id="plain" title="长得不像按钮的按钮" demo={Plain}>
-      ButtonBase 去掉浏览器的默认样式，给出焦点环、按下的波纹、颜色过渡，默认{' '}
-      <Code>type="button"</Code>（不会意外提交表单）；外观全部经 <Code>sx</Code>{' '}
-      给出。可展开的标题整行是按钮，<Code>aria-expanded</Code> 与 <Code>aria-controls</Code>{' '}
-      关联下面的内容；账号按钮里放头像与两行文字。要按钮外观时用 Button，可选中的卡片用
-      RadioGroup、CheckboxGroup 的 <Code>card</Code>。
-    </Example>
     <Examples>
       <ExampleColumn>
+        <Example id="plain" title="长得不像按钮的按钮" demo={Plain}>
+          ButtonBase 去掉浏览器的默认样式，给出焦点环、按下的波纹、颜色过渡，默认{' '}
+          <Code>type="button"</Code>（不会意外提交表单）；外观全部经 <Code>sx</Code>{' '}
+          给出。可展开的标题整行是按钮，<Code>aria-expanded</Code> 与 <Code>aria-controls</Code>{' '}
+          关联下面的内容；账号按钮里放头像与两行文字。要按钮外观时用 Button，可选中的卡片用
+          RadioGroup、CheckboxGroup 的 <Code>card</Code>。
+        </Example>
         <Example id="states" title="不可用与加载中" demo={States}>
           <Code>disabled</Code> 写原生 disabled，Tab 跳过；加上 <Code>focusableWhenDisabled</Code>{' '}
           改用 aria-disabled，焦点仍能停留（菜单、工具栏里不希望焦点跳过它）。
@@ -54,9 +55,16 @@ export default _component(() => () => (
           none，那样读屏也读不到）。用来补上图形、数字、缩写背后的意思；Link 的{' '}
           <Code>external</Code> 已经内置“在新窗口打开”。右列是按 DOM 粗略算出的朗读文字。
         </Example>
+        <DocSection id="behavior" title="不多包一层组件">
+          <Paragraph>
+            要渲染成 <Code>a</Code> 或 <Code>div[role=button]</Code> 时，直接用 ButtonBase
+            的同一套样式与行为：
+            <Code>useButtonBehavior</Code> 给出不可用、加载中与点击的处理和 data 属性。
+          </Paragraph>
+          <CodeBlock code={shared} lang="tsx" />
+        </DocSection>
       </ExampleColumn>
     </Examples>
-    <CodeBlock code={shared} lang="tsx" title="同一套样式与行为" />
     <ApiReference api={[api, hiddenApi]} />
   </DocPage>
 ));
