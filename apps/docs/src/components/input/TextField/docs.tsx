@@ -15,6 +15,7 @@ import Signup from './demo/Signup.tsx?demo';
 import Adornments from './demo/Adornments.tsx?demo';
 import Formats from './demo/Formats.tsx?demo';
 import Search from './demo/Search.tsx?demo';
+import Customize from './demo/Customize.tsx?demo';
 
 export const meta = {
   title: 'TextField 文本框',
@@ -69,6 +70,11 @@ export default _component(() => () => (
           写）：值是去掉分隔的原文，过滤掉不接受的字符、截到最长，在中间插字光标也不跳。只管显示，校验写在
           schema 里：
           <Code>phoneSchema</Code> 看号段，<Code>idCardSchema</Code> 看出生日期与校验码。
+        </Example>
+        <Example id="customize" title="统一定制" demo={Customize}>
+          文本框、数字框、下拉、级联、日期、颜色、验证码共用输入框的外壳：createUi / Provider 的{' '}
+          <Code>components.Input.defaults</Code> 改默认的 <Code>variant</Code> / <Code>radius</Code>{' '}
+          / <Code>size</Code>，<Code>styles</Code> 按部件（root、input、icon、affix、button）追加样式，一处改、处处跟着变。框上显式写的属性仍然优先，单个框再用 <Code>propsRoot</Code>、<Code>sx</Code> 微调。
         </Example>
       </ExampleColumn>
     </Examples>
