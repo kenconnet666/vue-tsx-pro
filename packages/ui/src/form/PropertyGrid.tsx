@@ -14,8 +14,7 @@
  *   alpha 另一个数）、列表（逐项编辑、删、加一项）、对象、几种之一（先选种类，换种类时留下共有的字段）、JSON 文本（写完整才写回）。
  *   使用方自己的种类（资源、实体、旋转）经 editors 给编辑器；它们也能嵌在列表、对象里。
  *
- * 部件（data-scope="property-grid"）：Root（div）、Row（每一行的 div）、Label（名字的 span）、Value（编辑器那一格）、
- * Nested（复合值的内容）、Item（列表的一项）。
+ * 部件见 propertyGridRecipe（createUi / Provider 的 components.PropertyGrid 按它定制，PropertyGrid 与 PropertyEditor 共用）。
  */
 import { Plus, X } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -24,7 +23,8 @@ import type { VNodeChild } from 'vue';
 import { Button } from '../base/Button';
 import { IconButton } from '../base/IconButton';
 import { useLang } from '../config/context';
-import { partAttrs } from '../config/styles';
+import type { PartLayer } from '../config/styles';
+import { useComponent } from '../config/components';
 import type { Lang } from '../config/lang/lang';
 import { ColorField } from '../input/color/ColorField';
 import { NumberField } from '../input/text/NumberField';
@@ -121,47 +121,80 @@ export interface PropertyEditorProps<
   label?: string;
 }
 
-/** 部件的标记（data-scope="property-grid"） */
-const propertyPart = (part: string) => partAttrs({ name: 'PropertyGrid' }, part);
-
-/** PropertyGrid 的样式：root、row、stacked、label、unset、required、value、grow、nested、item、index、vector、mixed、json */
-export const propertyGridStyles = css.create({
-  root: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
-  row: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(6em, 35%) minmax(0, 1fr)',
-    alignItems: 'center',
-    gap: '_xs',
-    minHeight: '1.9em',
+/**
+ * 属性面板的配方（PropertyGrid 与 PropertyEditor 共用）：部件 root、row（一个字段）、label（字段名）、
+ * value（编辑器那一格，也是编辑器与旁边按钮的一行）、editor（占满这一格的编辑器）、nested（复合值的内容）、
+ * item（列表的一项）、index（列表项的序号）、vector（向量的几个分量）、mixed（“多个值”）、json。
+ * 档位：行的 layout（复合值名字一行、内容在下面）、字段名的 status（写了、没写、必填还没设）
+ */
+export const propertyGridRecipe = css.recipe({
+  name: 'PropertyGrid',
+  parts: [
+    'root',
+    'row',
+    'label',
+    'value',
+    'editor',
+    'nested',
+    'item',
+    'index',
+    'vector',
+    'mixed',
+    'json',
+  ],
+  base: {
+    root: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
+    row: { minHeight: '1.9em' },
+    label: { color: '_text', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+    value: { display: 'flex', alignItems: 'center', gap: '_xs', minWidth: 0 },
+    // 编辑器占满这一格（输入框、下拉框拉伸到整宽）
+    editor: { flex: '1', minWidth: 0, display: 'grid' },
+    nested: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '2px',
+      paddingInlineStart: '_sm',
+      borderInlineStartWidth: '_xs',
+      borderInlineStartStyle: 'solid',
+      borderInlineStartColor: '_border',
+    },
+    item: { display: 'flex', gap: '_xs', alignItems: 'center' },
+    index: { color: '_textMuted', minWidth: '1.2em' },
+    vector: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(3.5em, 1fr))',
+      gap: '2px',
+    },
+    mixed: { color: '_textMuted', fontStyle: 'italic' },
+    json: { width: '_full', fontFamily: '_mono', fontSize: '0.85em' },
   },
-  // 复合的值：名字一行，内容在下面占满整宽——不然每嵌一层都按比例切一刀，嵌深了输入框就没宽度了
-  stacked: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: '1.9em' },
-  // 写了的字段名字是正文色，没写的（用默认值）是次要色：都够对比度，一眼看出哪些写在值里
-  label: { color: '_text', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  unset: { color: '_textMuted' },
-  required: { color: '_dangerText' },
-  value: { display: 'flex', alignItems: 'center', gap: '_xs', minWidth: 0 },
-  // 编辑器占满这一格（输入框、下拉框拉伸到整宽）
-  grow: { flex: '1', minWidth: 0, display: 'grid' },
-  nested: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2px',
-    paddingInlineStart: '_sm',
-    borderInlineStartWidth: '_xs',
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: '_border',
+  variants: {
+    layout: {
+      row: {
+        row: {
+          display: 'grid',
+          gridTemplateColumns: 'minmax(6em, 35%) minmax(0, 1fr)',
+          alignItems: 'center',
+          gap: '_xs',
+        },
+      },
+      // 复合的值：名字一行，内容在下面占满整宽——不然每嵌一层都按比例切一刀，嵌深了输入框就没宽度了
+      stacked: { row: { display: 'flex', flexDirection: 'column', gap: '2px' } },
+    },
+    // 写了的字段名字是正文色，没写的（用默认值）是次要色：都够对比度，一眼看出哪些写在值里
+    status: {
+      set: {},
+      unset: { label: { color: '_textMuted' } },
+      required: { label: { color: '_dangerText' } },
+    },
   },
-  item: { display: 'flex', gap: '_xs', alignItems: 'center' },
-  index: { color: '_textMuted', minWidth: '1.2em' },
-  vector: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(3.5em, 1fr))',
-    gap: '2px',
-  },
-  mixed: { color: '_textMuted', fontStyle: 'italic' },
-  json: { width: '_full', fontFamily: '_mono', fontSize: '0.85em' },
 });
+
+/** 属性面板的部件（createUi / Provider 的 components.PropertyGrid.styles 按它定制） */
+export type PropertyGridPart = (typeof propertyGridRecipe.parts)[number];
+
+/** 取部件层：参数是这一处的状态（layout、status） */
+type PropertyGridParts = (state?: object) => Readonly<Record<PropertyGridPart, PartLayer>>;
 
 const DEFAULT_FORMAT: NumericFormat = { useGrouping: false, maximumFractionDigits: 6 };
 const SMALL_BUTTON = { size: 'sm', variant: 'soft', tone: 'neutral' } as const;
@@ -171,6 +204,14 @@ const AXES = ['X', 'Y', 'Z', 'W'];
 interface Context<X extends PropertyKind> {
   readonly options: PropertyGridOptions<X>;
   readonly lang: Lang;
+  /** 部件层（跟着 components.PropertyGrid 的定制） */
+  readonly parts: PropertyGridParts;
+}
+
+/** 建 context 时要的部件层：在 setup 里调用 */
+function usePropertyGridParts(): PropertyGridParts {
+  const ui = useComponent(propertyGridRecipe, () => ({}));
+  return (state) => ui(state).parts;
 }
 
 /** 按字段取部件属性 */
@@ -233,6 +274,10 @@ function renderRow<X extends PropertyKind>(
     (field.nullable === true && value !== null && !missing);
   const unsetRequired = !field.optional && (missing || (value === null && !field.nullable));
   const compound = isCompound(context, field.type);
+  const s = context.parts({
+    layout: compound ? 'stacked' : 'row',
+    status: unsetRequired ? 'required' : missing ? 'unset' : 'set',
+  });
   const editor = () => {
     if (field.nullable && shown === null)
       return (
@@ -263,8 +308,8 @@ function renderRow<X extends PropertyKind>(
     if (!clearable) return inner;
     const clearLabel = field.nullable ? lang.propertySetNull(label) : lang.propertyClear(label);
     return (
-      <span {...css.attrs(propertyGridStyles.value)}>
-        <span {...css.attrs(propertyGridStyles.grow)}>{inner}</span>
+      <span {...mergeAttrs<'span'>(s.value)}>
+        <span {...mergeAttrs<'span'>(s.editor)}>{inner}</span>
         <IconButton
           icon={X}
           size="sm"
@@ -278,25 +323,11 @@ function renderRow<X extends PropertyKind>(
     );
   };
   return (
-    <div
-      key={field.name}
-      {...mergeAttrs<'div'>(
-        {
-          sx: compound ? propertyGridStyles.stacked : propertyGridStyles.row,
-          ...propertyPart('row'),
-        },
-        forField(context.options.propsRow, field),
-      )}
-    >
+    <div key={field.name} {...mergeAttrs<'div'>(s.row, forField(context.options.propsRow, field))}>
       <span
         {...mergeAttrs<'span'>(
           {
-            sx: [
-              propertyGridStyles.label,
-              missing && propertyGridStyles.unset,
-              unsetRequired && propertyGridStyles.required,
-            ],
-            ...propertyPart('label'),
+            ...s.label,
             title: unsetRequired
               ? lang.propertyRequired(label)
               : (context.options.getDescription?.(field) ?? field.description),
@@ -307,13 +338,8 @@ function renderRow<X extends PropertyKind>(
         {label}
         {unsetRequired ? ' *' : ''}
       </span>
-      <span
-        {...mergeAttrs<'span'>(
-          { sx: propertyGridStyles.value, ...propertyPart('value') },
-          forField(context.options.propsValue, field),
-        )}
-      >
-        <span {...css.attrs(propertyGridStyles.grow)}>{editor()}</span>
+      <span {...mergeAttrs<'span'>(s.value, forField(context.options.propsValue, field))}>
+        <span {...mergeAttrs<'span'>(s.editor)}>{editor()}</span>
       </span>
     </div>
   );
@@ -328,6 +354,7 @@ function renderValue<X extends PropertyKind>(
   onSet: (path: PropertyPath, value: unknown) => void,
 ): VNodeChild {
   const { lang, options } = context;
+  const s = context.parts();
   const mixed = value === PROPERTY_MIXED;
   /**
    * 一个数的编辑器：写回 path 上的值。相对的输入（`+=1`、`*=2`）交成按原来的值算的函数：多选时每个对象按自己的值算
@@ -371,14 +398,7 @@ function renderValue<X extends PropertyKind>(
     />
   );
   const nested = (children: VNodeChild) => (
-    <div
-      {...mergeAttrs<'div'>(
-        { sx: propertyGridStyles.nested, ...propertyPart('nested') },
-        context.options.propsNested,
-      )}
-    >
-      {children}
-    </div>
+    <div {...mergeAttrs<'div'>(s.nested, context.options.propsNested)}>{children}</div>
   );
   const rows = (fields: readonly PropertyField<X>[], object: Record<string, unknown>) =>
     fields.map((field) =>
@@ -390,7 +410,7 @@ function renderValue<X extends PropertyKind>(
   const builtin = type as PropertyType;
   // 多选时整个列表、对象不一样（长短不同、有的没写）：不逐项改
   if (mixed && (builtin.kind === 'list' || builtin.kind === 'object' || builtin.kind === 'json'))
-    return <span {...css.attrs(propertyGridStyles.mixed)}>{lang.propertyMixed}</span>;
+    return <span {...mergeAttrs<'span'>(s.mixed)}>{lang.propertyMixed}</span>;
   switch (builtin.kind) {
     case 'number':
       return number(value, label, [], {
@@ -399,13 +419,13 @@ function renderValue<X extends PropertyKind>(
       });
     case 'bool':
       return (
-        <span {...css.attrs(propertyGridStyles.value)}>
+        <span {...mergeAttrs<'span'>(s.value)}>
           <Switch
             aria-label={label}
             _checked={value === true}
             onUpdate:_checked={(next: boolean) => onSet([], next)}
           />
-          {mixed && <span {...css.attrs(propertyGridStyles.mixed)}>{lang.propertyMixed}</span>}
+          {mixed && <span {...mergeAttrs<'span'>(s.mixed)}>{lang.propertyMixed}</span>}
         </span>
       );
     case 'string':
@@ -435,7 +455,7 @@ function renderValue<X extends PropertyKind>(
     case 'vector': {
       const items = Array.isArray(value) ? (value as unknown[]) : [];
       return (
-        <div {...css.attrs(propertyGridStyles.vector)}>
+        <div {...mergeAttrs<'div'>(s.vector)}>
           {Array.from({ length: builtin.size }, (_, i) =>
             number(mixed ? PROPERTY_MIXED : items[i], `${label} ${AXES[i] ?? i + 1}`, [i], {
               step: builtin.step ?? 0.1,
@@ -453,7 +473,7 @@ function renderValue<X extends PropertyKind>(
           : [0, 0, 0, 1];
       const rgbMixed = channels.slice(0, 3).some((channel) => channel === PROPERTY_MIXED);
       return (
-        <span {...css.attrs(propertyGridStyles.value)}>
+        <span {...mergeAttrs<'span'>(s.value)}>
           <ColorField
             size="sm"
             aria-label={label}
@@ -464,7 +484,7 @@ function renderValue<X extends PropertyKind>(
               )
             }
           />
-          {rgbMixed && <span {...css.attrs(propertyGridStyles.mixed)}>{lang.propertyMixed}</span>}
+          {rgbMixed && <span {...mergeAttrs<'span'>(s.mixed)}>{lang.propertyMixed}</span>}
           {builtin.alpha &&
             number(channels[3], `${label} A`, [3], {
               min: 0,
@@ -477,7 +497,7 @@ function renderValue<X extends PropertyKind>(
     case 'json':
       return (
         <Textarea
-          {...css.attrs(propertyGridStyles.json)}
+          {...s.json}
           size="sm"
           rows={3}
           aria-label={label}
@@ -503,17 +523,11 @@ function renderValue<X extends PropertyKind>(
       const items = Array.isArray(value) ? (value as unknown[]) : [];
       return nested([
         ...items.map((item, i) => (
-          <div
-            key={i}
-            {...mergeAttrs<'div'>(
-              { sx: propertyGridStyles.item, ...propertyPart('item') },
-              context.options.propsItem,
-            )}
-          >
-            <span {...css.attrs(propertyGridStyles.index)}>{i}</span>
-            <span {...css.attrs(propertyGridStyles.grow)}>
+          <div key={i} {...mergeAttrs<'div'>(s.item, context.options.propsItem)}>
+            <span {...mergeAttrs<'span'>(s.index)}>{i}</span>
+            <span {...mergeAttrs<'span'>(s.editor)}>
               {item === null && list.nullableItems ? (
-                <span {...css.attrs(propertyGridStyles.mixed)}>{lang.propertyDefaultItem}</span>
+                <span {...mergeAttrs<'span'>(s.mixed)}>{lang.propertyDefaultItem}</span>
               ) : (
                 renderValue(context, list.item, item, `${label} ${i}`, (path, next) =>
                   onSet([i, ...path], next),
@@ -535,7 +549,7 @@ function renderValue<X extends PropertyKind>(
             />
           </div>
         )),
-        <div key="add" {...css.attrs(propertyGridStyles.item)}>
+        <div key="add" {...mergeAttrs<'div'>(s.item)}>
           <Button
             {...SMALL_BUTTON}
             icon={Plus}
@@ -617,6 +631,7 @@ export const PropertyGrid = _component(
     // 选项用 getter 读最新的 props：context 只建一次
     const context: Context<X> = {
       lang,
+      parts: usePropertyGridParts(),
       options: {
         get onSet() {
           return onSet;
@@ -656,7 +671,7 @@ export const PropertyGrid = _component(
         unknown
       >;
       return (
-        <div {...mergeAttrs<'div'>({ sx: propertyGridStyles.root, ...propertyPart('root') }, rest)}>
+        <div {...mergeAttrs<'div'>(context.parts().root, rest)}>
           {fields.map((field) =>
             renderRow(context, field, object[field.name], (path, next) =>
               onSet([field.name, ...path], next),
@@ -688,6 +703,7 @@ export const PropertyEditor = _component(
     const lang = useLang();
     const context: Context<X> = {
       lang,
+      parts: usePropertyGridParts(),
       options: {
         get onSet() {
           return onSet;

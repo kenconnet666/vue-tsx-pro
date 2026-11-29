@@ -69,6 +69,11 @@ import { selectionBarRecipe } from '../../table/SelectionBar';
 import { columnSettingsRecipe } from '../../table/ColumnSettings';
 import { columnHeaderActionsRecipe } from '../../table/ColumnHeaderActions';
 import { fieldRecipe, labelRecipe } from '../../form/Field';
+import { formErrorSummaryRecipe } from '../../form/FormErrorSummary';
+import { formSectionRecipe } from '../../form/FormSection';
+import { propertyGridRecipe } from '../../form/PropertyGrid';
+import { schemaFormRecipe } from '../../form/SchemaForm';
+import { schemaViewRecipe } from '../../form/SchemaView';
 import { watermarkRecipe } from '../../display/media/Watermark';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
@@ -193,6 +198,11 @@ describe('components', () => {
       ColumnHeaderActions: columnHeaderActionsRecipe,
       Field: fieldRecipe,
       Label: labelRecipe,
+      FormErrorSummary: formErrorSummaryRecipe,
+      FormSection: formSectionRecipe,
+      PropertyGrid: propertyGridRecipe,
+      SchemaForm: schemaFormRecipe,
+      SchemaView: schemaViewRecipe,
       Watermark: watermarkRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,

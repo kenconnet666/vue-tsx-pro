@@ -20,7 +20,8 @@
  *
  *   <QueryTable filters={(draft) => schemaFilters(orderFilters, draft, { pick: ['keyword', 'status'] })} … />
  *
- * 部件：SchemaFields 的 Section（每一组的 FormSection）；SchemaForm 另有 Form（form）与 Actions（按钮那一行）。
+ * 部件见 schemaFormRecipe（createUi / Provider 的 components.SchemaForm 按它定制，SchemaFields、SchemaForm 共用）；
+ * 每一组是 FormSection，用 propsSection 改。
  */
 import { Plus, Trash2 } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -71,7 +72,7 @@ import {
   type SchemaField,
 } from './schema-fields';
 import type { FieldArray, FieldPath, FormController } from './useForm';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 import { relativeFontSizes } from '../utils/style/typography';
 
 /** 换掉字段的控件：按字段路径给出渲染函数，返回的控件放进字段（标签、错误）里，自动绑定值 */
@@ -136,26 +137,52 @@ export interface SchemaFormProps<Values extends object> extends SchemaFieldsProp
   children?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="schema-form"） */
-const schemaFormPart = (part: string) => partAttrs({ name: 'SchemaForm' }, part);
-
-/** SchemaFields、SchemaForm 的样式：表单、按钮那一行、列表、列表的一行（字段与删除按钮） @internal */
-export const schemaFormStyles = css.create({
-  form: { display: 'flex', flexDirection: 'column', gap: '_lg' },
-  actions: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '_sm' },
-  actionsStart: { flexGrow: 1, minWidth: 0, color: '_textMuted', fontSize: relativeFontSizes.sm },
-  list: { display: 'flex', flexDirection: 'column', gap: '_md' },
-  row: { display: 'flex', alignItems: 'flex-start', gap: '_sm' },
-  rowFields: { flexGrow: 1, minWidth: 0 },
-  // 删除按钮与第一行输入框对齐：让开标签的高度
-  rowRemove: { marginBlockStart: '1.75em' },
-  // 页签里的几组：同表单本身的间距
-  tabPanel: { display: 'flex', flexDirection: 'column', gap: '_lg', paddingBlockStart: '_md' },
-  // 明细表：每格放一个控件，列至少能放下输入框；合计右对齐、等宽数字
-  tableCell: { minWidth: '8em', verticalAlign: 'top' },
-  tableActions: { width: '1%', verticalAlign: 'top' },
-  tableTotal: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+/**
+ * 按 schema 生成的表单的配方（SchemaFields、SchemaForm 共用）：部件 form、actions（按钮那一行）、
+ * actionsStart（按钮行起始边）、rows（数组字段占整行的那一格）、addRow、list、row、rowFields、rowRemove、
+ * table（明细表）、tableCell、tableActions、tableTotal（合计）、tabPanel（分标签页时一页的内容）
+ */
+export const schemaFormRecipe = css.recipe({
+  name: 'SchemaForm',
+  parts: [
+    'form',
+    'actions',
+    'actionsStart',
+    'rows',
+    'addRow',
+    'list',
+    'row',
+    'rowFields',
+    'rowRemove',
+    'table',
+    'tableCell',
+    'tableActions',
+    'tableTotal',
+    'tabPanel',
+  ],
+  base: {
+    form: { display: 'flex', flexDirection: 'column', gap: '_lg' },
+    actions: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '_sm' },
+    actionsStart: { flexGrow: 1, minWidth: 0, color: '_textMuted', fontSize: relativeFontSizes.sm },
+    rows: {},
+    addRow: {},
+    table: {},
+    list: { display: 'flex', flexDirection: 'column', gap: '_md' },
+    row: { display: 'flex', alignItems: 'flex-start', gap: '_sm' },
+    rowFields: { flexGrow: 1, minWidth: 0 },
+    // 删除按钮与第一行输入框对齐：让开标签的高度
+    rowRemove: { marginBlockStart: '1.75em' },
+    // 页签里的几组：同表单本身的间距
+    tabPanel: { display: 'flex', flexDirection: 'column', gap: '_lg', paddingBlockStart: '_md' },
+    // 明细表：每格放一个控件，列至少能放下输入框；合计右对齐、等宽数字
+    tableCell: { minWidth: '8em', verticalAlign: 'top' },
+    tableActions: { width: '1%', verticalAlign: 'top' },
+    tableTotal: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+  },
 });
+
+/** 按 schema 生成的表单的部件（createUi / Provider 的 components.SchemaForm.styles 按它定制） */
+export type SchemaFormPart = (typeof schemaFormRecipe.parts)[number];
 
 /**
  * 按字段的描述选控件。extra 是额外的属性：表单里不给（Field 自动绑定值），查询栏里给值的读写与 clearable
@@ -301,6 +328,7 @@ export const SchemaFields = _component(
   }: SchemaFieldsProps<Values>) => {
     const lang = useLang();
     const config = useConfig();
+    const ui = useComponent(schemaFormRecipe, () => ({}));
     // 所在的 Form、FormSection 整组只读或不可用时，列表与表格也不能增删行（里面的控件已经跟着只读）
     const layout = FieldLayoutContext.inject(null);
     const locked = () => !!layout?.readonly || !!layout?.disabled;
@@ -363,13 +391,14 @@ export const SchemaFields = _component(
 
     /** 对象的数组：每一行是一组字段加删除按钮，标题旁是添加按钮；只读时不能增删行 */
     function rows(field: SchemaField, path: string, readonly: boolean) {
+      const s = ui().parts;
       const array = controller.array(path as never) as FieldArray<unknown>;
       const children = field.fields ?? [];
       const blank = Object.fromEntries(children.map((child) => [child.key, child.empty]));
       return (
         <GridItem
           key={path}
-          {...mergePartProps<GridItemProps>({ span: 'full', ...schemaFormPart('rows') }, propsRows)}
+          {...mergePartProps<GridItemProps>({ span: 'full', ...s.rows }, propsRows)}
         >
           <FormSection
             {...mergePartProps<FormSectionProps>({}, propsSection, {
@@ -378,7 +407,7 @@ export const SchemaFields = _component(
               extra: readonly ? undefined : (
                 <Button
                   {...mergePartProps<ButtonProps>(
-                    { size: 'sm', variant: 'soft', icon: Plus, ...schemaFormPart('addRow') },
+                    { size: 'sm', variant: 'soft', icon: Plus, ...s.addRow },
                     propsAddRow,
                     { onClick: (event: MouseEvent) => appendRow(event, array, blank) },
                   )}
@@ -389,26 +418,10 @@ export const SchemaFields = _component(
             })}
           >
             <GridItem span="full">
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: schemaFormStyles.list, ...schemaFormPart('list') },
-                  propsList,
-                )}
-              >
+              <div {...mergeAttrs<'div'>(s.list, propsList)}>
                 {array.items.map((_, index) => (
-                  <div
-                    key={array.keys[index]}
-                    {...mergeAttrs<'div'>(
-                      { sx: schemaFormStyles.row, ...schemaFormPart('row') },
-                      propsRow,
-                    )}
-                  >
-                    <div
-                      {...mergeAttrs<'div'>(
-                        { sx: schemaFormStyles.rowFields, ...schemaFormPart('rowFields') },
-                        propsRowFields,
-                      )}
-                    >
+                  <div key={array.keys[index]} {...mergeAttrs<'div'>(s.row, propsRow)}>
+                    <div {...mergeAttrs<'div'>(s.rowFields, propsRowFields)}>
                       {section(`${path}.${index}`, children, `${path}.${index}.`)}
                     </div>
                     {!readonly && (
@@ -419,7 +432,7 @@ export const SchemaFields = _component(
                             variant: 'ghost',
                             tone: 'danger',
                             'aria-label': lang.formRemoveRow(field.label, index + 1),
-                            sx: schemaFormStyles.rowRemove,
+                            ...s.rowRemove,
                           },
                           propsRemoveRow,
                           { onClick: (event: MouseEvent) => removeRow(event, array, index) },
@@ -440,6 +453,7 @@ export const SchemaFields = _component(
      * 列写了 total 时表底是合计行。整列都不显示（权限、条件）时不出这一列；只读时不能增删行
      */
     function table(field: SchemaField, path: string, readonly: boolean) {
+      const s = ui().parts;
       const array = controller.array(path as never) as FieldArray<Record<string, unknown>>;
       const children = field.fields ?? [];
       const blank = Object.fromEntries(children.map((child) => [child.key, child.empty]));
@@ -455,7 +469,7 @@ export const SchemaFields = _component(
         const cellPath = `${path}.${index}.${child.key}`;
         const state = controller.fieldState(cellPath);
         return (
-          <TableCell key={child.key} sx={schemaFormStyles.tableCell}>
+          <TableCell key={child.key} {...s.tableCell}>
             {state.visible && (
               <Field
                 name={cellPath}
@@ -473,7 +487,7 @@ export const SchemaFields = _component(
       return (
         <GridItem
           key={path}
-          {...mergePartProps<GridItemProps>({ span: 'full', ...schemaFormPart('rows') }, propsRows)}
+          {...mergePartProps<GridItemProps>({ span: 'full', ...s.rows }, propsRows)}
         >
           <FormSection
             {...mergePartProps<FormSectionProps>({}, propsSection, {
@@ -482,7 +496,7 @@ export const SchemaFields = _component(
               extra: readonly ? undefined : (
                 <Button
                   {...mergePartProps<ButtonProps>(
-                    { size: 'sm', variant: 'soft', icon: Plus, ...schemaFormPart('addRow') },
+                    { size: 'sm', variant: 'soft', icon: Plus, ...s.addRow },
                     propsAddRow,
                     { onClick: (event: MouseEvent) => appendRow(event, array, blank) },
                   )}
@@ -494,8 +508,7 @@ export const SchemaFields = _component(
           >
             <GridItem span="full">
               <Table
-                {...mergePartProps<TableProps>({}, propsTable, { 'aria-label': field.label })}
-                {...schemaFormPart('table')}
+                {...mergePartProps<TableProps>(s.table, propsTable, { 'aria-label': field.label })}
               >
                 <TableHead>
                   <TableRow>
@@ -505,7 +518,7 @@ export const SchemaFields = _component(
                       </TableHeaderCell>
                     ))}
                     {!readonly && (
-                      <TableHeaderCell sx={schemaFormStyles.tableActions}>
+                      <TableHeaderCell {...s.tableActions}>
                         <VisuallyHidden>{lang.formRowActions}</VisuallyHidden>
                       </TableHeaderCell>
                     )}
@@ -523,7 +536,7 @@ export const SchemaFields = _component(
                       <TableRow key={array.keys[index]}>
                         {columns.map((child) => cell(child, index))}
                         {!readonly && (
-                          <TableCell sx={schemaFormStyles.tableActions}>
+                          <TableCell {...s.tableActions}>
                             <IconButton
                               {...mergePartProps<IconButtonProps>(
                                 {
@@ -551,7 +564,7 @@ export const SchemaFields = _component(
                           <TableCell
                             key={child.key}
                             align={child.total ? 'end' : undefined}
-                            sx={schemaFormStyles.tableTotal}
+                            {...s.tableTotal}
                           >
                             {sum !== undefined ? sum : i === 0 ? lang.tableSummary : null}
                           </TableCell>
@@ -642,12 +655,7 @@ export const SchemaFields = _component(
           </TabList>
           {tabs.map((name) => (
             <TabPanel key={name} value={name}>
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: schemaFormStyles.tabPanel, ...schemaFormPart('tabPanel') },
-                  propsTabPanel,
-                )}
-              >
+              <div {...mergeAttrs<'div'>(ui().parts.tabPanel, propsTabPanel)}>
                 {grouped(
                   list.filter((field) => field.tab === name),
                   `${name}:`,
@@ -676,44 +684,39 @@ export const SchemaForm = _component(
     ...fields
   }: SchemaFormProps<Values>) => {
     const lang = useLang();
-    return () => (
-      <Form {...mergePartProps<FormProps>({ controller, sx: schemaFormStyles.form }, propsForm)}>
-        <FormErrorSummary />
-        <SchemaFields controller={controller} {...fields} />
-        <div
-          {...mergeAttrs<'div'>(
-            { sx: schemaFormStyles.actions, ...schemaFormPart('actions') },
-            propsActions,
-          )}
-        >
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: schemaFormStyles.actionsStart, ...schemaFormPart('actionsStart') },
-              propsActionsStart,
-              { 'aria-live': 'polite' },
+    const ui = useComponent(schemaFormRecipe, () => ({}));
+    return () => {
+      const s = ui().parts;
+      return (
+        <Form {...mergePartProps<FormProps>({ controller, ...s.form }, propsForm)}>
+          <FormErrorSummary />
+          <SchemaFields controller={controller} {...fields} />
+          <div {...mergeAttrs<'div'>(s.actions, propsActions)}>
+            <div
+              {...mergeAttrs<'div'>(s.actionsStart, propsActionsStart, { 'aria-live': 'polite' })}
+            >
+              {children}
+            </div>
+            {resettable && (
+              <Button
+                {...mergePartProps<ButtonProps>({ variant: 'soft', tone: 'neutral' }, propsReset, {
+                  type: 'reset',
+                })}
+              >
+                {lang.formReset}
+              </Button>
             )}
-          >
-            {children}
-          </div>
-          {resettable && (
             <Button
-              {...mergePartProps<ButtonProps>({ variant: 'soft', tone: 'neutral' }, propsReset, {
-                type: 'reset',
+              {...mergePartProps<ButtonProps>({}, propsSubmit, {
+                type: 'submit',
+                loading: controller.submitting,
               })}
             >
-              {lang.formReset}
+              {submitText ?? lang.formSubmit}
             </Button>
-          )}
-          <Button
-            {...mergePartProps<ButtonProps>({}, propsSubmit, {
-              type: 'submit',
-              loading: controller.submitting,
-            })}
-          >
-            {submitText ?? lang.formSubmit}
-          </Button>
-        </div>
-      </Form>
-    );
+          </div>
+        </Form>
+      );
+    };
   },
 );

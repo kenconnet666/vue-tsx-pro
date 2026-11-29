@@ -16,6 +16,7 @@ export const meta = {
 
 export default _component(() => () => (
   <DocPage
+    wide
     meta={meta}
     imports="import { CurveField, evaluateCurve } from '@zerodep-dev/vue-tsx-pro-ui';"
   >

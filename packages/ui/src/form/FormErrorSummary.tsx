@@ -9,7 +9,7 @@
  *
  * 只列显示着的错误（失焦过、提交过的字段），按字段在表单里出现的顺序；改对一项它就从列表里消失，全改对了汇总收起。
  * 整份表单的错误（不属于哪个字段）排在最前，不带链接。字段名取自 Field 的标签。
- * 部件：Root（div，role="alert" 之外可以聚焦）、Title（div）、List（ul）、Link（a）。
+ * 部件见 formErrorSummaryRecipe（createUi / Provider 的 components.FormErrorSummary 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -22,7 +22,7 @@ import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { focusRingStyles } from '../utils/style/styles';
 import { statusIcons } from '../utils/style/tone-styles';
 import { FormContext } from './Form';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 未声明的属性落到外层 div 上 */
 export interface FormErrorSummaryProps extends PartProps<'div', 'title' | 'tabindex'> {
@@ -36,38 +36,48 @@ export interface FormErrorSummaryProps extends PartProps<'div', 'title' | 'tabin
   propsLink?: Partial<Omit<LinkProps, 'href'>>;
 }
 
-/** 部件的标记（data-scope="form-error-summary"） */
-const formErrorSummaryPart = (part: string) => partAttrs({ name: 'FormErrorSummary' }, part);
-
-/** FormErrorSummary 的样式：root、title、list */
-const formErrorSummaryStyles = css.create({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_sm',
-    padding: '_md',
-    borderWidth: '_xs',
-    borderStyle: 'solid',
-    borderColor: '_dangerBorder',
-    borderRadius: '_md',
-    backgroundColor: '_dangerSoft',
-    color: '_text',
+/**
+ * 错误汇总的配方：部件 root（可以聚焦）、title（标题）、titleIcon、list（ul）、item（li）、link（跳到字段的链接）
+ */
+export const formErrorSummaryRecipe = css.recipe({
+  name: 'FormErrorSummary',
+  parts: ['root', 'title', 'titleIcon', 'list', 'item', 'link'],
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_sm',
+      padding: '_md',
+      borderWidth: '_xs',
+      borderStyle: 'solid',
+      borderColor: '_dangerBorder',
+      borderRadius: '_md',
+      backgroundColor: '_dangerSoft',
+      color: '_text',
+    },
+    title: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '_xs',
+      fontWeight: '_medium',
+      color: '_dangerText',
+    },
+    titleIcon: {},
+    list: { margin: 0, paddingInlineStart: '1.5em', display: 'grid', gap: '_xs' },
+    item: {},
+    link: {},
   },
-  title: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '_xs',
-    fontWeight: '_medium',
-    color: '_dangerText',
-  },
-  list: { margin: 0, paddingInlineStart: '1.5em', display: 'grid', gap: '_xs' },
 });
+
+/** 错误汇总的部件（createUi / Provider 的 components.FormErrorSummary.styles 按它定制） */
+export type FormErrorSummaryPart = (typeof formErrorSummaryRecipe.parts)[number];
 
 /** 错误汇总：提交没通过时列出各项错误，点了跳到字段 */
 export const FormErrorSummary = _component(
   ({ title, propsTitle, propsList, propsLink, ...rest }: FormErrorSummaryProps) => {
     const lang = useLang();
     const form = FormContext.inject(null);
+    const ui = useComponent(formErrorSummaryRecipe, () => ({}));
 
     /** 显示着的错误：整份表单的在前，其余按字段在表单里出现的顺序 */
     const items = () => {
@@ -90,38 +100,22 @@ export const FormErrorSummary = _component(
     return () => {
       const list = items();
       if (list.length === 0) return null;
+      const s = ui().parts;
       return (
         <div
-          {...mergeAttrs<'div'>(
-            {
-              sx: [formErrorSummaryStyles.root, focusRingStyles.visible],
-              ...formErrorSummaryPart('root'),
-            },
-            rest,
-            {
-              // 提交失败时 Form 把焦点移到这里
-              tabindex: -1,
-            },
-          )}
+          {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, focusRingStyles.visible] }, rest, {
+            // 提交失败时 Form 把焦点移到这里
+            tabindex: -1,
+          })}
           data-form-error-summary=""
         >
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: formErrorSummaryStyles.title, ...formErrorSummaryPart('title') },
-              propsTitle,
-            )}
-          >
-            <Icon icon={statusIcons.danger} />
+          <div {...mergeAttrs<'div'>(s.title, propsTitle)}>
+            <Icon {...s.titleIcon} icon={statusIcons.danger} />
             {title ? title(list.length) : lang.formErrorSummary(list.length)}
           </div>
-          <ul
-            {...mergeAttrs<'ul'>(
-              { sx: formErrorSummaryStyles.list, ...formErrorSummaryPart('list') },
-              propsList,
-            )}
-          >
+          <ul {...mergeAttrs<'ul'>(s.list, propsList)}>
             {list.map((item) => (
-              <li key={item.path}>
+              <li key={item.path} {...mergeAttrs<'li'>(s.item)}>
                 {item.controlId ? (
                   // Link：下划线、悬停、焦点环与别处的链接一致，危险色。页内的 #id 不经路由；
                   // 点击由这里接住（聚焦到控件上，不只是滚过去）
@@ -130,7 +124,7 @@ export const FormErrorSummary = _component(
                       {
                         href: `#${item.controlId}`,
                         tone: 'danger',
-                        ...formErrorSummaryPart('link'),
+                        ...s.link,
                       },
                       propsLink,
                       {

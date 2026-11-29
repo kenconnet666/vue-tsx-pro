@@ -19,6 +19,7 @@ export const meta = {
 
 export default _component(() => () => (
   <DocPage
+    wide
     meta={meta}
     imports="import { BackTop, FloatButton, FloatButtonGroup } from '@zerodep-dev/vue-tsx-pro-ui';"
   >

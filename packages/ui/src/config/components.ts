@@ -86,6 +86,11 @@ import type { SelectionBarPart } from '../table/SelectionBar';
 import type { ColumnSettingsPart } from '../table/ColumnSettings';
 import type { ColumnHeaderActionsPart } from '../table/ColumnHeaderActions';
 import type { FieldOptions, FieldPart, LabelPart } from '../form/Field';
+import type { FormErrorSummaryPart } from '../form/FormErrorSummary';
+import type { FormSectionOptions, FormSectionPart } from '../form/FormSection';
+import type { PropertyGridPart } from '../form/PropertyGrid';
+import type { SchemaFormPart } from '../form/SchemaForm';
+import type { SchemaViewPart } from '../form/SchemaView';
 import type { WatermarkOptions, WatermarkPart } from '../display/media/Watermark';
 import type {
   PeoplePickerPanelOptions,
@@ -306,6 +311,16 @@ export interface UiComponents {
   Field: ComponentConfig<FieldPart, FieldOptions>;
   /** Label */
   Label: ComponentConfig<LabelPart, Record<never, never>>;
+  /** FormErrorSummary */
+  FormErrorSummary: ComponentConfig<FormErrorSummaryPart, Record<never, never>>;
+  /** FormSection */
+  FormSection: ComponentConfig<FormSectionPart, FormSectionOptions>;
+  /** PropertyGrid、PropertyEditor */
+  PropertyGrid: ComponentConfig<PropertyGridPart, Record<never, never>>;
+  /** SchemaFields、SchemaForm */
+  SchemaForm: ComponentConfig<SchemaFormPart, Record<never, never>>;
+  /** SchemaView */
+  SchemaView: ComponentConfig<SchemaViewPart, Record<never, never>>;
   /** Watermark */
   Watermark: ComponentConfig<WatermarkPart, WatermarkOptions>;
   /** Drawer：部件同对话框 */

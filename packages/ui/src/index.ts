@@ -1386,11 +1386,19 @@ export {
   type LabelProps,
 } from './form/Field';
 export { Form, FormContext, type FormProps } from './form/Form';
-export { FormErrorSummary, type FormErrorSummaryProps } from './form/FormErrorSummary';
+export {
+  FormErrorSummary,
+  formErrorSummaryRecipe,
+  type FormErrorSummaryPart,
+  type FormErrorSummaryProps,
+} from './form/FormErrorSummary';
 export {
   FormSection,
+  formSectionRecipe,
   type FormSectionDensities,
   type FormSectionManaged,
+  type FormSectionOptions,
+  type FormSectionPart,
   type FormSectionProps,
 } from './form/FormSection';
 export {
@@ -1402,10 +1410,11 @@ export {
 export {
   PropertyEditor,
   PropertyGrid,
-  propertyGridStyles,
+  propertyGridRecipe,
   type PropertyEditorProps,
   type PropertyEditors,
   type PropertyGridOptions,
+  type PropertyGridPart,
   type PropertyGridProps,
   type PropertyKindEditor,
 } from './form/PropertyGrid';
@@ -1413,12 +1422,19 @@ export {
   SchemaFields,
   schemaFilters,
   SchemaForm,
+  schemaFormRecipe,
   type SchemaFieldRenderers,
   type SchemaFieldsProps,
   type SchemaFilterOptions,
+  type SchemaFormPart,
   type SchemaFormProps,
 } from './form/SchemaForm';
-export { SchemaView, type SchemaViewProps } from './form/SchemaView';
+export {
+  SchemaView,
+  schemaViewRecipe,
+  type SchemaViewPart,
+  type SchemaViewProps,
+} from './form/SchemaView';
 export {
   FieldLayoutContext,
   provideFieldLayout,

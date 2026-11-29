@@ -5,6 +5,8 @@
  * 权限与条件同 useForm 的 access 与 meta 的 visibleWhen：不显示的不列。
  *
  *   <SchemaView schema={schema} values={order} access={{ cost: 'hidden' }} propsDescriptions={{ columns: 2 }} />
+ *
+ * 部件见 schemaViewRecipe（createUi / Provider 的 components.SchemaView 按它定制）；每一块是 Descriptions，用 propsDescriptions 改。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -38,6 +40,7 @@ import {
   type SchemaFieldState,
 } from './schema-fields';
 import type { FieldAccessMap } from './useForm';
+import { useComponent } from '../config/components';
 
 /** SchemaView 的属性 */
 export interface SchemaViewProps<Values extends object> {
@@ -57,10 +60,17 @@ export interface SchemaViewProps<Values extends object> {
   propsDescriptions?: Partial<DescriptionsProps>;
 }
 
-/** SchemaView 的样式：明细表的合计行（同 SchemaForm 的） */
-const schemaViewStyles = css.create({
-  tableTotal: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+/** 只读视图的配方：部件 tableTotal（明细表的合计，同 SchemaForm 的） */
+export const schemaViewRecipe = css.recipe({
+  name: 'SchemaView',
+  parts: ['tableTotal'],
+  base: {
+    tableTotal: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+  },
 });
+
+/** 只读视图的部件（createUi / Provider 的 components.SchemaView.styles 按它定制） */
+export type SchemaViewPart = (typeof schemaViewRecipe.parts)[number];
 
 /** 选项的文字：固定的选项或登记的字典里找，找不到时是值本身 */
 function optionText(field: SchemaField, value: unknown, sources: FormSources): string {
@@ -121,6 +131,7 @@ export const SchemaView = _component(
   }: SchemaViewProps<Values>) => {
     const lang = useLang();
     const config = useConfig();
+    const ui = useComponent(schemaViewRecipe, () => ({}));
     const merged = (): FormSources => {
       const base = config.formSources ?? {};
       return { ...base, ...sources, options: { ...base.options, ...sources?.options } };
@@ -169,7 +180,7 @@ export const SchemaView = _component(
                   <TableCell
                     key={child.key}
                     align={child.total ? 'end' : undefined}
-                    sx={schemaViewStyles.tableTotal}
+                    {...ui().parts.tableTotal}
                   >
                     {child.total === 'sum'
                       ? columnTotal(child, rows)

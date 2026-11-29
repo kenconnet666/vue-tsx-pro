@@ -14,8 +14,8 @@
  * density="compact" 是紧凑的一组（编辑器的属性面板、设置抽屉里一个组件一节）：标题、间距都小一档，标题栏和字段贴得近。
  * 语义：role="group" 以标题为名称、说明为描述，标题是 h2–h6（headingLevel），读屏能按标题跳转。
  *
- * 部件：Root（div）、Header（div）、Heading（h2–h6）、Trigger（ButtonBase，collapsible 时）、Chevron（Icon）、
- * Description（Text）、Extra（div）、Body（div，字段的栅格）、Collapse（collapsible 时包住 Body）。
+ * 部件见 formSectionRecipe（createUi / Provider 的 components.FormSection 按它定制）；collapsible 时包住栅格的 Collapse
+ * 用 propsCollapse 改。
  */
 import { ChevronDown } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -31,7 +31,7 @@ import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils
 import { disclosureStyles } from '../utils/style/transitions';
 import { layoutVars } from '../utils/style/vars';
 import { provideFieldLayout, type FieldLayout } from './field-layout';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 角色与关联由组件管理；原生的 title 属性让给标题内容 */
 export type FormSectionManaged = 'role' | 'title' | 'aria-labelledby' | 'aria-describedby';
@@ -44,8 +44,33 @@ export interface FormSectionDensities {
   compact: unknown;
 }
 
+/** FormSection 的选项：可以在 createUi / Provider 的 components.FormSection.defaults 里统一设置 */
+export interface FormSectionOptions {
+  /**
+   * 标题的级别（h2–h6）
+   * @default 3
+   */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /**
+   * 最多几列；容器窄时按 minColumnWidth 自动减少
+   * @default 1
+   */
+  columns?: number;
+  /**
+   * 每列的最小宽度（CSS 长度）：标签在起始边时放得下标签、控件与横排的三四个选项
+   * @default '26em'
+   */
+  minColumnWidth?: string;
+  /**
+   * 疏密
+   * @default 'standard'
+   */
+  density?: keyof FormSectionDensities;
+}
+
 /** 未声明的属性落到外层 div 上 */
-export interface FormSectionProps extends PartProps<'div', FormSectionManaged>, FieldLayout {
+export interface FormSectionProps
+  extends PartProps<'div', FormSectionManaged>, FieldLayout, FormSectionOptions {
   /** 标题栏里标题和说明那一块的部件属性 */
   propsHeaderText?: PartProps<'div'>;
   /** 标题；不写时没有标题栏，只是一层栅格与字段布局 */
@@ -54,14 +79,6 @@ export interface FormSectionProps extends PartProps<'div', FormSectionManaged>, 
   description?: VNodeChild;
   /** 标题栏结束边的内容：链接、按钮（“查看关联明细”“添加”） */
   extra?: VNodeChild;
-  /** 标题的级别（h2–h6），默认 3 */
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
-  /** 最多几列，默认 1；容器窄时按 minColumnWidth 自动减少 */
-  columns?: number;
-  /** 每列的最小宽度（CSS 长度），默认 `'26em'`：标签在起始边时放得下标签、控件与横排的三四个选项 */
-  minColumnWidth?: string;
-  /** 疏密，默认 standard */
-  density?: keyof FormSectionDensities;
   /** 可以展开收起：标题变成按钮 */
   collapsible?: boolean;
   /** 是否展开（collapsible 时）：父级写 _open={x}，默认展开 */
@@ -86,77 +103,98 @@ export interface FormSectionProps extends PartProps<'div', FormSectionManaged>, 
   children?: VNodeChild;
 }
 
-/** 部件的标记（data-scope="form-section"） */
-const formSectionPart = (part: string) => partAttrs({ name: 'FormSection' }, part);
-
-/** FormSection 的样式：root、header、headerText、heading、trigger、chevron、description、extra、body、singleColumn */
-const formSectionStyles = css.create({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '_lg',
-    minWidth: 0,
-    // 分节导航（TableOfContents、锚点）跳过来时让开粘性顶栏，再留一点空
-    scrollMarginBlockStart: `calc(${layoutVars.stickyOffset} + ${space.lg})`,
+/**
+ * 字段分组的配方：部件 root、header（标题栏）、headerText（标题与说明）、heading（h2–h6）、
+ * trigger（collapsible 时的展开收起按钮）、chevron、description、extra（标题栏结束边）、body（字段的栅格）。
+ * 档位：疏密；open（收起时箭头朝行尾）
+ */
+export const formSectionRecipe = css.recipe({
+  name: 'FormSection',
+  parts: [
+    'root',
+    'header',
+    'headerText',
+    'heading',
+    'trigger',
+    'chevron',
+    'description',
+    'extra',
+    'body',
+  ],
+  base: {
+    root: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '_lg',
+      minWidth: 0,
+      // 分节导航（TableOfContents、锚点）跳过来时让开粘性顶栏，再留一点空
+      scrollMarginBlockStart: `calc(${layoutVars.stickyOffset} + ${space.lg})`,
+    },
+    header: {
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'space-between',
+      flexWrap: 'wrap',
+      columnGap: '_lg',
+      rowGap: '_xs',
+      paddingBlockEnd: '_sm',
+      borderBlockEndWidth: '_xs',
+      borderBlockEndStyle: 'solid',
+      borderBlockEndColor: '_borderMuted',
+    },
+    headerText: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
+    heading: {
+      margin: 0,
+      fontSize: '_md',
+      fontWeight: '_medium',
+      lineHeight: '_tight',
+      color: '_text',
+    },
+    trigger: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '_xs',
+      marginInline: `calc(-1 * ${t.space.xs})`,
+      paddingInline: '_xs',
+      borderRadius: '_sm',
+      fontWeight: 'inherit',
+      color: 'inherit',
+      textAlign: 'start',
+      backgroundColor: { default: 'transparent', _hover: '_fill' },
+    },
+    chevron: { flexShrink: 0, color: '_textMuted' },
+    description: { fontSize: '_sm', lineHeight: '_normal' },
+    extra: { display: 'flex', alignItems: 'center', gap: '_sm', flexShrink: 0 },
+    // 多列时列间距比行间距大：一眼看出哪几项是同一列
+    body: {
+      '--form-section-column-gap': '_space.xl',
+      display: 'grid',
+      columnGap: 'var(--form-section-column-gap)',
+      // 字段之间比字段内部（标签、控件、说明之间是 xs）明显宽：一眼看出哪几行是一组
+      rowGap: '_lg',
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      alignItems: 'start',
+    },
   },
-  header: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    columnGap: '_lg',
-    rowGap: '_xs',
-    paddingBlockEnd: '_sm',
-    borderBlockEndWidth: '_xs',
-    borderBlockEndStyle: 'solid',
-    borderBlockEndColor: '_borderMuted',
-  },
-  headerText: { display: 'flex', flexDirection: 'column', gap: '_xs', minWidth: 0 },
-  heading: {
-    margin: 0,
-    fontSize: '_md',
-    fontWeight: '_medium',
-    lineHeight: '_tight',
-    color: '_text',
-  },
-  trigger: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '_xs',
-    marginInline: `calc(-1 * ${t.space.xs})`,
-    paddingInline: '_xs',
-    borderRadius: '_sm',
-    fontWeight: 'inherit',
-    color: 'inherit',
-    textAlign: 'start',
-    backgroundColor: { default: 'transparent', _hover: '_fill' },
-  },
-  chevron: { flexShrink: 0, color: '_textMuted' },
-  // 收起时朝行尾：从左往右时朝右、从右往左时朝左
-  chevronClosed: { rotate: { default: '-90deg', _rtl: '90deg' } },
-  description: { fontSize: '_sm', lineHeight: '_normal' },
-  extra: { display: 'flex', alignItems: 'center', gap: '_sm', flexShrink: 0 },
-  // 多列时列间距比行间距大：一眼看出哪几项是同一列
-  body: {
-    '--form-section-column-gap': '_space.xl',
-    display: 'grid',
-    columnGap: 'var(--form-section-column-gap)',
-    // 字段之间比字段内部（标签、控件、说明之间是 xs）明显宽：一眼看出哪几行是一组
-    rowGap: '_lg',
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    alignItems: 'start',
+  variants: {
+    density: {
+      standard: {},
+      compact: {
+        root: { gap: '_xs' },
+        header: { alignItems: 'center', paddingBlockEnd: '_xxs' },
+        heading: { fontSize: 'inherit', fontWeight: '_semibold' },
+        // 不往外伸：紧凑的一节常贴着面板的边，伸出去的焦点环会被面板的滚动区裁掉
+        trigger: { marginInline: 0 },
+        body: { rowGap: '_xs' },
+      },
+    },
+    // 收起时朝行尾：从左往右时朝右、从右往左时朝左
+    open: { true: {}, false: { chevron: { rotate: { default: '-90deg', _rtl: '90deg' } } } },
   },
 });
 
-/** FormSection 紧凑时叠加的样式：root、header、heading、trigger、body */
-const formSectionCompactStyles = css.create({
-  root: { gap: '_xs' },
-  header: { alignItems: 'center', paddingBlockEnd: '_xxs' },
-  heading: { fontSize: 'inherit', fontWeight: '_semibold' },
-  // 不往外伸：紧凑的一节常贴着面板的边，伸出去的焦点环会被面板的滚动区裁掉
-  trigger: { marginInline: 0 },
-  body: { rowGap: '_xs' },
-});
+/** 字段分组的部件（createUi / Provider 的 components.FormSection.styles 按它定制） */
+export type FormSectionPart = (typeof formSectionRecipe.parts)[number];
 
 /** FormSection 的样式：columns（最多几列、每列不窄于多少） */
 const formSectionColumnStyles = css.create({
@@ -171,10 +209,10 @@ export const FormSection = _component(
     title,
     description,
     extra,
-    headingLevel = 3,
-    columns = 1,
-    minColumnWidth = '26em',
-    density = 'standard',
+    headingLevel,
+    columns,
+    minColumnWidth,
+    density,
     collapsible = false,
     _open: open = _bindable(true),
     labelPlacement,
@@ -197,26 +235,29 @@ export const FormSection = _component(
     const id = useId();
     const ids = { title: `${id}-title`, description: `${id}-description`, body: `${id}-body` };
     provideFieldLayout(() => ({ labelPlacement, labelWidth, labelAlign, disabled, readonly }));
-    const grid = provideGridColumns(() =>
-      columns > 1 ? { columns, minItemWidth: minColumnWidth } : { columns: 1 },
+    const ui = useComponent(
+      formSectionRecipe,
+      () => ({ headingLevel, columns, minColumnWidth, density }),
+      { headingLevel: 3, columns: 1, minColumnWidth: '26em', density: 'standard' },
     );
+    const grid = provideGridColumns(() => {
+      const { columns, minColumnWidth } = ui().options;
+      return columns > 1 ? { columns, minItemWidth: minColumnWidth } : { columns: 1 };
+    });
 
     return () => {
       const expanded = !collapsible || open;
-      const compact = density === 'compact';
+      const { options, parts: s } = ui({ open });
+      const { columns, minColumnWidth, density, headingLevel } = options;
       const state = expanded ? 'open' : 'closed';
       const titleContent = collapsible ? (
         <ButtonBase
-          {...mergePartProps<ButtonBaseProps>(
-            { sx: [formSectionStyles.trigger, compact && formSectionCompactStyles.trigger] },
-            propsTrigger,
-            {
-              id: ids.title,
-              'aria-expanded': open,
-              'aria-controls': ids.body,
-              onClick: () => (open = !open),
-            },
-          )}
+          {...mergePartProps<ButtonBaseProps>(s.trigger, propsTrigger, {
+            id: ids.title,
+            'aria-expanded': open,
+            'aria-controls': ids.body,
+            onClick: () => (open = !open),
+          })}
           data-state={state}
         >
           <span>{title}</span>
@@ -224,11 +265,8 @@ export const FormSection = _component(
             {...mergePartProps<IconProps>(
               {
                 icon: ChevronDown,
-                sx: [
-                  formSectionStyles.chevron,
-                  disclosureStyles.icon,
-                  !open && formSectionStyles.chevronClosed,
-                ],
+                ...s.chevron,
+                sx: [s.chevron.sx, disclosureStyles.icon],
               },
               propsChevron,
             )}
@@ -241,12 +279,11 @@ export const FormSection = _component(
         <div
           {...mergeAttrs<'div'>(
             {
+              ...s.body,
               sx: [
-                formSectionStyles.body,
-                compact && formSectionCompactStyles.body,
+                s.body.sx,
                 columns > 1 && formSectionColumnStyles.columns(columns, minColumnWidth),
               ],
-              ...formSectionPart('body'),
             },
             propsBody,
             { ref: grid.ref, ...(collapsible ? {} : { id: ids.body }) },
@@ -257,55 +294,23 @@ export const FormSection = _component(
       );
       return (
         <div
-          {...mergeAttrs<'div'>(
-            {
-              sx: [formSectionStyles.root, compact && formSectionCompactStyles.root],
-              ...formSectionPart('root'),
-            },
-            rest,
-            {
-              role: hasContent(title) ? 'group' : undefined,
-              'aria-labelledby': hasContent(title) ? ids.title : undefined,
-              'aria-describedby': hasContent(description) ? ids.description : undefined,
-            },
-          )}
+          {...mergeAttrs<'div'>(s.root, rest, {
+            role: hasContent(title) ? 'group' : undefined,
+            'aria-labelledby': hasContent(title) ? ids.title : undefined,
+            'aria-describedby': hasContent(description) ? ids.description : undefined,
+          })}
           data-state={collapsible ? state : undefined}
           data-density={density}
         >
           {(hasContent(title) || hasContent(extra)) && (
-            <div
-              {...mergeAttrs<'div'>(
-                {
-                  sx: [formSectionStyles.header, compact && formSectionCompactStyles.header],
-                  ...formSectionPart('header'),
-                },
-                propsHeader,
-              )}
-            >
-              <div
-                {...mergeAttrs<'div'>(
-                  { sx: formSectionStyles.headerText, ...formSectionPart('headerText') },
-                  propsHeaderText,
-                )}
-              >
+            <div {...mergeAttrs<'div'>(s.header, propsHeader)}>
+              <div {...mergeAttrs<'div'>(s.headerText, propsHeaderText)}>
                 {hasContent(title) &&
-                  h(
-                    `h${headingLevel}`,
-                    mergeAttrs<'h3'>(
-                      {
-                        sx: [
-                          formSectionStyles.heading,
-                          compact && formSectionCompactStyles.heading,
-                        ],
-                      },
-                      propsHeading,
-                    ),
-                    [titleContent],
-                  )}
+                  h(`h${headingLevel}`, mergeAttrs<'h3'>(s.heading, propsHeading), [titleContent])}
                 {hasContent(description) && (
                   <Text
                     {...mergePartProps<TextProps>(
-                      { tone: 'muted', sx: formSectionStyles.description },
+                      { tone: 'muted', ...s.description },
                       propsDescription,
                       { id: ids.description },
                     )}
@@ -314,16 +319,7 @@ export const FormSection = _component(
                   </Text>
                 )}
               </div>
-              {hasContent(extra) && (
-                <div
-                  {...mergeAttrs<'div'>(
-                    { sx: formSectionStyles.extra, ...formSectionPart('extra') },
-                    propsExtra,
-                  )}
-                >
-                  {extra}
-                </div>
-              )}
+              {hasContent(extra) && <div {...mergeAttrs<'div'>(s.extra, propsExtra)}>{extra}</div>}
             </div>
           )}
           {collapsible ? (
