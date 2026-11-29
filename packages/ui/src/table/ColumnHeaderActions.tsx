@@ -7,16 +7,16 @@ import { ScrollArea } from '../layout/ScrollArea';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { watch, type VNodeChild } from 'vue';
-import { Button } from '../base/Button';
+import { Button, type ButtonProps } from '../base/Button';
 import { IconButton, type IconButtonProps } from '../base/IconButton';
 import { useLang, useTextMatcher } from '../config/context';
-import { Checkbox } from '../input/Checkbox';
+import { Checkbox, type CheckboxProps } from '../input/Checkbox';
 import { SearchField } from '../input/SearchField';
 import { Separator } from '../layout/Separator';
 import { Menu, MenuItem } from '../overlay/Menu';
 import { Popover } from '../overlay/Popover';
 import { plainText } from '../utils/data/text';
-import { mergePartProps } from '../utils/props';
+import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import type { ColumnFilterOption, ColumnStickies, SortState } from './columns';
 import { partAttrs } from '../config/styles';
 
@@ -56,13 +56,31 @@ export interface ColumnFilterButtonProps {
   values: readonly string[];
   /** 改了筛选 */
   onChange: (values: string[]) => void;
+  /** 每一个可勾选的值的部件属性 */
+  propsOption?: Partial<CheckboxProps>;
+  /** 弹出面板里面那一层的部件属性 */
+  propsPanel?: PartProps<'div'>;
+  /** 面板底下“清除”那一行的部件属性 */
+  propsFooter?: PartProps<'div'>;
+  /** “清除”按钮的部件属性 */
+  propsClear?: Partial<ButtonProps>;
   /** 按钮的部件属性 */
   propsTrigger?: Partial<IconButtonProps>;
 }
 
 /** 表头筛选：漏斗按钮，弹出勾选的值（多时可以搜索）或关键字输入框；改了立即生效 */
 export const ColumnFilterButton = _component(
-  ({ label, options, values, onChange, propsTrigger }: ColumnFilterButtonProps) => {
+  ({
+    label,
+    options,
+    values,
+    onChange,
+    propsTrigger,
+    propsOption,
+    propsPanel,
+    propsFooter,
+    propsClear,
+  }: ColumnFilterButtonProps) => {
     const lang = useLang();
     const matcher = useTextMatcher();
     let search = _state('');
@@ -115,6 +133,7 @@ export const ColumnFilterButton = _component(
             {shown().map((option) => (
               <Checkbox
                 key={option.value}
+                {...mergePartProps<CheckboxProps>({}, propsOption)}
                 {...columnHeaderActionsPart('option')}
                 _checked={values.includes(option.value)}
                 onUpdate:_checked={(checked: boolean) => toggle(option.value, checked)}
@@ -150,18 +169,25 @@ export const ColumnFilterButton = _component(
             />
           )}
         >
-          <div {...css.attrs(columnHeaderActionStyles.panel)} {...columnHeaderActionsPart('panel')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: columnHeaderActionStyles.panel, ...columnHeaderActionsPart('panel') },
+              propsPanel,
+            )}
+          >
             {renderOptions()}
             <div
-              {...css.attrs(columnHeaderActionStyles.footer)}
-              {...columnHeaderActionsPart('footer')}
+              {...mergeAttrs<'div'>(
+                { sx: columnHeaderActionStyles.footer, ...columnHeaderActionsPart('footer') },
+                propsFooter,
+              )}
             >
               <Button
-                {...columnHeaderActionsPart('clear')}
-                size="sm"
-                variant="ghost"
-                disabled={!active}
-                onClick={() => onChange([])}
+                {...mergePartProps<ButtonProps>(
+                  { size: 'sm', variant: 'ghost', ...columnHeaderActionsPart('clear') },
+                  propsClear,
+                  { disabled: !active, onClick: () => onChange([]) },
+                )}
               >
                 {lang.tableFilterClear}
               </Button>

@@ -51,6 +51,7 @@ import type { VirtualScrollOptions, VisibleRange } from '../utils/virtual/virtua
 import {
   ColumnFilterButton,
   ColumnMenuButton,
+  type ColumnFilterButtonProps,
   type ColumnMenuActions,
 } from './ColumnHeaderActions';
 import { ColumnResizer, type ColumnResizerProps } from './ColumnResizer';
@@ -220,6 +221,11 @@ export interface DataTableViewProps<T> extends PartProps<'table', 'role'>, DataT
   propsResizer?: Partial<ColumnResizerProps>;
   /** 表头筛选按钮（漏斗）的部件属性 */
   propsFilterButton?: Partial<IconButtonProps>;
+  /** 表头筛选弹出面板里各部分（勾选项、面板、底栏、清除按钮）的部件属性 */
+  propsFilter?: Pick<
+    ColumnFilterButtonProps,
+    'propsOption' | 'propsPanel' | 'propsFooter' | 'propsClear'
+  >;
   /** 列菜单按钮（⋮）的部件属性 */
   propsColumnMenuButton?: Partial<IconButtonProps>;
   /** 可排序列标题里的文字（排序按钮里、图标前）的部件属性 */
@@ -905,6 +911,7 @@ export const DataTableView = _component(
     propsSortButton,
     propsResizer,
     propsFilterButton,
+    propsFilter,
     propsColumnMenuButton,
     propsSortLabel,
     propsHead,
@@ -1226,6 +1233,7 @@ export const DataTableView = _component(
               values={filters?.[column.key] ?? []}
               onChange={(values) => onFilterChange?.(column.key, values)}
               propsTrigger={propsFilterButton}
+              {...propsFilter}
             />
           )}
           {columnMenu && (

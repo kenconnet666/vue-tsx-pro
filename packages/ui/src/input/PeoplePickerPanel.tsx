@@ -43,6 +43,14 @@ import { partAttrs } from '../config/styles';
 
 /** 未声明的属性落到外层 div 上 */
 export interface PeoplePickerPanelProps extends PartProps<'div'> {
+  /** 每一项起始边（勾选框与头像）的部件属性 */
+  propsStart?: PartProps<'span'>;
+  /** 加载中的状态区的部件属性 */
+  propsStatus?: PartProps<'div'>;
+  /** 已选那一栏顶上（个数、清空）的部件属性 */
+  propsHeader?: PartProps<'div'>;
+  /** 左边浏览、右边已选的两栏栅格的部件属性 */
+  propsGrid?: PartProps<'div'>;
   /** 数据来源 */
   source: PeopleSource;
   /** 选中的：父级写 _value={list} 双向绑定 */
@@ -148,6 +156,10 @@ export const PeoplePickerPanel = _component(
     propsDrill,
     propsClear,
     propsRemove,
+    propsStart,
+    propsStatus,
+    propsHeader,
+    propsGrid,
     ...rest
   }: PeoplePickerPanelProps) => {
     const lang = useLang();
@@ -294,7 +306,12 @@ export const PeoplePickerPanel = _component(
         <ItemListItem
           key={id}
           start={
-            <span {...css.attrs(peoplePickerPanelStyles.start)} {...peoplePickerPanelPart('start')}>
+            <span
+              {...mergeAttrs<'span'>(
+                { sx: peoplePickerPanelStyles.start, ...peoplePickerPanelPart('start') },
+                propsStart,
+              )}
+            >
               {pickable(entry) && (
                 <Checkbox
                   {...mergePartProps<CheckboxProps>({ 'aria-label': entry.name }, propsCheckbox, {
@@ -404,8 +421,10 @@ export const PeoplePickerPanel = _component(
           >
             {loading ? (
               <div
-                {...css.attrs(peoplePickerPanelStyles.status)}
-                {...peoplePickerPanelPart('status')}
+                {...mergeAttrs<'div'>(
+                  { sx: peoplePickerPanelStyles.status, ...peoplePickerPanelPart('status') },
+                  propsStatus,
+                )}
               >
                 <Spinner label={lang.loading} />
               </div>
@@ -435,7 +454,12 @@ export const PeoplePickerPanel = _component(
             propsSelected,
           )}
         >
-          <div {...css.attrs(peoplePickerPanelStyles.header)} {...peoplePickerPanelPart('header')}>
+          <div
+            {...mergeAttrs<'div'>(
+              { sx: peoplePickerPanelStyles.header, ...peoplePickerPanelPart('header') },
+              propsHeader,
+            )}
+          >
             <Strong size="sm">{lang.peopleCount(value.length, max)}</Strong>
             {value.length > 0 && (
               <Button
@@ -490,7 +514,12 @@ export const PeoplePickerPanel = _component(
           rest,
         )}
       >
-        <div {...css.attrs(peoplePickerPanelStyles.grid)} {...peoplePickerPanelPart('grid')}>
+        <div
+          {...mergeAttrs<'div'>(
+            { sx: peoplePickerPanelStyles.grid, ...peoplePickerPanelPart('grid') },
+            propsGrid,
+          )}
+        >
           {renderBrowse()}
           {renderSelected()}
         </div>
