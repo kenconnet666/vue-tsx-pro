@@ -1,7 +1,7 @@
 // LoadingBar：延迟后才显示、先快后慢停在 90% 前；finish 走满后淡出归零；error 变危险色；很快完成的不显示
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import { hasStyles, mount } from '../../utils/.test/mount';
+import { mount } from '../../utils/.test/mount';
 import { createLoadingBar, LoadingBar } from '../LoadingBar';
 
 beforeEach(() => vi.useFakeTimers());
