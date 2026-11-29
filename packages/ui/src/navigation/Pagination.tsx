@@ -20,27 +20,44 @@ import type { TextSize } from '../utils/style/typography';
 import { clamp } from '../utils/data/number';
 import { FlexList, type FlexProps } from '../layout/Flex';
 import { t } from '../config/theme/tokens';
+import { useComponent } from '../config/components';
+
+/** Pagination 的选项：可以在 createUi / Provider 的 components.Pagination.defaults 里统一设置 */
+export interface PaginationOptions {
+  /**
+   * 每页条数
+   * @default 10
+   */
+  pageSize?: number;
+  /**
+   * 当前页左右各显示几页
+   * @default 1
+   */
+  siblings?: number;
+  /**
+   * 首尾各固定显示几页
+   * @default 1
+   */
+  boundaries?: number;
+  /** 显示总条数（需要 total） */
+  showTotal?: boolean;
+  /**
+   * 字号档位，按钮随之缩放
+   * @default 'sm'
+   */
+  size?: TextSize;
+}
 
 /** 未声明的属性落到 nav 上；aria-label 默认取语言包（分页） */
-export interface PaginationProps extends PartProps<'nav'> {
+export interface PaginationProps extends PartProps<'nav'>, PaginationOptions {
   /** 当前页，从 1 开始：父级写 _page={x} */
   _page?: number;
   /** 总页数；不写时按 total 与 pageSize 算 */
   pageCount?: number;
   /** 总条数：给了就能算页数，showTotal 时显示“共 n 条” */
   total?: number;
-  /** 每页条数，默认 10 */
-  pageSize?: number;
-  /** 当前页左右各显示几页，默认 1 */
-  siblings?: number;
-  /** 首尾各固定显示几页，默认 1 */
-  boundaries?: number;
-  /** 显示总条数（需要 total） */
-  showTotal?: boolean;
   /** 给了就渲染为链接：每页的地址 */
   href?: (page: number) => string;
-  /** 字号档位，按钮随之缩放，默认 sm */
-  size?: TextSize;
   /** 不可用：页码、上一页、下一页都不能点 */
   disabled?: boolean;
   /** 列表（ul）的部件属性 */
@@ -59,21 +76,35 @@ export interface PaginationProps extends PartProps<'nav'> {
   propsTotal?: PartProps<'span'>;
 }
 
-/** Pagination 的样式：root、list、page、ellipsis、total、tabular */
-const paginationStyles = css.create({
-  root: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '_md' },
-  // 页码按钮等宽，翻页时位置不晃
-  page: { minWidth: `max(${t.sizes.control}, ${t.sizes.minTarget})`, paddingInline: '_xs' },
-  ellipsis: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minWidth: `max(${t.sizes.control}, ${t.sizes.minTarget})`,
-    color: '_textMuted',
+/** 页码、省略号等宽：翻页时位置不晃 */
+const cellWidth = `max(${t.sizes.control}, ${t.sizes.minTarget})`;
+
+/**
+ * 分页的配方：部件 root（nav）、list（ul）、item（li）、page（页码按钮）、step（上一页、下一页）、ellipsis、total。
+ * 页码与翻页是按钮，当前页的样子（soft / accent）跟着按钮的定制
+ */
+export const paginationRecipe = css.recipe({
+  name: 'Pagination',
+  parts: ['root', 'list', 'item', 'page', 'step', 'ellipsis', 'total'],
+  base: {
+    root: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '_md' },
+    list: {},
+    item: {},
+    page: { minWidth: cellWidth, paddingInline: '_xs', fontVariantNumeric: 'tabular-nums' },
+    step: {},
+    ellipsis: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minWidth: cellWidth,
+      color: '_textMuted',
+    },
+    total: { color: '_textMuted', fontVariantNumeric: 'tabular-nums' },
   },
-  total: { color: '_textMuted' },
-  tabular: { fontVariantNumeric: 'tabular-nums' },
 });
+
+/** 分页的部件（createUi / Provider 的 components.Pagination.styles 按它定制） */
+export type PaginationPart = (typeof paginationRecipe.parts)[number];
 
 /** 分页：上一页、页码、省略号、下一页 */
 export const Pagination = _component(
@@ -81,12 +112,12 @@ export const Pagination = _component(
     _page: page = _bindable(1),
     pageCount,
     total,
-    pageSize = 10,
-    siblings = 1,
-    boundaries = 1,
-    showTotal = false,
+    pageSize,
+    siblings,
+    boundaries,
+    showTotal,
     href,
-    size = 'sm',
+    size,
     disabled = false,
     propsList,
     propsItem,
@@ -97,7 +128,16 @@ export const Pagination = _component(
     ...rest
   }: PaginationProps) => {
     const lang = useLang();
-    const count = _derived(Math.max(1, pageCount ?? Math.ceil((total ?? 0) / pageSize)));
+    const ui = useComponent(
+      paginationRecipe,
+      () => ({ pageSize, siblings, boundaries, showTotal, size }),
+      { pageSize: 10, siblings: 1, boundaries: 1, showTotal: false, size: 'sm' },
+    );
+    /** 这次渲染的选项与部件层：渲染时算一次，各个按钮共用 */
+    let { options: o, parts: s } = ui();
+    const count = _derived(
+      Math.max(1, pageCount ?? Math.ceil((total ?? 0) / ui().options.pageSize)),
+    );
     // 显示用的当前页：总数变少（筛选后）时父级的 page 可能超出范围，夹回去，不显示不存在的页
     const current = _derived(clamp(page, 1, count));
 
@@ -111,8 +151,8 @@ export const Pagination = _component(
       const own = typeof propsPage === 'function' ? propsPage(target) : propsPage;
       const shared = mergeProps<ButtonProps & LinkButtonProps>(
         {
-          sx: [paginationStyles.page, paginationStyles.tabular],
-          size,
+          ...s.page,
+          size: o.size,
           variant: isCurrent ? 'soft' : 'ghost',
           tone: isCurrent ? 'accent' : 'neutral',
           'aria-label': lang.pageLabel(target),
@@ -137,7 +177,8 @@ export const Pagination = _component(
       const out = target < 1 || target > count;
       const blocked = disabled || out;
       const shared = {
-        size,
+        ...s.step,
+        size: o.size,
         variant: 'ghost',
         tone: 'neutral',
         icon: direction < 0 ? ChevronLeft : ChevronRight,
@@ -166,42 +207,42 @@ export const Pagination = _component(
       );
     }
 
-    return () => (
-      <nav
-        {...mergeAttrs<'nav'>({ sx: paginationStyles.root, 'aria-label': lang.pagination }, rest)}
-      >
-        <FlexList {...mergePartProps<FlexProps<'ul'>>({ align: 'center', gap: 'xs' }, propsList)}>
-          <li {...mergeAttrs<'li'>({}, propsItem)}>{stepButton(-1)}</li>
-          {paginationItems({ page: current, pageCount: count, siblings, boundaries }).map(
-            (item) => (
-              <li key={item} {...mergeAttrs<'li'>({}, propsItem)}>
-                {typeof item === 'number' ? (
-                  pageButton(item)
-                ) : (
-                  <span
-                    {...mergeAttrs<'span'>({ sx: paginationStyles.ellipsis }, propsEllipsis, {
-                      'aria-hidden': true,
-                    })}
-                  >
-                    <Icon icon={Ellipsis} />
-                  </span>
-                )}
-              </li>
-            ),
-          )}
-          <li {...mergeAttrs<'li'>({}, propsItem)}>{stepButton(1)}</li>
-        </FlexList>
-        {showTotal && total != null && (
-          <span
-            {...mergeAttrs<'span'>(
-              { sx: [paginationStyles.total, paginationStyles.tabular] },
-              propsTotal,
+    return () => {
+      ({ options: o, parts: s } = ui());
+      const { siblings, boundaries, showTotal } = o;
+      return (
+        <nav {...mergeAttrs<'nav'>({ ...s.root, 'aria-label': lang.pagination }, rest)}>
+          <FlexList
+            {...mergePartProps<FlexProps<'ul'>>(
+              { ...s.list, align: 'center', gap: 'xs' },
+              propsList,
             )}
           >
-            {lang.paginationTotal(total)}
-          </span>
-        )}
-      </nav>
-    );
+            <li {...mergeAttrs<'li'>(s.item, propsItem)}>{stepButton(-1)}</li>
+            {paginationItems({ page: current, pageCount: count, siblings, boundaries }).map(
+              (item) => (
+                <li key={item} {...mergeAttrs<'li'>(s.item, propsItem)}>
+                  {typeof item === 'number' ? (
+                    pageButton(item)
+                  ) : (
+                    <span
+                      {...mergeAttrs<'span'>(s.ellipsis, propsEllipsis, {
+                        'aria-hidden': true,
+                      })}
+                    >
+                      <Icon icon={Ellipsis} />
+                    </span>
+                  )}
+                </li>
+              ),
+            )}
+            <li {...mergeAttrs<'li'>(s.item, propsItem)}>{stepButton(1)}</li>
+          </FlexList>
+          {showTotal && total != null && (
+            <span {...mergeAttrs<'span'>(s.total, propsTotal)}>{lang.paginationTotal(total)}</span>
+          )}
+        </nav>
+      );
+    };
   },
 );

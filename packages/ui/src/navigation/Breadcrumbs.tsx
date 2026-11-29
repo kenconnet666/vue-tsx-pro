@@ -11,6 +11,8 @@
  * 点了交给它；当前一级标 aria-current="location"（是“在哪一级”，不是“哪一页”）。
  *
  *   <Breadcrumbs items={path.map((dept) => ({ key: dept.id, label: dept.name }))} onNavigate={(_, index) => (path = path.slice(0, index + 1))} />
+ *
+ * 部件见 breadcrumbsRecipe（createUi / Provider 的 components.Breadcrumbs 按它定制）；链接、按钮、菜单跟着各自的定制。
  */
 import { ChevronRight, Ellipsis } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -24,7 +26,7 @@ import { useLang } from '../config/context';
 import { Menu, MenuItem, MenuLinkItem, type MenuProps } from '../overlay/Menu';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { FlexOrderedList, type FlexProps } from '../layout/Flex';
-import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 一级路径 */
 export interface BreadcrumbItem {
@@ -38,14 +40,18 @@ export interface BreadcrumbItem {
   icon?: IconData;
 }
 
+/** Breadcrumbs 的选项：可以在 createUi / Provider 的 components.Breadcrumbs.defaults 里统一设置 */
+export interface BreadcrumbsOptions {
+  /** 超过这么多项时折叠中间部分（保留第一项与最后两项），被折叠的各级放进菜单 */
+  maxItems?: number;
+}
+
 /** 未声明的属性落到 nav 上；aria-label 默认取语言包（面包屑） */
-export interface BreadcrumbsProps extends PartProps<'nav'> {
+export interface BreadcrumbsProps extends PartProps<'nav'>, BreadcrumbsOptions {
   /** 路径，从根到当前页；最后一项是当前页 */
   items: readonly BreadcrumbItem[];
   /** 分隔符，默认是右向的 chevron 图标 */
   separator?: VNodeChild;
-  /** 超过这么多项时折叠中间部分（保留第一项与最后两项），被折叠的各级放进菜单 */
-  maxItems?: number;
   /** 列表（ol）的部件属性 */
   propsList?: Partial<FlexProps<'ol'>>;
   /** 每一项（li）的部件属性，可以按项计算 */
@@ -70,19 +76,31 @@ export interface BreadcrumbsProps extends PartProps<'nav'> {
   onNavigate?: (item: BreadcrumbItem, index: number) => void;
 }
 
-/** 部件的标记（data-scope="breadcrumbs"） */
-const breadcrumbsPart = (part: string) => partAttrs({ name: 'Breadcrumbs' }, part);
+/** 一项（li）：文字与后面的分隔符一行 */
+const item = { display: 'inline-flex', alignItems: 'center', gap: '_xs', minWidth: 0 } as const;
 
-/** Breadcrumbs 的样式：list、item、current、separator、label、expand */
-const breadcrumbsStyles = css.create({
-  // 横排、换行、间距由 FlexOrderedList 给
-  list: { fontSize: '_sm' },
-  item: { display: 'inline-flex', alignItems: 'center', gap: '_xs', minWidth: 0 },
-  current: { color: '_text', fontWeight: '_medium' },
-  separator: { display: 'inline-flex', color: '_textMuted' },
-  label: { display: 'inline-flex', alignItems: 'center', gap: '_xs' },
-  expand: { width: '1.75em', minHeight: '1.75em' },
+/**
+ * 面包屑的配方：部件 root（nav）、list（ol）、item、collapsedItem（折叠处那一项）、label（图标加文字）、
+ * current（当前页）、separator、expand（折叠按钮）
+ */
+export const breadcrumbsRecipe = css.recipe({
+  name: 'Breadcrumbs',
+  parts: ['root', 'list', 'item', 'collapsedItem', 'label', 'current', 'separator', 'expand'],
+  base: {
+    root: {},
+    // 横排、换行、间距由 FlexOrderedList 给
+    list: { fontSize: '_sm' },
+    item,
+    collapsedItem: item,
+    label: { display: 'inline-flex', alignItems: 'center', gap: '_xs' },
+    current: { color: '_text', fontWeight: '_medium' },
+    separator: { display: 'inline-flex', color: '_textMuted' },
+    expand: { width: '1.75em', minHeight: '1.75em' },
+  },
 });
+
+/** 面包屑的部件（createUi / Provider 的 components.Breadcrumbs.styles 按它定制） */
+export type BreadcrumbsPart = (typeof breadcrumbsRecipe.parts)[number];
 
 /** 面包屑：链接 + 分隔符，最后一项是当前页 */
 export const Breadcrumbs = _component(
@@ -104,8 +122,13 @@ export const Breadcrumbs = _component(
     ...rest
   }: BreadcrumbsProps) => {
     const lang = useLang();
+    const ui = useComponent(breadcrumbsRecipe, () => ({ maxItems }));
 
     return () => {
+      const {
+        options: { maxItems },
+        parts: s,
+      } = ui();
       // 第一项与最后两项总是留着：再多出来的才有东西可折（maxItems 写得比 3 小也一样）
       const collapse = maxItems != null && items.length > Math.max(maxItems, 3);
       // 折叠时保留第一项与最后两项，中间换成展开按钮
@@ -116,41 +139,26 @@ export const Breadcrumbs = _component(
       // 每处各生成一个节点：同一个 VNode 不能放在多个位置
       const sep = () => (
         <span
-          {...mergeAttrs<'span'>(
-            { sx: breadcrumbsStyles.separator, ...breadcrumbsPart('separator') },
-            propsSeparator,
-            {
-              'aria-hidden': true,
-            },
-          )}
+          {...mergeAttrs<'span'>(s.separator, propsSeparator, {
+            'aria-hidden': true,
+          })}
         >
           {separator ?? <Icon icon={ChevronRight} flipInRtl />}
         </span>
       );
 
       return (
-        <nav
-          {...mergeAttrs<'nav'>(
-            { 'aria-label': lang.breadcrumbs, ...breadcrumbsPart('root') },
-            rest,
-          )}
-        >
+        <nav {...mergeAttrs<'nav'>({ ...s.root, 'aria-label': lang.breadcrumbs }, rest)}>
           <FlexOrderedList
             {...mergePartProps<FlexProps<'ol'>>(
-              { wrap: true, align: 'center', gap: 'xs', sx: breadcrumbsStyles.list },
+              { ...s.list, wrap: true, align: 'center', gap: 'xs' },
               propsList,
             )}
           >
             {shown.map((entry, position) => {
               if (entry === 'collapsed') {
                 return (
-                  <li
-                    key="collapsed"
-                    {...mergeAttrs<'li'>(
-                      { sx: breadcrumbsStyles.item, ...breadcrumbsPart('collapsedItem') },
-                      propsCollapsedItem,
-                    )}
-                  >
+                  <li key="collapsed" {...mergeAttrs<'li'>(s.collapsedItem, propsCollapsedItem)}>
                     <Menu
                       {...mergePartProps<MenuProps>(
                         {
@@ -160,7 +168,7 @@ export const Breadcrumbs = _component(
                             <IconButton
                               {...mergePartProps<IconButtonProps>(
                                 {
-                                  sx: breadcrumbsStyles.expand,
+                                  ...s.expand,
                                   size: 'sm',
                                   icon: Ellipsis,
                                   'aria-label': lang.breadcrumbsExpand,
@@ -198,33 +206,18 @@ export const Breadcrumbs = _component(
               const index = items.indexOf(entry);
               const own = typeof propsItem === 'function' ? propsItem(entry, index) : propsItem;
               const label = (
-                <span
-                  {...mergeAttrs<'span'>(
-                    { sx: breadcrumbsStyles.label, ...breadcrumbsPart('label') },
-                    propsLabel,
-                  )}
-                >
+                <span {...mergeAttrs<'span'>(s.label, propsLabel)}>
                   {entry.icon && <Icon icon={entry.icon} />}
                   {entry.label}
                 </span>
               );
               return (
-                <li
-                  key={entry.key ?? entry.href ?? index}
-                  {...mergeAttrs<'li'>(
-                    { sx: breadcrumbsStyles.item, ...breadcrumbsPart('item') },
-                    own,
-                  )}
-                >
+                <li key={entry.key ?? entry.href ?? index} {...mergeAttrs<'li'>(s.item, own)}>
                   {index === last ? (
                     <span
-                      {...mergeAttrs<'span'>(
-                        { sx: breadcrumbsStyles.current, ...breadcrumbsPart('current') },
-                        propsCurrent,
-                        {
-                          'aria-current': onNavigate ? 'location' : 'page',
-                        },
-                      )}
+                      {...mergeAttrs<'span'>(s.current, propsCurrent, {
+                        'aria-current': onNavigate ? 'location' : 'page',
+                      })}
                     >
                       {label}
                     </span>

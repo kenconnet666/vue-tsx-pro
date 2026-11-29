@@ -31,6 +31,8 @@ import { tooltipRecipe } from '../../overlay/Tooltip';
 import { hoverCardRecipe } from '../../overlay/HoverCard';
 import { commandPaletteRecipe } from '../../overlay/CommandPalette';
 import { lightboxRecipe } from '../../overlay/Lightbox';
+import { breadcrumbsRecipe } from '../../navigation/Breadcrumbs';
+import { paginationRecipe } from '../../navigation/Pagination';
 import { peoplePickerPanelRecipe } from '../../input/people/PeoplePickerPanel';
 import { inputRecipe } from '../../input/control';
 import { dataTableRecipe } from '../../table/table-styles';
@@ -115,6 +117,8 @@ describe('components', () => {
       HoverCard: hoverCardRecipe,
       CommandPalette: commandPaletteRecipe,
       Lightbox: lightboxRecipe,
+      Breadcrumbs: breadcrumbsRecipe,
+      Pagination: paginationRecipe,
       PeoplePickerPanel: peoplePickerPanelRecipe,
       DataTable: dataTableRecipe,
       Table: tableRecipe,
