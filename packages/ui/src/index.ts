@@ -879,9 +879,11 @@ export {
 export {
   activeOptionId,
   Listbox,
+  listboxRecipe,
   ListboxView,
   type ListboxBaseProps,
   type ListboxLayouts,
+  type ListboxPart,
   type ListboxProps,
   type ListboxViewProps,
   type OptionRenderState,

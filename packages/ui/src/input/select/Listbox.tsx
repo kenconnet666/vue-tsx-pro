@@ -22,7 +22,7 @@
  *     {(material) => <><Image src={material.thumbnail} alt="" /><Small>{material.name}</Small></>}
  *   </Listbox>
  *
- * 部件：Root（div，role="listbox"）、GroupLabel、Cells（网格的一行）、Option（div，role="option"）、Check（已选标记）、Skeleton（加载中的占位行）。
+ * 部件见 listboxRecipe（createUi / Provider 的 components.Listbox 按它定制；Select、Combobox、Cascader 的下拉列表也跟着变）。
  */
 import { Check } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
@@ -32,7 +32,8 @@ import { Icon, type IconProps } from '../../base/Icon';
 import { Text, type TextProps } from '../../base/Text';
 import { useDelayedLoading } from '../../utils/motion/delayed-loading';
 import { useLang } from '../../config/context';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
+import type { PartLayer } from '../../config/styles';
 import { Empty, type EmptyProps } from '../../feedback/Empty';
 import { Skeleton, type SkeletonProps, type SkeletonShapeProps } from '../../feedback/Skeleton';
 import { SHIMMER_STAGGER } from '../../utils/style/shimmer';
@@ -154,51 +155,91 @@ type Row<T> =
 const SKELETON_ROWS = 4;
 const MORE_SKELETON_ROWS = 2;
 
-/** 部件的标记（data-scope="listbox"）：使用方的全局样式能选中它们，也让它们和别的部件一样 border-box */
-const listboxPart = (part: string) => partAttrs({ name: 'Listbox' }, part);
+/** 网格的一行：各格等宽；行和行之间留出和列之间一样的空（量列数的探针也用它） */
+const cellsStyle = { display: 'grid', gap: '_xs', paddingBlockEnd: '_xs' } as const;
 
-/** Listbox 的样式：root、scroll、sizer、row、groupLabel、content 等 */
+/**
+ * 列表框的配方：部件 root（role="listbox"）、option（选项）、content（名称与说明那一块）、label、description、
+ * check（已选标记）、groupLabel（分组标题）、skeleton（加载中的占位行）、sizer / row（虚拟滚动的两层）、cells（网格的一行）。
+ * 档位是排法（layout）与自己滚动（scroll，单独使用时）。选项的高亮、已选、不可用跟着 data 属性（itemStyles.states）
+ */
+export const listboxRecipe = css.recipe({
+  name: 'Listbox',
+  parts: [
+    'root',
+    'option',
+    'content',
+    'label',
+    'description',
+    'check',
+    'groupLabel',
+    'skeleton',
+    'sizer',
+    'row',
+    'cells',
+  ],
+  base: {
+    root: { position: 'relative', padding: '_xs', lineHeight: '_normal', outlineStyle: 'none' },
+    option: [itemStyles.row, itemStyles.states],
+    content: { display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0 },
+    label: [itemStyles.label],
+    description: { color: '_textMuted' },
+    check: { flexShrink: 0 },
+    groupLabel: {
+      display: 'block',
+      paddingTop: '_sm',
+      paddingBottom: '_xs',
+      paddingInline: '_sm',
+      fontWeight: '_medium',
+    },
+    skeleton: { display: 'block', height: '1em', marginBlock: '0.625em', marginInline: '_sm' },
+    // 各行叠在同一格里、按 translateY 错开（不用绝对定位）：行还在文档流里，弹层按最宽的一行定宽，
+    // 选项文字不会被触发框的宽度截断；放不下时（弹层有上限）照旧省略
+    sizer: {
+      position: 'relative',
+      width: '_full',
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      alignItems: 'start',
+    },
+    row: { gridArea: '1 / 1', minWidth: 0 },
+    cells: cellsStyle,
+  },
+  variants: {
+    layout: {
+      list: {},
+      // 网格的一格：内容竖排居中（缩略图在上、名字在下），已选的描一圈品牌色（和高亮的底色叠在一起也分得清）
+      grid: {
+        option: {
+          flexDirection: 'column',
+          // 从上排起：名字折成两行的那一格，缩略图也和同一行的对齐
+          justifyContent: 'flex-start',
+          gap: '_xs',
+          paddingInline: '_xs',
+          textAlign: 'center',
+          minWidth: 0,
+          boxShadow: {
+            default: null,
+            _selected: `inset 0 0 0 ${t.borderWidths.sm} ${t.colors.accent}`,
+          },
+        },
+      },
+    },
+    // 自己是滚动容器时（单独使用的 Listbox）：限制高度，滚动不传给页面
+    scroll: {
+      true: { root: { maxHeight: '20em', overflowY: 'auto', overscrollBehavior: 'contain' } },
+    },
+  },
+});
+
+/** 列表框的部件（createUi / Provider 的 components.Listbox.styles 按它定制） */
+export type ListboxPart = (typeof listboxRecipe.parts)[number];
+
+/** 随状态变的样式：没选中时藏起已选标记（占位不变）；量网格放得下几列的探针 */
 const listboxStyles = css.create({
-  root: { position: 'relative', padding: '_xs', lineHeight: '_normal', outlineStyle: 'none' },
-  // 自己是滚动容器时（单独使用的 Listbox）：限制高度，滚动不传给页面
-  scroll: { maxHeight: '20em', overflowY: 'auto', overscrollBehavior: 'contain' },
-  // 各行叠在同一格里、按 translateY 错开（不用绝对定位）：行还在文档流里，弹层按最宽的一行定宽，
-  // 选项文字不会被触发框的宽度截断；放不下时（弹层有上限）照旧省略
-  sizer: {
-    position: 'relative',
-    width: '_full',
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    alignItems: 'start',
-  },
-  row: { gridArea: '1 / 1', minWidth: 0 },
-  groupLabel: {
-    display: 'block',
-    paddingTop: '_sm',
-    paddingBottom: '_xs',
-    paddingInline: '_sm',
-    fontWeight: '_medium',
-  },
-  content: { display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0 },
-  description: { color: '_textMuted' },
-  check: { flexShrink: 0 },
   hidden: { visibility: 'hidden' },
-  skeleton: { display: 'block', height: '1em', marginBlock: '0.625em', marginInline: '_sm' },
-  // 网格的一行：各格等宽；行和行之间留出和列之间一样的空
-  cells: { display: 'grid', gap: '_xs', paddingBlockEnd: '_xs' },
-  // 网格的一格：内容竖排居中（缩略图在上、名字在下），已选的描一圈品牌色（和高亮的底色叠在一起也分得清）
-  tile: {
-    flexDirection: 'column',
-    // 从上排起：名字折成两行的那一格，缩略图也和同一行的对齐
-    justifyContent: 'flex-start',
-    gap: '_xs',
-    paddingInline: '_xs',
-    textAlign: 'center',
-    minWidth: 0,
-    boxShadow: { default: null, _selected: `inset 0 0 0 ${t.borderWidths.sm} ${t.colors.accent}` },
-  },
-  // 量网格放得下几列：和网格的一行同样的列定义，看浏览器排出几条轨道
-  probe: { height: 0, overflow: 'hidden', visibility: 'hidden' },
+  // 和网格的一行同样的列定义，看浏览器排出几条轨道
+  probe: { ...cellsStyle, height: 0, overflow: 'hidden', visibility: 'hidden' },
 });
 
 // 行的位置是任意值，用动态样式；单独一个 create，见 COMPONENTS.md §4
@@ -248,6 +289,9 @@ export const ListboxView = _component(
     let sizer = _state.raw<HTMLElement | null>(null);
     let probe = _state.raw<HTMLElement | null>(null);
     const grid = () => layout === 'grid';
+    const ui = useComponent(listboxRecipe, () => ({}));
+    /** 这次渲染的部件层：渲染时算一次，选项行共用（也进选项行缓存的依赖） */
+    let s = {} as Readonly<Record<ListboxPart, PartLayer>>;
 
     /** 网格按宽度排了几列：量一行同样列定义的探针，看浏览器排出几条轨道（列宽是 em、容器在变时都对） */
     let measuredColumns = _state(1);
@@ -394,7 +438,7 @@ export const ListboxView = _component(
           list.options.length,
           propsOption,
           propsCheck,
-          layout,
+          s,
         ],
         () => renderOptionRow(row),
         memoCache,
@@ -411,31 +455,25 @@ export const ListboxView = _component(
       const own = typeof propsOption === 'function' ? propsOption(option.item, state) : propsOption;
       return (
         <div
-          {...mergeAttrs<'div'>(
-            {
-              sx: [itemStyles.row, itemStyles.states, grid() && listboxStyles.tile],
+          {...mergeAttrs<'div'>(s.option, own, {
+            id: `${id}-${index}`,
+            role: 'option',
+            'aria-selected': state.selected,
+            'aria-disabled': option.disabled || undefined,
+            'aria-setsize': list.options.length,
+            'aria-posinset': index + 1,
+            'aria-describedby': row.groupId,
+            // 焦点留在列表、触发按钮或输入框上
+            onPointerdown: (event: PointerEvent) => event.preventDefault(),
+            onPointermove: () => {
+              if (!option.disabled && list.active !== option.value) list.setActive(option.value);
             },
-            own,
-            {
-              id: `${id}-${index}`,
-              role: 'option',
-              'aria-selected': state.selected,
-              'aria-disabled': option.disabled || undefined,
-              'aria-setsize': list.options.length,
-              'aria-posinset': index + 1,
-              'aria-describedby': row.groupId,
-              // 焦点留在列表、触发按钮或输入框上
-              onPointerdown: (event: PointerEvent) => event.preventDefault(),
-              onPointermove: () => {
-                if (!option.disabled && list.active !== option.value) list.setActive(option.value);
-              },
-              onClick: () => {
-                if (option.disabled) return;
-                list.select(option.value);
-                onPick?.(option.value);
-              },
+            onClick: () => {
+              if (option.disabled) return;
+              list.select(option.value);
+              onPick?.(option.value);
             },
-          )}
+          })}
           data-state={state.selected ? 'checked' : 'unchecked'}
           data-highlighted={state.active || undefined}
           data-disabled={option.disabled || undefined}
@@ -445,15 +483,10 @@ export const ListboxView = _component(
           ) : (
             <>
               {option.icon && <Icon icon={option.icon} />}
-              <span
-                {...mergeAttrs<'span'>(
-                  { sx: listboxStyles.content, ...listboxPart('content') },
-                  propsContent,
-                )}
-              >
-                <span {...css.attrs(itemStyles.label)}>{option.label}</span>
+              <span {...mergeAttrs<'span'>(s.content, propsContent)}>
+                <span {...mergeAttrs<'span'>(s.label)}>{option.label}</span>
                 {option.description && (
-                  <Text size="sm" sx={listboxStyles.description}>
+                  <Text {...s.description} size="sm">
                     {option.description}
                   </Text>
                 )}
@@ -464,7 +497,11 @@ export const ListboxView = _component(
           {!grid() && (
             <Icon
               {...mergePartProps<IconProps>(
-                { icon: Check, sx: [listboxStyles.check, !state.selected && listboxStyles.hidden] },
+                {
+                  ...s.check,
+                  icon: Check,
+                  sx: [s.check.sx, !state.selected && listboxStyles.hidden],
+                },
                 propsCheck,
               )}
             />
@@ -479,7 +516,8 @@ export const ListboxView = _component(
           key={`skeleton-${index}`}
           {...mergePartProps<SkeletonProps>(
             {
-              sx: [listboxStyles.skeleton, listboxPositionStyles.width(`${85 - index * 15}%`)],
+              ...s.skeleton,
+              sx: [s.skeleton.sx, listboxPositionStyles.width(`${85 - index * 15}%`)],
               delay: index * SHIMMER_STAGGER,
             },
             propsSkeleton,
@@ -513,10 +551,7 @@ export const ListboxView = _component(
         <div
           key="options"
           {...mergeAttrs<'div'>(
-            {
-              sx: [listboxStyles.sizer, listboxPositionStyles.height(virtual.total)],
-              ...listboxPart('sizer'),
-            },
+            { ...s.sizer, sx: [s.sizer.sx, listboxPositionStyles.height(virtual.total)] },
             propsSizer,
             { ref: _toRef(sizer), role: 'presentation' },
           )}
@@ -527,10 +562,7 @@ export const ListboxView = _component(
               <div
                 key={item.key}
                 {...mergeAttrs<'div'>(
-                  {
-                    sx: [listboxStyles.row, listboxPositionStyles.y(item.start)],
-                    ...listboxPart('row'),
-                  },
+                  { ...s.row, sx: [s.row.sx, listboxPositionStyles.y(item.start)] },
                   propsRow,
                   { ref: virtual.measure, role: 'presentation' },
                 )}
@@ -540,8 +572,8 @@ export const ListboxView = _component(
                   <div
                     {...mergeAttrs<'div'>(
                       {
-                        sx: [listboxStyles.cells, listboxPositionStyles.columns(columnCount())],
-                        ...listboxPart('cells'),
+                        ...s.cells,
+                        sx: [s.cells.sx, listboxPositionStyles.columns(columnCount())],
                       },
                       propsCells,
                       { role: 'presentation' },
@@ -552,7 +584,7 @@ export const ListboxView = _component(
                 ) : row.kind === 'group' ? (
                   <Text
                     {...mergePartProps<TextProps>(
-                      { tone: 'muted', size: 'sm', sx: listboxStyles.groupLabel },
+                      { ...s.groupLabel, tone: 'muted', size: 'sm' },
                       propsGroupLabel,
                       // 只是视觉上的标题：组名经各选项的 aria-describedby 念出
                       { id: row.id, 'aria-hidden': true },
@@ -575,11 +607,7 @@ export const ListboxView = _component(
           key="probe"
           ref={_toRef(probe)}
           aria-hidden="true"
-          {...css.attrs(
-            listboxStyles.cells,
-            listboxStyles.probe,
-            listboxPositionStyles.autoFill(minItemWidth),
-          )}
+          {...css.attrs(listboxStyles.probe, listboxPositionStyles.autoFill(minItemWidth))}
         />
       );
       return [measure, ...body];
@@ -587,16 +615,13 @@ export const ListboxView = _component(
 
     return () => {
       const own = scroller === undefined;
+      s = ui({ layout, scroll: own }).parts;
       // 先不编译 sx：自己滚动时这些属性交给 ScrollArea 的视口，和视口自己的样式一次合并
       const props = mergeProps<'div'>(
         {
-          ...listboxPart('root'),
+          ...s.root,
           // 自己滚动时它就是滚动区域的视口，外面一圈会被滚动区域裁掉：焦点环画在里面
-          sx: [
-            listboxStyles.root,
-            own && listboxStyles.scroll,
-            own ? focusRingStyles.inset : focusRingStyles.visible,
-          ],
+          sx: [s.root.sx, own ? focusRingStyles.inset : focusRingStyles.visible],
         },
         rest,
         {

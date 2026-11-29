@@ -31,6 +31,7 @@ import type { ChoiceOptions, ChoicePart } from '../input/choice/choice-styles';
 import type { RatingOptions, RatingPart } from '../input/choice/Rating';
 import type { ToggleGroupOptions, ToggleGroupPart } from '../input/choice/ToggleGroup';
 import type { SliderOptions, SliderPart } from '../input/choice/Slider';
+import type { ListboxPart } from '../input/select/Listbox';
 import type { ControlOptions, InputPart } from '../input/control';
 import type { DataTableOptions, DataTablePart } from '../table/table-styles';
 import type { DialogOptions, DialogPart } from '../overlay/Dialog';
@@ -164,6 +165,8 @@ export interface UiComponents {
   ToggleGroup: ComponentConfig<ToggleGroupPart, ToggleGroupOptions>;
   /** Slider */
   Slider: ComponentConfig<SliderPart, SliderOptions>;
+  /** Listbox 与 Select、Combobox、Cascader 等的下拉列表 */
+  Listbox: ComponentConfig<ListboxPart, Record<never, never>>;
   /** DataTable、TreeDataTable 共用 */
   DataTable: ComponentConfig<DataTablePart, DataTableOptions>;
   /** 静态表格 Table 及其行、单元格 */
