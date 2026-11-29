@@ -348,7 +348,9 @@ tests/consumer 发布产物验证
 审查的细节在 `.claude/reports/audit-2026-10-22.md`（已修的已标出）。每做完一块：勾 ROADMAP、`check.sh`、分开提交（整理与功能）、
 `push.sh`。
 
-做图表时照 SankeyChart / ChordChart 的结构：数据类型、布局（`charts/layout/`）或 XYChart、`ChartFrame` + `usePlotArea`；样式直接写 tokens；
+做图表时照 SankeyChart / ChordChart 的结构：一个文件把一张图讲完整——数据类型、只给它用的布局算法（写在组件定义前面）、样式、组件；
+几张图共用的才放共用文件（`frame` 外框与导出、`plot` 绘图区与坐标轴、`marks` 直角坐标的图形与堆叠、`series`、`scale` 比例尺与刻度、`shape` SVG 路径、`flow`、`geo`、`text-size`）；
+直角坐标图套 XYChart；内部节点用 `chartNode` 画、开 `propsXxx`；`ChartFrame` + `usePlotArea`；样式直接写 tokens；
 导出加到 `charts/index.ts`，测试加到 `charts/.test/charts.test.tsx`，文档页放 `apps/docs/src/components/charts/<Name>/`。
 
 新组件的页面照现有的做：示例饱满、贴近真实场景、键盘一节、API 表；`pnpm -C apps/docs coverage` 列出示例没用到的属性。

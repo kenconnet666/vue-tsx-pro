@@ -8,7 +8,7 @@
  * 数据取自 Unovis（F5, Inc.，Apache License 2.0：https://www.apache.org/licenses/LICENSE-2.0）自带的地图，
  * 只保留了 provinces 与名称属性。
  */
-import type { MapTopology } from '../charts/geo/topojson';
+import type { MapTopology } from '../charts/geo';
 import data from './china-provinces.json';
 
 /** 中国省份（要素组 provinces） */

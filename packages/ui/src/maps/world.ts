@@ -8,7 +8,7 @@
  * 国界来自 Natural Earth（公有领域），经 Unovis（F5, Inc.，Apache License 2.0：
  * https://www.apache.org/licenses/LICENSE-2.0）整理成 TopoJSON；这里只保留了 countries 与名称属性。
  */
-import type { MapTopology } from '../charts/geo/topojson';
+import type { MapTopology } from '../charts/geo';
 import data from './world-countries.json';
 
 /** 世界各国（要素组 countries） */

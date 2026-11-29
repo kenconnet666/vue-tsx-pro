@@ -12,7 +12,7 @@ import { root } from '../lib/repo.mjs';
 
 // 解 TopoJSON 用组件库里的实现（Node 直接运行 TS，类型去掉即可）
 const { topologyFeatures } = await import(
-  pathToFileURL(join(root, 'packages/ui/src/charts/geo/topojson.ts')).href
+  pathToFileURL(join(root, 'packages/ui/src/charts/geo.ts')).href
 );
 const world = JSON.parse(
   readFileSync(join(root, 'packages/ui/src/maps/world-countries.json'), 'utf8'),

@@ -1,9 +1,9 @@
 // 布局算法：桑基图分列与守恒、弦图的角度、矩形树图的面积与不重叠、网络图各种布局的结构
 import { describe, expect, it } from 'vitest';
-import { chordLayout } from '../layout/chord';
-import { graphLayout } from '../layout/graph';
-import { sankeyLayout } from '../layout/sankey';
-import { groupTree, treemapLayout, type TreemapNode } from '../layout/treemap';
+import { chordLayout } from '../ChordChart';
+import { graphLayout } from '../GraphChart';
+import { sankeyLayout } from '../SankeyChart';
+import { groupTree, treemapLayout, type TreemapNode } from '../TreemapChart';
 
 describe('sankeyLayout', () => {
   const ids = ['a', 'b', 'c', 'd'];

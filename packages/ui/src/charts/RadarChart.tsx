@@ -20,7 +20,7 @@ import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
 import { Skeleton } from '../feedback/Skeleton';
 import type { PartProps } from '../utils/props';
-import { niceStep } from './axis-ticks';
+import { niceStep } from './scale';
 import { ChartFrame, type ChartFrameParts } from './frame';
 import { resolveSeries, seriesNumber, seriesValue, type ChartSeries } from './series';
 import { svgNumber } from '../utils/data/number';

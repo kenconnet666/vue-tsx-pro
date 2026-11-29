@@ -3,8 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { chinaProvinces } from '../../maps/china';
 import { worldCountries } from '../../maps/world';
-import { createProjection } from '../geo/projection';
-import { simplifyTopology, topologyBounds, topologyFeatures } from '../geo/topojson';
+import { createProjection, simplifyTopology, topologyBounds, topologyFeatures } from '../geo';
 
 const pointCount = (topology: { arcs: readonly (readonly unknown[])[] }) =>
   topology.arcs.reduce((sum, arc) => sum + arc.length, 0);

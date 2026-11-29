@@ -8,12 +8,23 @@
  */
 export { AreaChart, type AreaChartProps } from './AreaChart';
 export { BarChart, type BarChartOrientations, type BarChartProps } from './BarChart';
-export { ChordChart, type ChordChartProps } from './ChordChart';
+export {
+  ChordChart,
+  chordLayout,
+  type ChordChartProps,
+  type ChordGroup,
+  type ChordInputLink,
+  type ChordLink,
+} from './ChordChart';
 export { ComboChart, type ComboChartProps, type ComboSeries } from './ComboChart';
 export { DonutChart, type DonutChartProps } from './DonutChart';
 export { FunnelChart, type FunnelChartProps, type FunnelStage } from './FunnelChart';
 export {
   GraphChart,
+  graphLayout,
+  type GraphLayoutInput,
+  type GraphLayoutName,
+  type GraphLayoutOptions,
   type GraphChartGroup,
   type GraphChartLayouts,
   type GraphChartLink,
@@ -24,6 +35,12 @@ export {
 export { LineChart, type LineChartProps, type LineDots } from './LineChart';
 export {
   MapChart,
+  placeLabels,
+  rectsOverlap,
+  type LabelAnchor,
+  type LabelLayoutOptions,
+  type LabelPlacement,
+  type LabelRect,
   type MapArea,
   type MapChartProps,
   type MapLink,
@@ -31,7 +48,17 @@ export {
   type MapProjections,
 } from './MapChart';
 export { RadarChart, type RadarChartProps } from './RadarChart';
-export { SankeyChart, type SankeyAligns, type SankeyChartProps } from './SankeyChart';
+export {
+  SankeyChart,
+  sankeyLayout,
+  type SankeyAlign,
+  type SankeyAligns,
+  type SankeyChartProps,
+  type SankeyInputLink,
+  type SankeyLayoutLink,
+  type SankeyLayoutNode,
+  type SankeyLayoutOptions,
+} from './SankeyChart';
 export { ScatterChart, type ScatterChartProps } from './ScatterChart';
 export {
   TimelineChart,
@@ -41,7 +68,14 @@ export {
   type TimelineChartSeries,
   type TimelineTime,
 } from './TimelineChart';
-export { TreemapChart, type TreemapChartProps } from './TreemapChart';
+export {
+  TreemapChart,
+  groupTree,
+  treemapLayout,
+  type TreemapChartProps,
+  type TreemapLayoutOptions,
+  type TreemapNode,
+} from './TreemapChart';
 export {
   WaterfallChart,
   waterfallRows,
@@ -52,16 +86,16 @@ export {
 export {
   XYChart,
   type ChartAnnotation,
+  type ChartAnnotationLabel,
   type ChartBand,
   type ChartSecondaryAxis,
   type ChartSkeletons,
   type ChartTarget,
   type XYChartContext,
   type XYChartKind,
+  type XYChartParts,
   type XYChartProps,
 } from './XYChart';
-export { alignedTicks, niceStep, type AlignedAxes, type AxisTicks } from './axis-ticks';
-export { exportChartData, exportChartImage, serializeChartSvg } from './export';
 export {
   flowData,
   resolveFlowNodes,
@@ -72,6 +106,9 @@ export {
 export {
   ChartFrame,
   chartTooltip,
+  exportChartData,
+  exportChartImage,
+  serializeChartSvg,
   useChartValueText,
   type ChartFrameParts,
   type ChartFrameProps,
@@ -81,58 +118,31 @@ export {
 } from './frame';
 export {
   createProjection,
-  type MapGeoProjection,
-  type MapProjectionName,
-  type ProjectionOptions,
-  type Projector,
-} from './geo/projection';
-export {
   simplifyTopology,
   topologyBounds,
   topologyFeatures,
   type GeoPosition,
   type MapFeature,
+  type MapGeoProjection,
+  type MapProjectionName,
   type MapTopology,
   type MapTopologyObject,
-} from './geo/topojson';
-export {
-  placeLabels,
-  rectsOverlap,
-  type LabelAnchor,
-  type LabelLayoutOptions,
-  type LabelPlacement,
-  type LabelRect,
-} from './label-layout';
-export { chordLayout, type ChordGroup, type ChordInputLink, type ChordLink } from './layout/chord';
-export {
-  graphLayout,
-  type GraphLayoutInput,
-  type GraphLayoutName,
-  type GraphLayoutOptions,
-} from './layout/graph';
-export {
-  sankeyLayout,
-  type SankeyAlign,
-  type SankeyInputLink,
-  type SankeyLayoutLink,
-  type SankeyLayoutNode,
-  type SankeyLayoutOptions,
-} from './layout/sankey';
-export {
-  groupTree,
-  treemapLayout,
-  type TreemapLayoutOptions,
-  type TreemapNode,
-} from './layout/treemap';
+  type ProjectionOptions,
+  type Projector,
+} from './geo';
 export {
   chartAreas,
   chartBar,
   chartBars,
   chartDots,
   chartLines,
+  stackValues,
   type ChartAreaOptions,
   type ChartBarOptions,
   type ChartLineOptions,
+  type ChartMarkItem,
+  type ChartMarkParts,
+  type StackSegment,
 } from './marks';
 export {
   chartAxis,
@@ -142,16 +152,24 @@ export {
   usePlotSeen,
   type AxisTick,
   type ChartAxisOptions,
+  type ChartAxisParts,
+  type ChartItemPart,
+  type ChartSwatchParts,
   type ChartTip,
+  type ChartTooltipParts,
   type PlotArea,
   type PlotRect,
 } from './plot';
 export {
+  alignedTicks,
   linearScale,
   linearTicks,
   niceDomain,
+  niceStep,
   tickIncrement,
   timeTicks,
+  type AlignedAxes,
+  type AxisTicks,
   type LinearScale,
 } from './scale';
 export {
@@ -179,5 +197,4 @@ export {
   type ChartPoint,
   type LineCurves,
 } from './shape';
-export { stackValues, type StackSegment } from './stack';
 export { estimateTextWidth, truncateText } from './text-size';

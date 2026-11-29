@@ -1,6 +1,6 @@
 // 点标注的避让：默认放在下方；挤了换方位、退到外一圈画引线、仍放不下就不显示；优先级高的先放；尽量不压区域名
 import { describe, expect, it } from 'vitest';
-import { placeLabels, rectsOverlap, type LabelAnchor } from '../label-layout';
+import { placeLabels, rectsOverlap, type LabelAnchor } from '../MapChart';
 
 const anchor = (x: number, y: number, extra: Partial<LabelAnchor> = {}): LabelAnchor => ({
   x,

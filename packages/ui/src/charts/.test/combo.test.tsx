@@ -1,7 +1,7 @@
 // 组合图与双轴：刻度对齐的计算、数据表与单位按各自的轴；百分比堆叠时轴上方不写单位（绘图见文档站的浏览器测试）
 import { describe, expect, it } from 'vitest';
 import { mount } from '../../utils/.test/mount';
-import { alignedTicks, niceStep } from '../axis-ticks';
+import { alignedTicks, niceStep } from '../scale';
 import { BarChart } from '../BarChart';
 import { ComboChart } from '../ComboChart';
 

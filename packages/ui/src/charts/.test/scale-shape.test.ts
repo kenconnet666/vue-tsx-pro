@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { linearScale, linearTicks, niceDomain, tickIncrement, timeTicks } from '../scale';
 import { arcPath, areaPath, barPath, linePath, ribbonPath } from '../shape';
-import { stackValues } from '../stack';
+import { stackValues } from '../marks';
 import { estimateTextWidth, truncateText } from '../text-size';
 
 describe('比例尺与刻度', () => {

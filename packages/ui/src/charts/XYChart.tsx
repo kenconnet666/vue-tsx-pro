@@ -23,7 +23,6 @@ import { Slider } from '../input/Slider';
 import { svgNumber } from '../utils/data/number';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
 import { mergePartProps, type PartProps } from '../utils/props';
-import { alignedTicks, type AlignedAxes } from './axis-ticks';
 import {
   ChartFrame,
   chartTooltip,
@@ -32,7 +31,7 @@ import {
   type ChartTable,
   type ChartTooltipItem,
 } from './frame';
-import type { ChartMarkParts } from './marks';
+import { stackValues, type ChartMarkParts, type StackSegment } from './marks';
 import {
   ChartTooltipBox,
   chartAxis,
@@ -49,7 +48,7 @@ import {
   type ChartTooltipParts,
   type PlotRect,
 } from './plot';
-import { linearScale, linearTicks, niceDomain } from './scale';
+import { alignedTicks, linearScale, linearTicks, niceDomain, type AlignedAxes } from './scale';
 import {
   resolveColor,
   resolveSeries,
@@ -59,7 +58,6 @@ import {
   type ChartSeries,
   type ResolvedSeries,
 } from './series';
-import { stackValues, type StackSegment } from './stack';
 import { estimateTextWidth, truncateText } from './text-size';
 
 /** 目标线（参考线）：数值轴上的一条虚线 */

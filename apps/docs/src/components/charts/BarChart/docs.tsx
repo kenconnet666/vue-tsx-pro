@@ -89,8 +89,7 @@ export default _component(() => () => (
           （标注），
           <Code>propsCrosshairLine</Code>、<Code>propsHoverBand</Code>（悬停），还有提示框的{' '}
           <Code>propsTooltip</Code>、<Code>propsTooltipValue</Code>{' '}
-          等。柱、点、标注文字可以写成函数，按这一项（系列、行、哪一种标注）返回：
-          这里只留最高的月份是原色。坐标、尺寸由图表算，部件属性改不了。折线图、面积图、组合图、瀑布图同样支持。
+          等。柱、点、标注文字可以写成函数，按这一项（系列、行、哪一种标注）返回：这里只留最高的月份是原色。坐标、尺寸由图表算，部件属性改不了。折线图、面积图、组合图、瀑布图同样支持。
         </Example>
       </ExampleColumn>
     </Examples>
