@@ -48,9 +48,11 @@ const compact = args.includes('--compact');
 async function newContext(options) {
   const context = await browser.newContext(options);
   if (compact)
-    await context.addInitScript(() =>
-      localStorage.setItem('vue-tsx-pro-theme-settings', JSON.stringify({ scaling: 0.9 })),
-    );
+    // 初始化脚本也在页面里的 iframe 里跑：只在顶层写（sandbox 的 iframe 读 localStorage 会抛错）
+    await context.addInitScript(() => {
+      if (window === window.top)
+        localStorage.setItem('vue-tsx-pro-theme-settings', JSON.stringify({ scaling: 0.9 }));
+    });
   return context;
 }
 
@@ -154,7 +156,9 @@ async function reviewPage(path) {
   const result = { path, errors: [], desktop: null, mobile: null };
   for (const theme of columnsOnly ? [] : themes) {
     const context = await newContext({ viewport: { width: 1280, height: 900 } });
-    await context.addInitScript((value) => localStorage.setItem('vue-tsx-pro-theme', value), theme);
+    await context.addInitScript((value) => {
+      if (window === window.top) localStorage.setItem('vue-tsx-pro-theme', value);
+    }, theme);
     const { page, errors } = await open(context, path);
     if (theme === themes[0]) result.desktop = await overflow(page);
     if (shots && theme === themes[0]) {
