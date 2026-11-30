@@ -45,7 +45,7 @@ export interface HoverLayer {
   /** 面板元素的 ref */
   panelRef: (element: unknown) => void;
   /** 箭头节点的属性：样式、ref、对读屏隐藏，使用方的 propsArrow 合进去 */
-  arrowProps: (propsArrow?: PartProps<'span'>) => Record<string, unknown>;
+  arrowProps: (propsArrow?: PartProps<'span', 'aria-hidden'>) => Record<string, unknown>;
   /** 元素在触发器或面板里：焦点在两者之间移动时不关 */
   contains: (target: EventTarget | null) => boolean;
 }

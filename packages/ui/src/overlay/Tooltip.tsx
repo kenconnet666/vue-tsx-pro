@@ -79,7 +79,7 @@ export interface TooltipProps
   /** 触发器：`(props) => <IconButton {...props} … />` */
   trigger: (props: TooltipTriggerProps) => VNodeChild;
   /** 箭头的部件属性 */
-  propsArrow?: PartProps<'span'>;
+  propsArrow?: PartProps<'span', 'aria-hidden'>;
   /** 提示文字 */
   children?: VNodeChild;
 }

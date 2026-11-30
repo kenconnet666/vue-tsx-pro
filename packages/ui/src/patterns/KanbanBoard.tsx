@@ -106,7 +106,9 @@ export interface KanbanBoardProps<T> extends PartProps<'div', 'role'>, KanbanBoa
   /** 各列横排那一层的部件属性 */
   propsBoard?: PartProps<'div'>;
   /** 每一列（section）的部件属性，可以按列计算 */
-  propsColumn?: PartProps<'section'> | ((column: KanbanColumn) => PartProps<'section'>);
+  propsColumn?:
+    | PartProps<'section', 'aria-labelledby'>
+    | ((column: KanbanColumn) => PartProps<'section', 'aria-labelledby'>);
   /** 列头（名称与数量）的部件属性 */
   propsHeader?: PartProps<'div'>;
   /** 列头数量（Badge）的部件属性 */

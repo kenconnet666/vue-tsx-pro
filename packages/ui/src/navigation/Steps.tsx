@@ -87,7 +87,9 @@ export interface StepsProps extends PartProps<'ol'>, StepsOptions {
   /** 已完成、出错的步骤可以点击回去：点了写回 current */
   navigable?: boolean;
   /** 每个步骤（li）的部件属性，可以按项计算 */
-  propsItem?: PartProps<'li'> | ((item: StepItem, index: number) => PartProps<'li'>);
+  propsItem?:
+    | PartProps<'li', 'aria-current'>
+    | ((item: StepItem, index: number) => PartProps<'li', 'aria-current'>);
   /** 序号圆圈的部件属性 */
   propsIndicator?: PartProps<'span', 'aria-hidden'>;
   /** 可点回的步骤外层（按钮，或有 href 时的链接）的部件属性 */

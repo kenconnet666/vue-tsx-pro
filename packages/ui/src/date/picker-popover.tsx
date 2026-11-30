@@ -35,7 +35,18 @@ import type { TextSize } from '../utils/style/typography';
  */
 export const pickerRecipe = css.recipe({
   name: 'DatePicker',
-  parts: ['popover', 'presets', 'preset', 'main', 'footer', 'today', 'inWeek', 'separator', 'list', 'now'],
+  parts: [
+    'popover',
+    'presets',
+    'preset',
+    'main',
+    'footer',
+    'today',
+    'inWeek',
+    'separator',
+    'list',
+    'now',
+  ],
   base: {
     popover: {},
     // 一列，靠日历那边有分隔线
@@ -221,13 +232,16 @@ export interface PickerPreset {
   onPick: () => void;
 }
 
+/** 快捷选项按钮的部件属性：按下（当前值对应的那一项）与不可用（超出范围）由组件管理 */
+export type PresetButtonProps = Omit<Partial<ButtonProps>, 'aria-pressed' | 'disabled'>;
+
 /** 日历旁边的一列快捷选项（DatePicker、DateRangePicker 共用）：一组按钮，当前值对应的那一项按下 */
 export function renderPickerPresets(
   parts: Readonly<Record<PickerPart, PartLayer>>,
   presets: readonly PickerPreset[],
   label: string,
-  user?: PartProps<'div', 'role'>,
-  propsPreset?: Partial<ButtonProps>,
+  user?: PartProps<'div', 'role' | 'aria-label'>,
+  propsPreset?: PresetButtonProps,
 ): VNodeChild {
   if (presets.length === 0) return null;
   return (

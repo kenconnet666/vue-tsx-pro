@@ -109,7 +109,9 @@ export interface NotificationListProps extends PartProps<'div', 'title'>, Notifi
   /** 列表外面的滚动区域（ScrollArea）的部件属性：最大高度给它 */
   propsScroll?: Partial<ScrollAreaProps>;
   /** 每一条（a）的部件属性，可以按条计算 */
-  propsItem?: PartProps<'a'> | ((item: NotificationItem) => PartProps<'a'>);
+  propsItem?:
+    | PartProps<'a', NotificationItemManaged>
+    | ((item: NotificationItem) => PartProps<'a', NotificationItemManaged>);
   /** 列表为空时那一块的部件属性 */
   propsEmpty?: PartProps<'div'>;
   /** 列表下面那一行的部件属性 */
@@ -366,6 +368,9 @@ export const NotificationList = _component(
     };
   },
 );
+
+/** 每一条上由列表管理的属性：链接地址、没有地址时的按钮角色与 Tab 位置 */
+type NotificationItemManaged = 'href' | 'role' | 'tabindex';
 
 /** 未声明的属性落到弹出层的面板上 */
 export interface NotificationCenterProps

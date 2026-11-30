@@ -66,7 +66,14 @@ export const CheckboxGroupContext = createContext<CheckboxGroupState>('CheckboxG
 
 /** 勾选状态与可用性由组件管理；原生的 size 属性让给字号档位 */
 export type CheckboxManaged =
-  'type' | 'checked' | 'disabled' | 'required' | 'size' | 'aria-invalid' | 'aria-describedby';
+  | 'type'
+  | 'checked'
+  | 'disabled'
+  | 'required'
+  | 'size'
+  | 'aria-invalid'
+  | 'aria-readonly'
+  | 'aria-describedby';
 
 /** 未声明的属性落到 input 上；外层 label 用 propsRoot */
 export interface CheckboxProps extends PartProps<'input', CheckboxManaged> {
@@ -183,11 +190,10 @@ export const Checkbox = _component(
         >
           <span {...mergeAttrs<'span'>(s.control, propsControl)}>
             <input
-              {...mergeAttrs<'input'>(s.input, rest, {
+              {...mergeAttrs<'input'>({ ...s.input, name: group?.name }, rest, {
                 ref: _toRef(input),
                 type: 'checkbox',
                 id: field?.id ?? id,
-                name: rest.name ?? group?.name,
                 value,
                 checked: isChecked,
                 disabled: off,
@@ -256,7 +262,8 @@ export interface CheckboxGroupBaseProps<T> extends PartProps<'div', 'role'> {
   /** 各项：ListboxOption（值、文字、说明、不可用）、字符串，或任意数据加 toOption；写了 children 时不用 */
   items?: readonly T[];
   /** 按 items 生成的每个 Checkbox 的部件属性，可以按项计算；值与勾选由组管理 */
-  propsItem?: Partial<CheckboxProps> | ((item: T) => Partial<CheckboxProps>);
+  propsItem?:
+    Omit<Partial<CheckboxProps>, 'value'> | ((item: T) => Omit<Partial<CheckboxProps>, 'value'>);
   /** Checkbox；不写时按 items 生成 */
   children?: VNodeChild;
 }
@@ -322,12 +329,13 @@ export const CheckboxGroup = _component(
                   orientation === 'horizontal' &&
                   choiceCardDynamicStyles.columns(minItemWidth),
               ],
+              // 使用方写了名称时以它为准，没写时用 Field 的标签
+              'aria-labelledby': defaultLabelledBy(rest, state.labelledBy),
             },
             rest,
             {
               id: state.id,
               role: 'group',
-              'aria-labelledby': defaultLabelledBy(rest, state.labelledBy),
               'aria-describedby': state.describedBy,
             },
           )}

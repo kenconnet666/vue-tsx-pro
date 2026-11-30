@@ -90,6 +90,7 @@ export type SelectManaged =
   | 'aria-activedescendant'
   | 'aria-invalid'
   | 'aria-required'
+  | 'aria-readonly'
   | 'aria-describedby';
 
 /** 下拉选择共有的属性；未声明的属性落到触发按钮（主元素）上，外壳用 propsRoot */

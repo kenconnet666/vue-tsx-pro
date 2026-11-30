@@ -227,13 +227,17 @@ export const ToggleGroup = _component(
       const { options, parts: s } = ui();
       return (
         <div
-          {...mergeAttrs<'div'>(s.root, rest, {
-            ref: _toRef(root),
-            id: field.id,
-            role: 'group',
-            'aria-labelledby': defaultLabelledBy(rest, field.labelledBy),
-            'aria-describedby': field.describedBy,
-          })}
+          {...mergeAttrs<'div'>(
+            // 使用方写了名称时以它为准，没写时用 Field 的标签
+            { ...s.root, 'aria-labelledby': defaultLabelledBy(rest, field.labelledBy) },
+            rest,
+            {
+              ref: _toRef(root),
+              id: field.id,
+              role: 'group',
+              'aria-describedby': field.describedBy,
+            },
+          )}
           data-orientation={options.orientation}
           data-disabled={field.disabled || undefined}
           data-readonly={field.readonly || undefined}

@@ -98,7 +98,10 @@ export interface DataTableRowModel<T> {
 }
 
 /** 行、单元格的部件属性：可以按行（与列）计算 */
-type RowPartProps<T> = PartProps<'tr'> | ((row: T, index: number) => PartProps<'tr'>);
+type RowPartProps<T> =
+  PartProps<'tr', RowManaged> | ((row: T, index: number) => PartProps<'tr', RowManaged>);
+/** 行上由表格管理的属性：第几行、选中、当前行 */
+type RowManaged = 'aria-rowindex' | 'aria-selected' | 'aria-current';
 type CellPartProps<T> = PartProps<'td'> | ((row: T, column: DataTableColumn<T>) => PartProps<'td'>);
 
 /** DataTableView 的属性；未声明的属性落到 table 上（aria-label 或 aria-labelledby 是表格的名称） */
@@ -211,13 +214,17 @@ export interface DataTableViewProps<T>
   /** 每个单元格（td）的部件属性，可以按行与列计算 */
   propsCell?: CellPartProps<T>;
   /** 每个列标题（th）的部件属性，可以按列计算 */
-  propsHeaderCell?: PartProps<'th'> | ((column: DataTableColumn<T>) => PartProps<'th'>);
+  propsHeaderCell?:
+    | PartProps<'th', HeaderCellManaged>
+    | ((column: DataTableColumn<T>) => PartProps<'th', HeaderCellManaged>);
   /** 空状态的部件属性 */
   propsEmpty?: Partial<EmptyProps>;
   /** 加载中占位的部件属性 */
   propsSkeleton?: SkeletonShapeProps;
   /** 分组标题（th，跨组里的几列）的部件属性，可以按组计算 */
-  propsGroupHeaderCell?: PartProps<'th'> | ((group: DataTableColumnGroup) => PartProps<'th'>);
+  propsGroupHeaderCell?:
+    | PartProps<'th', 'colspan' | 'scope'>
+    | ((group: DataTableColumnGroup) => PartProps<'th', 'colspan' | 'scope'>);
   /** 可排序列标题里的排序按钮的部件属性 */
   propsSortButton?: Partial<ButtonBaseProps>;
   /** 列宽调整手柄的部件属性 */
@@ -244,7 +251,10 @@ export interface DataTableViewProps<T>
   /** 表头的全选框（多选时）的部件属性；勾选状态、不可用与切换由组件管理 */
   propsSelectAll?: Omit<Partial<CheckboxProps>, SelectCheckboxManaged | 'disabled'>;
   /** 每一行的勾选框（多选时）的部件属性；勾选状态、切换与名称（选择第 N 行，每行不同）由组件管理 */
-  propsSelectCheckbox?: Omit<Partial<CheckboxProps>, SelectCheckboxManaged | 'aria-label'>;
+  propsSelectCheckbox?: Omit<
+    Partial<CheckboxProps>,
+    SelectCheckboxManaged | 'aria-label' | 'disabled'
+  >;
   /** 每一行的单选框（单选时）的部件属性；选中状态、切换与名称由组件管理 */
   propsSelectRadio?: Omit<Partial<RadioProps>, 'value' | 'disabled' | 'aria-label'>;
   /** 第一个数据列里 leading 与内容的外层（有 leading 时才有）的部件属性 */
@@ -262,7 +272,7 @@ export interface DataTableViewProps<T>
   /** 详情行（tr）的部件属性 */
   propsDetailRow?: PartProps<'tr', 'aria-rowindex'>;
   /** 详情所在的单元格（td，跨全部列）的部件属性 */
-  propsDetailCell?: PartProps<'td', 'colspan'>;
+  propsDetailCell?: PartProps<'td', 'colspan' | 'id'>;
   /** 表尾（tfoot，合计行，吸底）的部件属性 */
   propsFoot?: PartProps<'tfoot'>;
   /** 合计行每个单元格的部件属性，可以按列计算 */
@@ -290,7 +300,10 @@ export interface DataTableHandle {
 export type RowTone = 'info' | 'success' | 'warning' | 'danger';
 
 /** 勾选列里的勾选框由表格管理的属性 */
-type SelectCheckboxManaged = 'checked' | 'indeterminate' | 'onChange';
+type SelectCheckboxManaged = 'checked' | '_checked' | 'indeterminate' | 'onChange';
+
+/** 列标题上由表格管理的属性：第几列、排序、两行表头里跨几行、表头的范围 */
+type HeaderCellManaged = 'aria-colindex' | 'aria-sort' | 'rowspan' | 'scope';
 
 /** 勾选列的宽度（px） */
 const SELECT_WIDTH = 44;
@@ -789,7 +802,7 @@ export interface DataTableDetailRowProps<T> {
   /** 详情行的部件属性 */
   propsDetailRow?: PartProps<'tr', 'aria-rowindex'>;
   /** 详情单元格的部件属性 */
-  propsDetailCell?: PartProps<'td', 'colspan'>;
+  propsDetailCell?: PartProps<'td', 'colspan' | 'id'>;
   /** 测量行高（虚拟滚动） */
   measure: (element: unknown) => void;
   /** 列虚拟化时跳过的列段（换成一格 colspan） */

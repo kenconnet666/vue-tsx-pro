@@ -76,9 +76,9 @@ export interface CarouselProps<T>
   /** 每一张外层的部件属性 */
   propsSlide?: PartProps<'div', 'role' | 'aria-roledescription' | 'aria-label'>;
   /** 上一张按钮的部件属性 */
-  propsPrevious?: Partial<IconButtonProps>;
+  propsPrevious?: Omit<Partial<IconButtonProps>, 'disabled'>;
   /** 下一张按钮的部件属性 */
-  propsNext?: Partial<IconButtonProps>;
+  propsNext?: Omit<Partial<IconButtonProps>, 'disabled'>;
   /** 底部控制条（暂停按钮与页点）的部件属性 */
   propsControls?: PartProps<'div'>;
   /** 自动播放时“暂停 / 播放”按钮的部件属性 */

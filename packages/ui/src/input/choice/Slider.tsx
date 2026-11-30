@@ -106,9 +106,11 @@ export interface SliderProps<V extends SliderValue = number>
   /** 已选范围（轨道上着色的部分）的部件属性；位置与长度由组件写 */
   propsRange?: PartProps<'div'>;
   /** 刻度点的部件属性 */
-  propsMark?: PartProps<'span'> | ((mark: SliderMark) => PartProps<'span'>);
+  propsMark?:
+    PartProps<'span', 'aria-hidden'> | ((mark: SliderMark) => PartProps<'span', 'aria-hidden'>);
   /** 刻度文字的部件属性 */
-  propsMarkLabel?: PartProps<'span'> | ((mark: SliderMark) => PartProps<'span'>);
+  propsMarkLabel?:
+    PartProps<'span', 'aria-hidden'> | ((mark: SliderMark) => PartProps<'span', 'aria-hidden'>);
 }
 
 /** 滑块的直径：两端留出半个、中心对准取值都按它算 */

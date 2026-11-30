@@ -66,6 +66,9 @@ export interface CalendarBoardOptions {
   maxEvents?: number;
 }
 
+/** 格子上由月历管理的属性：角色、选中、超出范围时不可用 */
+type CalendarBoardCellManaged = 'role' | 'aria-selected' | 'aria-disabled';
+
 /** 未声明的属性落到根元素上；aria-label 是整个月历的名称 */
 export interface CalendarBoardProps<T = unknown>
   extends PartProps<'div', 'role'>, DateLimitProps, CalendarBoardOptions {
@@ -102,7 +105,9 @@ export interface CalendarBoardProps<T = unknown>
   /** “今天”按钮的部件属性 */
   propsToday?: Partial<ButtonProps>;
   /** 每格（td）的部件属性，可以按日期给 */
-  propsCell?: PartProps<'td', 'role' | 'aria-selected'> | ((date: string) => PartProps<'td'>);
+  propsCell?:
+    | PartProps<'td', CalendarBoardCellManaged>
+    | ((date: string) => PartProps<'td', CalendarBoardCellManaged>);
   /** 页头（标题、工具栏、今天、翻页）的部件属性 */
   propsHeader?: PartProps<'div'>;
   /** 标题（年月）的部件属性 */

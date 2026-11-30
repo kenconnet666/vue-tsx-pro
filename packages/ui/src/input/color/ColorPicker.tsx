@@ -100,8 +100,8 @@ export interface ColorPickerProps extends PartProps<'div'>, ColorPickerOptions {
   propsInput?: Omit<Partial<TextFieldProps>, 'disabled'>;
   /** 一排颜色（预设、最近使用）的部件属性 */
   propsSwatches?: PartProps<'div'>;
-  /** 每一格颜色的部件属性 */
-  propsSwatch?: Partial<ButtonBaseProps>;
+  /** 每一格颜色的部件属性；名称（颜色值）与按下（当前颜色）由组件管理 */
+  propsSwatch?: SwatchProps;
   /** 一排颜色上面的标题（预设、最近使用）的部件属性 */
   propsLabel?: PartProps<'div'>;
   /** 吸管、滑块、预览那一排的部件属性 */
@@ -231,13 +231,16 @@ const colorPickerDynamicStyles = css.create({
   thumb: (left: string, top: string, color: string) => ({ left, top, backgroundColor: color }),
 });
 
+/** 一格颜色的部件属性：名称与按下由组件管理 */
+type SwatchProps = Omit<Partial<ButtonBaseProps>, 'aria-label' | 'aria-pressed'>;
+
 /** 一格颜色（预设、最近使用）：棋盘格上叠颜色，点了选它 */
 const swatch = (
   color: string,
   selected: boolean,
   onPick: () => void,
   layer: PartLayer,
-  part: Partial<ButtonBaseProps> | undefined,
+  part: SwatchProps | undefined,
 ) => (
   <ButtonBase
     key={color}

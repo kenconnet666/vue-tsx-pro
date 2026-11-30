@@ -608,7 +608,7 @@ export const MenuItem = _component(
 
 /** 未声明的属性落到 a（role="menuitem"）上 */
 export interface MenuLinkItemProps
-  extends PartProps<'a', 'role' | 'aria-disabled'>, MenuItemContentProps {
+  extends PartProps<'a', 'role' | 'aria-disabled' | 'aria-keyshortcuts'>, MenuItemContentProps {
   /** 地址：站内链接经路由适配跳转，新标签页打开等照常交给浏览器 */
   href: string;
   /** 不可用：去掉 href，跳过方向键移动 */
@@ -726,11 +726,11 @@ export const MenuCheckboxItem = _component(
 );
 
 /** 未声明的属性落到分组的 div（role="group"）上 */
-export interface MenuGroupProps extends PartProps<'div', 'role'> {
+export interface MenuGroupProps extends PartProps<'div', 'role' | 'aria-labelledby'> {
   /** 分组的标题（显示在组内第一行，同时是分组的名称） */
   label?: VNodeChild;
   /** 标题的部件属性 */
-  propsLabel?: Partial<TextProps>;
+  propsLabel?: Omit<Partial<TextProps>, 'id'>;
   children?: VNodeChild;
 }
 

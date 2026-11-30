@@ -69,8 +69,8 @@ export interface PaginationProps extends PartProps<'nav'>, PaginationOptions {
   propsItem?: PartProps<'li'>;
   /** 页码按钮的部件属性（按钮或链接按钮），可以按页计算 */
   propsPage?:
-    | Partial<ButtonProps & LinkButtonProps>
-    | ((page: number) => Partial<ButtonProps & LinkButtonProps>);
+    | Omit<Partial<ButtonProps & LinkButtonProps>, 'aria-current'>
+    | ((page: number) => Omit<Partial<ButtonProps & LinkButtonProps>, 'aria-current'>);
   /** 上一页、下一页按钮的部件属性（有 href 时是图标链接按钮） */
   propsStep?: Omit<Partial<IconButtonProps & IconLinkButtonProps>, 'disabled' | 'rel'>;
   /** 省略号的部件属性 */

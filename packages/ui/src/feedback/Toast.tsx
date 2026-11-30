@@ -362,7 +362,9 @@ export interface ToasterProps extends PartProps<'section', 'popover' | 'tabindex
   /** 列表（ol）的部件属性 */
   propsList?: Omit<Partial<FlexProps<'ol'>>, 'aria-live'>;
   /** 每一项（li）的部件属性 */
-  propsItem?: PartProps<'li'> | ((toast: ToastRecord) => PartProps<'li'>);
+  propsItem?:
+    | PartProps<'li', 'aria-atomic' | 'aria-live'>
+    | ((toast: ToastRecord) => PartProps<'li', 'aria-atomic' | 'aria-live'>);
   /** 每条通知（Alert）的部件属性 */
   propsToast?: Partial<AlertProps> | ((toast: ToastRecord) => Partial<AlertProps>);
   /** 剩余时间条的部件属性 */

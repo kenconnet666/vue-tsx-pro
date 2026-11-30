@@ -131,9 +131,9 @@ export interface NumberFieldProps
   /** 外壳的部件属性 */
   propsRoot?: PartProps<'div'>;
   /** 前缀的部件属性（指向输入框的 label） */
-  propsPrefix?: PartProps<'label'>;
+  propsPrefix?: PartProps<'label', 'for'>;
   /** 后缀（单位）的部件属性（指向输入框的 label） */
-  propsSuffix?: PartProps<'label'>;
+  propsSuffix?: PartProps<'label', 'for'>;
   /** 减少按钮的部件属性 */
   propsDecrement?: Omit<Partial<IconButtonProps>, 'disabled' | 'tabindex'>;
   /** 增加按钮的部件属性 */

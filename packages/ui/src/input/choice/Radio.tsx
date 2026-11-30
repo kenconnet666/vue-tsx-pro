@@ -65,7 +65,10 @@ export interface RadioGroupState {
 export const RadioGroupContext = createContext<RadioGroupState>('RadioGroup');
 
 /** 未声明的属性落到 div（role="radiogroup"）上 */
-export interface RadioGroupBaseProps<T> extends PartProps<'div', 'role'> {
+export interface RadioGroupBaseProps<T> extends PartProps<
+  'div',
+  'role' | 'aria-invalid' | 'aria-required' | 'aria-readonly'
+> {
   /** 选中项的值：父级写 _value={x}；没有选中时是 null */
   _value?: string | null;
   /** 表单提交时的 name；不写时自动生成（同组的 radio 要共用一个 name 才互斥） */
@@ -91,7 +94,8 @@ export interface RadioGroupBaseProps<T> extends PartProps<'div', 'role'> {
   /** 各项：ListboxOption（值、文字、说明、不可用）、字符串，或任意数据加 toOption；写了 children 时不用 */
   items?: readonly T[];
   /** 按 items 生成的每个 Radio 的部件属性，可以按项计算；值由组管理 */
-  propsItem?: Partial<RadioProps> | ((item: T) => Partial<RadioProps>);
+  propsItem?:
+    Omit<Partial<RadioProps>, 'value'> | ((item: T) => Omit<Partial<RadioProps>, 'value'>);
   /** Radio；不写时按 items 生成 */
   children?: VNodeChild;
 }
@@ -168,12 +172,13 @@ export const RadioGroup = _component(
                   orientation === 'horizontal' &&
                   choiceCardDynamicStyles.columns(minItemWidth),
               ],
+              // 使用方写了名称时以它为准，没写时用 Field 的标签
+              'aria-labelledby': defaultLabelledBy(rest, state.labelledBy),
             },
             rest,
             {
               id: state.id,
               role: 'radiogroup',
-              'aria-labelledby': defaultLabelledBy(rest, state.labelledBy),
               'aria-describedby': state.describedBy,
               'aria-invalid': state.invalid || undefined,
               'aria-required': state.required || undefined,

@@ -108,6 +108,19 @@ export interface TreeOptions {
   estimateSize?: number;
 }
 
+/** treeitem 上由树管理的属性：角色、id（aria-activedescendant 指向它）、展开、选中、勾选、层级与位置 */
+type TreeItemManaged =
+  | 'role'
+  | 'id'
+  | 'aria-busy'
+  | 'aria-checked'
+  | 'aria-disabled'
+  | 'aria-expanded'
+  | 'aria-level'
+  | 'aria-posinset'
+  | 'aria-selected'
+  | 'aria-setsize';
+
 /** 未声明的属性落到 div（role="tree"）上；aria-label 或 aria-labelledby 是树的名称 */
 export interface TreeProps<T>
   extends
@@ -172,7 +185,8 @@ export interface TreeProps<T>
   renderItem?: (node: T, state: TreeItemRenderState) => VNodeChild;
   /** 每一项的部件属性，可以按节点计算 */
   propsItem?:
-    PartProps<'div', 'role' | 'id'> | ((node: T, state: TreeItemRenderState) => PartProps<'div'>);
+    | PartProps<'div', TreeItemManaged>
+    | ((node: T, state: TreeItemRenderState) => PartProps<'div', TreeItemManaged>);
   /** 每一行（虚拟滚动定位的容器，包着 treeitem）的部件属性 */
   propsRow?: PartProps<'div', 'role'>;
   /** 展开箭头的部件属性（只是外观，键盘与读屏走 treeitem） */

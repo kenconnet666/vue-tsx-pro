@@ -50,6 +50,7 @@ import {
   renderPickerPresets,
   usePickerPopover,
   type PickerPopoverParts,
+  type PresetButtonProps,
 } from './picker-popover';
 
 /** 自定义的快捷选项（一周前、上个月末） */
@@ -72,9 +73,9 @@ export interface DatePickerProps<V extends DateInput = string>
   /** 日历下方的“今天”（选月份时“本月”、选年份时“今年”），默认 true */
   showToday?: boolean;
   /** 快捷选项那一列的部件属性 */
-  propsPresets?: PartProps<'div', 'role'>;
+  propsPresets?: PartProps<'div', 'role' | 'aria-label'>;
   /** 每个快捷选项按钮的部件属性；按下与点击由组件管理 */
-  propsPreset?: Partial<ButtonProps>;
+  propsPreset?: PresetButtonProps;
   /** “今天”按钮的部件属性 */
   propsToday?: Omit<Partial<ButtonProps>, 'disabled'>;
   /** 日历的部件属性（值、范围、粒度由选择器给出） */

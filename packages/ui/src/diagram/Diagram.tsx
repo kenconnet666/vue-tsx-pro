@@ -325,13 +325,17 @@ export interface DiagramProps<N extends DiagramNodeItem, E extends DiagramEdgeIt
   /** 随视口平移缩放的那一层的部件属性 */
   propsWorld?: PartProps<'div'>;
   /** 节点框的部件属性，可以按节点计算 */
-  propsNode?: PartProps<'div'> | ((node: N, state: DiagramItemState) => PartProps<'div'>);
+  propsNode?:
+    | PartProps<'div', NodeManaged>
+    | ((node: N, state: DiagramItemState) => PartProps<'div', NodeManaged>);
   /** 端口的部件属性（有名字的端口的 title 是它的 label） */
-  propsPort?: PartProps<'span', 'title'>;
+  propsPort?: PartProps<'span', 'title' | 'aria-hidden'>;
   /** 连线（g）的部件属性，可以按连线计算（颜色、虚线用连线的 tone、dashed） */
   propsEdge?: PartProps<'g'> | ((edge: E, state: DiagramItemState) => PartProps<'g'>);
   /** 连线文字的部件属性，可以按连线计算 */
-  propsEdgeText?: PartProps<'div'> | ((edge: E, state: DiagramItemState) => PartProps<'div'>);
+  propsEdgeText?:
+    | PartProps<'div', 'aria-hidden'>
+    | ((edge: E, state: DiagramItemState) => PartProps<'div', 'aria-hidden'>);
   /** 框选框的部件属性 */
   propsMarquee?: PartProps<'div'>;
   /** 对齐线的部件属性 */
@@ -634,6 +638,9 @@ const diagramDynamicStyles = css.create({
   height: (height: number | string) => ({ height }),
 });
 
+/** 节点框上由画布管理的属性：角色描述与名称（节点的 label） */
+type NodeManaged = 'aria-roledescription' | 'aria-label';
+
 /** 部件属性可以是对象，也可以按节点、连线计算 */
 function partOf<T, A extends unknown[]>(part: T | ((...args: A) => T) | undefined, ...args: A) {
   return typeof part === 'function' ? (part as (...args: A) => T)(...args) : part;
@@ -710,8 +717,10 @@ interface NodeViewProps {
   connectable: boolean;
   linkTarget: boolean;
   render: (node: never, state: DiagramItemState) => VNodeChild;
-  part?: PartProps<'div'> | ((node: never, state: DiagramItemState) => PartProps<'div'>);
-  portPart?: PartProps<'span', 'title'>;
+  part?:
+    | PartProps<'div', NodeManaged>
+    | ((node: never, state: DiagramItemState) => PartProps<'div', NodeManaged>);
+  portPart?: PartProps<'span', 'title' | 'aria-hidden'>;
   actions: ItemActions;
   layers: DiagramLayers;
 }
@@ -918,7 +927,9 @@ interface EdgeTextViewProps {
   y: number;
   selected: boolean;
   render: (edge: never, state: DiagramItemState) => VNodeChild;
-  part?: PartProps<'div'> | ((edge: never, state: DiagramItemState) => PartProps<'div'>);
+  part?:
+    | PartProps<'div', 'aria-hidden'>
+    | ((edge: never, state: DiagramItemState) => PartProps<'div', 'aria-hidden'>);
   layers: DiagramLayers;
 }
 

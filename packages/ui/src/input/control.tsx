@@ -220,7 +220,7 @@ export function controlAffix(
   parts: ControlParts,
   content: VNodeChild,
   inputId: string,
-  props?: PartProps<'label'>,
+  props?: PartProps<'label', 'for'>,
 ): VNodeChild {
   return content == null ? null : (
     <label {...mergeAttrs<'label'>(parts.affix, props, { for: inputId })}>{content}</label>

@@ -359,8 +359,8 @@ export interface NavGroupProps extends PartProps<'li'> {
   propsTrigger?: Omit<Partial<ButtonBaseProps>, 'aria-expanded' | 'aria-controls'>;
   /** 展开区（Collapsible）的部件属性 */
   propsContent?: Partial<CollapsibleProps>;
-  /** 里面的列表（ul）的部件属性 */
-  propsList?: Partial<FlexProps<'ul'>>;
+  /** 里面的列表（ul）的部件属性；由标题命名（aria-labelledby） */
+  propsList?: Omit<Partial<FlexProps<'ul'>>, 'aria-labelledby'>;
   /** 标题文字的部件属性 */
   propsLabel?: PartProps<'span'>;
   /** 标题图标的部件属性 */
@@ -529,7 +529,7 @@ const NavFlyoutContent = _component(
     children,
   }: {
     label: VNodeChild;
-    propsList?: Partial<FlexProps<'ul'>>;
+    propsList?: Omit<Partial<FlexProps<'ul'>>, 'aria-labelledby'>;
     children?: VNodeChild;
   }) => {
     const ui = useComponent(navListRecipe, () => ({}));
@@ -565,8 +565,8 @@ export interface NavSectionProps extends PartProps<'li'> {
   propsLabel?: PartProps<'span'>;
   /** 标题图标的部件属性 */
   propsIcon?: Partial<IconProps>;
-  /** 里面的列表（ul）的部件属性 */
-  propsList?: Partial<FlexProps<'ul'>>;
+  /** 里面的列表（ul）的部件属性；由标题命名（aria-labelledby） */
+  propsList?: Omit<Partial<FlexProps<'ul'>>, 'aria-labelledby'>;
   /** 小节里的 NavItem */
   children?: VNodeChild;
 }

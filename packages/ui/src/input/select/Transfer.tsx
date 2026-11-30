@@ -48,6 +48,12 @@ export interface TransferOptions {
   searchable?: boolean;
 }
 
+/** “全选”勾选框的部件属性：半选与不可用由组件管理 */
+type CheckAllProps = Omit<Partial<CheckboxProps>, 'disabled' | 'indeterminate'>;
+
+/** 两边列表上由穿梭框管理的属性：id、由标题命名、跟着整个穿梭框不可用 */
+type TransferListManaged = 'id' | 'aria-labelledby' | 'disabled';
+
 /** Transfer 与 TreeTransfer 共有的属性；未声明的属性落到外层 div（role="group"）上 */
 export interface TransferBaseProps extends PartProps<'div', 'role'>, TransferOptions {
   /** 右边（已选）的值，按移过去的先后排列：父级写 _value={keys} */
@@ -56,14 +62,14 @@ export interface TransferBaseProps extends PartProps<'div', 'role'>, TransferOpt
   titles?: readonly [string, string];
   /** 不可用：勾不了、移不了 */
   disabled?: boolean;
-  /** 每一边的部件属性（section；列表的高度给它的 sx） */
-  propsPanel?: PartProps<'section'>;
+  /** 每一边的部件属性（section；列表的高度给它的 sx）；由标题命名 */
+  propsPanel?: PartProps<'section', 'aria-labelledby'>;
   /** 搜索框的部件属性 */
   propsSearch?: Partial<SearchFieldProps>;
   /** 中间两个按钮的部件属性 */
   propsAction?: Omit<Partial<IconButtonProps>, 'disabled'>;
-  /** 每一边“全选”勾选框的部件属性 */
-  propsCheckAll?: Partial<CheckboxProps>;
+  /** 每一边“全选”勾选框的部件属性；半选与不可用由组件管理 */
+  propsCheckAll?: CheckAllProps;
 }
 
 /** 选项是 ListboxOption、字符串，或任意数据加 toOption */
@@ -74,7 +80,7 @@ export type TransferProps<T = ListboxOption> = TransferBaseProps &
     /** 搜索时怎样算匹配；默认选项文字包含输入（忽略大小写与重音，或 createUi 的 textMatcher） */
     filter?: (item: T, query: string) => boolean;
     /** 两边列表的部件属性 */
-    propsList?: Partial<TransferListProps<T>>;
+    propsList?: Omit<Partial<TransferListProps<T>>, TransferListManaged>;
   };
 
 /** 左边是一棵树的穿梭框 */
@@ -90,7 +96,7 @@ export interface TreeTransferProps<T> extends TransferBaseProps {
   /** 左边的树的部件属性 */
   propsTree?: Omit<Partial<TreeProps<T>>, 'aria-labelledby'>;
   /** 右边列表的部件属性 */
-  propsList?: Partial<TransferListProps<ListboxOption>>;
+  propsList?: Omit<Partial<TransferListProps<ListboxOption>>, TransferListManaged>;
 }
 
 /**
@@ -172,9 +178,9 @@ interface PanelOptions {
   onSearch: (text: string) => void;
   searchable: boolean;
   disabled: boolean;
-  propsPanel?: PartProps<'section'>;
+  propsPanel?: PartProps<'section', 'aria-labelledby'>;
   propsSearch?: Partial<SearchFieldProps>;
-  propsCheckAll?: Partial<CheckboxProps>;
+  propsCheckAll?: CheckAllProps;
   list: VNodeChild;
 }
 
@@ -241,7 +247,7 @@ function renderActions(
   titles: readonly [string, string],
   enabled: readonly [boolean, boolean],
   move: readonly [() => void, () => void],
-  propsAction: Partial<IconButtonProps> | undefined,
+  propsAction: Omit<Partial<IconButtonProps>, 'disabled'> | undefined,
 ) {
   return (
     <div {...mergeAttrs<'div'>(s.actions)}>
@@ -348,7 +354,7 @@ export const Transfer = _component(
                 onDblclick: () => move(side, [toListboxOption(item, toOption).value]),
               }),
             } as TransferListProps<T>,
-            propsList,
+            propsList as Partial<TransferListProps<T>> | undefined,
             {
               disabled: state.disabled,
               id: `${baseId}-${side}`,
@@ -380,9 +386,8 @@ export const Transfer = _component(
         });
       return (
         <div
-          {...mergeAttrs<'div'>(s.root, rest, {
+          {...mergeAttrs<'div'>({ ...s.root, 'aria-labelledby': state.labelledBy }, rest, {
             role: 'group',
-            'aria-labelledby': rest['aria-labelledby'] ?? state.labelledBy,
             'aria-describedby': state.describedBy,
           })}
         >
@@ -549,9 +554,8 @@ export const TreeTransfer = _component(
         });
       return (
         <div
-          {...mergeAttrs<'div'>(s.root, rest, {
+          {...mergeAttrs<'div'>({ ...s.root, 'aria-labelledby': state.labelledBy }, rest, {
             role: 'group',
-            'aria-labelledby': rest['aria-labelledby'] ?? state.labelledBy,
             'aria-describedby': state.describedBy,
           })}
         >

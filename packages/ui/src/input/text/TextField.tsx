@@ -79,9 +79,9 @@ export interface TextFieldProps
   /** 后置图标的部件属性 */
   propsIconEnd?: Partial<IconProps>;
   /** 前缀文字的部件属性（指向输入框的 label） */
-  propsPrefix?: PartProps<'label'>;
+  propsPrefix?: PartProps<'label', 'for'>;
   /** 后缀文字的部件属性（指向输入框的 label） */
-  propsSuffix?: PartProps<'label'>;
+  propsSuffix?: PartProps<'label', 'for'>;
   /** 字数计数的部件属性 */
   propsCount?: Omit<Partial<CharacterCountProps>, 'id'>;
   /** 清空按钮的部件属性 */

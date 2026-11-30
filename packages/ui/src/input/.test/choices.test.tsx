@@ -95,7 +95,8 @@ describe('按 items 生成的项：propsItem', () => {
         <RadioGroup
           items={items}
           aria-label="单选"
-          propsItem={(item) => ({ 'data-testid': `radio-${item.value}`, value: 'x' })}
+          // value 由组管理：类型里没有它，硬写上去也不生效
+          propsItem={(item) => ({ 'data-testid': `radio-${item.value}`, value: 'x' }) as never}
         />
         <CheckboxGroup items={items} aria-label="复选" propsItem={{ class: 'my-box' }} />
       </>

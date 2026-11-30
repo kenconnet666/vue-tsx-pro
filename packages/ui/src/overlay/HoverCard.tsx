@@ -85,7 +85,7 @@ export interface HoverCardProps
   /** 触发器：`(props) => <Link {...props} … />` */
   trigger: (props: HoverCardTriggerProps) => VNodeChild;
   /** 箭头的部件属性 */
-  propsArrow?: PartProps<'span'>;
+  propsArrow?: PartProps<'span', 'aria-hidden'>;
   /** 卡片内容 */
   children?: VNodeChild;
 }

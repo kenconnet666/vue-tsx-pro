@@ -140,7 +140,7 @@ export const FloatButton = _component(({ icon, tooltip, badge, ...rest }: FloatB
 });
 
 /** 未声明的属性落到外层 div 上 */
-export interface FloatButtonGroupProps extends PartProps<'div'> {
+export interface FloatButtonGroupProps extends PartProps<'div', 'role'> {
   /** 给了就是速拨：主按钮用这个图标，点一下展开、收起其余按钮 */
   icon?: IconData;
   /** 速拨的主按钮的名称（读屏），默认取语言包的“更多操作” */

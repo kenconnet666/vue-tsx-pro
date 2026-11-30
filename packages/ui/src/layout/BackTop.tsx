@@ -21,7 +21,8 @@ import { FloatButton, FloatButtonGroupContext, type FloatButtonProps } from './F
 
 /** 未声明的属性落到 FloatButton 上 */
 export interface BackTopProps extends Partial<
-  Omit<FloatButtonProps, 'icon' | 'onClick' | 'aria-label'>
+  // 没出现时对读屏隐藏（aria-hidden）由组件管理
+  Omit<FloatButtonProps, 'icon' | 'onClick' | 'aria-label' | 'aria-hidden'>
 > {
   /** 滚动的容器；不写时是整页 */
   target?: () => HTMLElement | null | undefined;

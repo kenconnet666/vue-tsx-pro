@@ -83,11 +83,18 @@ export interface ListboxLayouts {
 
 /** 选项的部件属性：可以按选项（items 里的原始数据）计算 */
 type OptionProps<T> =
-  | PartProps<'div', 'role' | 'id' | 'aria-selected' | 'aria-disabled'>
-  | ((item: T, state: OptionRenderState) => PartProps<'div'>);
+  | PartProps<'div', OptionManaged>
+  | ((item: T, state: OptionRenderState) => PartProps<'div', OptionManaged>);
+
+/** 选项上由列表管理的属性：角色、id（aria-activedescendant 指向它）、已选、不可用、在第几项 */
+type OptionManaged =
+  'role' | 'id' | 'aria-selected' | 'aria-disabled' | 'aria-posinset' | 'aria-setsize';
 
 /** ListboxView 的属性：Listbox、Select、Combobox 共用的渲染层 */
-export interface ListboxViewProps<T> extends PartProps<'div', 'role'> {
+export interface ListboxViewProps<T> extends PartProps<
+  'div',
+  'role' | 'aria-busy' | 'aria-multiselectable'
+> {
   /** 列表状态（useListState） */
   list: ListState<T>;
   /** 列表的 id；选项的 id 是 `${id}-${序号}`（aria-activedescendant 指向它） */
@@ -657,8 +664,19 @@ export function activeOptionId<T>(list: ListState<T>, id: string): string | unde
 /** 列表框共有的属性；未声明的属性落到 role="listbox" 的 div 上 */
 export interface ListboxBaseProps<T> extends Omit<
   ListboxViewProps<T>,
-  // aria-readonly 跟着 readonly（与所在的 Field、Form）走
-  'list' | 'id' | 'multiple' | 'renderOption' | 'aria-readonly'
+  // aria-readonly、aria-disabled、aria-required 跟着 readonly、disabled、required（与所在的 Field、Form）走；
+  // 焦点在列表上（tabindex）、高亮项、加载中、多选由列表管理
+  | 'list'
+  | 'id'
+  | 'multiple'
+  | 'renderOption'
+  | 'aria-readonly'
+  | 'aria-disabled'
+  | 'aria-required'
+  | 'aria-activedescendant'
+  | 'aria-busy'
+  | 'aria-multiselectable'
+  | 'tabindex'
 > {
   /** 列表的 id；在 Field 里时默认用 Field 给的 */
   id?: string;
@@ -735,12 +753,13 @@ export const Listbox = _component(
               renderOption: children,
               onPick: state.disabled || state.readonly ? undefined : onPick,
               onColumnsChange: (count: number) => (columns = count),
+              // 使用方写了名称时以它为准，没写时用 Field 的标签
+              'aria-labelledby': defaultLabelledBy(rest, state.labelledBy),
             },
             rest as Partial<ListboxViewProps<T>>,
             {
               id: prefix,
               tabindex: state.disabled ? -1 : 0,
-              'aria-labelledby': defaultLabelledBy(rest, state.labelledBy),
               'aria-describedby': state.describedBy,
               'aria-disabled': state.disabled || undefined,
               'aria-readonly': state.readonly || undefined,

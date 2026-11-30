@@ -69,6 +69,7 @@ import {
   renderPickerPresets,
   usePickerPopover,
   type PickerPopoverParts,
+  type PresetButtonProps,
 } from './picker-popover';
 import { QuarterCalendar } from './QuarterCalendar';
 import { RangeCalendar, type RangeCalendarProps } from './RangeCalendar';
@@ -82,6 +83,9 @@ export interface DateRangeCustomPreset<V extends DateInput = string> {
   /** 区间；函数时每次打开按当时算（跟着今天变） */
   value: DateRange<V> | (() => DateRange<V>);
 }
+
+/** 两组分段上由区间选择器管理的属性：组的 id、分段与状态跟着整个选择器 */
+type RangeGroupManaged = 'id' | 'segments' | 'disabled' | 'readonly' | 'required' | 'invalid';
 
 /** 未声明的属性落到外壳（role="group"）上 */
 export interface DateRangePickerProps<V extends DateInput = string>
@@ -124,17 +128,17 @@ export interface DateRangePickerProps<V extends DateInput = string>
   /** 表单提交时结束日期的 name */
   endName?: string;
   /** 开始那组分段的部件属性 */
-  propsStart?: Partial<DateSegmentGroupProps>;
+  propsStart?: Omit<Partial<DateSegmentGroupProps>, RangeGroupManaged>;
   /** 结束那组分段的部件属性 */
-  propsEnd?: Partial<DateSegmentGroupProps>;
+  propsEnd?: Omit<Partial<DateSegmentGroupProps>, RangeGroupManaged>;
   /** 两组之间的分隔符的部件属性 */
   propsSeparator?: PartProps<'span', 'aria-hidden'>;
   /** 清空按钮的部件属性 */
   propsClear?: Omit<Partial<PresetIconButtonProps>, 'onClick'>;
   /** 快捷区间那一列的部件属性 */
-  propsPresets?: PartProps<'div', 'role'>;
+  propsPresets?: PartProps<'div', 'role' | 'aria-label'>;
   /** 每个快捷选项按钮的部件属性；按下与点击由组件管理 */
-  propsPreset?: Partial<ButtonProps>;
+  propsPreset?: PresetButtonProps;
   /** 区间日历的部件属性（值、范围由选择器给出） */
   propsCalendar?: Omit<
     Partial<RangeCalendarProps<V>>,
