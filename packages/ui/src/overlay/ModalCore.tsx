@@ -92,9 +92,18 @@ export interface ModalProps
   children?: VNodeChild;
 }
 
-/** 模态面板的部件：dialog 元素、标题行、标题、关闭按钮、说明、正文（滚动区与里面的内容）、页脚 */
+/** 模态面板的部件：dialog 元素、标题行、标题、关闭按钮、说明、正文（滚动区与里面的内容）、页脚、取消与确认按钮 */
 export type ModalPart =
-  'root' | 'header' | 'title' | 'close' | 'description' | 'body' | 'bodyContent' | 'footer';
+  | 'root'
+  | 'header'
+  | 'title'
+  | 'close'
+  | 'description'
+  | 'body'
+  | 'bodyContent'
+  | 'footer'
+  | 'cancel'
+  | 'confirm';
 
 /** 内核额外需要的：各部件的外观由各组件的配方给出；AlertDialog 改角色 */
 export interface ModalCoreProps extends ModalProps {
@@ -138,6 +147,8 @@ export const modalPartStyles = {
   body: { flexGrow: 1, minHeight: 0 },
   bodyContent: { paddingBlock: '_lg', paddingInline: '_xl' },
   footer: { paddingBlockEnd: '_xl', paddingInline: '_xl' },
+  cancel: {},
+  confirm: {},
 } as const satisfies PartStyles<ModalPart>;
 
 /** Dialog、Drawer、AlertDialog 的内核：原生模态 dialog 的打开、关闭、焦点与滚动 */
@@ -323,7 +334,7 @@ export const ModalCore = _component(
               <>
                 <Button
                   {...mergePartProps<ButtonProps>(
-                    { variant: 'soft', tone: 'neutral' },
+                    { ...parts.cancel, variant: 'soft', tone: 'neutral' },
                     propsCancel,
                     {
                       disabled: pending,
@@ -334,7 +345,7 @@ export const ModalCore = _component(
                   {cancelText ?? lang.cancel}
                 </Button>
                 <Button
-                  {...mergePartProps<ButtonProps>({ tone }, propsConfirm, {
+                  {...mergePartProps<ButtonProps>({ ...parts.confirm, tone }, propsConfirm, {
                     loading: pending,
                     onClick: () => void confirm(),
                   })}

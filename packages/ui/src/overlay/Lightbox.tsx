@@ -19,8 +19,6 @@ import {
   RotateCw,
   Undo2,
   X,
-  ZoomIn,
-  ZoomOut,
 } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -33,6 +31,7 @@ import { openSetter, type OpenChangeProps, type OpenChangeReasons } from '../uti
 import { openModalDialog } from '../utils/dom/overlay';
 import { usePanZoom } from '../utils/dom/pan-zoom';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
+import { ZoomControls, type ZoomControlsProps } from '../navigation/ZoomControls';
 import { transitions } from '../utils/style/transitions';
 import { t } from '../config/theme/tokens';
 import { useComponent } from '../config/components';
@@ -71,8 +70,8 @@ export interface LightboxProps
   propsToolbar?: PartProps<'div'>;
   /** “第几张 / 共几张”的部件属性（播报由组件管理） */
   propsCounter?: PartProps<'span', 'aria-live'>;
-  /** 缩放比例的部件属性 */
-  propsZoom?: PartProps<'span', 'aria-hidden'>;
+  /** 缩放按钮（ZoomControls：缩小、比例、放大）的部件属性；比例与点击由组件管理 */
+  propsZoom?: Omit<Partial<ZoomControlsProps>, 'scale' | 'onZoomIn' | 'onZoomOut' | 'onReset'>;
   /** 装图片的那一层（缩放、平移落在它上面）的部件属性 */
   propsContent?: PartProps<'div'>;
   /** 图片的部件属性；地址、加载、拖动由组件管理 */
@@ -83,7 +82,7 @@ export interface LightboxProps
 const side = { position: 'absolute', top: '50%', translate: '0 -50%', zIndex: 1 } as const;
 
 /**
- * 图片预览的配方：部件 root（dialog）、toolbar、counter（第几张）、zoom（缩放比例）、viewport（拖动、缩放的区域）、
+ * 图片预览的配方：部件 root（dialog）、toolbar、counter（第几张）、zoom（缩放按钮，ZoomControls）、viewport（拖动、缩放的区域）、
  * content（跟着平移缩放的那层）、image、button（深色背景上的按钮）、previous / next（左右翻页）、caption。
  * 拖动中不要过渡的动画、位置与大小叠在后面
  */
@@ -138,12 +137,7 @@ export const lightboxRecipe = css.recipe({
       fontSize: '_sm',
       opacity: 0.8,
     },
-    zoom: {
-      minWidth: '3.5em',
-      textAlign: 'center',
-      fontSize: '_sm',
-      fontVariantNumeric: 'tabular-nums',
-    },
+    zoom: {},
     viewport: {
       position: 'relative',
       flexGrow: 1,
@@ -371,26 +365,23 @@ export const Lightbox = _component(
             <span {...mergeAttrs<'span'>(s.counter, propsCounter, { 'aria-live': 'polite' })}>
               {total > 1 ? lang.slideCounter(index + 1, total) : ''}
             </span>
-            <IconButton
-              {...button({
-                icon: ZoomOut,
-                'aria-label': lang.zoomOut,
-                onClick: () => view.zoomOut(),
-              })}
-            />
-            <span
-              {...mergeAttrs<'span'>(s.zoom, propsZoom, {
-                'aria-hidden': 'true',
-              })}
-            >
-              {Math.round(view.scale * 100)}%
-            </span>
-            <IconButton
-              {...button({
-                icon: ZoomIn,
-                'aria-label': lang.zoomIn,
-                onClick: () => view.zoomIn(),
-              })}
+            <ZoomControls
+              {...(mergePartProps<Partial<ZoomControlsProps>>(
+                {
+                  ...s.zoom,
+                  size: 'md',
+                  // 深色背景上的按钮：同工具栏的其他按钮
+                  propsButton: { sx: s.button.sx, ...propsButton },
+                  propsLevel: { sx: s.button.sx },
+                },
+                propsZoom,
+                {
+                  scale: view.scale,
+                  onZoomIn: () => view.zoomIn(),
+                  onZoomOut: () => view.zoomOut(),
+                  onReset: () => view.zoomTo(1),
+                },
+              ) as ZoomControlsProps)}
             />
             <IconButton
               {...button({

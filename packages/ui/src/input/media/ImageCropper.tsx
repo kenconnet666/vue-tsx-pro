@@ -6,21 +6,21 @@
  *   const file = await avatar.toFile('avatar.png', { width: 256 });
  *
  * 建在 usePanZoom 上（frame 是裁剪框，cover 让缩放下限正好盖满它）：拖动平移、滚轮与触控板以指针为中心缩放、触屏捏合、
- * 双击放大；区域能聚焦，+ / − 缩放、0 还原、方向键微调。下面的工具条：缩小、缩放滑块、放大、还原。
+ * 双击放大；区域能聚焦，+ / − 缩放、0 还原、方向键微调。下面的工具条：缩放滑块与缩放按钮（ZoomControls：
+ * 缩小、比例、放大，点比例还原）。
  * 和 Upload 的 transform 配合：选到图片时弹出对话框裁剪，交回裁好的文件（见文档的示例）。
- * 部件：Root（div）、Viewport（区域）、Image（img）、Frame（裁剪框与四周的遮罩）、Toolbar。
+ * 部件：Root（div）、Viewport（区域）、Image（img）、Frame（裁剪框与四周的遮罩）、Toolbar、Zoom（滑块）、ZoomControls。
  */
-import { RotateCcw, ZoomIn, ZoomOut } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { useId, watch } from 'vue';
-import { IconButton, type IconButtonProps } from '../../base/IconButton';
 import { useLang } from '../../config/context';
 import { useResizeObserver } from '../../utils/dom/resize';
 import { usePanZoom, type PanZoomRegion } from '../../utils/dom/pan-zoom';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
 import { Slider } from '../choice/Slider';
+import { ZoomControls, type ZoomControlsProps } from '../../navigation/ZoomControls';
 import { useComponent } from '../../config/components';
 import { t } from '../../config/theme/tokens';
 
@@ -97,17 +97,21 @@ export interface ImageCropperProps extends PartProps<'div'>, ImageCropperOptions
   propsImage?: PartProps<'img', 'src' | 'alt' | 'draggable'>;
   /** 工具条的部件属性 */
   propsToolbar?: PartProps<'div'>;
-  /** 工具栏按钮（缩小、放大、复原）的部件属性 */
-  propsButton?: Partial<IconButtonProps>;
+  /** 缩放按钮（ZoomControls：缩小、比例、放大）的部件属性；比例与点击由组件管理 */
+  propsZoomControls?: Omit<
+    Partial<ZoomControlsProps>,
+    'scale' | 'canZoomIn' | 'canZoomOut' | 'onZoomIn' | 'onZoomOut' | 'onReset'
+  >;
 }
 
 /**
- * 裁剪图片的配方：部件 root、viewport（拖动、缩放的区域）、image、frame（裁剪框）、toolbar、zoom（缩放滑块的外层）。
+ * 裁剪图片的配方：部件 root、viewport（拖动、缩放的区域）、image、frame（裁剪框）、toolbar、zoom（缩放滑块的外层）、
+ * zoomControls（缩放按钮）。
  * 档位：裁剪框的形状（shape）。工具条的按钮、滑块跟着各自的 components.X
  */
 export const imageCropperRecipe = css.recipe({
   name: 'ImageCropper',
-  parts: ['root', 'viewport', 'image', 'frame', 'toolbar', 'zoom'],
+  parts: ['root', 'viewport', 'image', 'frame', 'toolbar', 'zoom', 'zoomControls'],
   base: {
     root: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
     viewport: {
@@ -137,6 +141,7 @@ export const imageCropperRecipe = css.recipe({
     },
     toolbar: { display: 'flex', alignItems: 'center', gap: '_xs' },
     zoom: { flexGrow: 1, minWidth: 0 },
+    zoomControls: { flexShrink: 0 },
   },
   variants: {
     shape: { rect: {}, round: { frame: { borderRadius: '50%' } } },
@@ -170,7 +175,7 @@ export const ImageCropper = _component(
     propsViewport,
     propsImage,
     propsToolbar,
-    propsButton,
+    propsZoomControls,
     'aria-label': label,
     propsFrame,
     ...rest
@@ -373,19 +378,6 @@ export const ImageCropper = _component(
             {lang.cropHint}
           </span>
           <div {...mergeAttrs<'div'>(s.toolbar, propsToolbar)}>
-            <IconButton
-              {...mergePartProps<IconButtonProps>(
-                {
-                  icon: ZoomOut,
-                  'aria-label': lang.zoomOut,
-                  size: 'sm',
-                  variant: 'ghost',
-                  tone: 'neutral',
-                },
-                propsButton,
-                { disabled: zoom <= 1.001, onClick: () => view.zoomOut() },
-              )}
-            />
             <Slider
               _value={zoom}
               min={1}
@@ -398,31 +390,16 @@ export const ImageCropper = _component(
               propsRoot={s.zoom as PartProps<'div'>}
               onUpdate:_value={(value: number) => view.zoomTo(coverScale() * value)}
             />
-            <IconButton
-              {...mergePartProps<IconButtonProps>(
-                {
-                  icon: ZoomIn,
-                  'aria-label': lang.zoomIn,
-                  size: 'sm',
-                  variant: 'ghost',
-                  tone: 'neutral',
-                },
-                propsButton,
-                { disabled: zoom >= maxZoom - 0.001, onClick: () => view.zoomIn() },
-              )}
-            />
-            <IconButton
-              {...mergePartProps<IconButtonProps>(
-                {
-                  icon: RotateCcw,
-                  'aria-label': lang.resetView,
-                  size: 'sm',
-                  variant: 'ghost',
-                  tone: 'neutral',
-                },
-                propsButton,
-                { onClick: () => view.reset() },
-              )}
+            {/* 比例按盖满裁剪框算（100% 是刚好盖满），点比例回到初始：盖满、居中 */}
+            <ZoomControls
+              {...(mergePartProps<Partial<ZoomControlsProps>>(s.zoomControls, propsZoomControls, {
+                scale: zoom,
+                canZoomOut: zoom > 1.001,
+                canZoomIn: zoom < maxZoom - 0.001,
+                onZoomOut: () => view.zoomOut(),
+                onZoomIn: () => view.zoomIn(),
+                onReset: () => view.reset(),
+              }) as ZoomControlsProps)}
             />
           </div>
         </div>

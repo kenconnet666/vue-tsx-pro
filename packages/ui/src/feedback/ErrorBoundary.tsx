@@ -6,11 +6,14 @@
  *   <ErrorBoundary resetKeys={[route.params.id]} fallback={(error, retry) => <Alert …/>}>…</ErrorBoundary>
  *
  * 定时器、Promise 里的错误不经过 Vue，接不住（同 Vue 的 errorCaptured）；接住的错误不再往上传。
+ * 部件见 errorBoundaryRecipe（createUi / Provider 的 components.ErrorBoundary 按它定制）。
  */
 import { RotateCcw } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
+import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onErrorCaptured, watch, type VNodeChild } from 'vue';
 import { Button, type ButtonProps } from '../base/Button';
+import { useComponent } from '../config/components';
 import { useLang } from '../config/context';
 import { mergePartProps } from '../utils/props';
 import { Result, type ResultProps } from './Result';
@@ -30,6 +33,19 @@ export interface ErrorBoundaryProps {
   children?: VNodeChild;
 }
 
+/**
+ * 错误边界的配方：部件 fallback（默认的出错提示，Result）、retry（重试按钮）。
+ * 本身不带样式，提示与按钮跟着 Result、Button 的定制；这里给出错误边界里的那一份单独改的地方
+ */
+export const errorBoundaryRecipe = css.recipe({
+  name: 'ErrorBoundary',
+  parts: ['fallback', 'retry'],
+  base: {},
+});
+
+/** 错误边界的部件（createUi / Provider 的 components.ErrorBoundary.styles 按它定制） */
+export type ErrorBoundaryPart = (typeof errorBoundaryRecipe.parts)[number];
+
 const changed = (next: readonly unknown[], previous: readonly unknown[]) =>
   next.length !== previous.length ||
   next.some((value, index) => !Object.is(value, previous[index]));
@@ -38,6 +54,7 @@ const changed = (next: readonly unknown[], previous: readonly unknown[]) =>
 export const ErrorBoundary = _component(
   ({ fallback, onError, resetKeys, propsFallback, propsRetry, children }: ErrorBoundaryProps) => {
     const lang = useLang();
+    const ui = useComponent(errorBoundaryRecipe, () => ({}));
     let error = _state.raw<Error | null>(null);
     const retry = () => (error = null);
 
@@ -57,10 +74,12 @@ export const ErrorBoundary = _component(
     return () => {
       if (!error) return children;
       if (fallback) return fallback(error, retry);
+      const s = ui().parts;
       return (
         <Result
           {...mergePartProps<ResultProps>(
             {
+              ...s.fallback,
               tone: 'danger',
               size: 'sm',
               // 这一块出错了要告诉读屏用户（内容是换上来的，不会自己被念到）
@@ -70,7 +89,7 @@ export const ErrorBoundary = _component(
               action: (
                 <Button
                   {...mergePartProps<ButtonProps>(
-                    { size: 'sm', variant: 'soft', tone: 'neutral', icon: RotateCcw },
+                    { ...s.retry, size: 'sm', variant: 'soft', tone: 'neutral', icon: RotateCcw },
                     propsRetry,
                     { onClick: retry },
                   )}

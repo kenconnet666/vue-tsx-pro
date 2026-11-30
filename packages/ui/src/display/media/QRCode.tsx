@@ -25,6 +25,7 @@ import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { encodeQr, type QrErrorCorrection } from './qr-encode';
 import { paperBackground, paperInk, paperStyles } from '../../utils/style/paper';
 import { useComponent } from '../../config/components';
+import type { PartLayer } from '../../config/styles';
 import { t } from '../../config/theme/tokens';
 
 /** 二维码的状态 */
@@ -83,7 +84,7 @@ export interface QRCodeProps extends PartProps<'div', 'role'>, QRCodeOptions {
  */
 export const qrCodeRecipe = css.recipe({
   name: 'QRCode',
-  parts: ['root', 'code', 'logo', 'logoImage', 'overlay'],
+  parts: ['root', 'code', 'logo', 'logoImage', 'overlay', 'refresh'],
   base: {
     root: [
       paperStyles.paper,
@@ -198,7 +199,8 @@ export const QRCode = _component(
     const matrix = _derived.by(() => encodeQr(value, { ecc: ecc ?? (logo ? 'H' : 'M') }));
     const path = _derived.by(() => modulesPath(matrix, ui().options.margin));
 
-    const overlay = (): VNodeChild => {
+    /** 状态层的内容；refresh 是“刷新”按钮的部件层 */
+    const overlay = (refresh: PartLayer): VNodeChild => {
       if (status === 'loading') {
         // 状态层是 role="status"：转圈之外留一句看不见的字给读屏念
         return (
@@ -223,7 +225,7 @@ export const QRCode = _component(
           {onRefresh && (
             <Button
               {...mergePartProps<ButtonProps>(
-                { size: 'sm', variant: 'soft', icon: RotateCw },
+                { ...refresh, size: 'sm', variant: 'soft', icon: RotateCw },
                 propsRefresh,
                 { onClick: onRefresh },
               )}
@@ -236,8 +238,10 @@ export const QRCode = _component(
     };
 
     return () => {
-      const shown = overlay();
-      const { options, parts: s } = ui({ shown: shown != null });
+      const { options, parts: s } = ui({
+        shown: status === 'loading' || status === 'scanned' || status === 'expired',
+      });
+      const shown = overlay(s.refresh);
       const { size, logoSize } = options;
       const extent = matrix.size + options.margin * 2;
       return (

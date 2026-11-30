@@ -86,7 +86,7 @@ export interface CodePreviewProps extends PartProps<'div'>, CodePreviewOptions {
  */
 export const codePreviewRecipe = css.recipe({
   name: 'CodePreview',
-  parts: ['preview', 'layout', 'toolbar', 'footer', 'code'],
+  parts: ['preview', 'layout', 'toolbar', 'toggle', 'footer', 'code'],
   base: {
     // 效果区：给了最小高度时，效果在里面上下居中
     preview: { display: 'flex', flexDirection: 'column', justifyContent: 'center' },
@@ -194,7 +194,7 @@ export const CodePreview = _component(
                 {actions}
                 <Button
                   {...mergePartProps<ButtonProps>(
-                    { variant: 'ghost', tone: 'neutral', size: 'sm', icon: CodeIcon },
+                    { ...s.toggle, variant: 'ghost', tone: 'neutral', size: 'sm', icon: CodeIcon },
                     propsToggle,
                     {
                       'aria-expanded': showCode,

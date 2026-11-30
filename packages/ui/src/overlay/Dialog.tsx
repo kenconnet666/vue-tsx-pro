@@ -65,7 +65,7 @@ const NOT_A_HANDLE = 'button, a, input, select, textarea, [contenteditable]';
  */
 export const dialogRecipe = css.recipe({
   name: 'Dialog',
-  parts: ['root', 'header', 'title', 'close', 'description', 'body', 'bodyContent', 'footer'],
+  parts: ['root', 'header', 'title', 'close', 'description', 'body', 'bodyContent', 'footer', 'cancel', 'confirm'],
   base: {
     ...modalPartStyles,
     root: {

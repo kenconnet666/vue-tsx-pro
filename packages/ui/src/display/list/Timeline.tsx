@@ -137,6 +137,7 @@ export const timelineRecipe = css.recipe({
     'description',
     'toggleLine',
     'toggleContent',
+    'toggle',
   ],
   base: {
     // 竖排、去掉编号由 FlexOrderedList 给；交替排布按容器宽度切换
@@ -288,6 +289,7 @@ export const Timeline = _component(
           <Button
             {...mergePartProps<ButtonProps>(
               {
+                ...s.toggle,
                 variant: 'link',
                 size: 'sm',
                 iconEnd: expanded ? ChevronUp : ChevronDown,

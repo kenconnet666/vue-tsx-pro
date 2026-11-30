@@ -176,6 +176,7 @@ export const commentThreadRecipe = css.recipe({
     'attachments',
     'attachment',
     'actions',
+    'reply',
     'replies',
   ],
   base: {
@@ -238,7 +239,7 @@ export type CommentThreadPart = (typeof commentThreadRecipe.parts)[number];
  */
 export const commentComposerRecipe = css.recipe({
   name: 'CommentComposer',
-  parts: ['root', 'avatar', 'main', 'error', 'footer', 'tools', 'hint'],
+  parts: ['root', 'avatar', 'main', 'error', 'footer', 'tools', 'attach', 'hint', 'cancel', 'send'],
   base: {
     root: avatarColumns,
     avatar: {},
@@ -392,7 +393,13 @@ export const CommentComposer = _component(
                 {upload && (
                   <Button
                     {...mergePartProps<ButtonProps>(
-                      { variant: 'ghost', tone: 'neutral', size: 'sm', icon: Paperclip },
+                      {
+                        ...s.attach,
+                        variant: 'ghost',
+                        tone: 'neutral',
+                        size: 'sm',
+                        icon: Paperclip,
+                      },
                       propsAttach,
                       { 'aria-pressed': attaching, onClick: () => (attaching = !attaching) },
                     )}
@@ -408,7 +415,7 @@ export const CommentComposer = _component(
                 {onCancel && (
                   <Button
                     {...mergePartProps<ButtonProps>(
-                      { variant: 'ghost', tone: 'neutral', size: 'sm' },
+                      { ...s.cancel, variant: 'ghost', tone: 'neutral', size: 'sm' },
                       propsCancel,
                       { onClick: onCancel },
                     )}
@@ -417,7 +424,7 @@ export const CommentComposer = _component(
                   </Button>
                 )}
                 <Button
-                  {...mergePartProps<ButtonProps>({ size: 'sm' }, propsSend, {
+                  {...mergePartProps<ButtonProps>({ ...s.send, size: 'sm' }, propsSend, {
                     loading: sending,
                     disabled: !sendable(),
                     onClick: () => void send(),
@@ -589,7 +596,7 @@ export const CommentThread = _component(
                 {onSend && (
                   <Button
                     {...mergePartProps<ButtonProps>(
-                      { variant: 'link', tone: 'neutral', size: 'sm' },
+                      { ...s.reply, variant: 'link', tone: 'neutral', size: 'sm' },
                       propsReply,
                       { onClick: () => (replying = { thread: thread.id, to: comment.author }) },
                     )}

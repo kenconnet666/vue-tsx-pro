@@ -332,6 +332,7 @@ export const xyChartRecipe = css.recipe({
     'svg',
     'zoom',
     'zoomSlider',
+    'zoomReset',
     'skeleton',
     'skeletonBars',
     'skeletonBar',
@@ -591,9 +592,13 @@ export const XYChart = _component(
           />
           {zoomRange && (
             <Button
-              {...mergePartProps<ButtonProps>({ variant: 'link', size: 'sm' }, propsZoomReset, {
-                onClick: () => (zoomRange = null),
-              })}
+              {...mergePartProps<ButtonProps>(
+                { ...layers().zoomReset, variant: 'link', size: 'sm' },
+                propsZoomReset,
+                {
+                  onClick: () => (zoomRange = null),
+                },
+              )}
             >
               {lang.chartZoomReset}
             </Button>

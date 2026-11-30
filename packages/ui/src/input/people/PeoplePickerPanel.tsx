@@ -106,7 +106,20 @@ type Page = 'org' | 'roles' | 'recent';
  */
 export const peoplePickerPanelRecipe = css.recipe({
   name: 'PeoplePickerPanel',
-  parts: ['root', 'grid', 'browse', 'selected', 'header', 'selectAll', 'list', 'start', 'status'],
+  parts: [
+    'root',
+    'grid',
+    'browse',
+    'selected',
+    'header',
+    'selectAll',
+    'list',
+    'start',
+    'drill',
+    'clear',
+    'remove',
+    'status',
+  ],
   base: {
     // 按自己的宽度决定左右排还是上下排
     root: { containerType: 'inline-size', minWidth: 0 },
@@ -355,6 +368,7 @@ export const PeoplePickerPanel = _component(
               <Button
                 {...mergePartProps<ButtonProps>(
                   {
+                    ...s.drill,
                     variant: 'ghost',
                     size: 'sm',
                     iconEnd: ChevronRight,
@@ -463,9 +477,11 @@ export const PeoplePickerPanel = _component(
             <Strong size="sm">{lang.peopleCount(value.length, max)}</Strong>
             {value.length > 0 && (
               <Button
-                {...mergePartProps<ButtonProps>({ variant: 'link', size: 'sm' }, propsClear, {
-                  onClick: () => (value = []),
-                })}
+                {...mergePartProps<ButtonProps>(
+                  { ...s.clear, variant: 'link', size: 'sm' },
+                  propsClear,
+                  { onClick: () => (value = []) },
+                )}
               >
                 {lang.clear}
               </Button>
@@ -486,6 +502,7 @@ export const PeoplePickerPanel = _component(
                       <IconButton
                         {...mergePartProps<IconButtonProps>(
                           {
+                            ...s.remove,
                             icon: X,
                             variant: 'ghost',
                             size: 'sm',

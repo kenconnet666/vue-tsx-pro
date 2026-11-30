@@ -10,7 +10,12 @@
  *
  * 切换主题的 ThemeSwitcher 在 `@zerodep-dev/vue-tsx-pro-ui/patterns`，主题偏好 createThemePreference 在主入口。
  */
-export { ThemeCustomizer, type ThemeCustomizerProps } from './ThemeCustomizer';
+export {
+  ThemeCustomizer,
+  themeCustomizerRecipe,
+  type ThemeCustomizerPart,
+  type ThemeCustomizerProps,
+} from './ThemeCustomizer';
 export { ThemeThumbnail, type ThemeThumbnailProps } from './ThemeThumbnail';
 export { checkContrast, CONTRAST_PAIRS, type ContrastIssue, type ContrastPair } from './contrast';
 export {

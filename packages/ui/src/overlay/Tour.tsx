@@ -114,7 +114,7 @@ export interface TourProps
  */
 export const tourRecipe = css.recipe({
   name: 'Tour',
-  parts: ['root', 'spotlight', 'panel', 'cover', 'content'],
+  parts: ['root', 'spotlight', 'panel', 'cover', 'content', 'skip', 'previous', 'next'],
   base: {
     // 整屏透明的 dialog：遮罩由镂空的阴影画，原生 ::backdrop 不用
     root: {
@@ -418,7 +418,7 @@ export const Tour = _component(
                 {!last() && (
                   <Button
                     {...mergePartProps<ButtonProps>(
-                      { variant: 'ghost', tone: 'neutral', size: 'sm' },
+                      { ...s.skip, variant: 'ghost', tone: 'neutral', size: 'sm' },
                       propsSkip,
                       { onClick: (event: MouseEvent) => close('close', event) },
                     )}
@@ -429,7 +429,7 @@ export const Tour = _component(
                 {current > 0 && (
                   <Button
                     {...mergePartProps<ButtonProps>(
-                      { variant: 'outline', size: 'sm' },
+                      { ...s.previous, variant: 'outline', size: 'sm' },
                       propsPrevious,
                       { onClick: () => current-- },
                     )}
@@ -438,7 +438,9 @@ export const Tour = _component(
                   </Button>
                 )}
                 <Button
-                  {...mergePartProps<ButtonProps>({ size: 'sm' }, propsNext, { onClick: next })}
+                  {...mergePartProps<ButtonProps>({ ...s.next, size: 'sm' }, propsNext, {
+                    onClick: next,
+                  })}
                 >
                   {last() ? lang.tourFinish : lang.tourNext}
                 </Button>

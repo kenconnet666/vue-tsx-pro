@@ -136,7 +136,7 @@ export interface QueryTableProps<T, Filters extends object> extends PartProps<'d
  */
 export const queryTableRecipe = css.recipe({
   name: 'QueryTable',
-  parts: ['root', 'panel', 'toolbarRow', 'toolbar', 'title', 'tools'],
+  parts: ['root', 'panel', 'toolbarRow', 'toolbar', 'title', 'tools', 'retry'],
   base: {
     root: { display: 'flex', flexDirection: 'column', gap: '_md', minWidth: 0 },
     panel: {
@@ -380,7 +380,12 @@ export const QueryTable = _component(
                     action: (
                       <Button
                         {...mergePartProps<ButtonProps>(
-                          { size: 'sm', variant: 'outline', tone: 'danger' },
+                          {
+                            ...ui().parts.retry,
+                            size: 'sm',
+                            variant: 'outline',
+                            tone: 'danger',
+                          },
                           propsRetry,
                           { onClick: () => void query.refresh() },
                         )}

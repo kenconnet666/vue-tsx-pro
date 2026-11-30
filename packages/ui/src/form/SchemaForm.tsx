@@ -139,8 +139,9 @@ export interface SchemaFormProps<Values extends object> extends SchemaFieldsProp
 
 /**
  * 按 schema 生成的表单的配方（SchemaFields、SchemaForm 共用）：部件 form、actions（按钮那一行）、
- * actionsStart（按钮行起始边）、rows（数组字段占整行的那一格）、addRow、list、row、rowFields、rowRemove、
- * table（明细表）、tableCell、tableActions、tableTotal（合计）、tabPanel（分标签页时一页的内容）
+ * actionsStart（按钮行起始边）、rows（数组字段占整行的那一格）、addRow、list、row、rowFields、
+ * removeRow（删除一行的按钮，列表与明细表共用）、table（明细表）、tableCell、tableActions、tableTotal（合计）、
+ * tabPanel（分标签页时一页的内容）；SchemaForm 的 reset、submit 是按钮行里的重置、提交
  */
 export const schemaFormRecipe = css.recipe({
   name: 'SchemaForm',
@@ -153,7 +154,9 @@ export const schemaFormRecipe = css.recipe({
     'list',
     'row',
     'rowFields',
-    'rowRemove',
+    'removeRow',
+    'reset',
+    'submit',
     'table',
     'tableCell',
     'tableActions',
@@ -170,8 +173,6 @@ export const schemaFormRecipe = css.recipe({
     list: { display: 'flex', flexDirection: 'column', gap: '_md' },
     row: { display: 'flex', alignItems: 'flex-start', gap: '_sm' },
     rowFields: { flexGrow: 1, minWidth: 0 },
-    // 删除按钮与第一行输入框对齐：让开标签的高度
-    rowRemove: { marginBlockStart: '1.75em' },
     // 页签里的几组：同表单本身的间距
     tabPanel: { display: 'flex', flexDirection: 'column', gap: '_lg', paddingBlockStart: '_md' },
     // 明细表：每格放一个控件，列至少能放下输入框；合计右对齐、等宽数字
@@ -180,6 +181,9 @@ export const schemaFormRecipe = css.recipe({
     tableTotal: [textPresetStyles.figure],
   },
 });
+
+/** 列表里的删除按钮与第一行输入框对齐：让开标签的高度（明细表里没有标签，不要）；在部件样式前面，定制的盖得住 */
+const schemaFormLayout = css.create({ listRemove: { marginBlockStart: '1.75em' } });
 
 /** 按 schema 生成的表单的部件（createUi / Provider 的 components.SchemaForm.styles 按它定制） */
 export type SchemaFormPart = (typeof schemaFormRecipe.parts)[number];
@@ -432,7 +436,8 @@ export const SchemaFields = _component(
                             variant: 'ghost',
                             tone: 'danger',
                             'aria-label': lang.formRemoveRow(field.label, index + 1),
-                            ...s.rowRemove,
+                            ...s.removeRow,
+                            sx: [schemaFormLayout.listRemove, s.removeRow.sx],
                           },
                           propsRemoveRow,
                           { onClick: (event: MouseEvent) => removeRow(event, array, index) },
@@ -540,6 +545,7 @@ export const SchemaFields = _component(
                             <IconButton
                               {...mergePartProps<IconButtonProps>(
                                 {
+                                  ...s.removeRow,
                                   icon: Trash2,
                                   variant: 'ghost',
                                   tone: 'danger',
@@ -699,15 +705,17 @@ export const SchemaForm = _component(
             </div>
             {resettable && (
               <Button
-                {...mergePartProps<ButtonProps>({ variant: 'soft', tone: 'neutral' }, propsReset, {
-                  type: 'reset',
-                })}
+                {...mergePartProps<ButtonProps>(
+                  { ...s.reset, variant: 'soft', tone: 'neutral' },
+                  propsReset,
+                  { type: 'reset' },
+                )}
               >
                 {lang.formReset}
               </Button>
             )}
             <Button
-              {...mergePartProps<ButtonProps>({}, propsSubmit, {
+              {...mergePartProps<ButtonProps>(s.submit, propsSubmit, {
                 type: 'submit',
                 loading: controller.submitting,
               })}

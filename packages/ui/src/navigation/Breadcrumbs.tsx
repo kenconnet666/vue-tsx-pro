@@ -85,7 +85,7 @@ const item = { display: 'inline-flex', alignItems: 'center', gap: '_xs', minWidt
  */
 export const breadcrumbsRecipe = css.recipe({
   name: 'Breadcrumbs',
-  parts: ['root', 'list', 'item', 'collapsedItem', 'label', 'current', 'separator', 'expand'],
+  parts: ['root', 'list', 'item', 'collapsedItem', 'label', 'button', 'current', 'separator', 'expand'],
   base: {
     root: {},
     // 横排、换行、间距由 FlexOrderedList 给
@@ -232,7 +232,7 @@ export const Breadcrumbs = _component(
                     </Link>
                   ) : onNavigate ? (
                     <Button
-                      {...mergePartProps<ButtonProps>({ variant: 'link' }, propsButton, {
+                      {...mergePartProps<ButtonProps>({ ...s.button, variant: 'link' }, propsButton, {
                         onClick: () => onNavigate(entry, index),
                       })}
                     >

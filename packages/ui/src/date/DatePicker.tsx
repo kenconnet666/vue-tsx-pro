@@ -299,7 +299,7 @@ export const DatePicker = _component(
                   <div {...mergeAttrs<'div'>(s.footer, propsFooter)}>
                     <Button
                       {...mergePartProps<ButtonProps>(
-                        { size: 'sm', variant: 'ghost' },
+                        { ...s.today, size: 'sm', variant: 'ghost' },
                         propsToday,
                         {
                           disabled: !selectable(periodOf(todayIso(locale.timeZone))),

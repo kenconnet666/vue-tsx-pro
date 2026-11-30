@@ -46,6 +46,7 @@ import {
 import { readToken, type Theme } from '../config/theme/theme';
 import { colors } from '../config/theme/tokens';
 import { partAttrs } from '../config/styles';
+import { useComponent } from '../config/components';
 
 /** 未声明的属性落到外层 div 上 */
 export interface ThemeCustomizerProps extends PartProps<'div'> {
@@ -82,6 +83,19 @@ export interface ThemeCustomizerProps extends PartProps<'div'> {
   /** 恢复默认按钮的部件属性 */
   propsReset?: Omit<Partial<ButtonProps>, 'onClick'>;
 }
+
+/**
+ * 主题编辑器的配方：部件 download（下载主题文件）、reset（重置）。旋钮与分组的样式见 themeCustomizerStyles；
+ * 这里给出导出那一行按钮单独改的地方（按钮本身跟着 Button 的定制）
+ */
+export const themeCustomizerRecipe = css.recipe({
+  name: 'ThemeCustomizer',
+  parts: ['download', 'reset'],
+  base: {},
+});
+
+/** 主题编辑器的部件（createUi / Provider 的 components.ThemeCustomizer.styles 按它定制） */
+export type ThemeCustomizerPart = (typeof themeCustomizerRecipe.parts)[number];
 
 /** 部件的标记（data-scope="theme-customizer"） */
 const themeCustomizerPart = (part: string) => partAttrs({ name: 'ThemeCustomizer' }, part);
@@ -203,6 +217,7 @@ export const ThemeCustomizer = _component(
   }: ThemeCustomizerProps) => {
     const messages = useMessages('themeCustomizer', themeCustomizerMessages);
     const format = useFormat();
+    const ui = useComponent(themeCustomizerRecipe, () => ({}));
     let issues = _state.raw<ContrastIssue[]>([]);
     /** 这一次检查做成了：读不到颜色时不算“没有问题”，不显示结果 */
     let checked = _state(false);
@@ -396,6 +411,7 @@ export const ThemeCustomizer = _component(
     ];
 
     return () => {
+      const s = ui().parts;
       const radii: [keyof RadiusPresets, string][] = [
         ['none', messages.radiusNone],
         ['small', messages.radiusSmall],
@@ -570,7 +586,7 @@ export const ThemeCustomizer = _component(
             <Flex gap="sm" wrap>
               <Button
                 {...mergePartProps<ButtonProps>(
-                  { variant: 'soft', icon: Download },
+                  { ...s.download, variant: 'soft', icon: Download },
                   propsDownload,
                   { onClick: () => downloadFile('theme.ts', code, 'text/typescript') },
                 )}
@@ -579,7 +595,13 @@ export const ThemeCustomizer = _component(
               </Button>
               <Button
                 {...mergePartProps<ButtonProps>(
-                  { variant: 'soft', tone: 'neutral', icon: RotateCcw, disabled: !customized },
+                  {
+                    ...s.reset,
+                    variant: 'soft',
+                    tone: 'neutral',
+                    icon: RotateCcw,
+                    disabled: !customized,
+                  },
                   propsReset,
                   { onClick: () => (settings = {}) },
                 )}

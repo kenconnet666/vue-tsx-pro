@@ -35,7 +35,7 @@ import type { TextSize } from '../utils/style/typography';
  */
 export const pickerRecipe = css.recipe({
   name: 'DatePicker',
-  parts: ['popover', 'presets', 'preset', 'main', 'footer', 'inWeek', 'separator', 'list', 'now'],
+  parts: ['popover', 'presets', 'preset', 'main', 'footer', 'today', 'inWeek', 'separator', 'list', 'now'],
   base: {
     popover: {},
     // 一列，靠日历那边有分隔线

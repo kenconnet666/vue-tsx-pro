@@ -57,7 +57,7 @@ export interface ColumnSettingsProps<T> {
  */
 export const columnSettingsRecipe = css.recipe({
   name: 'ColumnSettings',
-  parts: ['panel', 'header', 'title', 'list'],
+  parts: ['trigger', 'panel', 'header', 'title', 'reset', 'list'],
   base: {
     panel: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: '14rem' },
     header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '_md' },
@@ -115,6 +115,7 @@ export const ColumnSettings = _component(
             <IconButton
               {...mergePartProps<IconButtonProps>(
                 {
+                  ...s.trigger,
                   icon: Columns3,
                   variant: 'ghost',
                   tone: 'neutral',
@@ -130,10 +131,14 @@ export const ColumnSettings = _component(
             <div {...mergeAttrs<'div'>(s.header, propsHeader)}>
               <span {...mergeAttrs<'span'>(s.title, propsTitle)}>{lang.tableColumnSettings}</span>
               <Button
-                {...mergePartProps<ButtonProps>({ size: 'sm', variant: 'ghost' }, propsReset, {
-                  disabled: hidden.length === 0 && order.length === 0 && !changed,
-                  onClick: reset,
-                })}
+                {...mergePartProps<ButtonProps>(
+                  { ...s.reset, size: 'sm', variant: 'ghost' },
+                  propsReset,
+                  {
+                    disabled: hidden.length === 0 && order.length === 0 && !changed,
+                    onClick: reset,
+                  },
+                )}
               >
                 {lang.tableColumnSettingsReset}
               </Button>

@@ -25,6 +25,7 @@ import { ButtonBase, type ButtonBaseProps } from '../base/ButtonBase';
 import { IconButton, type IconButtonProps } from '../base/IconButton';
 import { useLang } from '../config/context';
 import { useDefaults } from '../config/defaults';
+import { useComponent } from '../config/components';
 import { useRecipe } from '../config/styles';
 import { useActiveIndicator } from '../utils/motion/active-indicator';
 import { useLazyContent } from '../utils/motion/presence';
@@ -338,6 +339,19 @@ const tabListStyles = css.create({
   },
 });
 
+/**
+ * 标签列表的配方：部件 scrollButton（横排放不下时两头的滚动按钮）、add（新建按钮）。
+ * 本身不带样式（按钮跟着 IconButton 的定制），给出标签列表里那几个按钮单独改的地方
+ */
+export const tabListRecipe = css.recipe({
+  name: 'TabList',
+  parts: ['scrollButton', 'add'],
+  base: {},
+});
+
+/** 标签列表的部件（createUi / Provider 的 components.TabList.styles 按它定制） */
+export type TabListPart = (typeof tabListRecipe.parts)[number];
+
 /** 列表里各标签的 value，按显示的顺序（拖动排序后组件的登记顺序不再是显示顺序） */
 const tabOrder = (list: Element | null | undefined) =>
   [...(list?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])].map((tab) => tab.dataset.value!);
@@ -358,6 +372,7 @@ export const TabList = _component(
   }: TabListProps) => {
     const lang = useLang();
     const tabs = TabsContext.inject();
+    const ui = useComponent(tabListRecipe, () => ({}));
     let list = _state.raw<HTMLElement | null>(null);
     let indicator = _state.raw<HTMLElement | null>(null);
     // 横排放不下时：能不能往前、往后滚（滚动按钮）
@@ -507,6 +522,7 @@ export const TabList = _component(
     }
 
     return () => {
+      const s = ui().parts;
       const vertical = tabs.orientation === 'vertical';
       const tablist = (
         <div
@@ -558,6 +574,7 @@ export const TabList = _component(
           <IconButton
             {...mergePartProps<IconButtonProps>(
               {
+                ...s.scrollButton,
                 icon: direction === 1 ? ChevronRight : ChevronLeft,
                 propsIcon: { flipInRtl: true },
                 size: 'sm',
@@ -587,7 +604,7 @@ export const TabList = _component(
           {onAdd && (
             <IconButton
               {...mergePartProps<IconButtonProps>(
-                { icon: Plus, size: 'sm', variant: 'ghost', 'aria-label': lang.tabAdd },
+                { ...s.add, icon: Plus, size: 'sm', variant: 'ghost', 'aria-label': lang.tabAdd },
                 propsAdd,
                 { onClick: onAdd },
               )}

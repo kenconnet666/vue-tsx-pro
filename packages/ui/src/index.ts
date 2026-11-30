@@ -582,7 +582,12 @@ export {
   type EmptyPart,
   type EmptyProps,
 } from './feedback/Empty';
-export { ErrorBoundary, type ErrorBoundaryProps } from './feedback/ErrorBoundary';
+export {
+  ErrorBoundary,
+  errorBoundaryRecipe,
+  type ErrorBoundaryPart,
+  type ErrorBoundaryProps,
+} from './feedback/ErrorBoundary';
 export {
   createLoadingBar,
   LoadingBar,
@@ -896,12 +901,14 @@ export {
 export {
   Tab,
   TabList,
+  tabListRecipe,
   TabPanel,
   Tabs,
   TabsContext,
   tabsRecipe,
   tabsStyles,
   type TabListManaged,
+  type TabListPart,
   type TabListProps,
   type TabManaged,
   type TabPanelManaged,

@@ -108,7 +108,7 @@ export interface SignaturePadProps
  */
 export const signaturePadRecipe = css.recipe({
   name: 'SignaturePad',
-  parts: ['root', 'canvas', 'placeholder', 'toolbar'],
+  parts: ['root', 'canvas', 'placeholder', 'toolbar', 'undo', 'clear'],
   base: {
     root: [
       paperStyles.paper,
@@ -440,6 +440,7 @@ export const SignaturePad = _component(
               <IconButton
                 {...mergePartProps<IconButtonProps>(
                   {
+                    ...own.undo,
                     icon: Undo2,
                     size: 'sm',
                     variant: 'ghost',
@@ -453,6 +454,7 @@ export const SignaturePad = _component(
               <IconButton
                 {...mergePartProps<IconButtonProps>(
                   {
+                    ...own.clear,
                     icon: Eraser,
                     size: 'sm',
                     variant: 'ghost',

@@ -120,7 +120,12 @@ export {
   type StepsFormPart,
   type StepsFormProps,
 } from './StepsForm';
-export { ThemeSwitcher, type ThemeSwitcherProps } from './ThemeSwitcher';
+export {
+  ThemeSwitcher,
+  themeSwitcherRecipe,
+  type ThemeSwitcherPart,
+  type ThemeSwitcherProps,
+} from './ThemeSwitcher';
 export {
   defaultWorkbenchLayout,
   Workbench,

@@ -122,7 +122,19 @@ export interface DataImportProps<Row> extends PartProps<'div'> {
  */
 export const dataImportRecipe = css.recipe({
   name: 'DataImport',
-  parts: ['root', 'panel', 'required', 'previewTable', 'validIcon', 'invalidIcon'],
+  parts: [
+    'root',
+    'panel',
+    'template',
+    'required',
+    'previewTable',
+    'validIcon',
+    'invalidIcon',
+    'again',
+    'previous',
+    'next',
+    'submit',
+  ],
   base: {
     root: { display: 'flex', flexDirection: 'column', gap: '_lg', minWidth: 0 },
     // 换步后焦点在这里：不画焦点环（内容本身不是控件），读屏念出这一步的名称
@@ -374,7 +386,7 @@ export const DataImport = _component(
             <Flex justify="end">
               <Button
                 {...mergePartProps<ButtonProps>(
-                  { size: 'sm', variant: 'ghost', icon: Download },
+                  { ...ui().parts.template, size: 'sm', variant: 'ghost', icon: Download },
                   propsTemplate,
                   { onClick: onTemplate },
                 )}
@@ -537,9 +549,11 @@ export const DataImport = _component(
             {step === 3 && (
               <Alert tone="success" title={messages.dataImportDone(imported)}>
                 <Button
-                  {...mergePartProps<ButtonProps>({ size: 'sm', variant: 'soft' }, propsAgain, {
-                    onClick: restart,
-                  })}
+                  {...mergePartProps<ButtonProps>(
+                    { ...ui().parts.again, size: 'sm', variant: 'soft' },
+                    propsAgain,
+                    { onClick: restart },
+                  )}
                 >
                   {messages.dataImportAgain}
                 </Button>
@@ -555,7 +569,7 @@ export const DataImport = _component(
             <Flex {...mergePartProps<FlexProps>({ justify: 'end', gap: 'sm' }, propsActions)}>
               <Button
                 {...mergePartProps<ButtonProps>(
-                  { variant: 'ghost', tone: 'neutral' },
+                  { ...ui().parts.previous, variant: 'ghost', tone: 'neutral' },
                   propsPrevious,
                   {
                     onClick: () => (step === 1 ? restart() : (step = 1)),
@@ -566,7 +580,7 @@ export const DataImport = _component(
               </Button>
               {step === 1 ? (
                 <Button
-                  {...mergePartProps<ButtonProps>({}, propsNext, {
+                  {...mergePartProps<ButtonProps>(ui().parts.next, propsNext, {
                     disabled: unmapped().length > 0,
                     onClick: preview,
                   })}
@@ -575,7 +589,7 @@ export const DataImport = _component(
                 </Button>
               ) : (
                 <Button
-                  {...mergePartProps<ButtonProps>({}, propsSubmit, {
+                  {...mergePartProps<ButtonProps>(ui().parts.submit, propsSubmit, {
                     disabled: valid === 0,
                     loading: importing,
                     onClick: () => void submit(),

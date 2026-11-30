@@ -217,6 +217,7 @@ export const QuarterCalendar = _component(
             <IconButton
               {...mergePartProps<IconButtonProps>(
                 {
+                  ...s.previous,
                   icon: ChevronLeft,
                   'aria-label': lang.calendarPreviousYear,
                   propsIcon: { flipInRtl: true },
@@ -236,6 +237,7 @@ export const QuarterCalendar = _component(
             <IconButton
               {...mergePartProps<IconButtonProps>(
                 {
+                  ...s.next,
                   icon: ChevronRight,
                   'aria-label': lang.calendarNextYear,
                   propsIcon: { flipInRtl: true },

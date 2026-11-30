@@ -139,11 +139,12 @@ describe('CommentThread', () => {
         'attachments',
         'attachment',
         'actions',
+        'reply',
         'replies',
       ]),
     );
     expect(parts('comment-composer')).toEqual(
-      expect.arrayContaining(['root', 'main', 'footer', 'tools', 'hint']),
+      expect.arrayContaining(['root', 'main', 'footer', 'tools', 'hint', 'send']),
     );
     expect(root.querySelector('[data-part="header"]')!.classList.contains('my-header')).toBe(true);
     expect(root.querySelector('[data-part="actions"]')!.getAttribute('data-test')).toBe('actions');

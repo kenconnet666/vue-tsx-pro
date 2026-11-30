@@ -130,7 +130,9 @@ export const calendarRecipe = css.recipe({
     'months',
     'month',
     'header',
+    'previous',
     'heading',
+    'next',
     'grid',
     'weekday',
     'weekNumber',
@@ -555,7 +557,12 @@ export const CalendarView = _component(
       const previous = (
         <IconButton
           {...mergePartProps<IconButtonProps>(
-            { icon: ChevronLeft, 'aria-label': previousLabel, propsIcon: { flipInRtl: true } },
+            {
+              ...s.previous,
+              icon: ChevronLeft,
+              'aria-label': previousLabel,
+              propsIcon: { flipInRtl: true },
+            },
             propsPrevious,
             {
               disabled: disabled || !calendar.canTurnPage(-1),
@@ -567,7 +574,12 @@ export const CalendarView = _component(
       const next = (
         <IconButton
           {...mergePartProps<IconButtonProps>(
-            { icon: ChevronRight, 'aria-label': nextLabel, propsIcon: { flipInRtl: true } },
+            {
+              ...s.next,
+              icon: ChevronRight,
+              'aria-label': nextLabel,
+              propsIcon: { flipInRtl: true },
+            },
             propsNext,
             { disabled: disabled || !calendar.canTurnPage(1), onClick: () => calendar.turnPage(1) },
           )}

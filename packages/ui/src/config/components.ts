@@ -84,6 +84,9 @@ import type { ConditionBuilderPart } from '../input/ConditionBuilder';
 import type { TrackTimelineOptions, TrackTimelinePart } from '../input/TrackTimeline';
 import type { PopoverOptions, PopoverPart } from '../overlay/Popover';
 import type { PopconfirmOptions, PopconfirmPart } from '../overlay/Popconfirm';
+import type { ErrorBoundaryPart } from '../feedback/ErrorBoundary';
+import type { ThemeSwitcherPart } from '../patterns/ThemeSwitcher';
+import type { ThemeCustomizerPart } from '../theme-customize/ThemeCustomizer';
 import type { TooltipOptions, TooltipPart } from '../overlay/Tooltip';
 import type { HoverCardOptions, HoverCardPart } from '../overlay/HoverCard';
 import type { CommandPalettePart } from '../overlay/CommandPalette';
@@ -193,7 +196,7 @@ import type { ToasterOptions, ToasterPart } from '../feedback/Toast';
 import type { ProgressOptions, ProgressPart } from '../feedback/Progress';
 import type { ResultOptions, ResultPart } from '../feedback/Result';
 import type { TablePart } from '../table/Table';
-import type { TabPart, TabsOptions } from '../navigation/Tabs';
+import type { TabListPart, TabPart, TabsOptions } from '../navigation/Tabs';
 import type { ToolbarOptions, ToolbarPart } from '../navigation/Toolbar';
 import type { StatOptions, StatPart } from '../display/data/Stat';
 import type { TimelineOptions, TimelinePart } from '../display/list/Timeline';
@@ -253,6 +256,8 @@ export interface UiComponents {
   Alert: ComponentConfig<AlertPart, AlertOptions>;
   /** Tabs 与其中的标签 */
   Tabs: ComponentConfig<TabPart, TabsOptions>;
+  /** TabList：滚动按钮与新建按钮 */
+  TabList: ComponentConfig<TabListPart, Record<never, never>>;
   /** Toolbar（停靠的工具条、状态栏也是它） */
   Toolbar: ComponentConfig<ToolbarPart, ToolbarOptions>;
   /** Link */
@@ -349,6 +354,12 @@ export interface UiComponents {
   Popover: ComponentConfig<PopoverPart, PopoverOptions>;
   /** Popconfirm：问题、说明与按钮行 */
   Popconfirm: ComponentConfig<PopconfirmPart, PopconfirmOptions>;
+  /** ErrorBoundary：默认的出错提示与重试按钮 */
+  ErrorBoundary: ComponentConfig<ErrorBoundaryPart, Record<never, never>>;
+  /** ThemeSwitcher：触发按钮 */
+  ThemeSwitcher: ComponentConfig<ThemeSwitcherPart, Record<never, never>>;
+  /** ThemeCustomizer：导出那一行的下载、重置按钮 */
+  ThemeCustomizer: ComponentConfig<ThemeCustomizerPart, Record<never, never>>;
   /** Tooltip */
   Tooltip: ComponentConfig<TooltipPart, TooltipOptions>;
   /** HoverCard */

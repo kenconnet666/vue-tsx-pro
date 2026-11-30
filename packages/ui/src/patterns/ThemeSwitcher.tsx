@@ -28,7 +28,9 @@ import {
   Zap,
 } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
+import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { IconButton, type IconButtonProps } from '../base/IconButton';
+import { useComponent } from '../config/components';
 import { useLang } from '../config/context';
 import { useMessages } from '../config/lang/messages';
 import { patternsMessages } from './messages';
@@ -56,6 +58,16 @@ export interface ThemeSwitcherProps<Name extends string> extends Omit<
   /** 触发按钮的部件属性 */
   propsTrigger?: Partial<IconButtonProps>;
 }
+
+/** 主题切换的配方：部件 trigger（触发的图标按钮）；本身不带样式，菜单跟着 Menu 的定制 */
+export const themeSwitcherRecipe = css.recipe({
+  name: 'ThemeSwitcher',
+  parts: ['trigger'],
+  base: {},
+});
+
+/** 主题切换的部件（createUi / Provider 的 components.ThemeSwitcher.styles 按它定制） */
+export type ThemeSwitcherPart = (typeof themeSwitcherRecipe.parts)[number];
 
 // 每套内置主题都要有图标：加主题时漏了这里类型检查会报错
 const DEFAULT_ICONS: Record<BuiltinThemeName | typeof SYSTEM_THEME, IconData> = {
@@ -90,6 +102,7 @@ export const ThemeSwitcher = _component(
   }: ThemeSwitcherProps<Name>) => {
     const lang = useLang();
     const messages = useMessages('patterns', patternsMessages);
+    const ui = useComponent(themeSwitcherRecipe, () => ({}));
     let button: HTMLElement | null = null;
 
     const labelOf = (name: string) =>
@@ -120,7 +133,11 @@ export const ThemeSwitcher = _component(
           trigger={(props) => (
             <IconButton
               {...mergePartProps<IconButtonProps>(
-                { icon: iconOf(preference.preference), 'aria-label': messages.themeLabel },
+                {
+                  ...ui().parts.trigger,
+                  icon: iconOf(preference.preference),
+                  'aria-label': messages.themeLabel,
+                },
                 propsTrigger,
                 {
                   ...props,

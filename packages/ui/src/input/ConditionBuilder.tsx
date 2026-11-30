@@ -140,6 +140,9 @@ export const conditionBuilderRecipe = css.recipe({
     'op',
     'value',
     'actions',
+    'removeRule',
+    'addRule',
+    'addGroup',
     'removeGroup',
     'empty',
   ],
@@ -537,7 +540,13 @@ export const ConditionBuilder = _component(
           )}
           <IconButton
             {...mergePartProps<IconButtonProps>(
-              { icon: X, variant: 'ghost', size, 'aria-label': lang.conditionRemoveRule },
+              {
+                ...s.removeRule,
+                icon: X,
+                variant: 'ghost',
+                size,
+                'aria-label': lang.conditionRemoveRule,
+              },
               propsRemoveRule,
               { disabled: locked, onClick: () => remove(parent, node) },
             )}
@@ -623,7 +632,7 @@ export const ConditionBuilder = _component(
           >
             <Button
               {...mergePartProps<ButtonProps>(
-                { variant: 'ghost', size, icon: Plus },
+                { ...s.addRule, variant: 'ghost', size, icon: Plus },
                 propsAddRule,
                 {
                   disabled: locked,
@@ -636,7 +645,7 @@ export const ConditionBuilder = _component(
             {depth + 1 < maxDepth && (
               <Button
                 {...mergePartProps<ButtonProps>(
-                  { variant: 'ghost', size, icon: Plus },
+                  { ...s.addGroup, variant: 'ghost', size, icon: Plus },
                   propsAddGroup,
                   {
                     disabled: locked,

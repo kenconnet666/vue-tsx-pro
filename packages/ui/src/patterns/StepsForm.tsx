@@ -75,7 +75,7 @@ export interface StepsFormProps extends Omit<FormProps, 'controller' | 'children
 /** 分步表单的配方：部件 root（表单里的一层）、panel（这一步的内容）、actions（按钮行） */
 export const stepsFormRecipe = css.recipe({
   name: 'StepsForm',
-  parts: ['root', 'panel', 'actions'],
+  parts: ['root', 'panel', 'actions', 'previous', 'next', 'submit'],
   base: {
     root: { display: 'flex', flexDirection: 'column', gap: '_lg' },
     // 换步后焦点在这里：不画焦点环（内容本身不是控件），读屏念出它的名称
@@ -205,7 +205,7 @@ export const StepsForm = _component(
               {current > 0 && (
                 <Button
                   {...mergePartProps<ButtonProps>(
-                    { variant: 'ghost', tone: 'neutral' },
+                    { ...s.previous, variant: 'ghost', tone: 'neutral' },
                     propsPrevious,
                     { onClick: () => go(current - 1) },
                   )}
@@ -217,7 +217,7 @@ export const StepsForm = _component(
                 // 只读是回看：没有提交
                 !readonly && (
                   <Button
-                    {...mergePartProps<ButtonProps>({ disabled }, propsSubmit, {
+                    {...mergePartProps<ButtonProps>({ ...s.submit, disabled }, propsSubmit, {
                       type: 'submit',
                       loading: form.submitting,
                     })}
@@ -227,7 +227,7 @@ export const StepsForm = _component(
                 )
               ) : (
                 <Button
-                  {...mergePartProps<ButtonProps>({}, propsNext, {
+                  {...mergePartProps<ButtonProps>(s.next, propsNext, {
                     type: 'submit',
                     loading: form.validating(),
                   })}

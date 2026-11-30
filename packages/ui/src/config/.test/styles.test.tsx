@@ -36,6 +36,9 @@ import { conditionBuilderRecipe } from '../../input/ConditionBuilder';
 import { trackTimelineRecipe } from '../../input/TrackTimeline';
 import { popoverRecipe } from '../../overlay/Popover';
 import { popconfirmRecipe } from '../../overlay/Popconfirm';
+import { ErrorBoundary, errorBoundaryRecipe } from '../../feedback/ErrorBoundary';
+import { themeSwitcherRecipe } from '../../patterns/ThemeSwitcher';
+import { themeCustomizerRecipe } from '../../theme-customize/ThemeCustomizer';
 import { tooltipRecipe } from '../../overlay/Tooltip';
 import { hoverCardRecipe } from '../../overlay/HoverCard';
 import { commandPaletteRecipe } from '../../overlay/CommandPalette';
@@ -173,7 +176,7 @@ import { linkRecipe } from '../../base/Link';
 import { progressRecipe } from '../../feedback/Progress';
 import { resultRecipe } from '../../feedback/Result';
 import { tableRecipe } from '../../table/Table';
-import { tabsRecipe } from '../../navigation/Tabs';
+import { tabListRecipe, tabsRecipe } from '../../navigation/Tabs';
 import { toolbarRecipe } from '../../navigation/Toolbar';
 import type { ComponentName } from '../components';
 import { Tab, TabList, Tabs } from '../../navigation/Tabs';
@@ -206,6 +209,7 @@ describe('components', () => {
       Badge: badgeRecipe,
       Alert: alertRecipe,
       Tabs: tabsRecipe,
+      TabList: tabListRecipe,
       Link: linkRecipe,
       Icon: iconRecipe,
       Code: codeRecipe,
@@ -262,6 +266,9 @@ describe('components', () => {
       TrackTimeline: trackTimelineRecipe,
       Popover: popoverRecipe,
       Popconfirm: popconfirmRecipe,
+      ErrorBoundary: errorBoundaryRecipe,
+      ThemeSwitcher: themeSwitcherRecipe,
+      ThemeCustomizer: themeCustomizerRecipe,
       Tooltip: tooltipRecipe,
       HoverCard: hoverCardRecipe,
       CommandPalette: commandPaletteRecipe,
@@ -495,6 +502,32 @@ describe('组件的主题定制', () => {
     spacing.value = '3px';
     await nextTick();
     expect(styleOf(button).get('&|letter-spacing')).toBe('3px');
+  });
+
+  it('组件里嵌的按钮跟着父组件的部件：按 propsXxx 同名的部件改，排在按钮自己的样式之后', async () => {
+    const Broken = () => {
+      throw new Error('坏了');
+    };
+    const host = mount(() => (
+      <Provider
+        components={{
+          Button: { styles: { root: { letterSpacing: '1px' } } },
+          ErrorBoundary: { styles: { retry: { letterSpacing: '3px', fontStyle: 'italic' } } },
+        }}
+      >
+        <Button>别处的按钮</Button>
+        <ErrorBoundary onError={() => {}}>
+          <Broken />
+        </ErrorBoundary>
+      </Provider>
+    ));
+    // 接住错误以后重新渲染才换上出错提示
+    await nextTick();
+    const [plain, retry] = host.querySelectorAll('button');
+    expect(styleOf(plain!).get('&|letter-spacing')).toBe('1px');
+    expect(styleOf(plain!).get('&|font-style')).toBeUndefined();
+    expect(styleOf(retry!).get('&|letter-spacing')).toBe('3px');
+    expect(styleOf(retry!).get('&|font-style')).toBe('italic');
   });
 
   it('部件带 data-scope / data-part', () => {

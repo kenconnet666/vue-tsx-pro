@@ -63,7 +63,7 @@ export interface DrawerProps extends ModalProps, DrawerOptions {
  */
 export const drawerRecipe = css.recipe({
   name: 'Drawer',
-  parts: ['root', 'header', 'title', 'close', 'description', 'body', 'bodyContent', 'footer'],
+  parts: ['root', 'header', 'title', 'close', 'description', 'body', 'bodyContent', 'footer', 'cancel', 'confirm'],
   base: {
     ...modalPartStyles,
     root: {

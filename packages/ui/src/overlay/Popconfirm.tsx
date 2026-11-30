@@ -79,12 +79,12 @@ export interface PopconfirmProps
 }
 
 /**
- * 气泡确认的配方：部件 body（图标、问题、说明那一块）、icon、title、description、footer（按钮行）；档位：色调（图标的颜色）。
+ * 气泡确认的配方：部件 body（图标、问题、说明那一块）、icon、title、description、footer（按钮行）、cancel、confirm；档位：色调（图标的颜色）。
  * 弹出层本身跟着弹出框的定制，按钮跟着按钮的
  */
 export const popconfirmRecipe = css.recipe({
   name: 'Popconfirm',
-  parts: ['body', 'icon', 'title', 'description', 'footer'],
+  parts: ['body', 'icon', 'title', 'description', 'footer', 'cancel', 'confirm'],
   base: {
     body: {
       display: 'grid',
@@ -218,7 +218,7 @@ export const Popconfirm = _component(
             >
               <Button
                 {...mergePartProps<ButtonProps>(
-                  { size: 'sm', variant: 'soft', tone: 'neutral' },
+                  { ...s.cancel, size: 'sm', variant: 'soft', tone: 'neutral' },
                   propsCancel,
                   // 打开时焦点落在取消上：误按 Enter 不会执行
                   {
@@ -231,7 +231,7 @@ export const Popconfirm = _component(
                 {cancelText ?? lang.cancel}
               </Button>
               <Button
-                {...mergePartProps<ButtonProps>({ size: 'sm', tone }, propsConfirm, {
+                {...mergePartProps<ButtonProps>({ ...s.confirm, size: 'sm', tone }, propsConfirm, {
                   loading: pending,
                   onClick: () => void confirm(),
                 })}

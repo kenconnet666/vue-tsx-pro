@@ -252,6 +252,8 @@ export const jsonViewerRecipe = css.recipe({
     'root',
     'toolbar',
     'search',
+    'expandAll',
+    'collapseAll',
     'tree',
     'row',
     'name',
@@ -440,7 +442,13 @@ export const JsonViewer = _component(
               />
               <Button
                 {...mergePartProps<ButtonProps>(
-                  { size: 'sm', variant: 'ghost', tone: 'neutral', icon: ChevronsUpDown },
+                  {
+                    ...s.expandAll,
+                    size: 'sm',
+                    variant: 'ghost',
+                    tone: 'neutral',
+                    icon: ChevronsUpDown,
+                  },
                   propsExpandAll,
                   { onClick: () => (expanded = containersTo(Infinity)) },
                 )}
@@ -449,7 +457,13 @@ export const JsonViewer = _component(
               </Button>
               <Button
                 {...mergePartProps<ButtonProps>(
-                  { size: 'sm', variant: 'ghost', tone: 'neutral', icon: ChevronsDownUp },
+                  {
+                    ...s.collapseAll,
+                    size: 'sm',
+                    variant: 'ghost',
+                    tone: 'neutral',
+                    icon: ChevronsDownUp,
+                  },
                   propsCollapseAll,
                   { onClick: () => (expanded = []) },
                 )}
