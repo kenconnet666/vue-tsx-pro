@@ -14,7 +14,8 @@ import {
 export default _component(() => {
   const lang = useLang();
   let steps = _state(['提交申请', '部门审批', '采购询价', '合同签订', '到货验收']);
-  let list = _state.raw<HTMLElement | null>(null);
+  // ref 在组件上拿到的是实例，useSortable 自己取它的元素
+  let list = _state.raw<unknown>(null);
   const sortable = useSortable({
     items: () => steps,
     getKey: (step) => step,

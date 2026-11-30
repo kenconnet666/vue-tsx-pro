@@ -24,6 +24,7 @@ import { nextTick, onScopeDispose, shallowRef, useId } from 'vue';
 import { useLang } from '../../config/context';
 import { clamp } from '../data/number';
 import { inlineArrows, isRtl } from './direction';
+import { toElement } from './element';
 import { setValues, useAnimate } from '../motion/animation';
 import { useLayoutAnimation } from '../motion/layout';
 import { startMove } from './move';
@@ -136,10 +137,8 @@ export function useSortable<T>(options: UseSortableOptions<T>): SortableState {
   let scrollFrame = 0;
 
   const groups = options.groups;
-  const container = () => {
-    const value = options.container();
-    return value instanceof HTMLElement ? value : null;
-  };
+  // 容器可以是元素，也可以是组件实例（ref 在组件上拿到的是实例）
+  const container = () => toElement(options.container());
   const horizontal = () => options.orientation?.() === 'horizontal';
   const layout = useLayoutAnimation(options.container, {
     // 被指针拖着的项跟着指针走，不参与布局动画

@@ -23,7 +23,7 @@ import { shallowRef } from 'vue';
 import { clamp } from '../data/number';
 import { useEventListener } from './event-listener';
 import { startMove } from './move';
-import { isHTMLElement } from './element';
+import { toElement } from './element';
 
 /** 平移与缩放的状态：内容先缩放、再平移（transform-origin 为左上角） */
 export interface PanZoomState {
@@ -197,10 +197,8 @@ export function usePanZoom(options: PanZoomOptions): PanZoom {
   const pointers = new Map<number, Point>();
   let pinch: { distance: number; state: PanZoomState } | undefined;
 
-  const viewport = () => {
-    const value = options.viewport();
-    return isHTMLElement(value) ? value : null;
-  };
+  // 视口可以是元素，也可以是组件实例（ref 在组件上拿到的是实例）
+  const viewport = () => toElement(options.viewport());
   const viewportSize = () => {
     const element = viewport();
     return { width: element?.clientWidth ?? 0, height: element?.clientHeight ?? 0 };

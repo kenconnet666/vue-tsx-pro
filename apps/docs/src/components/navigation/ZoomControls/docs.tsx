@@ -26,7 +26,7 @@ export default _component(() => () => (
           <Kbd>Tab</Kbd> 进入，<Kbd>←</Kbd> <Kbd>→</Kbd> 在按钮之间移动。Diagram 的
           DiagramControls、MapChart 与 GraphChart 标题行的缩放按钮都是它：在 createUi / Provider 的{' '}
           <Code>components.ZoomControls</Code> 改样式、或用 <Code>defaults</Code>{' '}
-          统一字号与是否显示比例， 这几处一起变；<Code>labels</Code>{' '}
+          统一字号与是否显示比例，这几处一起变；<Code>labels</Code>{' '}
           换掉按钮的读屏名称（默认取语言包）。
         </Example>
       </ExampleColumn>

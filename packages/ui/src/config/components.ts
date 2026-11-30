@@ -28,6 +28,10 @@ import type { FunnelChartPart } from '../charts/FunnelChart';
 import type { TimelineChartPart } from '../charts/TimelineChart';
 import type { GraphChartOptions, GraphChartPart } from '../charts/GraphChart';
 import type { MapChartPart } from '../charts/MapChart';
+import type { HeatmapChartOptions, HeatmapChartPart } from '../charts/HeatmapChart';
+import type { CalendarHeatmapOptions, CalendarHeatmapPart } from '../charts/CalendarHeatmap';
+import type { BoxPlotChartOptions, BoxPlotChartPart } from '../charts/BoxPlotChart';
+import type { SunburstChartOptions, SunburstChartPart } from '../charts/SunburstChart';
 import type { XYChartPart } from '../charts/XYChart';
 import type { ScatterChartPart } from '../charts/ScatterChart';
 import type { WaterfallChartPart } from '../charts/WaterfallChart';
@@ -170,6 +174,7 @@ import type { SelectedTagsPart } from '../input/select/SelectedTags';
 import type { CharacterCountPart } from '../input/text/CharacterCount';
 import type { MentionsPart } from '../input/text/Mentions';
 import type { NumberRangeFieldPart } from '../input/text/NumberRangeField';
+import type { InlineEditOptions, InlineEditPart } from '../input/text/InlineEdit';
 import type { ColumnTablePart } from '../table/ColumnTable';
 import type { PivotTableOptions, PivotTablePart } from '../table/PivotTable';
 import type { IconOptions, IconPart } from '../base/Icon';
@@ -277,6 +282,8 @@ export interface UiComponents {
   Mentions: ComponentConfig<MentionsPart, Record<never, never>>;
   /** NumberRangeField */
   NumberRangeField: ComponentConfig<NumberRangeFieldPart, Record<never, never>>;
+  /** InlineEdit */
+  InlineEdit: ComponentConfig<InlineEditPart, InlineEditOptions>;
   /** ColumnTable（透视表渲染出来的也是它） */
   ColumnTable: ComponentConfig<ColumnTablePart, Record<never, never>>;
   /** PivotTable */
@@ -495,6 +502,14 @@ export interface UiComponents {
   GraphChart: ComponentConfig<GraphChartPart, GraphChartOptions>;
   /** MapChart */
   MapChart: ComponentConfig<MapChartPart, Record<never, never>>;
+  /** HeatmapChart */
+  HeatmapChart: ComponentConfig<HeatmapChartPart, HeatmapChartOptions>;
+  /** CalendarHeatmap */
+  CalendarHeatmap: ComponentConfig<CalendarHeatmapPart, CalendarHeatmapOptions>;
+  /** BoxPlotChart */
+  BoxPlotChart: ComponentConfig<BoxPlotChartPart, BoxPlotChartOptions>;
+  /** SunburstChart */
+  SunburstChart: ComponentConfig<SunburstChartPart, SunburstChartOptions>;
   /** BarChart、LineChart、AreaChart、ComboChart、ScatterChart、WaterfallChart */
   XYChart: ComponentConfig<XYChartPart, Record<never, never>>;
   /** ScatterChart */

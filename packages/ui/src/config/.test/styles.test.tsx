@@ -109,6 +109,10 @@ import { funnelChartRecipe } from '../../charts/FunnelChart';
 import { timelineChartRecipe } from '../../charts/TimelineChart';
 import { graphChartRecipe } from '../../charts/GraphChart';
 import { mapChartRecipe } from '../../charts/MapChart';
+import { heatmapChartRecipe } from '../../charts/HeatmapChart';
+import { calendarHeatmapRecipe } from '../../charts/CalendarHeatmap';
+import { boxPlotChartRecipe } from '../../charts/BoxPlotChart';
+import { sunburstChartRecipe } from '../../charts/SunburstChart';
 import { xyChartRecipe } from '../../charts/XYChart';
 import { scatterChartRecipe } from '../../charts/ScatterChart';
 import { waterfallChartRecipe } from '../../charts/WaterfallChart';
@@ -151,6 +155,7 @@ import { selectedTagsRecipe } from '../../input/select/SelectedTags';
 import { characterCountRecipe } from '../../input/text/CharacterCount';
 import { mentionsRecipe } from '../../input/text/Mentions';
 import { numberRangeFieldRecipe } from '../../input/text/NumberRangeField';
+import { inlineEditRecipe } from '../../input/text/InlineEdit';
 import { columnTableRecipe } from '../../table/ColumnTable';
 import { pivotTableRecipe } from '../../table/PivotTable';
 import { iconRecipe } from '../../base/Icon';
@@ -210,6 +215,7 @@ describe('components', () => {
       CharacterCount: characterCountRecipe,
       Mentions: mentionsRecipe,
       NumberRangeField: numberRangeFieldRecipe,
+      InlineEdit: inlineEditRecipe,
       ColumnTable: columnTableRecipe,
       PivotTable: pivotTableRecipe,
       StatusDot: statusDotRecipe,
@@ -325,6 +331,10 @@ describe('components', () => {
       TimelineChart: timelineChartRecipe,
       GraphChart: graphChartRecipe,
       MapChart: mapChartRecipe,
+      HeatmapChart: heatmapChartRecipe,
+      CalendarHeatmap: calendarHeatmapRecipe,
+      BoxPlotChart: boxPlotChartRecipe,
+      SunburstChart: sunburstChartRecipe,
       XYChart: xyChartRecipe,
       ScatterChart: scatterChartRecipe,
       WaterfallChart: waterfallChartRecipe,

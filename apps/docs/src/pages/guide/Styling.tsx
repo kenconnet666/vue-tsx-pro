@@ -221,9 +221,9 @@ export default _component(() => () => (
         <Paragraph>
           <Code>create</Code> 里写成函数的是动态样式：
           <Code>{'bar: (width: number) => ({ width })'}</Code>
-          。一直没变过的属性写进类里，值变过的转成元素上的 CSS 变量，之后值怎么变类名都不变。
-          编译器把渲染里随状态变的样式改成元素上的绑定，状态变化时由元素自己的 effect
-          改变量、换类，组件不重新渲染：
+          。一直没变过的属性写进类里，值变过的转成元素上的 CSS
+          变量，之后值怎么变类名都不变。编译器把渲染里随状态变的样式改成元素上的绑定，状态变化时由元素自己的
+          effect 改变量、换类，组件不重新渲染：
         </Paragraph>
         <ColumnTable
           rows={dynamicRows}
@@ -273,8 +273,8 @@ export default _component(() => () => (
         <Paragraph>
           组件里的每个节点都是部件，带 <Code>data-part</Code>，都能用 <Code>propsXxx</Code>{' '}
           传属性（名字同样式里的部件名）。三层按顺序合并：组件给的默认值 → 使用方的 propsXxx →
-          组件必须管的属性；class、style、sx 拼起来，事件两边都调。API 表里的类型是下面几种写法；
-          表里的 <Code>PartProps</Code>、<Code>IconProps</Code>{' '}
+          组件必须管的属性；class、style、sx 拼起来，事件两边都调。API
+          表里的类型是下面几种写法；表里的 <Code>PartProps</Code>、<Code>IconProps</Code>{' '}
           这类名字可以悬停，看底层元素能写的属性、组件管着的属性、另一个组件的属性（卡片里还能接着悬停）：
         </Paragraph>
         <ColumnTable

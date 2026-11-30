@@ -33,6 +33,7 @@ import { layerStyles } from '../utils/style/styles';
 import { shallowRef, type VNodeChild } from 'vue';
 import type { IconButtonProps } from '../base/IconButton';
 import { ZoomControls } from '../navigation/ZoomControls';
+import { ChartColorScale, sequentialColor, tint } from './color-scale';
 import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
 import { colors, t } from '../config/theme/tokens';
@@ -316,7 +317,6 @@ export type MapChartPart = (typeof mapChartRecipe.parts)[number];
 
 /** 按数据算的颜色：色带的渐变、分档色块 */
 const mapChartDynamicStyles = css.create({
-  rampColors: (gradient: string) => ({ backgroundImage: gradient }),
   swatchColor: (color: string) => ({ backgroundColor: color }),
 });
 
@@ -327,10 +327,6 @@ const AREA_SCALE = 10 / 12;
 const LABEL_PADDING = 3;
 /** 地图与绘图区边缘的距离（px） */
 const FIT_PADDING = 8;
-
-/** 混色：基色占 percent，其余透明（落在底色上） */
-const tint = (color: string, percent: number) =>
-  `color-mix(in srgb, ${color} ${Math.round(percent)}%, transparent)`;
 
 /** 一组环写成路径；坐标保留一位小数（像素） */
 function ringsPath(rings: readonly (readonly (readonly [number, number])[])[]): string {
@@ -566,9 +562,11 @@ export const MapChart = _component(
         if (bins) ratio = Math.max(Math.ceil(ratio * bins), 1) / bins;
         return tint(value < midpoint ? lowColor! : highColor!, 12 + ratio * 88);
       }
-      let ratio = high === low ? 1 : (value - low) / (high - low);
-      if (bins) ratio = Math.min(Math.floor(ratio * bins), bins - 1) / Math.max(bins - 1, 1);
-      return tint(resolveColor(color, 0), 12 + ratio * 88);
+      return sequentialColor(
+        resolveColor(color, 0),
+        high === low ? 1 : (value - low) / (high - low),
+        bins,
+      );
     }
     const areaColor = (item: MapArea | undefined) =>
       !item
@@ -1057,19 +1055,13 @@ export const MapChart = _component(
           ? [colorOf(low), colors.fill, colorOf(high)]
           : [colorOf(low), colorOf(high)];
       return (
-        <div {...mergeAttrs<'div'>(s.legend, propsColorLegend, { 'aria-hidden': 'true' })}>
-          <span>{numberText(low)}</span>
-          <span
-            {...elementProps({
-              ...s.ramp,
-              sx: [
-                s.ramp.sx,
-                mapChartDynamicStyles.rampColors(`linear-gradient(to right, ${stops.join(', ')})`),
-              ],
-            })}
-          />
-          <span>{numberText(high)}</span>
-        </div>
+        <ChartColorScale
+          low={numberText(low)}
+          high={numberText(high)}
+          stops={stops}
+          parts={{ scale: s.legend, scaleRamp: s.ramp }}
+          propsScale={propsColorLegend}
+        />
       );
     }
 

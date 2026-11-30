@@ -11,7 +11,10 @@ const links = (root: Element) => [...root.querySelectorAll('[data-part="link"]')
 it('8 个节点、8 条连线，节点写名称', async () => {
   const root = mount(Network);
   await until(() => nodes(root).length === 8 && links(root).length === 8);
-  const text = root.querySelector('svg')!.textContent!;
+  // 标题行里还有缩放按钮的图标，取节点自己的文字
+  const text = nodes(root)
+    .map((node) => node.textContent)
+    .join(' ');
   for (const label of ['技术部', '研发中心', '供应商甲']) expect(text).toContain(label);
 });
 

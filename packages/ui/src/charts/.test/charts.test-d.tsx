@@ -2,8 +2,11 @@
 // 系列与数值只能取数字字段（number、可空的 number），写错字段或取了文字字段时类型检查报错
 import { AreaChart } from '../AreaChart';
 import { BarChart } from '../BarChart';
+import { BoxPlotChart } from '../BoxPlotChart';
+import { CalendarHeatmap } from '../CalendarHeatmap';
 import { ComboChart } from '../ComboChart';
 import { DonutChart } from '../DonutChart';
+import { HeatmapChart } from '../HeatmapChart';
 import { LineChart } from '../LineChart';
 import { RadarChart } from '../RadarChart';
 import { ScatterChart } from '../ScatterChart';
@@ -93,5 +96,45 @@ export const treemapGroups = (
     // @ts-expect-error 行是 City，没有 country
     groups={['country']}
     value="gdp"
+  />
+);
+
+interface Visit {
+  day: string;
+  hour: string;
+  count: number;
+  note: string;
+  samples: (number | null)[];
+}
+declare const visits: Visit[];
+export const heatmap = <HeatmapChart data={visits} x="hour" y="day" value="count" />;
+export const heatmapValue = (
+  <HeatmapChart
+    data={visits}
+    x="hour"
+    y="day"
+    // @ts-expect-error 数值取数字字段，note 是文字
+    value="note"
+  />
+);
+export const calendar = <CalendarHeatmap data={visits} date="day" value="count" />;
+export const calendarDate = (
+  <CalendarHeatmap
+    data={visits}
+    // @ts-expect-error 行是 Visit，没有 date
+    date="date"
+    value="count"
+  />
+);
+export const boxPlot = <BoxPlotChart data={visits} index="day" values="samples" />;
+export const boxPlotFn = (
+  <BoxPlotChart data={visits} index="day" values={(row) => [row.count, null]} />
+);
+export const boxPlotValues = (
+  <BoxPlotChart
+    data={visits}
+    index="day"
+    // @ts-expect-error 取一组数的字段，count 是单个数
+    values="count"
   />
 );

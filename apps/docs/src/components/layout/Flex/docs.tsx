@@ -54,7 +54,7 @@ export default _component(() => () => (
           那样按行对齐、留下大块空白。
           <Code>minColumnWidth</Code> 是每栏的最小宽度，放得下几栏就排几栏，<Code>maxColumns</Code>{' '}
           限制最多几栏；各项包在 <Code>ColumnsItem</Code> 里，<Code>span="all"</Code>{' '}
-          跨所有栏。读的顺序是先左栏再右栏， 要按行读的内容（商品、指标）仍用 Grid。
+          跨所有栏。读的顺序是先左栏再右栏，要按行读的内容（商品、指标）仍用 Grid。
         </Example>
         <Example id="labelled-separator" title="带文字的分隔线" demo={LabelledSeparators}>
           Separator 里写文字：默认居中，两边各一段线；<Code>labelAlign="start"</Code>{' '}

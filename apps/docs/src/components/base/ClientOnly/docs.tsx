@@ -53,7 +53,7 @@ export default _component(() => () => (
       <ExampleColumn>
         <Example id="mounted" title="只有一处不同" demo={Detect}>
           一个字、一个属性要看浏览器时用 <Code>useMounted</Code>
-          ：挂载前按服务端的结果画（这里是“检测中”）， 挂载后换成浏览器里的结果；整块不必包进
+          ：挂载前按服务端的结果画（这里是“检测中”），挂载后换成浏览器里的结果；整块不必包进
           ClientOnly，标签与布局从一开始就在。
         </Example>
       </ExampleColumn>

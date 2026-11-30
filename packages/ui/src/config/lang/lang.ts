@@ -371,6 +371,20 @@ export interface Lang {
   readonly chartValue: string;
   /** 环形图数据表与提示框的“占比”，默认“占比” */
   readonly chartShare: string;
+  /** 直方图每一档里有几个，默认“个数” */
+  readonly chartCount: string;
+  /** 箱线图的最小值（须的下端），默认“最小值” */
+  readonly chartMin: string;
+  /** 箱线图的下四分位数，默认“下四分位” */
+  readonly chartQ1: string;
+  /** 箱线图的中位数，默认“中位数” */
+  readonly chartMedian: string;
+  /** 箱线图的上四分位数，默认“上四分位” */
+  readonly chartQ3: string;
+  /** 箱线图的最大值（须的上端），默认“最大值” */
+  readonly chartMax: string;
+  /** 箱线图须之外的离群值，默认“离群值” */
+  readonly chartOutliers: string;
   /** 环形图中间总数下面的说明，默认“合计” */
   readonly chartTotal: string;
   /** 桑基图、弦图数据表里“流向”一列，默认“流向” */

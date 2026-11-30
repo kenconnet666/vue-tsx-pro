@@ -6,7 +6,8 @@ import { shallowRef } from 'vue';
 const people = ['林小满', '周明远', '陈思雨', '王建国', '赵一凡', '孙悦', '李想', '吴佳', '郑一鸣'];
 
 export default _component(() => {
-  const viewport = shallowRef<HTMLElement | null>(null);
+  // ref 在组件上拿到的是实例，usePanZoom 自己取它的元素
+  const viewport = shallowRef<unknown>(null);
   const view = usePanZoom({ viewport: () => viewport.value, min: 0.5, max: 3 });
   return () => (
     <Flex direction="column" gap="sm">

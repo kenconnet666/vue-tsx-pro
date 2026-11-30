@@ -18,7 +18,7 @@
 import { shallowRef, watch } from 'vue';
 import { batchLayout } from './layout-batch';
 import { useResizeObserver } from './resize';
-import { isHTMLElement } from './element';
+import { toElement } from './element';
 
 /** useOverflowItems 的选项 */
 export interface OverflowItemsOptions {
@@ -56,10 +56,8 @@ const MEASURE_ONLY = {
 /** 量出一行放得下几项（在 setup 里调用） */
 export function useOverflowItems(options: OverflowItemsOptions): OverflowItems {
   const visible = shallowRef(Number.POSITIVE_INFINITY);
-  const container = () => {
-    const value = options.container();
-    return isHTMLElement(value) ? value : null;
-  };
+  // 容器可以是元素，也可以是组件实例（ref 在组件上拿到的是实例）
+  const container = () => toElement(options.container());
 
   function measure() {
     batchLayout(() => {

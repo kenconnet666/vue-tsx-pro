@@ -1026,6 +1026,14 @@ export {
   type CharacterCountProps,
 } from './input/text/CharacterCount';
 export {
+  InlineEdit,
+  inlineEditRecipe,
+  type InlineEditManaged,
+  type InlineEditOptions,
+  type InlineEditPart,
+  type InlineEditProps,
+} from './input/text/InlineEdit';
+export {
   mentionedValues,
   Mentions,
   mentionSegments,

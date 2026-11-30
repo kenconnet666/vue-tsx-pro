@@ -9,6 +9,27 @@
 export { AreaChart, type AreaChartProps } from './AreaChart';
 export { BarChart, type BarChartOrientations, type BarChartProps } from './BarChart';
 export {
+  BoxPlotChart,
+  boxPlotChartRecipe,
+  type BoxPlotChartOptions,
+  type BoxPlotChartPart,
+  type BoxPlotChartParts,
+  type BoxPlotChartProps,
+  type BoxPlotItem,
+  type BoxPlotStats,
+  type BoxPlotWhiskers,
+  type NumericListKey,
+} from './BoxPlotChart';
+export {
+  CalendarHeatmap,
+  calendarHeatmapRecipe,
+  type CalendarHeatmapDay,
+  type CalendarHeatmapOptions,
+  type CalendarHeatmapPart,
+  type CalendarHeatmapParts,
+  type CalendarHeatmapProps,
+} from './CalendarHeatmap';
+export {
   ChordChart,
   chordChartRecipe,
   chordLayout,
@@ -56,6 +77,16 @@ export {
   type GraphLayoutName,
   type GraphLayoutOptions,
 } from './GraphChart';
+export {
+  HeatmapChart,
+  heatmapChartRecipe,
+  type HeatmapCell,
+  type HeatmapChartOptions,
+  type HeatmapChartPart,
+  type HeatmapChartParts,
+  type HeatmapChartProps,
+} from './HeatmapChart';
+export { HistogramChart, type HistogramBin, type HistogramChartProps } from './HistogramChart';
 export { LineChart, type LineChartProps, type LineDots } from './LineChart';
 export {
   MapChart,
@@ -105,6 +136,16 @@ export {
   type ScatterChartPart,
   type ScatterChartProps,
 } from './ScatterChart';
+export {
+  SunburstChart,
+  sunburstChartRecipe,
+  type SunburstArc,
+  type SunburstChartOptions,
+  type SunburstChartPart,
+  type SunburstChartParts,
+  type SunburstChartProps,
+  type SunburstNode,
+} from './SunburstChart';
 export {
   TimelineChart,
   timelineChartRecipe,
