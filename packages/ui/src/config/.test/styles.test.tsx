@@ -37,6 +37,7 @@ import { trackTimelineRecipe } from '../../input/TrackTimeline';
 import { popoverRecipe } from '../../overlay/Popover';
 import { popconfirmRecipe } from '../../overlay/Popconfirm';
 import { ErrorBoundary, errorBoundaryRecipe } from '../../feedback/ErrorBoundary';
+import { quantityRecipe } from '../../input/text/Quantity';
 import { themeSwitcherRecipe } from '../../patterns/ThemeSwitcher';
 import { themeCustomizerRecipe } from '../../theme-customize/ThemeCustomizer';
 import { tooltipRecipe } from '../../overlay/Tooltip';
@@ -267,6 +268,7 @@ describe('components', () => {
       Popover: popoverRecipe,
       Popconfirm: popconfirmRecipe,
       ErrorBoundary: errorBoundaryRecipe,
+      Quantity: quantityRecipe,
       ThemeSwitcher: themeSwitcherRecipe,
       ThemeCustomizer: themeCustomizerRecipe,
       Tooltip: tooltipRecipe,

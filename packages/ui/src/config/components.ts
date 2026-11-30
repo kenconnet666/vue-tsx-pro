@@ -85,6 +85,7 @@ import type { TrackTimelineOptions, TrackTimelinePart } from '../input/TrackTime
 import type { PopoverOptions, PopoverPart } from '../overlay/Popover';
 import type { PopconfirmOptions, PopconfirmPart } from '../overlay/Popconfirm';
 import type { ErrorBoundaryPart } from '../feedback/ErrorBoundary';
+import type { QuantityPart, QuantityStates } from '../input/text/Quantity';
 import type { ThemeSwitcherPart } from '../patterns/ThemeSwitcher';
 import type { ThemeCustomizerPart } from '../theme-customize/ThemeCustomizer';
 import type { TooltipOptions, TooltipPart } from '../overlay/Tooltip';
@@ -356,6 +357,8 @@ export interface UiComponents {
   Popconfirm: ComponentConfig<PopconfirmPart, PopconfirmOptions>;
   /** ErrorBoundary：默认的出错提示与重试按钮 */
   ErrorBoundary: ComponentConfig<ErrorBoundaryPart, Record<never, never>>;
+  /** Quantity：外壳的宽度（输入框与按钮跟着 Input） */
+  Quantity: ComponentConfig<QuantityPart, Record<never, never>, QuantityStates>;
   /** ThemeSwitcher：触发按钮 */
   ThemeSwitcher: ComponentConfig<ThemeSwitcherPart, Record<never, never>>;
   /** ThemeCustomizer：导出那一行的下载、重置按钮 */

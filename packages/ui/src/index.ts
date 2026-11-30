@@ -1075,6 +1075,13 @@ export {
   type OtpFieldProps,
   type OtpFieldStates,
 } from './input/text/OtpField';
+export {
+  Quantity,
+  quantityRecipe,
+  type QuantityPart,
+  type QuantityProps,
+  type QuantityStates,
+} from './input/text/Quantity';
 export { SearchField, type SearchFieldProps } from './input/text/SearchField';
 export {
   TagsInput,

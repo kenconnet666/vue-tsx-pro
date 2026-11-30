@@ -18,10 +18,13 @@
  * - ↑ / ↓ 加减 step，Page Up / Page Down 加减 bigStep，Home / End 到 min / max；按钮不在 Tab 顺序里（键盘用方向键），
  *   按住按钮连续加减（先停 400ms，之后每 60ms 一步，同 React Aria）。
  *
+ * - stepperPlacement="sides" 时减号在左、加号在右、数字居中（购物车的件数这类加减器，现成的是 Quantity）。
+ *
  * 未声明的属性落到 input（主元素）上，外壳用 propsRoot。部件：Root、Prefix、Input、Suffix、Decrement、Increment（IconButton）。
  */
 import { Minus, Plus } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
+import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { PresetIconButtonProps } from '../../base/CloseButton';
 import { onBeforeUnmount, useId, type VNodeChild } from 'vue';
 import { IconButton, type IconButtonProps } from '../../base/IconButton';
@@ -108,6 +111,8 @@ export interface NumberFieldProps
   suffix?: VNodeChild;
   /** 显示减少 / 增加按钮，默认 true；只读时不显示 */
   stepper?: boolean;
+  /** 加减按钮的位置：'end'（默认）两个都在结束边；'sides' 减号在起始边、加号在结束边，数字居中 */
+  stepperPlacement?: 'end' | 'sides';
   /** 有值时显示清空按钮：清空后值是 null（选填的数量、金额） */
   clearable?: boolean;
   /**
@@ -137,6 +142,12 @@ export interface NumberFieldProps
   propsClear?: Partial<PresetIconButtonProps>;
 }
 
+/**
+ * 按钮在两边时数字居中；输入框只占按钮与单位剩下的宽度（不按固有宽度去挤单位，窄的加减器里单位也放得下）。
+ * 在输入框部件之后、使用方的属性之前
+ */
+const numberFieldStyles = css.create({ centered: { textAlign: 'center', flexBasis: 0 } });
+
 /** 数字输入框：输入、方向键与按钮加减，提交时夹到范围并对齐步长 */
 export const NumberField = _component(
   ({
@@ -151,6 +162,7 @@ export const NumberField = _component(
     suffix,
     name,
     stepper = true,
+    stepperPlacement = 'end',
     clearable = false,
     onRelative,
     variant,
@@ -336,16 +348,61 @@ export const NumberField = _component(
       const integer = isInteger(increment()) && (lowest == null || isInteger(lowest));
       const atLowest = value != null && lowest != null && compareNumeric(value, lowest) <= 0;
       const atHighest = value != null && highest != null && compareNumeric(value, highest) >= 0;
+      const stepping = stepper && !state.readonly;
+      // 按钮在两边时数字居中；只读不显示按钮时也居中，和可编辑时对得齐
+      const sides = stepperPlacement === 'sides';
+      const decrement = stepping && (
+        <IconButton
+          {...mergePartProps<IconButtonProps>(
+            {
+              ...s.button,
+              radius: 'full',
+              icon: Minus,
+              'aria-label': lang.numberDecrement,
+            },
+            propsDecrement,
+            {
+              tabindex: -1,
+              disabled: !editable || atLowest,
+              onPointerdown: (event: PointerEvent) => hold(event, -1),
+              onClick: () => clickStep(-1),
+            },
+          )}
+        />
+      );
+      const incrementButton = stepping && (
+        <IconButton
+          {...mergePartProps<IconButtonProps>(
+            {
+              ...s.button,
+              radius: 'full',
+              icon: Plus,
+              'aria-label': lang.numberIncrement,
+            },
+            propsIncrement,
+            {
+              tabindex: -1,
+              disabled: !editable || atHighest,
+              onPointerdown: (event: PointerEvent) => hold(event, 1),
+              onClick: () => clickStep(1),
+            },
+          )}
+        />
+      );
       return (
         <div
           {...mergeAttrs<'div'>(s.root, propsRoot)}
           data-invalid={state.invalid || undefined}
           data-disabled={state.disabled || undefined}
         >
+          {sides && decrement}
           {controlIcon(s, icon, propsIcon)}
           {controlAffix(s, prefix, inputId, propsPrefix)}
           <input
-            {...mergeAttrs<'input'>(s.input, rest, {
+            {...mergeAttrs<'input'>(
+              { ...s.input, sx: [s.input.sx, sides && numberFieldStyles.centered] },
+              rest,
+              {
               ref: _toRef(input),
               id: inputId,
               type: 'text',
@@ -367,7 +424,8 @@ export const NumberField = _component(
               onInput: (event: Event) => (draft = (event.target as HTMLInputElement).value),
               onBlur: commit,
               onKeydown,
-            })}
+              },
+            )}
           />
           {controlAffix(s, suffix, inputId, propsSuffix)}
           {clearable &&
@@ -378,44 +436,8 @@ export const NumberField = _component(
               value = null;
               input?.focus();
             })}
-          {stepper && !state.readonly && (
-            <>
-              <IconButton
-                {...mergePartProps<IconButtonProps>(
-                  {
-                    ...s.button,
-                    radius: 'full',
-                    icon: Minus,
-                    'aria-label': lang.numberDecrement,
-                  },
-                  propsDecrement,
-                  {
-                    tabindex: -1,
-                    disabled: !editable || atLowest,
-                    onPointerdown: (event: PointerEvent) => hold(event, -1),
-                    onClick: () => clickStep(-1),
-                  },
-                )}
-              />
-              <IconButton
-                {...mergePartProps<IconButtonProps>(
-                  {
-                    ...s.button,
-                    radius: 'full',
-                    icon: Plus,
-                    'aria-label': lang.numberIncrement,
-                  },
-                  propsIncrement,
-                  {
-                    tabindex: -1,
-                    disabled: !editable || atHighest,
-                    onPointerdown: (event: PointerEvent) => hold(event, 1),
-                    onClick: () => clickStep(1),
-                  },
-                )}
-              />
-            </>
-          )}
+          {!sides && decrement}
+          {incrementButton}
           <FormValue name={name} value={value} disabled={state.disabled} />
         </div>
       );
