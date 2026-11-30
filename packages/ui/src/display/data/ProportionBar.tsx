@@ -17,6 +17,7 @@
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { textPresetStyles } from '../../utils/style/typography';
 import type { VNodeChild } from 'vue';
 import { mergeAttrs, type PartProps } from '../../utils/props';
 import type { StatusTone } from '../../utils/style/tone-styles';
@@ -99,7 +100,7 @@ export const proportionBarRecipe = css.recipe({
       fontSize: '_sm',
     },
     legendItem: { display: 'inline-flex', alignItems: 'center', gap: '_sm' },
-    value: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+    value: [textPresetStyles.figure],
   },
   variants: {
     size: { sm: { bar: { height: '0.5rem' } }, md: { bar: { height: '0.75rem' } } },

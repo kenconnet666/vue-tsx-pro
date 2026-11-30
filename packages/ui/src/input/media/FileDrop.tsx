@@ -18,6 +18,7 @@ import { useComponent } from '../../config/components';
 import { useLang } from '../../config/context';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
+import { textPresetStyles } from '../../utils/style/typography';
 import { useFieldControl } from '../../form/Field';
 import { t } from '../../config/theme/tokens';
 
@@ -144,7 +145,7 @@ export const fileDropRecipe = css.recipe({
     input: [visuallyHiddenStyles.hidden],
     icon: { width: '1.5em', height: '1.5em', color: '_textMuted' },
     hint: { fontWeight: '_medium' },
-    description: { fontSize: '_sm', color: '_textMuted' },
+    description: [textPresetStyles.caption],
   },
   variants: {
     dragging: { true: { root: { borderColor: '_accent', backgroundColor: '_accentSoft' } } },

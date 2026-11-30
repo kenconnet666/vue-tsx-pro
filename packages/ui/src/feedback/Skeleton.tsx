@@ -33,6 +33,10 @@ export interface SkeletonShapes {
   button: unknown;
   /** 图片：占满宽度，16:9 */
   image: unknown;
+  /** 铺满：占满所在的格子（图表、画布的绘图区） */
+  fill: unknown;
+  /** 圆盘：占满高度的圆、水平居中（饼图、环形图、雷达图） */
+  disc: unknown;
 }
 
 /** 未声明的属性落到占位的 span 上（加载完成后不渲染它，只渲染内容） */
@@ -79,7 +83,7 @@ const skeletonStyles = css.create({
   },
 });
 
-/** Skeleton 的样式：text、heading、circle、button、image */
+/** Skeleton 的样式：text、heading、circle、button、image、fill、disc */
 const skeletonShapeStyles = css.create({
   text: { display: 'block', width: '_full', height: '1em' },
   heading: { display: 'block', width: '40%', height: '1.5em' },
@@ -91,6 +95,14 @@ const skeletonShapeStyles = css.create({
     borderRadius: '_md',
   },
   image: { display: 'block', width: '_full', aspectRatio: '16 / 9', borderRadius: '_md' },
+  fill: { display: 'block', width: '_full', height: '_full' },
+  disc: {
+    display: 'block',
+    height: '_full',
+    aspectRatio: '1',
+    marginInline: 'auto',
+    borderRadius: '_full',
+  },
 });
 
 /**

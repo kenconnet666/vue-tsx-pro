@@ -10,6 +10,7 @@
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { textPresetStyles } from '../utils/style/typography';
 import type { VNodeChild } from 'vue';
 import type { $ZodType } from 'zod/v4/core';
 import { useConfig, useLang } from '../config/context';
@@ -65,7 +66,7 @@ export const schemaViewRecipe = css.recipe({
   name: 'SchemaView',
   parts: ['tableTotal'],
   base: {
-    tableTotal: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+    tableTotal: [textPresetStyles.figure],
   },
 });
 

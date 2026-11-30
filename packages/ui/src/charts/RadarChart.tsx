@@ -133,13 +133,8 @@ export const radarChartRecipe = css.recipe({
     },
     // 悬停用的扇区：透明，只接指针
     sector: { fill: 'transparent' },
-    skeleton: {
-      display: 'block',
-      height: '100%',
-      aspectRatio: '1',
-      marginInline: 'auto',
-      borderRadius: '50%',
-    },
+    // 形状是 Skeleton 的 disc
+    skeleton: {},
   },
   variants: {
     active: {
@@ -369,7 +364,7 @@ export const RadarChart = _component(
           hiddenKeys={hiddenSeries}
           onLegendToggle={toggle}
           loading={loading}
-          skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
+          skeleton={<Skeleton shape="disc" sx={ui().parts.skeleton.sx} />}
           isEmpty={data.length === 0}
           empty={empty}
           table={{

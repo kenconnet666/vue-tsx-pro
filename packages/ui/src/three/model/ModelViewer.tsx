@@ -32,7 +32,7 @@ import { EffectSurface, type EffectProps } from '../core/EffectSurface';
 import { createOrbit } from '../core/orbit';
 import { useComponent } from '../../config/components';
 import { elementProps, mergePartProps, type PartProps } from '../../utils/props';
-import { focusRingStyles } from '../../utils/style/styles';
+import { focusRingStyles, layerStyles } from '../../utils/style/styles';
 
 /** 加载状态 */
 export interface ModelViewerStatuses {
@@ -97,14 +97,7 @@ export const modelViewerRecipe = css.recipe({
     // 内容层不定位：提示按外层（整块）铺满、居中
     content: { position: 'static' },
     // 加载中、出错的提示：盖在画布中间
-    overlay: {
-      position: 'absolute',
-      inset: 0,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      pointerEvents: 'none',
-    },
+    overlay: [layerStyles.overlay, { display: 'flex', alignItems: 'center', justifyContent: 'center' }],
   },
   variants: {
     interactive: { true: { root: { cursor: 'grab', touchAction: 'pan-y' } }, false: {} },

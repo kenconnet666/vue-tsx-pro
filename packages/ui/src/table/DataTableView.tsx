@@ -1033,6 +1033,7 @@ export const DataTableView = _component(
                 {...mergePartProps<SkeletonProps>(
                   {
                     ...s.skeleton,
+                    shape: 'text',
                     sx: [
                       s.skeleton.sx,
                       dataTableDynamicStyles.percent(`${90 - ((index + position) % 4) * 15}%`),

@@ -14,6 +14,7 @@
 import { Eraser, Undo2 } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { layerStyles } from '../../utils/style/styles';
 import { onScopeDispose, useId, watch } from 'vue';
 import { IconButton, type IconButtonProps } from '../../base/IconButton';
 import { useLang } from '../../config/context';
@@ -115,15 +116,10 @@ export const signaturePadRecipe = css.recipe({
     ],
     // 触摸时不滚动页面、不缩放：手指的移动都是笔画
     canvas: { display: 'block', width: '_full', touchAction: 'none' },
-    placeholder: {
-      position: 'absolute',
-      inset: 0,
-      display: 'grid',
-      placeItems: 'center',
-      color: '_textPlaceholder',
-      pointerEvents: 'none',
-      userSelect: 'none',
-    },
+    placeholder: [
+      layerStyles.overlay,
+      { display: 'grid', placeItems: 'center', color: '_textPlaceholder', userSelect: 'none' },
+    ],
     toolbar: {
       position: 'absolute',
       insetBlockStart: '_xs',

@@ -9,6 +9,7 @@
 import { Scan, ZoomIn, ZoomOut } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { surfaceStyles } from '../utils/style/styles';
 import { Button, type ButtonProps } from '../base/Button';
 import { IconButton, type IconButtonProps } from '../base/IconButton';
 import { useComponent } from '../config/components';
@@ -55,18 +56,10 @@ export const diagramControlsRecipe = css.recipe({
   name: 'DiagramControls',
   parts: ['root', 'button', 'level'],
   base: {
-    root: {
-      position: 'absolute',
-      pointerEvents: 'auto',
-      gap: '_xxs',
-      padding: '_xxs',
-      backgroundColor: '_surface',
-      borderWidth: '_xs',
-      borderStyle: 'solid',
-      borderColor: '_border',
-      borderRadius: '_md',
-      boxShadow: '_sm',
-    },
+    root: [
+      surfaceStyles.floating,
+      { position: 'absolute', pointerEvents: 'auto', gap: '_xxs', padding: '_xxs' },
+    ],
     button: {},
     // 比例的数字等宽，缩放时按钮不跟着变宽
     level: { minWidth: '3.5em', fontVariantNumeric: 'tabular-nums' },

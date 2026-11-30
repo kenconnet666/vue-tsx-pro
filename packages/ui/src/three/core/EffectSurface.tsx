@@ -12,6 +12,7 @@
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { layerStyles } from '../../utils/style/styles';
 import type { VNodeChild } from 'vue';
 import { useComponent } from '../../config/components';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
@@ -49,14 +50,7 @@ export const effectSurfaceRecipe = css.recipe({
   parts: ['root', 'canvas', 'content'],
   base: {
     root: { position: 'relative', isolation: 'isolate', overflow: 'hidden' },
-    canvas: {
-      position: 'absolute',
-      inset: 0,
-      zIndex: -1,
-      width: '100%',
-      height: '100%',
-      pointerEvents: 'none',
-    },
+    canvas: [layerStyles.overlay, { zIndex: -1, width: '100%', height: '100%' }],
     content: { position: 'relative' },
   },
 });

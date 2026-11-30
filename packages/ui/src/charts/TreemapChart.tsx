@@ -111,7 +111,8 @@ export const treemapChartRecipe = css.recipe({
     },
     name: [chartSvgStyles.noPointer, { fill: '_text', fontSize: '_xs', fontWeight: '_medium' }],
     value: [chartSvgStyles.noPointer, { fill: '_text', fontSize: '_xs', opacity: 0.75 }],
-    skeleton: { display: 'block', width: '100%', height: '100%' },
+    // 形状是 Skeleton 的 fill
+    skeleton: {},
   },
   variants: {
     active: { true: { tile: { stroke: '_text', strokeWidth: 1.5 } }, false: {} },
@@ -565,7 +566,7 @@ export const TreemapChart = _component(
         hiddenKeys={hiddenGroups}
         onLegendToggle={toggle}
         loading={loading}
-        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
+        skeleton={<Skeleton shape="fill" sx={ui().parts.skeleton.sx} />}
         isEmpty={data.length === 0}
         empty={empty}
         table={{

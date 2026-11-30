@@ -148,6 +148,55 @@ export const stateLayerStyles = css.create({
   },
 });
 
+/**
+ * 有边框的面板外观（边框、圆角、底色），overflow、内边距由组件自己定：
+ * - outlined：普通边框的面板（穿梭框的两栏、嵌入内容、图示画布）；
+ * - subtle：淡边框（代码块、可排序的条目），连着好几块时不显得重；
+ * - muted：淡边框、稍暗的底（展开的高级筛选、已选中的一栏），和周围的内容分开；
+ * - floating：浮在画布上的小面板（缩放按钮、小地图），带一点阴影
+ */
+export const surfaceStyles = css.create({
+  outlined: {
+    borderWidth: '_xs',
+    borderStyle: 'solid',
+    borderColor: '_border',
+    borderRadius: '_md',
+    backgroundColor: '_surface',
+  },
+  subtle: {
+    borderWidth: '_xs',
+    borderStyle: 'solid',
+    borderColor: '_borderMuted',
+    borderRadius: '_md',
+    backgroundColor: '_surface',
+  },
+  muted: {
+    borderWidth: '_xs',
+    borderStyle: 'solid',
+    borderColor: '_borderMuted',
+    borderRadius: '_md',
+    backgroundColor: '_surfaceMuted',
+  },
+  floating: {
+    borderWidth: '_xs',
+    borderStyle: 'solid',
+    borderColor: '_border',
+    borderRadius: '_md',
+    backgroundColor: '_surface',
+    boxShadow: '_sm',
+  },
+});
+
+/**
+ * 铺满所在定位容器的一层：
+ * - fill：绝对定位铺满（画布的视口、加载不了时的替代内容）；
+ * - overlay：同上但不接指针（水印、提示文字、特效、高亮的描边），点击穿过它落到下面
+ */
+export const layerStyles = css.create({
+  fill: { position: 'absolute', inset: 0 },
+  overlay: { position: 'absolute', inset: 0, pointerEvents: 'none' },
+});
+
 /** 触屏（手指是主要的指点设备）：手机、平板 */
 export const coarsePointer = '@media (pointer: coarse)';
 

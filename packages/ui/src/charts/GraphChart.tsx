@@ -14,6 +14,7 @@
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { layerStyles } from '../utils/style/styles';
 import { shallowRef, type VNodeChild } from 'vue';
 import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
@@ -229,7 +230,7 @@ export const graphChartRecipe = css.recipe({
     'skeleton',
   ],
   base: {
-    viewport: { position: 'absolute', inset: 0 },
+    viewport: [layerStyles.fill],
     svg: [chartSvgStyles.svg],
     background: { fill: 'transparent' },
     content: [chartSvgStyles.fadeIn],
@@ -258,7 +259,8 @@ export const graphChartRecipe = css.recipe({
       fontSize: '_xs',
       pointerEvents: 'none',
     },
-    skeleton: { display: 'block', width: '100%', height: '100%' },
+    // 形状是 Skeleton 的 fill
+    skeleton: {},
   },
   variants: {
     // 能缩放时拖动平移：光标是小手
@@ -1193,7 +1195,7 @@ export const GraphChart = _component(
         hiddenKeys={[]}
         onLegendToggle={() => {}}
         loading={loading}
-        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
+        skeleton={<Skeleton shape="fill" sx={ui().parts.skeleton.sx} />}
         isEmpty={nodes.length === 0}
         empty={empty}
         clickable={onItemClick != null}

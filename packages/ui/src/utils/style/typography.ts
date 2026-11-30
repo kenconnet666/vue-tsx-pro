@@ -191,6 +191,19 @@ export const textStyles = css.create({
   mono: { fontFamily: '_mono' },
 });
 
+/**
+ * 常用的几种文字（配方的部件里写 `description: [textPresetStyles.caption]`，要加别的就接着写样式对象）：
+ * 各组件同一种文字取同一档字号与颜色，合成同一个类
+ */
+export const textPresetStyles = css.create({
+  // 说明：列表项、上传区、时间线下面的一句话，比正文小一档、次要色
+  caption: { fontSize: '_sm', color: '_textMuted' },
+  // 附注：单位、时间戳、密集列表里的第二行，最小的一档
+  meta: { fontSize: '_xs', color: '_textMuted' },
+  // 数值：合计、占比，加粗、数字等宽
+  figure: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+});
+
 /** 多行截断的行数：任意值，用动态样式（编译为 CSS 变量），与 textStyles.clamp 一起用 */
 export const lineClampStyles = css.create({
   lines: (count: number) => ({ WebkitLineClamp: count }),

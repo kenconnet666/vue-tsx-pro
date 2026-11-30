@@ -13,6 +13,7 @@
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { layerStyles } from '../../utils/style/styles';
 import {
   Color,
   DoubleSide,
@@ -103,7 +104,7 @@ export const confettiRecipe = css.recipe({
   name: 'Confetti',
   parts: ['root'],
   base: {
-    root: { position: 'absolute', inset: 0, pointerEvents: 'none' },
+    root: [layerStyles.overlay],
   },
   variants: {
     fullscreen: {

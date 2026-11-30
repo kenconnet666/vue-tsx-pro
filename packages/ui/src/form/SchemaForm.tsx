@@ -73,7 +73,7 @@ import {
 } from './schema-fields';
 import type { FieldArray, FieldPath, FormController } from './useForm';
 import { useComponent } from '../config/components';
-import { relativeFontSizes } from '../utils/style/typography';
+import { relativeFontSizes, textPresetStyles } from '../utils/style/typography';
 
 /** 换掉字段的控件：按字段路径给出渲染函数，返回的控件放进字段（标签、错误）里，自动绑定值 */
 export type SchemaFieldRenderers<Values extends object> = {
@@ -177,7 +177,7 @@ export const schemaFormRecipe = css.recipe({
     // 明细表：每格放一个控件，列至少能放下输入框；合计右对齐、等宽数字
     tableCell: { minWidth: '8em', verticalAlign: 'top' },
     tableActions: { width: '1%', verticalAlign: 'top' },
-    tableTotal: { fontWeight: '_semibold', fontVariantNumeric: 'tabular-nums' },
+    tableTotal: [textPresetStyles.figure],
   },
 });
 

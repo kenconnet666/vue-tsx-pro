@@ -306,11 +306,10 @@ const POINT_REACH = 24;
 const SKELETON_BARS = [55, 80, 40, 70, 90, 50, 65];
 
 /**
- * XYChart 与时间条图共用的样式：骨架、目标线与事件竖线的虚线，还有按数据算的尺寸与颜色
+ * XYChart 与时间条图共用的样式：骨架柱的高度、目标线与事件竖线的虚线，还有按数据算的尺寸与颜色
  * （组件之间共用，不进入口） @internal
  */
 export const xyChartStyles = css.create({
-  skeleton: { display: 'block', width: '100%', height: '100%' },
   targetLine: { strokeWidth: 1.5, strokeDasharray: '6 4', pointerEvents: 'none' },
   eventLine: { strokeWidth: 1, strokeDasharray: '3 3', pointerEvents: 'none' },
   skeletonBarSize: (percent: string) => ({ height: percent }),
@@ -369,7 +368,8 @@ export const xyChartRecipe = css.recipe({
     // 缩放：滑块占满，“显示全部”在结束边
     zoom: { display: 'flex', alignItems: 'center', gap: '_md', paddingInline: '_sm' },
     zoomSlider: { flexGrow: 1, minWidth: 0 },
-    skeleton: [xyChartStyles.skeleton],
+    // 形状是 Skeleton 的 fill
+    skeleton: {},
     skeletonBars: {
       display: 'flex',
       alignItems: 'flex-end',
@@ -440,7 +440,7 @@ function chartSkeleton(
   layers: (state?: XYChartLayerState) => XYChartLayers,
 ) {
   const s = layers({ horizontal });
-  if (skeleton === 'block') return <Skeleton sx={s.skeleton.sx} />;
+  if (skeleton === 'block') return <Skeleton shape="fill" sx={s.skeleton.sx} />;
   return (
     <div aria-hidden="true" {...elementProps(s.skeletonBars)}>
       {SKELETON_BARS.map((percent, position) => (

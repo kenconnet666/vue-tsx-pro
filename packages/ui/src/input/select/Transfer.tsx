@@ -17,6 +17,7 @@
 import { ChevronLeft, ChevronRight } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { surfaceStyles } from '../../utils/style/styles';
 import type { UpdateHandlers } from '@zerodep-dev/vue-tsx-pro-tsx/jsx-runtime';
 import { useId, type VNodeChild } from 'vue';
 import { IconButton, type IconButtonProps } from '../../base/IconButton';
@@ -121,18 +122,10 @@ export const transferRecipe = css.recipe({
       alignItems: 'stretch',
       gap: '_md',
     },
-    panel: {
-      display: 'flex',
-      flexDirection: 'column',
-      minWidth: 0,
-      height: '20em',
-      borderWidth: '_xs',
-      borderStyle: 'solid',
-      borderColor: '_border',
-      borderRadius: '_md',
-      backgroundColor: '_surface',
-      overflow: 'hidden',
-    },
+    panel: [
+      surfaceStyles.outlined,
+      { display: 'flex', flexDirection: 'column', minWidth: 0, height: '20em', overflow: 'hidden' },
+    ],
     header: {
       display: 'flex',
       alignItems: 'center',

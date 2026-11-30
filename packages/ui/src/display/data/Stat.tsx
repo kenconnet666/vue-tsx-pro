@@ -32,7 +32,7 @@ import { useDelayedLoading } from '../../utils/motion/delayed-loading';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { shimmerStyles } from '../../utils/style/shimmer';
 import { variantOf } from '../../utils/style/styles';
-import { toneStyles, type TextTone } from '../../utils/style/typography';
+import { textPresetStyles, toneStyles, type TextTone } from '../../utils/style/typography';
 import type { NumericValue } from '../../utils/data/numeric';
 import { AnimatedNumber, type AnimatedNumberProps } from './AnimatedNumber';
 import { t } from '../../config/theme/tokens';
@@ -181,7 +181,7 @@ export const statRecipe = css.recipe({
       color: '_text',
       fontVariantNumeric: 'tabular-nums',
     },
-    unit: { color: '_textMuted', fontSize: '_xs' },
+    unit: [textPresetStyles.meta],
     // 变化量在指标名那一行的结束边
     change: {
       order: 1,

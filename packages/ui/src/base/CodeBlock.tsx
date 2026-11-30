@@ -20,7 +20,7 @@ import { useComponent } from '../config/components';
 import { useConfig, useLang } from '../config/context';
 import type { PartLayer } from '../config/styles';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
-import { focusRingStyles } from '../utils/style/styles';
+import { focusRingStyles, surfaceStyles } from '../utils/style/styles';
 import { disclosureStyles } from '../utils/style/transitions';
 import { ScrollArea, type ScrollAreaProps } from '../layout/ScrollArea';
 import { ButtonBase, type ButtonBaseProps } from './ButtonBase';
@@ -112,15 +112,7 @@ export const codeBlockRecipe = css.recipe({
   parts: ['root', 'header', 'title', 'body', 'pre', 'code', 'line', 'lineNumber'],
   base: {
     // minWidth: 0：放在 grid / flex 里时外层不被最长的一行代码撑宽（滚动的是里面的 pre）
-    root: {
-      minWidth: 0,
-      borderWidth: '_xs',
-      borderStyle: 'solid',
-      borderColor: '_borderMuted',
-      borderRadius: '_md',
-      backgroundColor: '_surface',
-      overflow: 'hidden',
-    },
+    root: [surfaceStyles.subtle, { minWidth: 0, overflow: 'hidden' }],
     header: {
       display: 'flex',
       alignItems: 'center',

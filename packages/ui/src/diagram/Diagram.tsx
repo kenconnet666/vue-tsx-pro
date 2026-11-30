@@ -31,7 +31,7 @@ import { _component, createContext } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onScopeDispose, type VNodeChild } from 'vue';
 import { useMessages } from '../config/lang/messages';
-import { focusRingStyles } from '../utils/style/styles';
+import { focusRingStyles, layerStyles, surfaceStyles } from '../utils/style/styles';
 import { t } from '../config/theme/tokens';
 import { startMove } from '../utils/dom/move';
 import { useResizeObserver } from '../utils/dom/resize';
@@ -368,14 +368,10 @@ export const diagramRecipe = css.recipe({
   ],
   base: {
     root: [
+      surfaceStyles.outlined,
       {
         position: 'relative',
         overflow: 'hidden',
-        backgroundColor: '_surface',
-        borderWidth: '_xs',
-        borderStyle: 'solid',
-        borderColor: '_border',
-        borderRadius: '_md',
         fontSize: '_sm',
         color: '_text',
         // 画布上点选、框选、按着 Shift 加选时不选中文字（节点里要能选中复制的内容自己写 userSelect: 'text'）
@@ -492,7 +488,7 @@ export const diagramRecipe = css.recipe({
       borderRadius: '_xs',
       backgroundColor: `color-mix(in srgb, ${t.colors.accent} 10%, transparent)`,
     },
-    overlay: { position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' },
+    overlay: [layerStyles.overlay, { zIndex: 4 }],
   },
   variants: {
     select: { true: { root: { cursor: 'default' } }, false: {} },

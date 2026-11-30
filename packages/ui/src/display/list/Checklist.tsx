@@ -40,7 +40,12 @@ import {
   type PartProps,
 } from '../../utils/props';
 import { focusRingStyles, variantOf } from '../../utils/style/styles';
-import { fontSizeStyles, relativeFontSizes, type TextSize } from '../../utils/style/typography';
+import {
+  fontSizeStyles,
+  relativeFontSizes,
+  textPresetStyles,
+  type TextSize,
+} from '../../utils/style/typography';
 
 /** 一项的状态 */
 export interface ChecklistStatuses {
@@ -197,7 +202,7 @@ export const checklistRecipe = css.recipe({
     body: { display: 'grid', gap: '_xxs', minWidth: 0 },
     // 没完成的是次要色（完成、不适用的见 status 档位）
     label: { color: '_textMuted', overflowWrap: 'anywhere' },
-    description: { fontSize: '_sm', color: '_textMuted' },
+    description: [textPresetStyles.caption],
     meta: {
       display: 'flex',
       flexWrap: 'wrap',

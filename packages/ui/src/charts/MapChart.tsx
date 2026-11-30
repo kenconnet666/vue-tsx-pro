@@ -30,6 +30,7 @@
 import { Maximize, Minus, Plus } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { layerStyles } from '../utils/style/styles';
 import { shallowRef, type VNodeChild } from 'vue';
 import { IconButton, type IconButtonProps } from '../base/IconButton';
 import { useLang } from '../config/context';
@@ -249,7 +250,7 @@ export const mapChartRecipe = css.recipe({
     'skeleton',
   ],
   base: {
-    viewport: { position: 'absolute', inset: 0 },
+    viewport: [layerStyles.fill],
     svg: [chartSvgStyles.svg],
     features: [chartSvgStyles.fadeIn],
     sphere: { fill: '_surfaceMuted', stroke: '_border', strokeWidth: 1 },
@@ -289,7 +290,8 @@ export const mapChartRecipe = css.recipe({
     // 缩放按钮：在标题行的结束边（导出菜单前面）
     zoom: { display: 'inline-flex', alignItems: 'center', gap: '_xxs', marginInlineStart: 'auto' },
     wheelHint: { marginInlineEnd: '_sm', color: '_textMuted', fontSize: '_xs' },
-    skeleton: { display: 'block', width: '100%', height: '100%' },
+    // 形状是 Skeleton 的 fill
+    skeleton: {},
   },
   variants: {
     // 能缩放时拖动平移：光标是小手
@@ -1100,7 +1102,7 @@ export const MapChart = _component(
         hiddenKeys={[]}
         onLegendToggle={() => {}}
         loading={loading}
-        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
+        skeleton={<Skeleton shape="fill" sx={ui().parts.skeleton.sx} />}
         // 只有底图也是一张图：写了 empty 才在没有任何数据时换成它
         isEmpty={empty != null && areas.length + points.length + links.length === 0}
         empty={empty}

@@ -37,7 +37,7 @@ import { Collapsible, type CollapsibleProps } from '../disclosure/Collapsible';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import type { PartLayer } from '../../config/styles';
 import { variantOf } from '../../utils/style/styles';
-import { fontSizeStyles, type TextSize } from '../../utils/style/typography';
+import { fontSizeStyles, textPresetStyles, type TextSize } from '../../utils/style/typography';
 import type { StatusTone } from '../../utils/style/tone-styles';
 import { FlexOrderedList, type FlexProps } from '../../layout/Flex';
 
@@ -171,7 +171,7 @@ export const timelineRecipe = css.recipe({
       color: '_textMuted',
     },
     actor: { display: 'inline-flex', alignItems: 'center', gap: '_xs', color: '_text' },
-    time: { fontSize: '_sm', color: '_textMuted' },
+    time: [textPresetStyles.caption],
     description: { color: '_text' },
     // 收起的那几项的位置：节点列是一段虚线，内容是按钮
     toggleLine: {

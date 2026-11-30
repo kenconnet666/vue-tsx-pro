@@ -27,6 +27,7 @@
 import { ChevronDown, ListFilter } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { surfaceStyles } from '../utils/style/styles';
 import { useId, type VNodeChild } from 'vue';
 import { Badge } from '../base/Badge';
 import { Small } from '../base/Text';
@@ -181,14 +182,7 @@ export const filterBarRecipe = css.recipe({
       marginInlineStart: 'auto',
     },
     more: { display: 'grid', columnGap: '_xl', rowGap: '_md', alignItems: 'start' },
-    advanced: {
-      padding: '_md',
-      backgroundColor: '_surfaceMuted',
-      borderWidth: '_xs',
-      borderStyle: 'solid',
-      borderColor: '_borderMuted',
-      borderRadius: '_md',
-    },
+    advanced: [surfaceStyles.muted, { padding: '_md' }],
     summary: { display: 'flex', alignItems: 'baseline', gap: '_sm', minWidth: 0 },
   },
 });

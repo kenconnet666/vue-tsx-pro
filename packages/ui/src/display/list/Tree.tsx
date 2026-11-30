@@ -220,7 +220,8 @@ export const treeRecipe = css.recipe({
       gridTemplateColumns: 'minmax(0, 1fr)',
       alignItems: 'start',
     },
-    skeleton: { display: 'block', height: '1em', marginBlock: '0.625em', marginInline: '_sm' },
+    // 形状是 Skeleton 的 text，这里只给和行一样高的上下留白
+    skeleton: { marginBlock: '0.625em', marginInline: '_sm' },
     row: { gridArea: '1 / 1', minWidth: 0, paddingBlock: '1px' },
     item: [
       itemStyles.row,
@@ -842,6 +843,7 @@ export const Tree = _component(
             key={row}
             {...mergePartProps<SkeletonProps>(
               {
+                shape: 'text',
                 sx: [ui().parts.skeleton.sx, treeDynamicStyles.width(`${85 - row * 15}%`)],
                 delay: row * SHIMMER_STAGGER,
               },

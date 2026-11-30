@@ -192,7 +192,8 @@ export const listboxRecipe = css.recipe({
       paddingInline: '_sm',
       fontWeight: '_medium',
     },
-    skeleton: { display: 'block', height: '1em', marginBlock: '0.625em', marginInline: '_sm' },
+    // 形状是 Skeleton 的 text，这里只给和行一样高的上下留白
+    skeleton: { marginBlock: '0.625em', marginInline: '_sm' },
     // 各行叠在同一格里、按 translateY 错开（不用绝对定位）：行还在文档流里，弹层按最宽的一行定宽，
     // 选项文字不会被触发框的宽度截断；放不下时（弹层有上限）照旧省略
     sizer: {
@@ -517,6 +518,7 @@ export const ListboxView = _component(
           {...mergePartProps<SkeletonProps>(
             {
               ...s.skeleton,
+              shape: 'text',
               sx: [s.skeleton.sx, listboxPositionStyles.width(`${85 - index * 15}%`)],
               delay: index * SHIMMER_STAGGER,
             },

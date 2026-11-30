@@ -15,7 +15,7 @@ import { CodeBlock, type CodeBlockProps } from '../base/CodeBlock';
 import { useComponent } from '../config/components';
 import { Tab, TabList, TabPanel, Tabs, type TabListProps } from '../navigation/Tabs';
 import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
-import { focusRingStyles } from '../utils/style/styles';
+import { focusRingStyles, surfaceStyles } from '../utils/style/styles';
 
 /** 一组代码里的一段 */
 export interface CodeGroupItem extends Omit<CodeBlockProps, 'title'> {
@@ -43,15 +43,7 @@ export const codeGroupRecipe = css.recipe({
   name: 'CodeGroup',
   parts: ['root', 'list', 'panel'],
   base: {
-    root: {
-      minWidth: 0,
-      borderWidth: '_xs',
-      borderStyle: 'solid',
-      borderColor: '_borderMuted',
-      borderRadius: '_md',
-      backgroundColor: '_surface',
-      overflow: 'hidden',
-    },
+    root: [surfaceStyles.subtle, { minWidth: 0, overflow: 'hidden' }],
     list: { paddingInline: '_sm', backgroundColor: '_surfaceMuted', fontSize: '_sm' },
     panel: [focusRingStyles.inset],
   },

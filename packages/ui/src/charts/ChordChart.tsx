@@ -115,13 +115,8 @@ export const chordChartRecipe = css.recipe({
     },
     node: { transition: `opacity ${t.durations.sm} ${t.easings.standard}` },
     label: [chartSvgStyles.noPointer, { fill: '_textMuted', fontSize: '_xs' }],
-    skeleton: {
-      display: 'block',
-      height: '100%',
-      aspectRatio: '1',
-      marginInline: 'auto',
-      borderRadius: '50%',
-    },
+    // 形状是 Skeleton 的 disc
+    skeleton: {},
   },
   variants: {
     emphasis: {
@@ -429,7 +424,7 @@ export const ChordChart = _component(
         hiddenKeys={hiddenNodes}
         onLegendToggle={toggle}
         loading={loading}
-        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
+        skeleton={<Skeleton shape="disc" sx={ui().parts.skeleton.sx} />}
         isEmpty={nodes.length === 0}
         empty={empty}
         table={{

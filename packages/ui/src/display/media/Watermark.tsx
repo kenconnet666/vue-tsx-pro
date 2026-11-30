@@ -16,6 +16,7 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onMounted, watch, type VNodeChild } from 'vue';
 import { mergeAttrs, type PartProps } from '../../utils/props';
+import { layerStyles } from '../../utils/style/styles';
 import { useComponent } from '../../config/components';
 import { t } from '../../config/theme/tokens';
 
@@ -65,14 +66,11 @@ export const watermarkRecipe = css.recipe({
   parts: ['root', 'layer'],
   base: {
     root: { position: 'relative' },
-    layer: {
-      position: 'absolute',
-      inset: 0,
-      zIndex: 9,
-      pointerEvents: 'none',
+    layer: [
+      layerStyles.overlay,
       // Windows 高对比下系统会去掉背景图：水印本来就是装饰，不需要
-      forcedColorAdjust: 'auto',
-    },
+      { zIndex: 9, forcedColorAdjust: 'auto' },
+    ],
   },
   variants: {
     fullscreen: { true: { layer: { position: 'fixed', zIndex: '_watermark' } }, false: {} },

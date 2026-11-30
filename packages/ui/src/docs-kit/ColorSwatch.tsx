@@ -8,6 +8,7 @@
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { layerStyles } from '../utils/style/styles';
 import { onMounted, watch, type VNodeChild } from 'vue';
 import { useComponent } from '../config/components';
 import { useConfig } from '../config/context';
@@ -44,7 +45,7 @@ export const colorSwatchRecipe = css.recipe({
         backgroundSize: '1rem 1rem',
       },
     ],
-    fill: [{ position: 'absolute', inset: 0 }, swatchStyles.ring],
+    fill: [layerStyles.fill, swatchStyles.ring],
     label: { color: '_text', fontSize: '_sm', fontWeight: '_medium' },
     value: { color: '_textMuted', fontFamily: '_mono', fontSize: '_xs' },
   },

@@ -13,6 +13,7 @@
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { layerStyles, surfaceStyles } from '../../utils/style/styles';
 import { watch } from 'vue';
 import { useMounted } from '../../utils/dom/mounted';
 import { useComponent } from '../../config/components';
@@ -48,16 +49,10 @@ export const embedRecipe = css.recipe({
   name: 'Embed',
   parts: ['root', 'frame', 'placeholder'],
   base: {
-    root: {
-      borderWidth: '_xs',
-      borderStyle: 'solid',
-      borderColor: '_border',
-      borderRadius: '_md',
-      backgroundColor: '_surface',
-    },
+    root: [surfaceStyles.outlined],
     frame: { display: 'block', borderWidth: 0 },
     // 骨架叠在 iframe 下面（外层只有一格，iframe 占着它）
-    placeholder: { position: 'absolute', inset: 0, borderRadius: 0 },
+    placeholder: [layerStyles.fill, { borderRadius: 0 }],
   },
 });
 

@@ -37,6 +37,7 @@ import { Popover, type PopoverProps } from '../overlay/Popover';
 import { useRouterLink } from '../utils/dom/link';
 import { hasContent, mergeAttrs, mergePartProps, mergeProps, type PartProps } from '../utils/props';
 import { focusRingStyles } from '../utils/style/styles';
+import { textPresetStyles } from '../utils/style/typography';
 import type { SingleSelectionProps } from '../utils/data/selection';
 import type { StatusTone } from '../utils/style/tone-styles';
 import { patternsMessages } from './messages';
@@ -190,7 +191,7 @@ export const notificationListRecipe = css.recipe({
     dot: { display: 'flex', alignItems: 'center', height: '1lh', alignSelf: 'start' },
     body: { display: 'flex', flexDirection: 'column', gap: '_xxs', minWidth: 0 },
     itemTitle: { fontSize: '_sm' },
-    description: { color: '_textMuted', fontSize: '_xs' },
+    description: [textPresetStyles.meta],
     time: { color: '_textMuted', fontSize: '_xs', whiteSpace: 'nowrap' },
     footer: {
       display: 'flex',

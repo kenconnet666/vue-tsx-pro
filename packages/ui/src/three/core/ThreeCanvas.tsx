@@ -19,6 +19,7 @@
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { layerStyles } from '../../utils/style/styles';
 import { watch, type VNodeChild } from 'vue';
 import { useComponent } from '../../config/components';
 import { mergeAttrs, type PartProps } from '../../utils/props';
@@ -76,7 +77,7 @@ export const threeCanvasRecipe = css.recipe({
       width: '100%',
       height: '100%',
     },
-    fallback: { position: 'absolute', inset: 0 },
+    fallback: [layerStyles.fill],
   },
   variants: {
     defaultFallback: {

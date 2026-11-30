@@ -24,7 +24,13 @@ import { useDelayedLoading } from '../utils/motion/delayed-loading';
 import { usePointer } from '../utils/motion/pointer';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { shimmerStyles } from '../utils/style/shimmer';
-import { radiusStyles, variantOf, type Radius, type Space } from '../utils/style/styles';
+import {
+  layerStyles,
+  radiusStyles,
+  variantOf,
+  type Radius,
+  type Space,
+} from '../utils/style/styles';
 
 /** 卡片样式 */
 export interface CardVariants {
@@ -131,8 +137,8 @@ export const cardRecipe = css.recipe({
       borderTopColor: '_borderMuted',
     },
     frame: { position: 'relative', display: 'flex', flexDirection: 'column', minWidth: 0 },
-    effect: { position: 'absolute', inset: 0, borderRadius: 'inherit', pointerEvents: 'none' },
-    ring: { position: 'absolute', inset: 0, borderRadius: 'inherit', pointerEvents: 'none' },
+    effect: [layerStyles.overlay, { borderRadius: 'inherit' }],
+    ring: [layerStyles.overlay, { borderRadius: 'inherit' }],
     beam: {
       position: 'absolute',
       width: '80px',

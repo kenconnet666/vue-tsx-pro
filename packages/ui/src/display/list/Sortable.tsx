@@ -13,6 +13,7 @@
 import { GripVertical } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { surfaceStyles } from '../../utils/style/styles';
 import type { VNodeChild } from 'vue';
 import { ButtonBase, type ButtonBaseProps } from '../../base/ButtonBase';
 import { Icon } from '../../base/Icon';
@@ -72,22 +73,20 @@ export const sortableRecipe = css.recipe({
   base: {
     // 方向、间距、去掉圆点由 FlexList 给
     root: {},
-    item: {
-      position: 'relative',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '_sm',
-      paddingBlock: '_xs',
-      // 起始边是把手（自带留白），结束边多留一点，文字不贴着边框
-      paddingInlineStart: '_xs',
-      paddingInlineEnd: '_sm',
-      borderWidth: '_xs',
-      borderStyle: 'solid',
-      borderColor: '_borderMuted',
-      borderRadius: '_md',
-      backgroundColor: '_surface',
-      color: '_text',
-    },
+    item: [
+      surfaceStyles.subtle,
+      {
+        position: 'relative',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '_sm',
+        paddingBlock: '_xs',
+        // 起始边是把手（自带留白），结束边多留一点，文字不贴着边框
+        paddingInlineStart: '_xs',
+        paddingInlineEnd: '_sm',
+        color: '_text',
+      },
+    ],
     // 去掉按钮默认外观、焦点环由 ButtonBase 给出
     handle: {
       display: 'grid',

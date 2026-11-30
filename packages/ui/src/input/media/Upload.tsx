@@ -56,6 +56,7 @@ import { Progress, type ProgressProps } from '../../feedback/Progress';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { itemStyles } from '../../utils/style/item-styles';
 import { focusRingStyles, stateLayerStyles } from '../../utils/style/styles';
+import { textPresetStyles } from '../../utils/style/typography';
 import { FileDrop, matchesAccept, type FileDropProps } from './FileDrop';
 import { GridList, type GridProps } from '../../layout/Grid';
 import { t } from '../../config/theme/tokens';
@@ -214,7 +215,7 @@ export const uploadRecipe = css.recipe({
   ],
   base: {
     root: { display: 'grid', gap: '_sm' },
-    hint: { fontSize: '_sm', color: '_textMuted' },
+    hint: [textPresetStyles.caption],
     item: [
       itemStyles.row,
       {
@@ -237,7 +238,7 @@ export const uploadRecipe = css.recipe({
       textOverflow: 'ellipsis',
     },
     progress: { width: '_full' },
-    meta: { fontSize: '_sm', color: '_textMuted' },
+    meta: [textPresetStyles.caption],
     // 图片墙：缩略图与“添加图片”一样大，排成一行、放不下换行
     wall: { display: 'flex', flexWrap: 'wrap', gap: '_sm' },
     wallList: { display: 'contents' },

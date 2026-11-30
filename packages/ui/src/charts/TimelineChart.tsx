@@ -183,7 +183,8 @@ export const timelineChartRecipe = css.recipe({
     marker: {},
     markerLine: [xyChartStyles.eventLine],
     markerLabel: [chartSvgStyles.labelMuted, chartSvgStyles.halo, chartSvgStyles.noPointer],
-    skeleton: [xyChartStyles.skeleton],
+    // 形状是 Skeleton 的 fill
+    skeleton: {},
   },
   variants: {
     active: { true: { segment: { strokeWidth: 1.5, stroke: '_text' } }, false: {} },
@@ -465,7 +466,7 @@ export const TimelineChart = _component(
           hiddenKeys={hiddenSeries}
           onLegendToggle={toggle}
           loading={loading}
-          skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
+          skeleton={<Skeleton shape="fill" sx={ui().parts.skeleton.sx} />}
           isEmpty={items.length === 0}
           empty={empty}
           table={{

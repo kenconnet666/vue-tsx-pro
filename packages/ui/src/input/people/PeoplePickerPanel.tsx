@@ -16,6 +16,7 @@ import { Building, BriefcaseBusiness, ChevronRight, X } from '@lucide/icons';
 import { ScrollArea } from '../../layout/ScrollArea';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { surfaceStyles } from '../../utils/style/styles';
 import { nextTick, ref, watch, type Ref, type VNodeChild } from 'vue';
 import { Button, type ButtonProps } from '../../base/Button';
 import { Icon } from '../../base/Icon';
@@ -116,19 +117,17 @@ export const peoplePickerPanelRecipe = css.recipe({
       },
     },
     browse: { display: 'flex', flexDirection: 'column', gap: '_sm', minWidth: 0 },
-    selected: {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '_sm',
-      minWidth: 0,
-      // 左右不留：列表自己留（滚动条贴着边，行尾按钮的焦点环不被滚动区域裁掉），表头跟它对齐
-      paddingBlock: '_sm',
-      backgroundColor: '_surfaceMuted',
-      borderWidth: '_xs',
-      borderStyle: 'solid',
-      borderColor: '_borderMuted',
-      borderRadius: '_md',
-    },
+    selected: [
+      surfaceStyles.muted,
+      {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '_sm',
+        minWidth: 0,
+        // 左右不留：列表自己留（滚动条贴着边，行尾按钮的焦点环不被滚动区域裁掉），表头跟它对齐
+        paddingBlock: '_sm',
+      },
+    ],
     header: {
       display: 'flex',
       alignItems: 'center',

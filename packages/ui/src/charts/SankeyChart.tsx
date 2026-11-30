@@ -129,7 +129,8 @@ export const sankeyChartRecipe = css.recipe({
       { fill: '_text', fontSize: '_xs', fontWeight: '_medium' },
     ],
     value: [chartSvgStyles.halo, chartSvgStyles.noPointer, { fill: '_textMuted', fontSize: '_xs' }],
-    skeleton: { display: 'block', width: '100%', height: '100%' },
+    // 形状是 Skeleton 的 fill
+    skeleton: {},
   },
   variants: {
     emphasis: {
@@ -649,7 +650,7 @@ export const SankeyChart = _component(
         hiddenKeys={[]}
         onLegendToggle={() => {}}
         loading={loading}
-        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
+        skeleton={<Skeleton shape="fill" sx={ui().parts.skeleton.sx} />}
         isEmpty={nodes.length === 0}
         empty={empty}
         table={{

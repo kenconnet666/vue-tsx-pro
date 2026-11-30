@@ -148,13 +148,8 @@ export const donutChartRecipe = css.recipe({
     centerLabel: [chartSvgStyles.noPointer],
     centerValue: { fill: '_text', fontSize: '_xl', fontWeight: '_semibold' },
     centerTitle: { fill: '_textMuted', fontSize: '_xs' },
-    skeleton: {
-      display: 'block',
-      height: '100%',
-      aspectRatio: '1',
-      marginInline: 'auto',
-      borderRadius: '50%',
-    },
+    // 形状是 Skeleton 的 disc
+    skeleton: {},
   },
 });
 
@@ -351,7 +346,7 @@ export const DonutChart = _component(
         hiddenKeys={hiddenItems}
         onLegendToggle={toggle}
         loading={loading}
-        skeleton={<Skeleton sx={ui().parts.skeleton.sx} />}
+        skeleton={<Skeleton shape="disc" sx={ui().parts.skeleton.sx} />}
         clickable={onItemClick != null}
         isEmpty={data.length === 0}
         empty={empty}

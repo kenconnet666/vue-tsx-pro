@@ -281,7 +281,8 @@ export const dataTableRecipe = css.recipe({
       paddingBlock: '_md',
       paddingInline: '_md',
     },
-    skeleton: { display: 'block', height: '1em' },
+    // 形状是 Skeleton 的 text
+    skeleton: {},
     // paddingBlock 盖过单元格按密度的上下内边距（padding 是简写，压不过它）
     emptyCell: { paddingBlock: 0, padding: 0, whiteSpace: 'normal' },
     spacer: { padding: 0, borderWidth: 0 },

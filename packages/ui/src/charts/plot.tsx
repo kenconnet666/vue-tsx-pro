@@ -12,6 +12,7 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import type { JSX } from '@zerodep-dev/vue-tsx-pro-tsx/jsx-runtime';
 import { css, type SxStyles } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { textPresetStyles } from '../utils/style/typography';
 import { inject, provide, shallowRef, watch, type InjectionKey, type VNodeChild } from 'vue';
 import { visuallyHiddenStyles } from '../base/VisuallyHidden';
 import { useComponent } from '../config/components';
@@ -201,8 +202,8 @@ export const chartRecipe = css.recipe({
       gap: '_md',
       minHeight: '1.5em',
     },
-    unit: { color: '_textMuted', fontSize: '_xs' },
-    unitEnd: { color: '_textMuted', fontSize: '_xs' },
+    unit: [textPresetStyles.meta],
+    unitEnd: [textPresetStyles.meta],
     legend: {
       display: 'flex',
       flexWrap: 'wrap',

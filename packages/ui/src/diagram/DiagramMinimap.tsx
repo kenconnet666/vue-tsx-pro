@@ -8,6 +8,7 @@
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
+import { surfaceStyles } from '../utils/style/styles';
 import { startMove } from '../utils/dom/move';
 import { mergeAttrs, type PartProps } from '../utils/props';
 import { diagramInternals } from './controller';
@@ -55,19 +56,16 @@ export const diagramMinimapRecipe = css.recipe({
   name: 'DiagramMinimap',
   parts: ['root', 'svg', 'node', 'viewport'],
   base: {
-    root: {
-      position: 'absolute',
-      pointerEvents: 'auto',
-      overflow: 'hidden',
-      backgroundColor: '_surface',
-      borderWidth: '_xs',
-      borderStyle: 'solid',
-      borderColor: '_border',
-      borderRadius: '_md',
-      boxShadow: '_sm',
-      cursor: 'pointer',
-      touchAction: 'none',
-    },
+    root: [
+      surfaceStyles.floating,
+      {
+        position: 'absolute',
+        pointerEvents: 'auto',
+        overflow: 'hidden',
+        cursor: 'pointer',
+        touchAction: 'none',
+      },
+    ],
     svg: { display: 'block' },
     node: { fill: '_borderStrong' },
     viewport: {
