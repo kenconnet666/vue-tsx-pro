@@ -245,7 +245,6 @@ export {
   type ResizeHandleProps,
 } from './layout/ResizeHandle';
 export {
-  OverlayScrollbar,
   ScrollArea,
   scrollAreaRecipe,
   type OverlayScrollbarProps,
@@ -751,7 +750,6 @@ export {
   type MenuTriggerProps,
 } from './overlay/Menu';
 export {
-  ModalCore,
   modalPartStyles,
   type ModalCoreProps,
   type ModalManaged,
@@ -1196,7 +1194,6 @@ export {
   type ComboboxProps,
 } from './input/select/Combobox';
 export {
-  ListPopover,
   listPopoverRecipe,
   type ListPopoverManaged,
   type ListPopoverPart,
@@ -1206,7 +1203,6 @@ export {
   activeOptionId,
   Listbox,
   listboxRecipe,
-  ListboxView,
   type ListboxBaseProps,
   type ListboxLayouts,
   type ListboxPart,
@@ -1445,7 +1441,6 @@ export { RangeCalendar, type RangeCalendarProps } from './date/RangeCalendar';
 export { RelativeTime, type RelativeTimeProps } from './date/RelativeTime';
 export {
   firstSegmentOf,
-  SegmentedField,
   useFieldSegments,
   type SegmentedFieldManaged,
   type SegmentedFieldOptions,
@@ -1504,6 +1499,7 @@ export {
   type PickerPopoverParts,
   type PickerPopoverState,
   type PickerPreset,
+  type PresetButtonProps,
 } from './date/picker-popover';
 
 // 表单：字段、校验
@@ -1644,19 +1640,13 @@ export {
 
 // 表格
 export {
-  ColumnFilterButton,
   columnHeaderActionsRecipe,
-  ColumnMenuButton,
   type ColumnFilterButtonProps,
   type ColumnHeaderActionsPart,
   type ColumnMenuActions,
   type ColumnMenuButtonProps,
 } from './table/ColumnHeaderActions';
-export {
-  ColumnResizer,
-  type ColumnResizerManaged,
-  type ColumnResizerProps,
-} from './table/ColumnResizer';
+export { type ColumnResizerManaged, type ColumnResizerProps } from './table/ColumnResizer';
 export {
   ColumnSettings,
   columnSettingsRecipe,
@@ -1673,9 +1663,6 @@ export {
 } from './table/ColumnTable';
 export { DataTable, type DataTableProps } from './table/DataTable';
 export {
-  DataTableDetailRow,
-  DataTableRow,
-  DataTableView,
   rowLabel,
   type CellPosition,
   type DataTableDetailRowProps,

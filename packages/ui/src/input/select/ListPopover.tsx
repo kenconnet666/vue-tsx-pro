@@ -79,7 +79,10 @@ export const listPopoverRecipe = css.recipe({
 /** 选项弹层的部件（createUi / Provider 的 components.ListPopover.styles 按它定制） */
 export type ListPopoverPart = (typeof listPopoverRecipe.parts)[number];
 
-/** 选项弹出层：锚定的面板、浮层滚动条与选项列表 */
+/**
+ * 选项弹出层：锚定的面板、浮层滚动条与选项列表
+ * @internal Select、Combobox 共用的弹出层，不进入口（定制走 components.ListPopover）
+ */
 export const ListPopover = _component(
   <T,>({
     panelRef,

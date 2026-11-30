@@ -466,7 +466,10 @@ interface Hover {
   y: number;
 }
 
-/** 直角坐标图表的公共实现（组件库内部用，见 BarChart、LineChart、AreaChart） */
+/**
+ * 直角坐标图表的公共实现（组件库内部用，见 BarChart、LineChart、AreaChart）
+ * @internal 不进入口：使用方用各图表，定制走 components.XYChart
+ */
 export const XYChart = _component(
   <T extends object>({
     data,

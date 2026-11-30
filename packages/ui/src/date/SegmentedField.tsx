@@ -134,7 +134,10 @@ export const segmentedFieldStyles = css.create({
   input: { flexGrow: 1 },
 });
 
-/** 分段输入框：外壳 + 一组日期分段 */
+/**
+ * 分段输入框：外壳 + 一组日期分段
+ * @internal DateField、TimeField 的内核，不进入口
+ */
 export const SegmentedField = _component(
   ({
     _value: value = _bindable<string | null>(null),

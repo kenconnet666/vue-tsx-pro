@@ -74,7 +74,6 @@ import {
 import { QuarterCalendar } from './QuarterCalendar';
 import { RangeCalendar, type RangeCalendarProps } from './RangeCalendar';
 import { firstSegmentOf, segmentedFieldStyles, useFieldSegments } from './SegmentedField';
-import type { ButtonProps } from '../base/Button';
 
 /** 自定义的快捷区间（财年、上个结算周期） */
 export interface DateRangeCustomPreset<V extends DateInput = string> {

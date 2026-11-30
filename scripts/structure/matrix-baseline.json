@@ -1,17 +1,1 @@
-{
-  "CodeEditor": ["unit"],
-  "ColumnFilterButton": ["unit"],
-  "ColumnMenuButton": ["unit"],
-  "ColumnResizer": ["unit"],
-  "DataTableDetailRow": ["unit", "types"],
-  "DataTableRow": ["unit", "types"],
-  "DataTableView": ["types"],
-  "ListboxView": ["unit", "types"],
-  "ListPopover": ["types"],
-  "ModalCore": ["unit"],
-  "OverlayScrollbar": ["unit"],
-  "PageScrollbar": ["unit"],
-  "SegmentedField": ["unit"],
-  "ThemeThumbnail": ["unit"],
-  "XYChart": ["types"]
-}
+{}

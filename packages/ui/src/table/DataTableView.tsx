@@ -502,6 +502,7 @@ export interface DataTableRowProps<T> {
 /**
  * 表格的一行：单独成组件，props 没变的行在表格重新渲染时直接跳过——
  * 滚动只挂载新进入视口的行，勾选一行只更新这一行（原来每次都重建全部可见行与其中的勾选框）
+ * @internal 不进入口
  */
 export const DataTableRow = _component(
   <T,>({
@@ -811,7 +812,10 @@ export interface DataTableDetailRowProps<T> {
   colIndexBase?: number;
 }
 
-/** 展开的详情：一行一个跨全部列的单元格；单独成组件，滚动时没变的详情不必重渲 */
+/**
+ * 展开的详情：一行一个跨全部列的单元格；单独成组件，滚动时没变的详情不必重渲
+ * @internal 不进入口
+ */
 export const DataTableDetailRow = _component(
   <T,>({
     row,
@@ -868,7 +872,10 @@ interface BodyEntry<T> {
   detail: boolean;
 }
 
-/** 表格的渲染层：虚拟滚动的行、吸顶表头、固定列、排序、勾选、列宽调整、加载与空状态 */
+/**
+ * 表格的渲染层：虚拟滚动的行、吸顶表头、固定列、排序、勾选、列宽调整、加载与空状态
+ * @internal DataTable、TreeDataTable 共用的渲染层，不进入口
+ */
 export const DataTableView = _component(
   <T,>({
     rows,

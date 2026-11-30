@@ -262,7 +262,10 @@ const listboxPositionStyles = css.create({
   }),
 });
 
-/** 列表的渲染层：虚拟滚动的选项、分组标题、已选标记、空状态与加载中；不管焦点，指针悬停高亮、点击选中 */
+/**
+ * 列表的渲染层：虚拟滚动的选项、分组标题、已选标记、空状态与加载中；不管焦点，指针悬停高亮、点击选中
+ * @internal Listbox、Select、Combobox 共用的渲染层，不进入口
+ */
 export const ListboxView = _component(
   <T,>({
     list,

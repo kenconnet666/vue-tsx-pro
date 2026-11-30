@@ -179,7 +179,6 @@ export {
   type WaterfallStep,
 } from './WaterfallChart';
 export {
-  XYChart,
   xyChartRecipe,
   type ChartAnnotation,
   type ChartAnnotationLabel,

@@ -24,7 +24,10 @@ export interface ColumnResizerProps extends Omit<ResizeHandleProps, 'aria-label'
   onWidthChange: (width: number) => void;
 }
 
-/** 列宽调整手柄：拖动或用 ← / → 调整所在列的宽度 */
+/**
+ * 列宽调整手柄：拖动或用 ← / → 调整所在列的宽度
+ * @internal DataTable 列标题里的手柄，不进入口（resizable 打开它）
+ */
 export const ColumnResizer = _component(
   ({ label, minWidth = COLUMN_MIN_WIDTH, onWidthChange, ...rest }: ColumnResizerProps) => {
     const lang = useLang();

@@ -196,6 +196,7 @@ export interface OverlayScrollbarProps {
 /**
  * 一个方向的浮层滚动条：轨道与滑块，滚动、悬停时出现，停下后淡出；拖动滑块、点击轨道翻页、滚轮转交给视口。
  * ScrollArea 与 PageScrollbar 都用它。单独一个组件，滚动、悬停只让它自己重新渲染，不牵动内容
+ * @internal 不进入口：使用方用 ScrollArea、PageScrollbar（定制走 components.ScrollArea）
  */
 export const OverlayScrollbar = _component(
   ({

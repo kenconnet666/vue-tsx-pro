@@ -30,10 +30,13 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const files = (pattern) =>
   globSync(pattern, { cwd: root }).map((path) => path.split('\\').join('/'));
 
-// 导出的组件：入口（index.ts）里转出的名字
+// 导出的组件：入口（index.ts）里转出的名字（去掉 from '…' 的模块路径：路径里的文件名不是导出名，
+// @internal 的组件不进入口，但它的类型可能还从同一个模块转出）
 const exported = new Set(
   files('packages/ui/src/{index.ts,*/index.ts}').flatMap((path) =>
-    [...read(path).matchAll(/\b([A-Z]\w*)\b/g)].map((match) => match[1]),
+    [...read(path).replace(/from\s+'[^']*'/g, '').matchAll(/\b([A-Z]\w*)\b/g)].map(
+      (match) => match[1],
+    ),
   ),
 );
 

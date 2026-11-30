@@ -151,7 +151,10 @@ export const modalPartStyles = {
   confirm: {},
 } as const satisfies PartStyles<ModalPart>;
 
-/** Dialog、Drawer、AlertDialog 的内核：原生模态 dialog 的打开、关闭、焦点与滚动 */
+/**
+ * Dialog、Drawer、AlertDialog 的内核：原生模态 dialog 的打开、关闭、焦点与滚动
+ * @internal 不进入口：使用方用 Dialog、Drawer、AlertDialog
+ */
 export const ModalCore = _component(
   ({
     _open: open = _bindable(false),

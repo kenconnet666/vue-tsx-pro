@@ -81,7 +81,10 @@ export interface ColumnFilterButtonProps {
   propsTrigger?: Partial<IconButtonProps>;
 }
 
-/** 表头筛选：漏斗按钮，弹出勾选的值（多时可以搜索）或关键字输入框；改了立即生效 */
+/**
+ * 表头筛选：漏斗按钮，弹出勾选的值（多时可以搜索）或关键字输入框；改了立即生效
+ * @internal DataTable 列标题里的按钮，不进入口（列的 filter 配置打开它）
+ */
 export const ColumnFilterButton = _component(
   ({
     label,
@@ -246,7 +249,10 @@ export interface ColumnMenuButtonProps {
   propsTrigger?: Partial<IconButtonProps>;
 }
 
-/** 列菜单：⋮ 按钮，弹出排序、固定、移动、隐藏 */
+/**
+ * 列菜单：⋮ 按钮，弹出排序、固定、移动、隐藏
+ * @internal DataTable 列标题里的按钮，不进入口（columnMenu 打开它）
+ */
 export const ColumnMenuButton = _component(
   ({
     label,
