@@ -19,6 +19,7 @@ import { ChevronDown } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { Icon, type IconProps } from '../../base/Icon';
+import { useRecipe } from '../../config/styles';
 import { t } from '../../config/theme/tokens';
 import { useFieldControl } from '../../form/Field';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
@@ -67,30 +68,48 @@ export interface NativeSelectProps
   propsChevron?: Partial<IconProps>;
 }
 
-/** NativeSelect 的样式：root、select、placeholder、chevron */
-const nativeSelectStyles = css.create({
-  root: { position: 'relative', cursor: 'pointer' },
-  // 去掉浏览器的外观（各家的箭头、边框都不一样），箭头自己画；结束边留出箭头的位置。
-  // 往结束边伸到外壳的边上：点箭头那一块也落在 select 上
-  select: {
-    appearance: 'none',
-    cursor: 'pointer',
-    marginInlineEnd: `calc(-1 * ${t.space.md})`,
-    paddingInlineEnd: `calc(${t.space.md} + 1em + ${t.space.sm})`,
-    textOverflow: 'ellipsis',
+/** NativeSelect 的状态档位：由组件给，定制时可以对它写样式 */
+export interface NativeSelectStates {
+  /** 没选，显示的是占位项 */
+  empty?: boolean;
+}
+
+/**
+ * NativeSelect 的配方（外壳跟着输入框的定制，这里是它自己加的）：root（追加在外壳上）、input（select）、chevron（箭头）；
+ * 档位 empty 是没选的时候
+ */
+export const nativeSelectRecipe = css.recipe({
+  name: 'NativeSelect',
+  parts: ['root', 'input', 'chevron'],
+  base: {
+    root: { position: 'relative', cursor: 'pointer' },
+    // 去掉浏览器的外观（各家的箭头、边框都不一样），箭头自己画；结束边留出箭头的位置。
+    // 往结束边伸到外壳的边上：点箭头那一块也落在 select 上
+    input: {
+      appearance: 'none',
+      cursor: 'pointer',
+      marginInlineEnd: `calc(-1 * ${t.space.md})`,
+      paddingInlineEnd: `calc(${t.space.md} + 1em + ${t.space.sm})`,
+      textOverflow: 'ellipsis',
+    },
+    // 箭头叠在 select 上面，点击穿透到 select
+    chevron: {
+      position: 'absolute',
+      insetInlineEnd: '_md',
+      top: '50%',
+      translate: '0 -50%',
+      color: '_textMuted',
+      pointerEvents: 'none',
+    },
   },
-  // 没选时显示的占位文字用占位色（浏览器不支持给 select 写 ::placeholder）
-  placeholder: { color: '_textPlaceholder' },
-  // 箭头叠在 select 上面，点击穿透到 select
-  chevron: {
-    position: 'absolute',
-    insetInlineEnd: '_md',
-    top: '50%',
-    translate: '0 -50%',
-    color: '_textMuted',
-    pointerEvents: 'none',
+  variants: {
+    // 没选时显示的占位文字用占位色（浏览器不支持给 select 写 ::placeholder）
+    empty: { true: { input: { color: '_textPlaceholder' } }, false: {} },
   },
 });
+
+/** NativeSelect 的部件（createUi / Provider 的 components.NativeSelect.styles 按它定制） */
+export type NativeSelectPart = (typeof nativeSelectRecipe.parts)[number];
 
 /** 按组排好的选项：没有组的在前，各组按第一次出现的顺序 */
 function grouped(items: readonly (ListboxOption | string)[]) {
@@ -127,6 +146,7 @@ export const NativeSelect = _component(
     ...rest
   }: NativeSelectProps) => {
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    const own = useRecipe(nativeSelectRecipe);
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
     let select = _state.raw<HTMLSelectElement | null>(null);
 
@@ -151,6 +171,7 @@ export const NativeSelect = _component(
     return () => {
       const state = control();
       const s = controlParts(appearance(), state);
+      const p = own({ empty: value == null });
       const option = (item: ListboxOption) => (
         <option
           key={item.value}
@@ -164,40 +185,25 @@ export const NativeSelect = _component(
       );
       return (
         <div
-          {...mergeAttrs<'div'>(
-            { ...s.root, sx: [s.root.sx, nativeSelectStyles.root] },
-            propsRoot,
-            {
-              onPointerdown: focusOnShell(() => select),
-              onClick: clickOnShell(() => select, open),
-            },
-          )}
+          {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, p.root.sx] }, propsRoot, {
+            onPointerdown: focusOnShell(() => select),
+            onClick: clickOnShell(() => select, open),
+          })}
           data-invalid={state.invalid || undefined}
           data-disabled={state.disabled || undefined}
         >
           {controlIcon(s, icon, propsIcon)}
           <select
-            {...mergeAttrs<'select'>(
-              {
-                ...s.input,
-                sx: [
-                  s.input.sx,
-                  nativeSelectStyles.select,
-                  value == null && nativeSelectStyles.placeholder,
-                ],
-              },
-              rest,
-              {
-                ref: _toRef(select),
-                id: state.id,
-                disabled: state.disabled,
-                required: state.required,
-                'aria-invalid': state.invalid || undefined,
-                'aria-readonly': state.readonly || undefined,
-                'aria-describedby': state.describedBy,
-                onChange,
-              },
-            )}
+            {...mergeAttrs<'select'>({ ...s.input, sx: [s.input.sx, p.input.sx] }, rest, {
+              ref: _toRef(select),
+              id: state.id,
+              disabled: state.disabled,
+              required: state.required,
+              'aria-invalid': state.invalid || undefined,
+              'aria-readonly': state.readonly || undefined,
+              'aria-describedby': state.describedBy,
+              onChange,
+            })}
           >
             {placeholder != null && (
               // 占位项：选不了、不出现在列表里（hidden），没选时显示它
@@ -216,10 +222,7 @@ export const NativeSelect = _component(
             )}
           </select>
           <Icon
-            {...mergePartProps<IconProps>(
-              { icon: ChevronDown, sx: nativeSelectStyles.chevron },
-              propsChevron,
-            )}
+            {...mergePartProps<IconProps>({ icon: ChevronDown, sx: p.chevron.sx }, propsChevron)}
           />
         </div>
       );

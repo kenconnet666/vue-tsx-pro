@@ -9,6 +9,14 @@ import { avatarRecipe } from '../../display/media/Avatar';
 import { Badge } from '../../base/Badge';
 import { badgeRecipe } from '../../base/badge-styles';
 import { Button } from '../../base/Button';
+import { Checkbox } from '../../input/choice/Checkbox';
+import { Switch } from '../../input/choice/Switch';
+import { selectRecipe } from '../../input/select/Select';
+import { nativeSelectRecipe } from '../../input/select/NativeSelect';
+import { textareaRecipe } from '../../input/text/Textarea';
+import { otpFieldRecipe } from '../../input/text/OtpField';
+import { cascaderRecipe } from '../../input/select/Cascader';
+import { colorFieldRecipe } from '../../input/color/ColorField';
 import { buttonRecipe } from '../../base/button-core';
 import { cardRecipe } from '../../display/Card';
 import { choiceRecipe } from '../../input/choice/choice-styles';
@@ -232,6 +240,12 @@ describe('components', () => {
       Drawer: drawerRecipe,
       Input: inputRecipe,
       Choice: choiceRecipe,
+      Select: selectRecipe,
+      NativeSelect: nativeSelectRecipe,
+      Textarea: textareaRecipe,
+      OtpField: otpFieldRecipe,
+      Cascader: cascaderRecipe,
+      ColorField: colorFieldRecipe,
       Rating: ratingRecipe,
       ToggleGroup: toggleGroupRecipe,
       Slider: sliderRecipe,
@@ -436,6 +450,29 @@ describe('组件的主题定制', () => {
       </Provider>
     ));
     expect(styleOf(host.querySelector('button')!).get('&|color')).toBe('rgb(1, 2, 3)');
+  });
+
+  it('状态档位也能定制：Choice 的 kind 只改一种控件，checked 改勾选后的样子，都排在组件自己的后面', () => {
+    const host = mount(() => (
+      <Provider
+        components={{
+          Choice: {
+            variants: {
+              kind: { checkbox: { input: { width: '2em' } } },
+              checked: { true: { input: { backgroundColor: 'rgb(1, 2, 3)' } } },
+            },
+          },
+        }}
+      >
+        <Checkbox _checked>方框</Checkbox>
+        <Switch _checked>开关</Switch>
+      </Provider>
+    ));
+    const [box, track] = host.querySelectorAll('input');
+    expect(styleOf(box!).get('&|width')).toBe('2em');
+    expect(styleOf(track!).get('&|width')).toBe('2.25em');
+    expect(styleOf(box!).get('&|background-color')).toBe('rgb(1, 2, 3)');
+    expect(styleOf(track!).get('&|background-color')).toBe('rgb(1, 2, 3)');
   });
 
   it('档位与 Provider 的 components 变了，样式跟着变（配方按实例记住上一次的结果）', async () => {

@@ -75,7 +75,7 @@ import {
 import { useRemoteItems, type OptionsLoader } from './remote-items';
 import { SelectedTags, type SelectedTagsProps } from './SelectedTags';
 import { SearchField, type SearchFieldProps } from '../text/SearchField';
-import { partAttrs } from '../../config/styles';
+import { useRecipe } from '../../config/styles';
 import { isComposingKey } from '../../utils/dom/hotkeys';
 
 /** 角色、展开状态与可用性由组件管理 */
@@ -168,46 +168,65 @@ export interface SelectBaseProps<T>
 /** 单选或多选；items 不是 ListboxOption 或字符串时要给 toOption */
 export type SelectProps<T = ListboxOption> = SelectBaseProps<T> & SelectionProps & OptionMapping<T>;
 
-/** 选择框一族（Select、Cascader、TreeSelect、PeoplePicker）共用部分的标记（data-scope="select"）：value、placeholder @internal */
-export const selectPart = (part: string) => partAttrs({ name: 'Select' }, part);
+/** 选择框一族的状态档位：由组件给，定制时可以对它写样式（`components.Select.variants.tagged.true`） */
+export interface SelectStates {
+  /** 多选时触发按钮前面有一排已选标签 */
+  tagged?: boolean;
+}
 
-/** Select 的样式：root、trigger、value、placeholder 等（组件之间共用，不进入口） @internal */
-export const selectStyles = css.create({
-  // 在 ControlGroup 里也按内容宽（输入框才分剩余宽度）。
-  // 指针跟着外壳上的 data 属性走：这里的 cursor 排在配方之后，会盖过配方 disabled 档的 not-allowed
-  root: {
-    cursor: { default: 'pointer', _readonly: 'default', _disabled: 'not-allowed' },
-    flexGrow: 0,
+/**
+ * 选择框一族（Select、Cascader、TreeSelect、PeoplePicker）的配方：外壳跟着输入框的定制（components.Input），
+ * 这里是它们自己加的：root（追加在外壳上的指针与宽度）、trigger（触发按钮）、value（按钮里的值）、
+ * placeholder（没有选中时的占位文字）、search（弹出层顶部的搜索框）
+ */
+export const selectRecipe = css.recipe({
+  name: 'Select',
+  parts: ['root', 'trigger', 'value', 'placeholder', 'search'],
+  base: {
+    // 在 ControlGroup 里也按内容宽（输入框才分剩余宽度）。
+    // 指针跟着外壳上的 data 属性走：这里的 cursor 排在输入框配方之后，会盖过它 disabled 档的 not-allowed
+    root: {
+      cursor: { default: 'pointer', _readonly: 'default', _disabled: 'not-allowed' },
+      flexGrow: 0,
+    },
+    // 去掉按钮默认外观；像输入框一样没有自己的焦点环与波纹（焦点环画在外壳上）
+    trigger: [
+      buttonBaseStyles.root,
+      {
+        display: 'flex',
+        alignItems: 'center',
+        flexGrow: 1,
+        minWidth: 0,
+        alignSelf: 'stretch',
+        textAlign: 'start',
+        cursor: 'inherit',
+        outlineStyle: 'none',
+      },
+    ],
+    value: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: '_xs',
+      minWidth: 0,
+      paddingBlock: '_xs',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    },
+    // 是真正的文字（不是原生 placeholder），要满足 4.5:1：用 textMuted 而不是 textPlaceholder
+    placeholder: { color: '_textMuted' },
+    // 弹出层顶部的搜索框占满宽度
+    search: { width: '_full' },
   },
-  // 去掉按钮默认外观用 buttonBaseStyles；像输入框一样没有自己的焦点环与波纹（焦点环画在外壳上）
-  trigger: {
-    display: 'flex',
-    alignItems: 'center',
-    flexGrow: 1,
-    minWidth: 0,
-    alignSelf: 'stretch',
-    textAlign: 'start',
-    cursor: 'inherit',
-    outlineStyle: 'none',
+  variants: {
+    // 多选时标签排在触发按钮前面（SelectedTags）占剩余宽度，触发按钮里只剩读屏用的文字
+    tagged: { true: { trigger: { flexGrow: 0 } }, false: {} },
   },
-  value: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: '_xs',
-    minWidth: 0,
-    paddingBlock: '_xs',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  // 是真正的文字（不是原生 placeholder），要满足 4.5:1：用 textMuted 而不是 textPlaceholder
-  placeholder: { color: '_textMuted' },
-  // 多选时标签排在触发按钮前面（SelectedTags）占剩余宽度，触发按钮里只剩读屏用的文字
-  triggerBehindTags: { flexGrow: 0 },
-  // 弹出层顶部的搜索框占满宽度
-  search: { width: '_full' },
 });
+
+/** 选择框一族的部件（createUi / Provider 的 components.Select.styles 按它定制） */
+export type SelectPart = (typeof selectRecipe.parts)[number];
 
 /** creatable 时列表末尾那一项“新建“…””：不是 items 里的数据 */
 class Creation {
@@ -267,6 +286,7 @@ export const Select = _component(
     const textMatcher = useTextMatcher();
     const listId = useId();
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    const selectUi = useRecipe(selectRecipe);
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
     const multiple = () => selectionMode === 'multiple';
     const optionOf = (item: T) => toListboxOption(item, toOption);
@@ -450,6 +470,7 @@ export const Select = _component(
       const locked = off || state.readonly;
       // 多选的默认显示：触发按钮前面一排标签，按钮里只留给读屏的文字
       const tagged = multiple() && !renderValue && selected.length > 0;
+      const p = selectUi({ tagged });
       const shown = tagged ? (
         <span {...css.attrs(visuallyHiddenStyles.hidden)}>
           {lang.selectSummary(selected.map((option) => option.label))}
@@ -459,12 +480,7 @@ export const Select = _component(
           selected.flatMap((option) => (option.item === undefined ? [] : [option.item])),
         ) ??
         (selected.length === 0 ? (
-          <span
-            {...mergeAttrs<'span'>(
-              { sx: selectStyles.placeholder, ...selectPart('placeholder') },
-              propsPlaceholder,
-            )}
-          >
+          <span {...mergeAttrs<'span'>(p.placeholder, propsPlaceholder)}>
             {placeholder ?? lang.selectPlaceholder}
           </span>
         ) : (
@@ -488,7 +504,7 @@ export const Select = _component(
       return (
         <>
           <div
-            {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, selectStyles.root] }, propsRoot, {
+            {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, p.root.sx] }, propsRoot, {
               ref: _toRef(shell),
               // 点在外壳空白处（含多选的标签）：焦点交给触发按钮，并与点触发按钮一样切换打开（只读时只聚焦）
               onPointerdown: off ? undefined : focusOnShell(() => trigger),
@@ -507,48 +523,31 @@ export const Select = _component(
             {controlIcon(s, icon, propsIcon)}
             {tags}
             <button
-              {...mergeAttrs<'button'>(
-                {
-                  sx: [
-                    buttonBaseStyles.root,
-                    selectStyles.trigger,
-                    tagged && selectStyles.triggerBehindTags,
-                  ],
+              {...mergeAttrs<'button'>(p.trigger, rest, {
+                ref: _toRef(trigger),
+                id: state.id,
+                type: 'button',
+                role: 'combobox',
+                disabled: off,
+                'aria-haspopup': 'listbox',
+                'aria-expanded': open,
+                'aria-controls': listId,
+                'aria-activedescendant': open ? activeOptionId(list, listId) : undefined,
+                'aria-invalid': state.invalid || undefined,
+                'aria-required': state.required || undefined,
+                'aria-readonly': state.readonly || undefined,
+                'aria-describedby': state.describedBy,
+                onClick: (event: MouseEvent) => {
+                  // Safari 点击按钮不会聚焦它：焦点要在触发按钮上，键盘与 aria-activedescendant 才有效
+                  trigger?.focus();
+                  if (locked) return;
+                  if (open) setOpen(false, 'trigger', event);
+                  else show('default', event);
                 },
-                rest,
-                {
-                  ref: _toRef(trigger),
-                  id: state.id,
-                  type: 'button',
-                  role: 'combobox',
-                  disabled: off,
-                  'aria-haspopup': 'listbox',
-                  'aria-expanded': open,
-                  'aria-controls': listId,
-                  'aria-activedescendant': open ? activeOptionId(list, listId) : undefined,
-                  'aria-invalid': state.invalid || undefined,
-                  'aria-required': state.required || undefined,
-                  'aria-readonly': state.readonly || undefined,
-                  'aria-describedby': state.describedBy,
-                  onClick: (event: MouseEvent) => {
-                    // Safari 点击按钮不会聚焦它：焦点要在触发按钮上，键盘与 aria-activedescendant 才有效
-                    trigger?.focus();
-                    if (locked) return;
-                    if (open) setOpen(false, 'trigger', event);
-                    else show('default', event);
-                  },
-                  onKeydown,
-                },
-              )}
+                onKeydown,
+              })}
             >
-              <span
-                {...mergeAttrs<'span'>(
-                  { sx: selectStyles.value, ...selectPart('value') },
-                  propsValue,
-                )}
-              >
-                {shown}
-              </span>
+              <span {...mergeAttrs<'span'>(p.value, propsValue)}>{shown}</span>
             </button>
             {clearable && values.length > 0 && !locked && controlClear(s, propsClear, clear)}
             <Icon
@@ -575,7 +574,7 @@ export const Select = _component(
               withSearch() && (
                 <SearchField
                   {...mergePartProps<SearchFieldProps>(
-                    { variant: 'soft', propsRoot: { sx: selectStyles.search } },
+                    { variant: 'soft', propsRoot: { sx: p.search.sx } },
                     propsSearch,
                   )}
                   _value={search}

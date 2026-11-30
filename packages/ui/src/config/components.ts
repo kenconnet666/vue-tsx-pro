@@ -61,7 +61,13 @@ import type { CalendarOptions, CalendarPart } from '../date/CalendarView';
 import type { CardOptions, CardPart } from '../display/Card';
 import type { CodeBlockOptions, CodeBlockPart } from '../base/CodeBlock';
 import type { CountdownOptions, CountdownPart } from '../date/Countdown';
-import type { ChoiceOptions, ChoicePart } from '../input/choice/choice-styles';
+import type { ChoiceOptions, ChoicePart, ChoiceStates } from '../input/choice/choice-styles';
+import type { SelectPart, SelectStates } from '../input/select/Select';
+import type { TextareaPart, TextareaStates } from '../input/text/Textarea';
+import type { OtpFieldPart, OtpFieldStates } from '../input/text/OtpField';
+import type { CascaderPart, CascaderStates } from '../input/select/Cascader';
+import type { ColorFieldPart } from '../input/color/ColorField';
+import type { NativeSelectPart, NativeSelectStates } from '../input/select/NativeSelect';
 import type { RatingOptions, RatingPart } from '../input/choice/Rating';
 import type { ToggleGroupOptions, ToggleGroupPart } from '../input/choice/ToggleGroup';
 import type { SliderOptions, SliderPart } from '../input/choice/Slider';
@@ -213,14 +219,21 @@ export type VariantStyles<Part extends string, Options> = {
   };
 };
 
-/** 一个组件的定制 */
-export interface ComponentConfig<Part extends string, Options extends object> {
+/**
+ * 一个组件的定制。States 是组件按自己的状态给的档位（勾选、出错、是哪一种控件）：
+ * 可以对它们写样式（variants），但不进默认值（defaults）
+ */
+export interface ComponentConfig<
+  Part extends string,
+  Options extends object,
+  States extends object = Record<never, never>,
+> {
   /** 档位的默认值：组件上显式写的 prop > 最近一层 Provider > createUi > 组件自己的默认值 */
   defaults?: Options;
   /** 各部件追加在组件自己样式之后的样式（`{ root: { letterSpacing: '0.02em' } }`） */
   styles?: PartStyles<Part>;
   /** 某个档位取值的样式：`{ variant: { outline: { root: { borderStyle: 'dashed' } } } }` */
-  variants?: VariantStyles<Part, Options>;
+  variants?: VariantStyles<Part, Options & States>;
 }
 
 /**
@@ -557,7 +570,19 @@ export interface UiComponents {
   /** TextField、Textarea、NumberField、Select、Combobox、Cascader、TreeSelect、TagsInput、ColorField 与日期输入框的外壳共用 */
   Input: ComponentConfig<InputPart, ControlOptions>;
   /** Checkbox、Radio、Switch 与复选组、单选组共用 */
-  Choice: ComponentConfig<ChoicePart, ChoiceOptions>;
+  Choice: ComponentConfig<ChoicePart, ChoiceOptions, ChoiceStates>;
+  /** Select、Cascader、TreeSelect、PeoplePicker 共用（外壳跟着输入框的定制，这里是触发按钮、值、占位文字与搜索框） */
+  Select: ComponentConfig<SelectPart, Record<never, never>, SelectStates>;
+  /** Cascader 弹出层里的列与选项（触发框跟着选择框与输入框的定制） */
+  Cascader: ComponentConfig<CascaderPart, Record<never, never>, CascaderStates>;
+  /** ColorField（外壳跟着输入框的定制，弹出的面板跟着取色器的定制） */
+  ColorField: ComponentConfig<ColorFieldPart, Record<never, never>>;
+  /** OtpField（格子的外壳跟着输入框的定制） */
+  OtpField: ComponentConfig<OtpFieldPart, Record<never, never>, OtpFieldStates>;
+  /** Textarea（外壳跟着输入框的定制） */
+  Textarea: ComponentConfig<TextareaPart, Record<never, never>, TextareaStates>;
+  /** NativeSelect（外壳跟着输入框的定制） */
+  NativeSelect: ComponentConfig<NativeSelectPart, Record<never, never>, NativeSelectStates>;
   /** Rating */
   Rating: ComponentConfig<RatingPart, RatingOptions>;
   /** ToggleGroup（组的底与滑块；项跟着按钮的定制） */

@@ -14,7 +14,6 @@
  * 部件（Radio）：Root（label）、Control（叠放层）、Indicator（圆点）、Label（文字）；未声明的属性落到 input 上。
  */
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
-import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { useId, type VNodeChild } from 'vue';
 import { useFieldControl } from '../../form/Field';
 import { toListboxOption, type ListboxOption, type OptionMapping } from '../select/list-state';
@@ -25,14 +24,11 @@ import {
   mergePartProps,
   type PartProps,
 } from '../../utils/props';
-import { focusRingStyles } from '../../utils/style/styles';
 import type { StatusTone } from '../../utils/style/tone-styles';
 import type { TextSize } from '../../utils/style/typography';
 import { useRecipe } from '../../config/styles';
 import {
   choiceCardDynamicStyles,
-  choiceCardStyles,
-  choiceInputStyles,
   choiceParts,
   choiceRecipe,
   useChoiceAppearance,
@@ -40,7 +36,6 @@ import {
   readonlyChoiceHandlers,
   syncChecked,
 } from './choice-styles';
-import { t } from '../../config/theme/tokens';
 
 /** RadioGroup 交给组内 Radio 的状态 */
 export interface RadioGroupState {
@@ -246,20 +241,6 @@ export interface RadioProps extends PartProps<'input', RadioManaged> {
   children?: VNodeChild;
 }
 
-/** RadioGroup、Radio 的样式：circle、dot、dotChecked */
-const radioStyles = css.create({
-  circle: { width: '1.125em', height: '1.125em', borderRadius: '_full' },
-  dot: {
-    width: '0.45em',
-    height: '0.45em',
-    borderRadius: '_full',
-    backgroundColor: 'var(--tone-on-fill)',
-    transform: 'scale(0)',
-    transition: `transform ${t.durations.sm} ${t.easings.standard}`,
-  },
-  dotChecked: { transform: 'none' },
-});
-
 /** 单选项：放在 RadioGroup 里 */
 export const Radio = _component(
   ({
@@ -286,61 +267,44 @@ export const Radio = _component(
       const asCard = card ?? group.card;
       const s = choiceParts(
         { size: group.size, tone: group.tone, recipe },
-        { disabled: off, readonly: group.readonly, card: asCard },
+        {
+          kind: 'radio',
+          checked,
+          invalid: group.invalid,
+          disabled: off,
+          readonly: group.readonly,
+          card: asCard,
+        },
       );
       return (
         <label
-          {...mergeAttrs<'label'>(
-            { ...s.root, sx: [s.root.sx, asCard && checked && choiceCardStyles.checked] },
-            propsRoot,
-          )}
+          {...mergeAttrs<'label'>(s.root, propsRoot)}
           data-state={checked ? 'checked' : 'unchecked'}
           data-disabled={off || undefined}
           data-readonly={group.readonly || undefined}
         >
           <span {...mergeAttrs<'span'>(s.control, propsControl)}>
             <input
-              {...mergeAttrs<'input'>(
-                {
-                  ...s.input,
-                  sx: [
-                    s.input.sx,
-                    focusRingStyles.tight,
-                    radioStyles.circle,
-                    checked && choiceInputStyles.checked,
-                    group.invalid && choiceInputStyles.invalid,
-                  ],
+              {...mergeAttrs<'input'>(s.input, rest, {
+                type: 'radio',
+                name: group.name,
+                value,
+                checked,
+                disabled: off,
+                required: group.required,
+                'aria-describedby': hasContent(description) ? descriptionId : undefined,
+                onChange: (event: Event) => {
+                  group.select(value);
+                  // 浏览器已经取消了同组原来选中的那个：整组一起对回父级的值
+                  const radios = (event.target as HTMLElement)
+                    .closest('[role="radiogroup"]')
+                    ?.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+                  syncChecked([...(radios ?? [])], (input) => input.value === group.value);
                 },
-                rest,
-                {
-                  type: 'radio',
-                  name: group.name,
-                  value,
-                  checked,
-                  disabled: off,
-                  required: group.required,
-                  'aria-describedby': hasContent(description) ? descriptionId : undefined,
-                  onChange: (event: Event) => {
-                    group.select(value);
-                    // 浏览器已经取消了同组原来选中的那个：整组一起对回父级的值
-                    const radios = (event.target as HTMLElement)
-                      .closest('[role="radiogroup"]')
-                      ?.querySelectorAll<HTMLInputElement>('input[type="radio"]');
-                    syncChecked([...(radios ?? [])], (input) => input.value === group.value);
-                  },
-                  ...(group.readonly && readonlyChoiceHandlers),
-                },
-              )}
+                ...(group.readonly && readonlyChoiceHandlers),
+              })}
             />
-            <span
-              {...mergeAttrs<'span'>(
-                {
-                  ...s.indicator,
-                  sx: [s.indicator.sx, radioStyles.dot, checked && radioStyles.dotChecked],
-                },
-                propsIndicator,
-              )}
-            />
+            <span {...mergeAttrs<'span'>(s.indicator, propsIndicator)} />
           </span>
           {(hasContent(children) || hasContent(description)) && (
             <span {...mergeAttrs<'span'>(s.label, propsLabel)}>

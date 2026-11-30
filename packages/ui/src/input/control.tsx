@@ -151,7 +151,7 @@ export const inputRecipe = css.recipe({
         },
       },
     },
-    // 在横排的 ControlGroup 里：输入框分掉剩余宽度（选择框按内容宽，见 selectStyles.root）
+    // 在横排的 ControlGroup 里：输入框分掉剩余宽度（选择框按内容宽，见 selectRecipe 的 root）
     attached: { horizontal: { root: { flexGrow: 1 } }, vertical: {} },
     readonly: {
       true: {

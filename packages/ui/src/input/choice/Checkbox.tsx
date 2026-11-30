@@ -18,7 +18,6 @@
  */
 import { Check, Minus } from '@lucide/icons';
 import { createContext, _component } from '@zerodep-dev/vue-tsx-pro-tsx';
-import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { useId, type VNodeChild } from 'vue';
 import { Icon, type IconProps } from '../../base/Icon';
 import { useFieldControl } from '../../form/Field';
@@ -30,15 +29,12 @@ import {
   mergePartProps,
   type PartProps,
 } from '../../utils/props';
-import { focusRingStyles } from '../../utils/style/styles';
 import { toggleSelection } from '../../utils/data/selection';
 import type { StatusTone } from '../../utils/style/tone-styles';
 import type { TextSize } from '../../utils/style/typography';
 import { useRecipe } from '../../config/styles';
 import {
   choiceCardDynamicStyles,
-  choiceCardStyles,
-  choiceInputStyles,
   choiceParts,
   choiceRecipe,
   useChoiceAppearance,
@@ -114,13 +110,6 @@ export interface CheckboxProps extends PartProps<'input', CheckboxManaged> {
   children?: VNodeChild;
 }
 
-/** Checkbox 的样式：box、indicator、hidden（组件之间共用，不进入口） @internal */
-export const checkboxStyles = css.create({
-  box: { width: '1.125em', height: '1.125em', borderRadius: '_sm' },
-  indicator: { width: '0.875em', height: '0.875em', color: 'var(--tone-on-fill)' },
-  hidden: { visibility: 'hidden' },
-});
-
 /** 复选框：原生 checkbox 加自绘的方框与对勾 */
 export const Checkbox = _component(
   ({
@@ -177,50 +166,41 @@ export const Checkbox = _component(
       const bad = invalid ?? group?.invalid ?? field?.invalid ?? false;
       const marked = isChecked || indeterminate;
       const asCard = card ?? group?.card ?? false;
-      const s = choiceParts(appearance(), { disabled: off, readonly: locked, card: asCard });
+      const s = choiceParts(appearance(), {
+        kind: 'checkbox',
+        checked: marked,
+        invalid: bad,
+        disabled: off,
+        readonly: locked,
+        card: asCard,
+      });
       return (
         <label
-          {...mergeAttrs<'label'>(
-            { ...s.root, sx: [s.root.sx, asCard && marked && choiceCardStyles.checked] },
-            propsRoot,
-          )}
+          {...mergeAttrs<'label'>(s.root, propsRoot)}
           data-state={indeterminate ? 'indeterminate' : isChecked ? 'checked' : 'unchecked'}
           data-disabled={off || undefined}
           data-readonly={locked || undefined}
         >
           <span {...mergeAttrs<'span'>(s.control, propsControl)}>
             <input
-              {...mergeAttrs<'input'>(
-                {
-                  ...s.input,
-                  sx: [
-                    s.input.sx,
-                    focusRingStyles.tight,
-                    checkboxStyles.box,
-                    marked && choiceInputStyles.checked,
-                    bad && choiceInputStyles.invalid,
-                  ],
-                },
-                rest,
-                {
-                  ref: _toRef(input),
-                  type: 'checkbox',
-                  id: field?.id ?? id,
-                  name: rest.name ?? group?.name,
-                  value,
-                  checked: isChecked,
-                  disabled: off,
-                  required: required ?? field?.required,
-                  'aria-invalid': bad || undefined,
-                  'aria-readonly': locked || undefined,
-                  'aria-describedby':
-                    [field?.describedBy, hasContent(description) && descriptionId]
-                      .filter(Boolean)
-                      .join(' ') || undefined,
-                  onChange,
-                  ...(locked && readonlyChoiceHandlers),
-                },
-              )}
+              {...mergeAttrs<'input'>(s.input, rest, {
+                ref: _toRef(input),
+                type: 'checkbox',
+                id: field?.id ?? id,
+                name: rest.name ?? group?.name,
+                value,
+                checked: isChecked,
+                disabled: off,
+                required: required ?? field?.required,
+                'aria-invalid': bad || undefined,
+                'aria-readonly': locked || undefined,
+                'aria-describedby':
+                  [field?.describedBy, hasContent(description) && descriptionId]
+                    .filter(Boolean)
+                    .join(' ') || undefined,
+                onChange,
+                ...(locked && readonlyChoiceHandlers),
+              })}
             />
             <Icon
               {...mergePartProps<IconProps>(
@@ -229,7 +209,6 @@ export const Checkbox = _component(
                   icon: indeterminate ? Minus : Check,
                   draw: drawCheck && isChecked && !indeterminate,
                   strokeWidth: 3,
-                  sx: [s.indicator.sx, checkboxStyles.indicator, !marked && checkboxStyles.hidden],
                 },
                 propsIndicator,
               )}

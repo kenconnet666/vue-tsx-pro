@@ -8,7 +8,8 @@
  * 所以短信验证码的自动填充（autocomplete="one-time-code"）、整段粘贴、退格、选中都是原生的，读屏看到的是一个输入框；
  * 输入时只留数字（或字母数字），填满时调用 onComplete。焦点在框里时当前格画焦点环，空格里有闪烁的光标。
  * 格子用输入框的配方（同 TextField 的外壳）：样式、圆角、出错、只读、不可用与输入框一致，也跟着 components.Input.styles 的定制。
- * 部件：Root（div：格子的容器）、Input（主元素）、Slot（div，每格一个）、Separator（groups 之间）。
+ * 部件：Root（div：格子的容器）、Input（主元素）、Slot（div，每格一个）、Caret、Separator（groups 之间）；
+ * 可以在 createUi / Provider 的 components.OtpField 统一改。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -17,9 +18,9 @@ import { useFieldControl } from '../../form/Field';
 import { controlParts, useControlAppearance, type ControlOptions } from '../control';
 import { mergeAttrs, type PartProps } from '../../utils/props';
 import { fontSizeStyles, relativeFontSizes, type TextSize } from '../../utils/style/typography';
-import { touchInputStyles } from '../../utils/style/styles';
+import { touchInputStyles, variantOf } from '../../utils/style/styles';
 import { t } from '../../config/theme/tokens';
-import { partAttrs } from '../../config/styles';
+import { useRecipe } from '../../config/styles';
 
 /** 能输入的字符 */
 export interface OtpCharsets {
@@ -71,61 +72,81 @@ export interface OtpFieldProps
 
 const blink = css.keyframes({ '50%': { opacity: 0 } });
 
-/** 部件的标记（data-scope="otp-field"） */
-const otpFieldPart = (part: string) => partAttrs({ name: 'OtpField' }, part);
+/** OtpField 的状态档位：由组件给，定制时可以对它写样式 */
+export interface OtpFieldStates {
+  /** 当前要输入的那一格（按格给） */
+  active?: boolean;
+}
 
-/** OtpField 的样式：root、input、slot、active、caret、separator（格子的外观来自输入框的配方） */
-const otpFieldStyles = css.create({
-  root: {
-    position: 'relative',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '_xs',
+/**
+ * OtpField 的配方：root（格子的容器）、input（盖在格子上的透明输入框）、slot（每一格）、caret（闪烁的光标）、
+ * separator（分组之间的短横线）。格子的外壳来自输入框的配方（跟着 components.Input 的定制），这里是大小与字；
+ * 档位 size 是字号（格子的 em 跟着它），active 是当前格
+ */
+export const otpFieldRecipe = css.recipe({
+  name: 'OtpField',
+  parts: ['root', 'input', 'slot', 'caret', 'separator'],
+  base: {
+    root: {
+      position: 'relative',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '_xs',
+    },
+    // 真正的输入框盖在格子上面：透明、光标与选中都不显示，点哪一格都是点它
+    input: [
+      touchInputStyles.font,
+      {
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        margin: 0,
+        padding: 0,
+        borderWidth: 0,
+        outlineStyle: 'none',
+        backgroundColor: 'transparent',
+        appearance: 'none',
+        color: 'transparent',
+        caretColor: 'transparent',
+        letterSpacing: '-0.5em',
+        cursor: 'text',
+        '::selection': { backgroundColor: 'transparent' },
+      },
+    ],
+    // 格子的大小与字：外壳的样式、描边、状态来自输入框的配方
+    slot: {
+      position: 'relative',
+      display: 'grid',
+      placeItems: 'center',
+      width: '2.5em',
+      height: `max(2.75em, ${t.sizes.minTarget})`,
+      paddingInline: 0,
+      fontSize: relativeFontSizes.lg,
+      fontWeight: '_semibold',
+      fontVariantNumeric: 'tabular-nums',
+    },
+    // 空的当前格里闪烁的光标；减少动态效果时常亮
+    caret: {
+      width: '_borderWidths.xs',
+      height: '1.1em',
+      backgroundColor: '_text',
+      animationName: { default: blink, _reducedMotion: 'none' },
+      animationDuration: '1s',
+      animationIterationCount: 'infinite',
+      animationTimingFunction: 'steps(1)',
+    },
+    separator: { width: '0.6em', height: '_borderWidths.sm', backgroundColor: '_borderStrong' },
   },
-  // 真正的输入框盖在格子上面：透明、光标与选中都不显示，点哪一格都是点它
-  input: {
-    position: 'absolute',
-    inset: 0,
-    width: '100%',
-    height: '100%',
-    margin: 0,
-    padding: 0,
-    borderWidth: 0,
-    outlineStyle: 'none',
-    backgroundColor: 'transparent',
-    appearance: 'none',
-    color: 'transparent',
-    caretColor: 'transparent',
-    letterSpacing: '-0.5em',
-    cursor: 'text',
-    '::selection': { backgroundColor: 'transparent' },
+  variants: {
+    size: variantOf(fontSizeStyles, 'root'),
+    // 当前格：画出输入框聚焦时的焦点环（焦点在盖着的 input 上，格子自己没有 :focus-within）
+    active: { true: { slot: { outlineStyle: 'solid' } }, false: {} },
   },
-  // 格子的大小与字：外壳的样式、描边、状态来自输入框的配方
-  slot: {
-    position: 'relative',
-    display: 'grid',
-    placeItems: 'center',
-    width: '2.5em',
-    height: `max(2.75em, ${t.sizes.minTarget})`,
-    paddingInline: 0,
-    fontSize: relativeFontSizes.lg,
-    fontWeight: '_semibold',
-    fontVariantNumeric: 'tabular-nums',
-  },
-  // 当前格：画出输入框聚焦时的焦点环（焦点在盖着的 input 上，格子自己没有 :focus-within）
-  active: { outlineStyle: 'solid' },
-  // 空的当前格里闪烁的光标；减少动态效果时常亮
-  caret: {
-    width: '_borderWidths.xs',
-    height: '1.1em',
-    backgroundColor: '_text',
-    animationName: { default: blink, _reducedMotion: 'none' },
-    animationDuration: '1s',
-    animationIterationCount: 'infinite',
-    animationTimingFunction: 'steps(1)',
-  },
-  separator: { width: '0.6em', height: '_borderWidths.sm', backgroundColor: '_borderStrong' },
 });
+
+/** OtpField 的部件（createUi / Provider 的 components.OtpField.styles 按它定制） */
+export type OtpFieldPart = (typeof otpFieldRecipe.parts)[number];
 
 const SANITIZE = {
   numeric: (text: string) => text.replace(/\D/g, ''),
@@ -157,6 +178,7 @@ export const OtpField = _component(
   }: OtpFieldProps) => {
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    const own = useRecipe(otpFieldRecipe);
     let focused = _state(false);
 
     function onInput(event: Event) {
@@ -190,51 +212,35 @@ export const OtpField = _component(
       const ends = groupEnds();
       // 字号设在格子的容器上（格子的 em 跟着它），配方里不再给格子设字号
       const shell = controlParts({ ...appearance(), size: undefined }, state).root.sx;
+      const p = own({ size, active: false });
       return (
         <div
-          {...mergeAttrs<'div'>(
-            { sx: [otpFieldStyles.root, size && fontSizeStyles[size]] },
-            propsRoot,
-          )}
+          {...mergeAttrs<'div'>(p.root, propsRoot)}
           data-invalid={state.invalid || undefined}
           data-disabled={state.disabled || undefined}
         >
           {Array.from({ length }, (_, index) => {
             const char = chars[index];
             const active = focused && !state.readonly && index === current;
+            const slot = active ? own({ size, active }).slot : p.slot;
             return [
               <div
                 key={`slot-${index}`}
                 aria-hidden="true"
-                {...mergeAttrs<'div'>(
-                  {
-                    sx: [shell, otpFieldStyles.slot, active && otpFieldStyles.active],
-                  },
-                  propsSlot,
-                )}
+                {...mergeAttrs<'div'>({ ...slot, sx: [shell, slot.sx] }, propsSlot)}
                 data-state={char ? 'filled' : 'empty'}
               >
                 {char
                   ? mask
                     ? '•'
                     : char
-                  : active && (
-                      <span
-                        {...mergeAttrs<'span'>(
-                          { sx: otpFieldStyles.caret, ...otpFieldPart('caret') },
-                          propsCaret,
-                        )}
-                      />
-                    )}
+                  : active && <span {...mergeAttrs<'span'>(p.caret, propsCaret)} />}
               </div>,
               ends.has(index) && (
                 <span
                   key={`separator-${index}`}
                   aria-hidden="true"
-                  {...mergeAttrs<'span'>(
-                    { sx: otpFieldStyles.separator, ...otpFieldPart('separator') },
-                    propsSeparator,
-                  )}
+                  {...mergeAttrs<'span'>(p.separator, propsSeparator)}
                 />
               ),
             ];
@@ -242,7 +248,7 @@ export const OtpField = _component(
           <input
             {...mergeAttrs<'input'>(
               {
-                sx: [touchInputStyles.font, otpFieldStyles.input],
+                ...p.input,
                 autocomplete: 'one-time-code',
                 spellcheck: false,
               },

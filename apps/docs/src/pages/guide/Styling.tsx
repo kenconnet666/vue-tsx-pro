@@ -264,7 +264,10 @@ export default _component(() => () => (
       <Example id="customize-example" title="一块区域换个样子" demo={ComponentStyles}>
         右边那张卡片套了一层 <Code>Provider</Code>：组件自己有的选项改默认值（<Code>defaults</Code>
         ：按钮全圆、标记用描边浅底），选项以外的样式写进 <Code>styles</Code>
-        （字距、标记大写），某个档位取值的写进 <Code>variants</Code>（描边按钮改成虚线）。
+        （字距、标记大写），某个档位取值的写进 <Code>variants</Code>
+        （描边按钮改成虚线）。有的组件还把自己的状态交给
+        <Code>variants</Code>（勾选类控件的 <Code>kind</Code>、<Code>checked</Code>、
+        <Code>invalid</Code>），类型里列着能写哪些。
       </Example>
     </DocRow>
 

@@ -6,8 +6,9 @@
  * 自动增高：内容变化后（含父级改值）把高度设为 scrollHeight，上下限用 lh 单位（行高的倍数）由 CSS 夹住。
  * 没用 field-sizing: content：Firefox 还不支持，样式的类型表里也没有。中文输入法照常（v-model）。
  *
- * 未声明的属性落到 textarea（主元素）上，外壳用 propsRoot。部件：Root（外壳）、Textarea。
+ * 未声明的属性落到 textarea（主元素）上，外壳用 propsRoot。部件：Root（外壳）、Textarea、Clear、Count、Trailing。
  */
+import { useRecipe } from '../../config/styles';
 import { t } from '../../config/theme/tokens';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -51,35 +52,59 @@ export interface TextareaProps extends PartProps<'textarea', TextareaManaged>, C
   propsRoot?: PartProps<'div'>;
   /** 字数计数的部件属性 */
   propsCount?: Partial<CharacterCountProps>;
+  /** 清空与计数都有时，叠成的那一列的部件属性 */
+  propsTrailing?: PartProps<'span'>;
 }
 
-/** Textarea 的样式：textarea、fixed、count、clear、trailing、stackedClear、stackedCount */
-const textareaStyles = css.create({
-  // 随外壳拉伸：外壳给了高度（propsRoot 的 height）时文字区占满，不停在基线上
-  // 原生控件换不了浮层滚动条：改细，滑块取浮层滚动条（scrollAreaRecipe 的 thumb）的颜色
-  textarea: {
-    alignSelf: 'stretch',
-    resize: 'none',
-    overflowY: 'auto',
-    scrollbarWidth: 'thin',
-    scrollbarColor: `color-mix(in srgb, ${t.colors.textMuted} 50%, transparent) transparent`,
+/** Textarea 的状态档位：由组件给，定制时可以对它们写样式 */
+export interface TextareaStates {
+  /** 固定高度（fixed），可以竖着拖 */
+  fixed?: boolean;
+  /** 清空与计数都有，叠在结束边的同一列 */
+  stacked?: boolean;
+}
+
+/**
+ * Textarea 的配方（外壳跟着输入框的定制，这里是它自己加的）：input（textarea）、count（字数计数）、
+ * clear（清空按钮）、trailing（清空与计数叠成的一列）
+ */
+export const textareaRecipe = css.recipe({
+  name: 'Textarea',
+  parts: ['input', 'count', 'clear', 'trailing'],
+  base: {
+    // 随外壳拉伸：外壳给了高度（propsRoot 的 height）时文字区占满，不停在基线上
+    // 原生控件换不了浮层滚动条：改细，滑块取浮层滚动条（scrollAreaRecipe 的 thumb）的颜色
+    input: {
+      alignSelf: 'stretch',
+      resize: 'none',
+      overflowY: 'auto',
+      scrollbarWidth: 'thin',
+      scrollbarColor: `color-mix(in srgb, ${t.colors.textMuted} 50%, transparent) transparent`,
+    },
+    // 计数贴在右下角
+    count: { alignSelf: 'flex-end', paddingBlockEnd: '_xs' },
+    // 清空按钮贴在第一行（多行时不随内容居中）
+    clear: { alignSelf: 'flex-start', marginBlockStart: '_xs' },
+    // 叠在结束边的同一列（清空在上、计数在下），不各占一列把清空按钮挤到计数左边
+    trailing: {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'flex-end',
+      alignSelf: 'stretch',
+      flexShrink: 0,
+    },
   },
-  fixed: { resize: 'vertical' },
-  // 计数贴在右下角
-  count: { alignSelf: 'flex-end', paddingBlockEnd: '_xs' },
-  // 清空按钮贴在第一行（多行时不随内容居中）
-  clear: { alignSelf: 'flex-start', marginBlockStart: '_xs' },
-  // 清空与计数都有：叠在结束边的同一列（清空在上、计数在下），不各占一列把清空按钮挤到计数左边
-  trailing: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-end',
-    alignSelf: 'stretch',
-    flexShrink: 0,
+  variants: {
+    fixed: { true: { input: { resize: 'vertical' } }, false: {} },
+    stacked: {
+      true: { clear: { alignSelf: 'flex-end' }, count: { marginBlockStart: 'auto' } },
+      false: {},
+    },
   },
-  stackedClear: { alignSelf: 'flex-end' },
-  stackedCount: { marginBlockStart: 'auto' },
 });
+
+/** Textarea 的部件（createUi / Provider 的 components.Textarea.styles 按它定制） */
+export type TextareaPart = (typeof textareaRecipe.parts)[number];
 
 // 行数是任意值，用动态样式；单独一个 create，见 COMPONENTS.md §4
 /** Textarea 的样式：min、max */
@@ -108,10 +133,12 @@ export const Textarea = _component(
     propsRoot,
     propsCount,
     propsClear,
+    propsTrailing,
     ...rest
   }: TextareaProps) => {
     const countId = useId();
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    const own = useRecipe(textareaRecipe);
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
     let textarea = _state.raw<HTMLTextAreaElement | null>(null);
 
@@ -149,28 +176,22 @@ export const Textarea = _component(
       const describedBy = [state.describedBy, showCount && countId].filter(Boolean).join(' ');
       // 清空与计数都有时叠成一列；按属性定（不按此刻有没有清空按钮），输入、清空时计数的节点不重建
       const stacked = clearable && showCount;
+      const p = own({ fixed, stacked });
       const clear =
         clearable &&
         value &&
         !state.disabled &&
         !state.readonly &&
         // 使用方的 sx 接在贴顶的样式之后，不把它整个换掉
-        controlClear(
-          s,
-          {
-            ...propsClear,
-            sx: [textareaStyles.clear, stacked && textareaStyles.stackedClear, propsClear?.sx],
-          },
-          () => {
-            value = '';
-            textarea?.focus();
-          },
-        );
+        controlClear(s, { ...propsClear, sx: [p.clear.sx, propsClear?.sx] }, () => {
+          value = '';
+          textarea?.focus();
+        });
       const count = showCount && (
         <CharacterCount
           {...mergePartProps<CharacterCountProps>(
             {
-              sx: [textareaStyles.count, stacked && textareaStyles.stackedCount],
+              sx: p.count.sx,
               count: value.length,
               max: limit == null ? undefined : Number(limit),
             },
@@ -191,8 +212,7 @@ export const Textarea = _component(
                 ...s.input,
                 sx: [
                   s.input.sx,
-                  textareaStyles.textarea,
-                  fixed && textareaStyles.fixed,
+                  p.input.sx,
                   textareaRowStyles.min(rows),
                   maxRows != null && !fixed && textareaRowStyles.max(maxRows),
                 ],
@@ -214,7 +234,7 @@ export const Textarea = _component(
             _value={value}
           />
           {stacked ? (
-            <span {...css.attrs(textareaStyles.trailing)}>
+            <span {...mergeAttrs<'span'>(p.trailing, propsTrailing)}>
               {clear}
               {count}
             </span>

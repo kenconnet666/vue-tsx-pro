@@ -16,8 +16,11 @@ import {
 } from '@zerodep-dev/vue-tsx-pro-ui';
 
 const brand: ComponentsOptions = {
-  // Checkbox、Radio、Switch 共用
-  Choice: { defaults: { tone: 'success' } },
+  // Checkbox、Radio、Switch 共用；kind 只改其中一种（这里是圆角的复选框）
+  Choice: {
+    defaults: { tone: 'success' },
+    variants: { kind: { checkbox: { input: { borderRadius: '_full' } } } },
+  },
   Slider: { defaults: { tone: 'success' }, styles: { thumb: { borderRadius: '_sm' } } },
   Rating: { defaults: { tone: 'danger', allowHalf: true } },
   ToggleGroup: {

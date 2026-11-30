@@ -15,11 +15,14 @@ import { useFieldControl } from '../../form/Field';
 import { Spinner, type SpinnerProps } from '../../base/Spinner';
 import { useDelayedLoading } from '../../utils/motion/delayed-loading';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
-import { focusRingStyles } from '../../utils/style/styles';
 import type { StatusTone } from '../../utils/style/tone-styles';
-import { relativeFontSizes, type TextSize } from '../../utils/style/typography';
-import { choiceInputStyles, choiceParts, syncChecked, useChoiceAppearance } from './choice-styles';
-import { t } from '../../config/theme/tokens';
+import type { TextSize } from '../../utils/style/typography';
+import {
+  choiceParts,
+  switchContentStyles,
+  syncChecked,
+  useChoiceAppearance,
+} from './choice-styles';
 
 /** 角色、勾选状态与可用性由组件管理；原生的 size 属性让给字号档位 */
 export type SwitchManaged =
@@ -77,68 +80,9 @@ export interface SwitchProps extends PartProps<'input', SwitchManaged> {
   children?: VNodeChild;
 }
 
-/** Switch 的样式：track、trackWide、trackOff、trackOn、thumb、thumbOn、content、contentOn、contentOff、contentHidden、contentText、spinner */
-export const switchStyles = css.create({
-  track: { width: '2.25em', height: '1.25em', borderRadius: '_full', borderColor: 'transparent' },
-  // 轨道里有文字：宽度随文字（两份文字叠在同一格里，取较宽的，切换时宽度不跳）
-  trackWide: { width: '_full', minWidth: '2.25em' },
-  // 悬停时轨道混进一点正文色：亮色里变深、暗色里变亮（同暗色主题实色按钮的悬停调亮）
-  trackOff: {
-    backgroundColor: {
-      default: '_borderStrong',
-      _hover: `color-mix(in oklab, ${t.colors.borderStrong} 85%, ${t.colors.text})`,
-    },
-  },
-  trackOn: {
-    backgroundColor: {
-      default: null,
-      _hover: `color-mix(in oklab, var(--tone-fill) 88%, ${t.colors.text})`,
-    },
-  },
-  // 滑块靠起始边，打开后移到结束边：用逻辑方向的外边距，从右到左排版自动反过来
-  thumb: {
-    display: 'grid',
-    placeItems: 'center',
-    justifySelf: 'start',
-    width: '0.875em',
-    height: '0.875em',
-    marginInlineStart: '0.1875em',
-    borderRadius: '_full',
-    backgroundColor: '_background',
-    boxShadow: '_sm',
-    transition: `margin-inline-start ${t.durations.sm} ${t.easings.standard}`,
-  },
-  // 移到结束边：百分比相对整条轨道，轨道随文字加宽时同样贴边
-  thumbOn: { marginInlineStart: 'calc(100% - 1.0625em)', backgroundColor: 'var(--tone-on-fill)' },
-  // 用 flex 居中：按行内文字排时随外层的行高落在基线上，图标会比轨道中线偏下
-  content: {
-    gridArea: '1 / 1',
-    justifySelf: 'stretch',
-    alignSelf: 'center',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    whiteSpace: 'nowrap',
-    pointerEvents: 'none',
-  },
-  // 文字在滑块的另一侧：滑块那侧正好让出滑块（0.875em）加边距（0.1875em），另一侧 0.3125em。
-  // 两边合起来 1.375em，一个图标（小一号字的 1em，即 0.86em）装得进标准的 2.25em 轨道，和不带内容的开关一样宽；文字更宽时才撑宽
-  contentOn: {
-    paddingInlineStart: '0.3125em',
-    paddingInlineEnd: '1.0625em',
-    color: 'var(--tone-on-fill)',
-  },
-  contentOff: { paddingInlineStart: '1.0625em', paddingInlineEnd: '0.3125em', color: '_text' },
-  contentHidden: { visibility: 'hidden' },
-  // 字号缩在里层：外层的内边距按开关的字号算，给滑块留的位置才够；用相对字号，随开关的 size 一起缩放
-  contentText: {
-    display: 'flex',
-    alignItems: 'center',
-    fontSize: relativeFontSizes.xs,
-    fontWeight: '_semibold',
-    lineHeight: 1,
-  },
-  spinner: { width: '0.75em', height: '0.75em', color: 'var(--tone-fill)' },
+/** 滑块里的加载指示：按开关的字号缩放、取色调色（样式交给 Spinner 的图标；要改用 propsSpinner） */
+const spinnerStyles = css.create({
+  icon: { width: '0.75em', height: '0.75em', color: 'var(--tone-fill)' },
 });
 
 /** 开关：立即生效的开 / 关 */
@@ -174,25 +118,33 @@ export const Switch = _component(
     const spinner = useDelayedLoading(() => loading);
     return () => {
       const state = control();
-      const s = choiceParts(appearance(), { disabled: state.disabled, readonly: state.readonly });
       const wide = checkedContent != null || uncheckedContent != null;
+      const s = choiceParts(appearance(), {
+        kind: 'switch',
+        checked,
+        wide,
+        invalid: state.invalid,
+        disabled: state.disabled,
+        readonly: state.readonly,
+      });
+      // 开、关两份文字叠在同一格；当前不显示的那份只占位，轨道取较宽的宽度
       const content = (on: boolean, child: VNodeChild) => (
         <span
           {...mergeAttrs<'span'>(
             {
+              ...s.content,
               sx: [
-                switchStyles.content,
-                on ? switchStyles.contentOn : switchStyles.contentOff,
-                on !== checked && switchStyles.contentHidden,
+                s.content.sx,
+                on ? switchContentStyles.on : switchContentStyles.off,
+                on !== checked && switchContentStyles.hidden,
               ],
             },
             propsContent,
             { 'aria-hidden': true },
           )}
+          data-state={on ? 'checked' : 'unchecked'}
         >
-          <span {...mergeAttrs<'span'>({ sx: switchStyles.contentText }, propsContentText)}>
-            {child}
-          </span>
+          <span {...mergeAttrs<'span'>(s.contentText, propsContentText)}>{child}</span>
         </span>
       );
       return (
@@ -205,62 +157,38 @@ export const Switch = _component(
         >
           <span {...mergeAttrs<'span'>(s.control, propsControl)}>
             <input
-              {...mergeAttrs<'input'>(
-                {
-                  ...s.input,
-                  sx: [
-                    s.input.sx,
-                    focusRingStyles.tight,
-                    switchStyles.track,
-                    wide && switchStyles.trackWide,
-                    checked
-                      ? [choiceInputStyles.checked, switchStyles.trackOn]
-                      : switchStyles.trackOff,
-                    state.invalid && choiceInputStyles.invalid,
-                  ],
+              {...mergeAttrs<'input'>(s.input, rest, {
+                type: 'checkbox',
+                role: 'switch',
+                id: state.id,
+                checked,
+                disabled: state.disabled,
+                required: state.required,
+                'aria-invalid': state.invalid || undefined,
+                'aria-readonly': state.readonly || undefined,
+                'aria-describedby':
+                  [state.describedBy, hasContent(description) && descriptionId]
+                    .filter(Boolean)
+                    .join(' ') || undefined,
+                'aria-busy': loading || undefined,
+                // 切换中、只读时不接受切换：拦下 click，勾选状态就不变
+                onClick: (event: MouseEvent) => {
+                  if (loading || state.readonly) event.preventDefault();
                 },
-                rest,
-                {
-                  type: 'checkbox',
-                  role: 'switch',
-                  id: state.id,
-                  checked,
-                  disabled: state.disabled,
-                  required: state.required,
-                  'aria-invalid': state.invalid || undefined,
-                  'aria-readonly': state.readonly || undefined,
-                  'aria-describedby':
-                    [state.describedBy, hasContent(description) && descriptionId]
-                      .filter(Boolean)
-                      .join(' ') || undefined,
-                  'aria-busy': loading || undefined,
-                  // 切换中、只读时不接受切换：拦下 click，勾选状态就不变
-                  onClick: (event: MouseEvent) => {
-                    if (loading || state.readonly) event.preventDefault();
-                  },
-                  onChange: (event: Event) => {
-                    const target = event.target as HTMLInputElement;
-                    checked = target.checked;
-                    syncChecked([target], () => checked);
-                  },
+                onChange: (event: Event) => {
+                  const target = event.target as HTMLInputElement;
+                  checked = target.checked;
+                  syncChecked([target], () => checked);
                 },
-              )}
+              })}
             />
             {wide && content(true, checkedContent)}
             {wide && content(false, uncheckedContent)}
-            <span
-              {...mergeAttrs<'span'>(
-                {
-                  ...s.indicator,
-                  sx: [s.indicator.sx, switchStyles.thumb, checked && switchStyles.thumbOn],
-                },
-                propsThumb,
-              )}
-            >
+            <span {...mergeAttrs<'span'>(s.indicator, propsThumb)}>
               {spinner.value && (
                 <Spinner
                   {...mergePartProps<SpinnerProps>(
-                    { propsIcon: { sx: switchStyles.spinner } },
+                    { propsIcon: { sx: spinnerStyles.icon } },
                     propsSpinner,
                   )}
                 />

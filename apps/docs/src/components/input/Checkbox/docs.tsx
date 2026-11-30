@@ -72,12 +72,15 @@ export default _component(() => () => (
         </Example>
         <Example id="customize" title="统一定制" demo={Customize}>
           Checkbox、Radio、Switch 共用 <Code>components.Choice</Code>（部件
-          root、control、input、indicator、label、description、end、group），滑块、评分、分段控件各有{' '}
+          root、control、input、indicator、content、contentText、label、description、end、group），滑块、评分、分段控件各有{' '}
           <Code>components.Slider</Code>、<Code>components.Rating</Code>、
           <Code>components.ToggleGroup</Code>：<Code>defaults</Code>{' '}
           改默认的色调、字号、半星这类选项，
-          <Code>styles</Code>{' '}
-          按部件追加样式（方形的滑块、胶囊形的分段）。控件上显式写的仍然优先，单个再用 propsXxx、
+          <Code>styles</Code> 按部件追加样式（方形的滑块、胶囊形的分段）。<Code>variants</Code>{' '}
+          还能按状态写：<Code>kind</Code>（checkbox / radio /
+          switch）只改一种控件（这里的圆角复选框），
+          <Code>checked</Code>、<Code>invalid</Code>{' '}
+          改勾选、出错的样子。控件上显式写的仍然优先，单个再用 propsXxx、
           <Code>sx</Code> 微调；分段控件的项是按钮，跟着 <Code>components.Button</Code>。
         </Example>
       </ExampleColumn>

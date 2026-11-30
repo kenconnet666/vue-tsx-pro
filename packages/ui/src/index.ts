@@ -1061,9 +1061,12 @@ export {
 } from './input/text/NumberRangeField';
 export {
   OtpField,
+  otpFieldRecipe,
   type OtpCharsets,
   type OtpFieldManaged,
+  type OtpFieldPart,
   type OtpFieldProps,
+  type OtpFieldStates,
 } from './input/text/OtpField';
 export { SearchField, type SearchFieldProps } from './input/text/SearchField';
 export {
@@ -1073,7 +1076,14 @@ export {
   type TagsInputProps,
 } from './input/text/TagsInput';
 export { TextField, type TextFieldManaged, type TextFieldProps } from './input/text/TextField';
-export { Textarea, type TextareaManaged, type TextareaProps } from './input/text/Textarea';
+export {
+  Textarea,
+  textareaRecipe,
+  type TextareaManaged,
+  type TextareaPart,
+  type TextareaProps,
+  type TextareaStates,
+} from './input/text/Textarea';
 export {
   bankCardFormat,
   createGroupedFormat,
@@ -1124,7 +1134,7 @@ export {
   type SliderProps,
   type SliderValue,
 } from './input/choice/Slider';
-export { Switch, switchStyles, type SwitchManaged, type SwitchProps } from './input/choice/Switch';
+export { Switch, type SwitchManaged, type SwitchProps } from './input/choice/Switch';
 export {
   ToggleGroup,
   ToggleGroupContext,
@@ -1147,19 +1157,23 @@ export {
   syncChecked,
   useChoiceAppearance,
   type ChoiceAppearance,
+  type ChoiceKinds,
   type ChoiceOptions,
   type ChoiceOrientations,
   type ChoicePart,
   type ChoiceParts,
+  type ChoiceStates,
 } from './input/choice/choice-styles';
 
 // 输入：选择框、列表框、级联、树选择、穿梭框
 export { Autocomplete, type AutocompleteProps } from './input/select/Autocomplete';
 export {
   Cascader,
-  cascaderStyles,
+  cascaderRecipe,
   type CascaderOptionPart,
+  type CascaderPart,
   type CascaderProps,
+  type CascaderStates,
 } from './input/select/Cascader';
 export {
   Combobox,
@@ -1188,14 +1202,20 @@ export {
 } from './input/select/Listbox';
 export {
   NativeSelect,
+  nativeSelectRecipe,
   type NativeSelectManaged,
+  type NativeSelectPart,
   type NativeSelectProps,
+  type NativeSelectStates,
 } from './input/select/NativeSelect';
 export {
   Select,
+  selectRecipe,
   type SelectBaseProps,
   type SelectManaged,
+  type SelectPart,
   type SelectProps,
+  type SelectStates,
 } from './input/select/Select';
 export {
   SelectedTags,
@@ -1255,7 +1275,13 @@ export {
 } from './input/people/people';
 
 // 输入：颜色与渐变
-export { ColorField, type ColorFieldManaged, type ColorFieldProps } from './input/color/ColorField';
+export {
+  ColorField,
+  colorFieldRecipe,
+  type ColorFieldManaged,
+  type ColorFieldPart,
+  type ColorFieldProps,
+} from './input/color/ColorField';
 export {
   ColorPicker,
   colorPickerRecipe,

@@ -38,8 +38,7 @@ import { Empty, type EmptyProps } from '../../feedback/Empty';
 import { Skeleton, type SkeletonProps, type SkeletonShapeProps } from '../../feedback/Skeleton';
 import { useDelayedLoading } from '../../utils/motion/delayed-loading';
 import { SHIMMER_STAGGER } from '../../utils/style/shimmer';
-import { checkboxStyles } from '../../input/choice/Checkbox';
-import { choiceInputStyles, choiceRecipe } from '../../input/choice/choice-styles';
+import { choiceRecipe } from '../../input/choice/choice-styles';
 import { useRecipe } from '../../config/styles';
 import { useComponent } from '../../config/components';
 import { toneFillStyles } from '../../utils/style/tone-styles';
@@ -713,7 +712,7 @@ export const Tree = _component(
       const icon = getIcon?.(row.node, open);
       const loading = expansion.isLoading(row.key);
       const marked = state.checked !== 'unchecked';
-      const box = choice();
+      const box = choice({ kind: 'checkbox', checked: marked });
       const dropZone = drop?.key === row.key ? drop.zone : undefined;
       const { options, parts: s } = ui({
         dragging: dragging === row.key,
@@ -798,14 +797,7 @@ export const Tree = _component(
                 },
               )}
             >
-              <span
-                {...css.attrs(
-                  box.input.sx,
-                  focusRingStyles.tight,
-                  checkboxStyles.box,
-                  marked && choiceInputStyles.checked,
-                )}
-              />
+              <span {...css.attrs(box.input.sx)} />
               <Icon
                 icon={state.checked === 'indeterminate' ? Minus : Check}
                 strokeWidth={3}

@@ -23,7 +23,7 @@ import { swatchStyles } from '../../utils/style/swatch-styles';
 import { focusRingStyles } from '../../utils/style/styles';
 import { ColorPicker, type ColorPickerProps } from './ColorPicker';
 import { controlParts, focusOnShell, useControlAppearance, type ControlOptions } from '../control';
-import { partAttrs } from '../../config/styles';
+import { useRecipe } from '../../config/styles';
 
 /** 值、状态与无障碍关联由组件管理 */
 export type ColorFieldManaged =
@@ -64,24 +64,36 @@ export interface ColorFieldProps extends PartProps<'input', ColorFieldManaged>, 
   propsPopover?: Partial<PopoverProps>;
 }
 
-/** 部件的标记（data-scope="color-field"） */
-const colorFieldPart = (part: string) => partAttrs({ name: 'ColorField' }, part);
-
-/** ColorField 的样式：swatch、fill、input */
-const colorFieldStyles = css.create({
-  // 色块：棋盘格垫底（swatchStyles），颜色铺在上面一层
-  swatch: {
-    position: 'relative',
-    flexShrink: 0,
-    width: '1.25em',
-    height: '1.25em',
-    borderRadius: '_sm',
-    overflow: 'hidden',
+/**
+ * ColorField 的配方（外壳跟着输入框的定制，这里是它自己加的）：swatch（打开取色器的色块）、
+ * fill（色块里的颜色层）、input（文字输入）
+ */
+export const colorFieldRecipe = css.recipe({
+  name: 'ColorField',
+  parts: ['swatch', 'fill', 'input'],
+  base: {
+    // 色块：棋盘格垫底，颜色铺在上面一层
+    swatch: [
+      swatchStyles.checkerboard,
+      swatchStyles.interactive,
+      {
+        position: 'relative',
+        flexShrink: 0,
+        width: '1.25em',
+        height: '1.25em',
+        borderRadius: '_sm',
+        overflow: 'hidden',
+      },
+      focusRingStyles.visible,
+    ],
+    fill: [{ position: 'absolute', inset: 0 }, swatchStyles.ring],
+    // 等宽字体：#hex 各位对齐，改一位时不跳动
+    input: { fontFamily: '_mono', fontVariantLigatures: 'none' },
   },
-  fill: { position: 'absolute', inset: 0 },
-  // 等宽字体：#hex 各位对齐，改一位时不跳动
-  input: { fontFamily: '_mono', fontVariantLigatures: 'none' },
 });
+
+/** ColorField 的部件（createUi / Provider 的 components.ColorField.styles 按它定制） */
+export type ColorFieldPart = (typeof colorFieldRecipe.parts)[number];
 
 // 颜色是任意值，用动态样式；单独一个 create，见 COMPONENTS.md §4
 /** ColorField 的动态样式：色块里的颜色 */
@@ -112,6 +124,7 @@ export const ColorField = _component(
   }: ColorFieldProps) => {
     const lang = useLang();
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    const own = useRecipe(colorFieldRecipe);
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
     let input = _state.raw<HTMLInputElement | null>(null);
     let open = _state(false);
@@ -132,16 +145,12 @@ export const ColorField = _component(
     /** 色块：打开取色器的按钮 */
     const swatch = (props: PopoverTriggerProps) => {
       const state = control();
+      const p = own();
       return (
         <ButtonBase
           {...mergePartProps<ButtonBaseProps>(
             {
-              sx: [
-                swatchStyles.checkerboard,
-                swatchStyles.interactive,
-                colorFieldStyles.swatch,
-                focusRingStyles.visible,
-              ],
+              sx: p.swatch.sx,
               'aria-label': lang.colorPick,
             },
             propsSwatch,
@@ -150,10 +159,7 @@ export const ColorField = _component(
         >
           <span
             {...mergeAttrs<'span'>(
-              {
-                sx: [colorFieldStyles.fill, swatchStyles.ring, colorFieldDynamicStyles.fill(value)],
-                ...colorFieldPart('fill'),
-              },
+              { ...p.fill, sx: [p.fill.sx, colorFieldDynamicStyles.fill(value)] },
               propsFill,
             )}
           />
@@ -187,26 +193,22 @@ export const ColorField = _component(
             />
           </Popover>
           <input
-            {...mergeAttrs<'input'>(
-              { ...s.input, sx: [s.input.sx, colorFieldStyles.input] },
-              rest,
-              {
-                ref: _toRef(input),
-                id: state.id,
-                type: 'text',
-                spellcheck: false,
-                autocomplete: 'off',
-                disabled: state.disabled,
-                readonly: state.readonly,
-                required: state.required,
-                'aria-invalid': showInvalid || undefined,
-                'aria-describedby': state.describedBy,
-                onBlur: commit,
-                onKeydown: (event: KeyboardEvent) => {
-                  if (event.key === 'Enter') commit();
-                },
+            {...mergeAttrs<'input'>({ ...s.input, sx: [s.input.sx, own().input.sx] }, rest, {
+              ref: _toRef(input),
+              id: state.id,
+              type: 'text',
+              spellcheck: false,
+              autocomplete: 'off',
+              disabled: state.disabled,
+              readonly: state.readonly,
+              required: state.required,
+              'aria-invalid': showInvalid || undefined,
+              'aria-describedby': state.describedBy,
+              onBlur: commit,
+              onKeydown: (event: KeyboardEvent) => {
+                if (event.key === 'Enter') commit();
               },
-            )}
+            })}
             _value={draft}
           />
         </div>

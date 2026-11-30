@@ -30,7 +30,6 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { useId, watch } from 'vue';
 import type { PresetIconButtonProps } from '../../base/CloseButton';
-import { buttonBaseStyles } from '../../base/button-core';
 import { Icon, type IconProps } from '../../base/Icon';
 import type { TagProps } from '../../base/Tag';
 import { visuallyHiddenStyles } from '../../base/VisuallyHidden';
@@ -67,7 +66,8 @@ import {
 import { listPopoverRecipe } from './ListPopover';
 import { useComponent } from '../../config/components';
 import { useRemoteItems } from './remote-items';
-import { selectPart, selectStyles, type SelectManaged } from './Select';
+import { selectRecipe, type SelectManaged } from './Select';
+import { useRecipe } from '../../config/styles';
 import { SelectedTags, type SelectedTagsProps } from './SelectedTags';
 import { SearchField, type SearchFieldProps } from '../text/SearchField';
 
@@ -204,6 +204,7 @@ export const TreeSelect = _component(
     const lang = useLang();
     const treeId = useId();
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    const selectUi = useRecipe(selectRecipe);
     // 弹层面板与搜索栏取 ListPopover 的配方（只取样式）：和其他下拉的弹层一起定制
     const popoverUi = useComponent(listPopoverRecipe, () => ({}));
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
@@ -400,14 +401,10 @@ export const TreeSelect = _component(
       const shownKeys = displayKeys();
       // 多选：触发按钮前面一排标签，按钮里只留给读屏的文字（同 Select）
       const tagged = multiple() && shownKeys.length > 0;
+      const p = selectUi({ tagged });
       const shown =
         shownKeys.length === 0 ? (
-          <span
-            {...mergeAttrs<'span'>(
-              { sx: selectStyles.placeholder, ...selectPart('placeholder') },
-              propsPlaceholder,
-            )}
-          >
+          <span {...mergeAttrs<'span'>(p.placeholder, propsPlaceholder)}>
             {placeholder ?? lang.selectPlaceholder}
           </span>
         ) : tagged ? (
@@ -420,7 +417,7 @@ export const TreeSelect = _component(
       return (
         <>
           <div
-            {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, selectStyles.root] }, propsRoot, {
+            {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, p.root.sx] }, propsRoot, {
               ref: _toRef(shell),
               onPointerdown: off ? undefined : focusOnShell(() => trigger),
               onClick:
@@ -451,46 +448,29 @@ export const TreeSelect = _component(
               />
             )}
             <button
-              {...mergeAttrs<'button'>(
-                {
-                  sx: [
-                    buttonBaseStyles.root,
-                    selectStyles.trigger,
-                    tagged && selectStyles.triggerBehindTags,
-                  ],
+              {...mergeAttrs<'button'>(p.trigger, rest, {
+                ref: _toRef(trigger),
+                id: state.id,
+                type: 'button',
+                role: 'combobox',
+                disabled: off,
+                'aria-haspopup': 'tree',
+                'aria-expanded': open,
+                'aria-controls': treeId,
+                'aria-invalid': state.invalid || undefined,
+                'aria-required': state.required || undefined,
+                'aria-readonly': state.readonly || undefined,
+                'aria-describedby': state.describedBy,
+                onClick: (event: MouseEvent) => {
+                  trigger?.focus();
+                  if (locked) return;
+                  if (open) setOpen(false, 'trigger', event);
+                  else show(event);
                 },
-                rest,
-                {
-                  ref: _toRef(trigger),
-                  id: state.id,
-                  type: 'button',
-                  role: 'combobox',
-                  disabled: off,
-                  'aria-haspopup': 'tree',
-                  'aria-expanded': open,
-                  'aria-controls': treeId,
-                  'aria-invalid': state.invalid || undefined,
-                  'aria-required': state.required || undefined,
-                  'aria-readonly': state.readonly || undefined,
-                  'aria-describedby': state.describedBy,
-                  onClick: (event: MouseEvent) => {
-                    trigger?.focus();
-                    if (locked) return;
-                    if (open) setOpen(false, 'trigger', event);
-                    else show(event);
-                  },
-                  onKeydown: onTriggerKeydown,
-                },
-              )}
+                onKeydown: onTriggerKeydown,
+              })}
             >
-              <span
-                {...mergeAttrs<'span'>(
-                  { sx: selectStyles.value, ...selectPart('value') },
-                  propsValue,
-                )}
-              >
-                {shown}
-              </span>
+              <span {...mergeAttrs<'span'>(p.value, propsValue)}>{shown}</span>
             </button>
             {clearable && shownKeys.length > 0 && !locked && controlClear(s, propsClear, clear)}
             <Icon
@@ -522,7 +502,7 @@ export const TreeSelect = _component(
               <div {...css.attrs(popoverUi().parts.header.sx)}>
                 <SearchField
                   {...mergePartProps<SearchFieldProps>(
-                    { variant: 'soft', propsRoot: { sx: selectStyles.search } },
+                    { variant: 'soft', propsRoot: { sx: p.search.sx } },
                     propsSearch,
                   )}
                   _value={search}

@@ -24,11 +24,10 @@ import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { nextTick, useId, type VNodeChild } from 'vue';
 import type { PresetIconButtonProps } from '../../base/CloseButton';
-import { buttonBaseStyles } from '../../base/button-core';
 import { Icon, type IconProps } from '../../base/Icon';
 import { Spinner } from '../../base/Spinner';
 import { useLang, useTextMatcher } from '../../config/context';
-import { partAttrs } from '../../config/styles';
+import { useRecipe } from '../../config/styles';
 import { useFieldControl } from '../../form/Field';
 import { FormValue } from '../../form/FormValue';
 import { isExpandable } from '../../utils/data/tree';
@@ -57,7 +56,7 @@ import {
 } from '../control';
 import { listPopoverRecipe } from './ListPopover';
 import { useComponent } from '../../config/components';
-import { selectPart, selectStyles, type SelectManaged } from './Select';
+import { selectRecipe, type SelectManaged } from './Select';
 import { SearchField, type SearchFieldProps } from '../text/SearchField';
 
 /** 未声明的属性落到触发按钮（主元素）上，外壳用 propsRoot */
@@ -143,41 +142,73 @@ export type CascaderOptionPart = PartProps<
   'id' | 'role' | 'aria-selected' | 'aria-disabled' | 'aria-haspopup' | 'aria-expanded'
 >;
 
-/** 部件的标记（data-scope="cascader"） */
-const cascaderPart = (part: string) => partAttrs({ name: 'Cascader' }, part);
+/** Cascader 的状态档位：由组件给（按列、按项），定制时可以对它们写样式 */
+export interface CascaderStates {
+  /** 这一项在当前展开的路径上（按项给） */
+  active?: boolean;
+  /** 这一列是搜索结果（占满宽度） */
+  results?: boolean;
+}
 
-/** Cascader 的样式：columns、column、option、onPath、chevron、results */
-export const cascaderStyles = css.create({
-  // 各列横排；列多了在弹出层里横向滚动
-  columnsFrame: { position: 'relative', display: 'flex', minHeight: 0, minWidth: 0, flexGrow: 1 },
-  columns: {
-    display: 'flex',
-    minHeight: 0,
-    minWidth: 0,
-    flexGrow: 1,
-    overflowX: 'auto',
-    overflowY: 'hidden',
-    scrollbarWidth: 'none',
-    '::-webkit-scrollbar': { display: 'none' },
+/**
+ * Cascader 弹出层里的配方（触发框跟着选择框与输入框的定制）：popover（弹出层，底与阴影来自列表弹层）、columnsFrame（各列与横向滚动条的外层）、
+ * columns（横向滚动的一排列）、columnArea（一列的滚动区域）、column（列的 listbox）、option、label、
+ * chevron（有下级的箭头）、check（已选的对勾）、empty（加载中、没有匹配）
+ */
+export const cascaderRecipe = css.recipe({
+  name: 'Cascader',
+  parts: [
+    'popover',
+    'columnsFrame',
+    'columns',
+    'columnArea',
+    'column',
+    'option',
+    'label',
+    'chevron',
+    'check',
+    'empty',
+  ],
+  base: {
+    popover: {},
+    // 各列横排；列多了在弹出层里横向滚动
+    columnsFrame: { position: 'relative', display: 'flex', minHeight: 0, minWidth: 0, flexGrow: 1 },
+    columns: {
+      display: 'flex',
+      minHeight: 0,
+      minWidth: 0,
+      flexGrow: 1,
+      overflowX: 'auto',
+      overflowY: 'hidden',
+      scrollbarWidth: 'none',
+      '::-webkit-scrollbar': { display: 'none' },
+    },
+    column: { padding: '_xs', outlineStyle: 'none' },
+    columnArea: {
+      boxSizing: 'border-box',
+      flexShrink: 0,
+      minWidth: '10em',
+      maxWidth: '16em',
+      borderInlineEndWidth: { default: '_xs', ':last-child': 0 },
+      borderInlineEndStyle: 'solid',
+      borderInlineEndColor: '_borderMuted',
+    },
+    option: [itemStyles.row, itemStyles.hoverable],
+    label: [itemStyles.label],
+    chevron: { flexShrink: 0, color: '_textMuted', scale: { default: null, _rtl: '-1 1' } },
+    check: { flexShrink: 0 },
+    empty: { paddingBlock: '_sm', paddingInline: '_sm', color: '_textMuted' },
   },
-  columnViewport: { padding: '_xs', outlineStyle: 'none' },
-  column: {
-    boxSizing: 'border-box',
-    flexShrink: 0,
-    minWidth: '10em',
-    maxWidth: '16em',
-    borderInlineEndWidth: { default: '_xs', ':last-child': 0 },
-    borderInlineEndStyle: 'solid',
-    borderInlineEndColor: '_borderMuted',
+  variants: {
+    // 已展开的那一项（各列里在当前路径上的）
+    active: { true: { option: { backgroundColor: '_fillHover' } }, false: {} },
+    // 搜索结果是一整列，占满宽度
+    results: { true: { columnArea: { flexGrow: 1, maxWidth: 'none' } }, false: {} },
   },
-  // 搜索结果是一整列，占满宽度
-  results: { flexGrow: 1, maxWidth: 'none' },
-  // 已展开的那一项（各列里在当前路径上的）
-  onPath: { backgroundColor: '_fillHover' },
-  chevron: { flexShrink: 0, color: '_textMuted', scale: { default: null, _rtl: '-1 1' } },
-  check: { flexShrink: 0 },
-  empty: { paddingBlock: '_sm', paddingInline: '_sm', color: '_textMuted' },
 });
+
+/** Cascader 弹出层的部件（createUi / Provider 的 components.Cascader.styles 按它定制） */
+export type CascaderPart = (typeof cascaderRecipe.parts)[number];
 
 /** 搜索结果的一项：整条路径 */
 interface PathHit<T> {
@@ -243,6 +274,8 @@ export const Cascader = _component(
     const typeahead = createTypeahead();
     const baseId = useId();
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    const selectUi = useRecipe(selectRecipe);
+    const own = useRecipe(cascaderRecipe);
     // 弹层面板与搜索栏取 ListPopover 的配方（只取样式）：和其他下拉的弹层一起定制
     const popoverUi = useComponent(listPopoverRecipe, () => ({}));
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
@@ -542,34 +575,26 @@ export const Cascader = _component(
       const chosen = value ?? [];
       // 这一列在已选路径上：前面各级都与已选的一致
       const onChosenPath = path.slice(0, level).every((key, index) => chosen[index] === key);
+      const p = own({ active: false, results: false });
       return (
         <ScrollArea
           key={level}
           focusable={false}
-          sx={cascaderStyles.column}
-          propsViewport={mergeProps<'div'>(
-            { sx: cascaderStyles.columnViewport, ...cascaderPart('column') },
-            propsColumn,
-            {
-              id: columnId(level),
-              role: 'listbox',
-              tabindex: -1,
-              ...label(),
-              'aria-activedescendant': activeIndex >= 0 ? optionId(level, activeIndex) : undefined,
-              'aria-busy': parent && loading.has(parent) ? true : undefined,
-              onKeydown: (event: KeyboardEvent) => onColumnKeydown(level, event),
-              onFocus: () => onColumnFocus(level),
-              onBlur: () => (focusedColumn = focusedColumn === level ? null : focusedColumn),
-            },
-          )}
+          sx={p.columnArea.sx}
+          propsViewport={mergeProps<'div'>(p.column, propsColumn, {
+            id: columnId(level),
+            role: 'listbox',
+            tabindex: -1,
+            ...label(),
+            'aria-activedescendant': activeIndex >= 0 ? optionId(level, activeIndex) : undefined,
+            'aria-busy': parent && loading.has(parent) ? true : undefined,
+            onKeydown: (event: KeyboardEvent) => onColumnKeydown(level, event),
+            onFocus: () => onColumnFocus(level),
+            onBlur: () => (focusedColumn = focusedColumn === level ? null : focusedColumn),
+          })}
         >
           {parent && loading.has(parent) && list.length === 0 && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: cascaderStyles.empty, ...cascaderPart('empty') },
-                propsEmpty,
-              )}
-            >
+            <div {...mergeAttrs<'div'>(p.empty, propsEmpty)}>
               <Spinner label={lang.loading} />
             </div>
           )}
@@ -579,20 +604,19 @@ export const Cascader = _component(
             const branch = expandable(node);
             const active = index === activeIndex;
             const selected = onChosenPath && chosen[level] === key;
+            const option = active ? own({ active, results: false }).option : p.option;
             return (
               <div
                 key={key}
                 {...mergeAttrs<'div'>(
                   {
+                    ...option,
                     sx: [
-                      itemStyles.row,
-                      itemStyles.hoverable,
-                      active && cascaderStyles.onPath,
+                      option.sx,
                       // 列有焦点时它的高亮项画焦点环（列本身不画）
                       active && focused && focusRingStyles.virtual,
                       itemStyles.states,
                     ],
-                    ...cascaderPart('option'),
                   },
                   optionPart(node),
                   {
@@ -614,22 +638,15 @@ export const Cascader = _component(
                 data-active={active || undefined}
                 data-disabled={off || undefined}
               >
-                <span
-                  {...mergeAttrs<'span'>(
-                    { sx: itemStyles.label, ...cascaderPart('label') },
-                    propsLabel,
-                  )}
-                >
-                  {getLabel(node)}
-                </span>
+                <span {...mergeAttrs<'span'>(p.label, propsLabel)}>{getLabel(node)}</span>
                 {branch ? (
                   loading.has(node) ? (
                     <Spinner size="sm" />
                   ) : (
-                    <Icon icon={ChevronRight} sx={cascaderStyles.chevron} />
+                    <Icon icon={ChevronRight} sx={p.chevron.sx} />
                   )
                 ) : (
-                  selected && <Icon icon={Check} sx={cascaderStyles.check} />
+                  selected && <Icon icon={Check} sx={p.check.sx} />
                 )}
               </div>
             );
@@ -641,30 +658,20 @@ export const Cascader = _component(
     /** 搜索结果：一列完整路径 */
     function renderHits(list: readonly PathHit<T>[]) {
       const chosen = (value ?? []).join('\u0000');
+      const p = own({ active: false, results: true });
       return (
         <ScrollArea
           focusable={false}
-          sx={[cascaderStyles.column, cascaderStyles.results]}
-          propsViewport={mergeProps<'div'>(
-            { sx: cascaderStyles.columnViewport, ...cascaderPart('column') },
-            propsColumn,
-            {
-              id: columnId(0),
-              role: 'listbox',
-              tabindex: -1,
-              'aria-label': lang.selectSearch,
-            },
-          )}
+          sx={p.columnArea.sx}
+          propsViewport={mergeProps<'div'>(p.column, propsColumn, {
+            id: columnId(0),
+            role: 'listbox',
+            tabindex: -1,
+            'aria-label': lang.selectSearch,
+          })}
         >
           {list.length === 0 && (
-            <div
-              {...mergeAttrs<'div'>(
-                { sx: cascaderStyles.empty, ...cascaderPart('empty') },
-                propsEmpty,
-              )}
-            >
-              {lang.selectNoMatch}
-            </div>
+            <div {...mergeAttrs<'div'>(p.empty, propsEmpty)}>{lang.selectNoMatch}</div>
           )}
           {list.map((item, index) => {
             const selected = item.keys.join('\u0000') === chosen;
@@ -672,10 +679,7 @@ export const Cascader = _component(
               <div
                 key={item.keys.join('\u0000')}
                 {...mergeAttrs<'div'>(
-                  {
-                    sx: [itemStyles.row, itemStyles.hoverable, itemStyles.states],
-                    ...cascaderPart('option'),
-                  },
+                  { ...p.option, sx: [p.option.sx, itemStyles.states] },
                   optionPart(item.nodes.at(-1)!),
                   {
                     id: optionId(0, index),
@@ -690,15 +694,8 @@ export const Cascader = _component(
                 )}
                 data-highlighted={index === hit || undefined}
               >
-                <span
-                  {...mergeAttrs<'span'>(
-                    { sx: itemStyles.label, ...cascaderPart('label') },
-                    propsLabel,
-                  )}
-                >
-                  {item.label}
-                </span>
-                {selected && <Icon icon={Check} sx={cascaderStyles.check} />}
+                <span {...mergeAttrs<'span'>(p.label, propsLabel)}>{item.label}</span>
+                {selected && <Icon icon={Check} sx={p.check.sx} />}
               </div>
             );
           })}
@@ -715,14 +712,11 @@ export const Cascader = _component(
       const nodes = nodesAlong(keys);
       // 还没加载的那几级按 key 显示
       const labels = keys.map((key, index) => (nodes[index] ? getLabel(nodes[index]) : key));
+      const p = selectUi({ tagged: false });
+      const frame = own({ active: false, results: false });
       const shown =
         keys.length === 0 ? (
-          <span
-            {...mergeAttrs<'span'>(
-              { sx: selectStyles.placeholder, ...selectPart('placeholder') },
-              propsPlaceholder,
-            )}
-          >
+          <span {...mergeAttrs<'span'>(p.placeholder, propsPlaceholder)}>
             {placeholder ?? lang.selectPlaceholder}
           </span>
         ) : (
@@ -739,7 +733,7 @@ export const Cascader = _component(
       return (
         <>
           <div
-            {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, selectStyles.root] }, propsRoot, {
+            {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, p.root.sx] }, propsRoot, {
               ref: _toRef(shell),
               onPointerdown: off ? undefined : focusOnShell(() => trigger),
               onClick: locked
@@ -756,38 +750,27 @@ export const Cascader = _component(
           >
             {controlIcon(s, icon, propsIcon)}
             <button
-              {...mergeAttrs<'button'>(
-                { sx: [buttonBaseStyles.root, selectStyles.trigger] },
-                rest,
-                {
-                  ref: _toRef(trigger),
-                  id: state.id,
-                  type: 'button',
-                  role: 'combobox',
-                  disabled: off,
-                  'aria-haspopup': 'listbox',
-                  'aria-expanded': open,
-                  'aria-controls': columnId(0),
-                  'aria-invalid': state.invalid || undefined,
-                  'aria-required': state.required || undefined,
-                  'aria-readonly': state.readonly || undefined,
-                  'aria-describedby': state.describedBy,
-                  onClick: (event: MouseEvent) => {
-                    trigger?.focus();
-                    if (!locked) toggle(event);
-                  },
-                  onKeydown: onTriggerKeydown,
+              {...mergeAttrs<'button'>(p.trigger, rest, {
+                ref: _toRef(trigger),
+                id: state.id,
+                type: 'button',
+                role: 'combobox',
+                disabled: off,
+                'aria-haspopup': 'listbox',
+                'aria-expanded': open,
+                'aria-controls': columnId(0),
+                'aria-invalid': state.invalid || undefined,
+                'aria-required': state.required || undefined,
+                'aria-readonly': state.readonly || undefined,
+                'aria-describedby': state.describedBy,
+                onClick: (event: MouseEvent) => {
+                  trigger?.focus();
+                  if (!locked) toggle(event);
                 },
-              )}
+                onKeydown: onTriggerKeydown,
+              })}
             >
-              <span
-                {...mergeAttrs<'span'>(
-                  { sx: selectStyles.value, ...selectPart('value') },
-                  propsValue,
-                )}
-              >
-                {shown}
-              </span>
+              <span {...mergeAttrs<'span'>(p.value, propsValue)}>{shown}</span>
             </button>
             {clearable && keys.length > 0 && !locked && controlClear(s, propsClear, clear)}
             <Icon
@@ -805,8 +788,12 @@ export const Cascader = _component(
           <div
             {...mergeAttrs<'div'>(
               {
-                sx: [anchoredPanelSx(appearance().size), popoverUi().parts.panel.sx],
-                ...cascaderPart('popover'),
+                ...frame.popover,
+                sx: [
+                  anchoredPanelSx(appearance().size),
+                  popoverUi().parts.panel.sx,
+                  frame.popover.sx,
+                ],
               },
               propsPopover,
               { ref: _toRef(panel), popover: 'auto', onToggle: onPanelToggle },
@@ -816,7 +803,7 @@ export const Cascader = _component(
               <div {...css.attrs(popoverUi().parts.header.sx)}>
                 <SearchField
                   {...mergePartProps<SearchFieldProps>(
-                    { variant: 'soft', propsRoot: { sx: selectStyles.search } },
+                    { variant: 'soft', propsRoot: { sx: p.search.sx } },
                     propsSearch,
                   )}
                   _value={search}
@@ -832,18 +819,14 @@ export const Cascader = _component(
             )}
             {open && (
               <div
-                {...mergeAttrs<'div'>(
-                  { sx: cascaderStyles.columnsFrame, ...cascaderPart('columnsFrame') },
-                  propsColumnsFrame,
-                  { ref: _toRef(columnsFrame) },
-                )}
+                {...mergeAttrs<'div'>(frame.columnsFrame, propsColumnsFrame, {
+                  ref: _toRef(columnsFrame),
+                })}
               >
                 <div
-                  {...mergeAttrs<'div'>(
-                    { sx: cascaderStyles.columns, ...cascaderPart('columns') },
-                    propsColumns,
-                    { ref: _toRef(columnsScroller) },
-                  )}
+                  {...mergeAttrs<'div'>(frame.columns, propsColumns, {
+                    ref: _toRef(columnsScroller),
+                  })}
                 >
                   {list
                     ? renderHits(list)

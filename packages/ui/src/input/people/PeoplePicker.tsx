@@ -11,7 +11,6 @@
 import { UsersRound } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
-import { buttonBaseStyles } from '../../base/button-core';
 import { Icon } from '../../base/Icon';
 import { visuallyHiddenStyles } from '../../base/VisuallyHidden';
 import { useLang } from '../../config/context';
@@ -27,7 +26,8 @@ import {
 } from '../control';
 import { peopleKey, type PeopleEntry, type PeopleSource, type PeopleType } from './people';
 import { PeoplePickerPanel, type PeoplePickerPanelProps } from './PeoplePickerPanel';
-import { selectPart, selectStyles, type SelectManaged } from '../select/Select';
+import { selectRecipe, type SelectManaged } from '../select/Select';
+import { useRecipe } from '../../config/styles';
 import { SelectedTags, type SelectedTagsProps } from '../select/SelectedTags';
 
 /** 未声明的属性落到触发按钮（主元素）上，外壳用 propsRoot */
@@ -96,6 +96,7 @@ export const PeoplePicker = _component(
   }: PeoplePickerProps) => {
     const lang = useLang();
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    const selectUi = useRecipe(selectRecipe);
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
     let open = _state(false);
     // 对话框里改的是草稿：确定才写回
@@ -130,16 +131,10 @@ export const PeoplePicker = _component(
       const s = controlParts(appearance(), state);
       const title = placeholder ?? lang.peoplePlaceholder;
       const tagged = max !== 1 && value.length > 0;
+      const p = selectUi({ tagged });
       const shown =
         value.length === 0 ? (
-          <span
-            {...mergeAttrs<'span'>(
-              { sx: selectStyles.placeholder, ...selectPart('placeholder') },
-              propsPlaceholder,
-            )}
-          >
-            {title}
-          </span>
+          <span {...mergeAttrs<'span'>(p.placeholder, propsPlaceholder)}>{title}</span>
         ) : tagged ? (
           <span {...css.attrs(visuallyHiddenStyles.hidden)}>
             {lang.selectSummary(value.map((entry) => entry.name))}
@@ -150,7 +145,7 @@ export const PeoplePicker = _component(
       return (
         <>
           <div
-            {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, selectStyles.root] }, propsRoot, {
+            {...mergeAttrs<'div'>({ ...s.root, sx: [s.root.sx, p.root.sx] }, propsRoot, {
               onPointerdown: state.disabled ? undefined : focusOnShell(() => trigger),
               onClick: locked() ? undefined : clickOnShell(() => trigger, show),
             })}
@@ -171,44 +166,27 @@ export const PeoplePicker = _component(
               />
             )}
             <button
-              {...mergeAttrs<'button'>(
-                {
-                  sx: [
-                    buttonBaseStyles.root,
-                    selectStyles.trigger,
-                    tagged && selectStyles.triggerBehindTags,
-                  ],
+              {...mergeAttrs<'button'>(p.trigger, rest, {
+                ref: (element: unknown) => (trigger = element as HTMLElement | null),
+                id: state.id,
+                type: 'button',
+                disabled: state.disabled,
+                // 弹出对话框的组合框（ARIA 1.2）：按钮本身不能带必填、只读、出错这些状态
+                role: 'combobox',
+                'aria-haspopup': 'dialog',
+                'aria-expanded': open,
+                'aria-invalid': state.invalid || undefined,
+                'aria-required': state.required || undefined,
+                'aria-readonly': state.readonly || undefined,
+                'aria-describedby': state.describedBy,
+                onClick: () => {
+                  trigger?.focus();
+                  show();
                 },
-                rest,
-                {
-                  ref: (element: unknown) => (trigger = element as HTMLElement | null),
-                  id: state.id,
-                  type: 'button',
-                  disabled: state.disabled,
-                  // 弹出对话框的组合框（ARIA 1.2）：按钮本身不能带必填、只读、出错这些状态
-                  role: 'combobox',
-                  'aria-haspopup': 'dialog',
-                  'aria-expanded': open,
-                  'aria-invalid': state.invalid || undefined,
-                  'aria-required': state.required || undefined,
-                  'aria-readonly': state.readonly || undefined,
-                  'aria-describedby': state.describedBy,
-                  onClick: () => {
-                    trigger?.focus();
-                    show();
-                  },
-                  onKeydown,
-                },
-              )}
+                onKeydown,
+              })}
             >
-              <span
-                {...mergeAttrs<'span'>(
-                  { sx: selectStyles.value, ...selectPart('value') },
-                  propsValue,
-                )}
-              >
-                {shown}
-              </span>
+              <span {...mergeAttrs<'span'>(p.value, propsValue)}>{shown}</span>
             </button>
             <Icon {...s.icon} icon={UsersRound} />
           </div>
