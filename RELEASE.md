@@ -25,44 +25,7 @@
 
 发版时 `release.mjs` 把下面的条目搬进 CHANGELOG.md（也是 GitHub Release 的说明）。组件库照样能在不做服务端渲染的普通 Vue 项目里用，下面是能察觉到的行为变化：
 
-- **1.0**：全部包升到 1.0.0（`tsx`、`ui`、`mobile`、`mini`，流程引擎的四个包与 `storage` 也是 1.0.0）。从这一版起按语义化版本发布：
-  公开入口里的名字与属性类型有破坏性改动时升主版本号。组件库的约定收尾：每个内部节点都是部件（`propsXxx` + `data-part`）、
-  有外观的组件都能在 `createUi` / `Provider` 的 `components.X` 里按部件与档位定制、组件自己管的属性不在类型里（写了会报错）。
-- **破坏性**：组件库内部的积木不再从入口导出（它们的 `XxxProps` 类型照常导出）：`DataTableView`、`DataTableRow`、`DataTableDetailRow`、
-  `ColumnFilterButton`、`ColumnMenuButton`、`ColumnResizer`、`ListboxView`、`ListPopover`、`ModalCore`、`OverlayScrollbar`、`SegmentedField`、
-  `XYChart`（`/charts`）。用 DataTable、Listbox / Select、Dialog / Drawer、ScrollArea / PageScrollbar、DateField、各图表代替。
-- **破坏性**：组件的样式表不再导出，改成配方（`components.X.styles` / `variants` 定制）：`carouselStyles`、`cascaderStyles`、`collapseStyles`、
-  `colorPickerStyles`、`curveFieldStyles`、`fieldStyles`、`floatButtonStyles`、`gradientFieldStyles`、`imageCropperStyles`、`imageStyles`、
-  `infiniteListStatusStyles`、`jsonViewerStyles`、`navBarStyles`、`propertyGridStyles`、`qrCodeStyles`、`signaturePadStyles`、`skeletonStyles`、
-  `sliderStyles`、`stepsStyles`、`switchStyles`，`/patterns` 的 `workbenchStyles`。勾选、单选、开关的状态（勾选、出错）是 `components.Choice` 的状态档位。
-- **破坏性**：组件自己算的属性从对应 `propsXxx` 与主元素的类型里去掉了全部（上一版去掉了一部分）：按钮的 `disabled`、
-  部件的 `id`、`aria-hidden`、`aria-labelledby`、`tabindex`，按项计算的部件属性（函数写法）的返回值同样去掉。以前写了会被悄悄盖掉，
-  现在类型检查直接报出来，删掉即可。反过来，CheckboxGroup、RadioGroup、ToggleGroup、Listbox、Transfer 的 `aria-labelledby`、
-  Checkbox 的 `name`、NumberField 的 `autocomplete` 现在以使用方写的为准（没写时照旧用 Field 的标签、组的名字、`off`）。
-- **破坏性**：ImageCropper 的工具条是缩放滑块加 `ZoomControls`（缩小、比例、放大，点比例还原），`propsButton` 换成
-  `propsZoomControls`；Lightbox 的缩小、比例、放大也换成 `ZoomControls`，`propsZoom` 改传 ZoomControls 的属性。与画布、地图、网络图的
-  缩放按钮一致，`components.ZoomControls` 一起定制。
-- **破坏性**：SchemaForm 的部件 `rowRemove` 改名 `removeRow`（和 `propsRemoveRow` 同名，列表与明细表共用）；按
-  `[data-part="rowRemove"]` 或 `components.SchemaForm.styles.rowRemove` 写过样式的改名。
-- 组件里嵌的按钮都有父组件的部件，部件名就是 `propsXxx` 的名字：日历的 `previous` / `next`、对话框与抽屉与 Popconfirm 的
-  `cancel` / `confirm`、Tour 的 `skip` / `previous` / `next`、DataImport 与 StepsForm 的上一步、下一步、提交、JsonViewer 的
-  `expandAll` / `collapseAll`、CommentThread 的 `reply` / `send`……共 52 处；`components.Dialog.styles.confirm` 这样统一改，
-  排在按钮自己的样式之后。ErrorBoundary、TabList、ThemeSwitcher、ThemeCustomizer 为此有了自己的 `components` 登记。
-- 新组件 `Quantity`（数量加减器：减号、数字、加号一行，默认从 1 起、只能是整数）；NumberField 加 `stepperPlacement="sides"`（按钮放两边、
-  数字居中）。新组件还有 `HeatmapChart`、`CalendarHeatmap`、`SunburstChart`、`HistogramChart`、`BoxPlotChart`（`/charts`）与 `InlineEdit`、
-  `DragHandle`、`ZoomControls`。
-- 搜索框（`type="search"`）不再同时出现浏览器自己的清除按钮。
-
-- **破坏性**：`Countdown` 的 `variant` 改名 `type`（`<Countdown type="blocks" />`），`components.Countdown` 里的默认值、按档位追加的样式同样改叫 `type`。`variant` 只表示外观（solid、outline……），而这里变的是结构（一串文字 / 一格一格的数字块），和 `ComboChart`、`TimelineChart` 的 `type` 一致。把 `variant="blocks"` 换成 `type="blocks"` 即可。
-- `Checklist`：勾选按钮、正文、负责人、日期都是部件，能用 `propsToggle`、`propsBody`、`propsOwner`、`propsDate` 传属性、用 `components.Checklist.styles` 按部件改样式；完成、跳过、逾期写在 `data-status` 上（自定义样式写 `'[data-status="done"]'`）。勾选按钮、`Ellipsis` 的展开按钮、`Image` 的操作按钮和其他按钮一样有焦点环、不可用时的样子。
-- `Cascader`：列里直接按字母跳到以它开头的项（反复按同一个字母轮换），和 `Listbox`、`Tree`、`Menu` 一样。
-- 图表绘图区里的节点也能单独定制：直角坐标图（柱状、折线、面积、组合、瀑布、散点）有 `propsBar`、`propsLine`、`propsArea`、`propsDot`（柱和点可以写成函数，按系列、行给，比如突出最高的一根）、`propsGrid`、`propsTick`、`propsAxisTitle`、`propsBaseline`、`propsTargetLine`、`propsEventLine`、`propsBandFill`、`propsMarkDot`、`propsLabel`（可以按标注的种类给）、`propsCrosshairLine`、`propsCrosshairDot`、`propsHoverBand`、`propsSvg`、`propsZoom`；带提示框的图表有 `propsTooltip`、`propsTooltipContent`、`propsTooltipTitle`、`propsTooltipRow`、`propsTooltipLabel`、`propsTooltipValue`；所有图表有 `propsSwatch`（图例与提示框的色块）、`propsState`（空状态）。坐标、尺寸仍由图表计算。
-- 其他图表自己的节点同样能定制，大多可以写成函数按项给（各自的 `XxxChartParts` 类型列出了全部）：`DonutChart` 的扇区、中间的文字；`ChordChart`、`SankeyChart` 的节点、流向、名字；`TreemapChart` 的分组、矩形、名字与数值；`FunnelChart` 的行、横条、转化率；`RadarChart` 的网格、轴、多边形、顶点；`GraphChart` 的分组框、连线（连同箭头、标签）、节点；`MapChart` 的区域、流向、地点、地名、颜色图例（`propsColorLegend`）；`TimelineChart` 的时间条、行、竖线。
-- `TimelineChart` 竖线旁的文字原来和行名共用部件名 `label`，现在叫 `markerLabel`，竖线本身是 `markerLine`；`GraphChart` 的箭头有了部件名 `linkArrow`。按 `[data-part="label"]` 给竖线文字写过样式的，改成 `markerLabel`。
-- 图表的小工具新增 `chartHit`（事件落在哪个数据元素上）、`chartPointerHit`（再加上指针坐标），自己画图表时做悬停、点击用。
-- 组件的每个内部节点都是部件，都能用 `propsXxx` 传属性（和组件同名的样式键一样，名字就是 `data-part`）。这一版补齐了以前只能用样式改、不能传属性的节点，例如：`Splitter` 的 `propsTrack`、`propsLine`；`Tree` 的 `propsDropLine`、`propsSizer`；`Select`、`TreeSelect`、`PeoplePicker` 的 `propsPlaceholder`；`DatePicker` 的 `propsMain`、`propsFooter`；`ColorPicker` 的 `propsLabel`、`propsTools`、`propsSliders`、`propsFields`；`ImageRegions` 的 `propsHandle`、`propsAnchor`、`propsContent`、`propsOverlay`；`Diagram` 的连线（`propsEdgeHit`、`propsEdgeLine`、`propsEdgeArrow`、`propsEdges`、`propsEdgeEnd`、`propsPreview`）与 `propsOverlay`；`SchemaForm` 的 `propsRows`、`propsList`、`propsRow`、`propsTable`、`propsTabPanel`；`ThemeCustomizer` 的分组、设置项、选项里的色块与样字；`Workbench` 的各部件可以按工具窗口给（`WorkbenchWindowPart`），`TrackTimeline` 的可以按条给，`PageSizeSelect` 的 `propsOption` 可以按条数给。`DataTable` 的表头筛选面板经 `propsFilter` 传（`propsOption`、`propsPanel`、`propsFooter`、`propsClear`）。
-- `CommentThread` 的留言时间原来和“已编辑”、附件大小共用部件名 `meta`，现在叫 `time`（`propsTime`）；按 `[data-part="meta"]` 给时间写过样式的，改成 `time`。`OtpField` 的分隔、`ThemeThumbnail` 的卡片、`ThemeCustomizer` 的分组补上了部件标记（`separator`、`card`、`group`）。
-- 组件自己算的属性（`Gauge`、`Sparkline` 的 `d`、`viewBox`、柱的位置，按钮的 `disabled`、`aria-pressed` 等）从对应 `propsXxx` 的类型里去掉了：以前写了会被悄悄盖掉，现在类型检查直接报出来。
+（暂无）
 
 ## 临时版
 
