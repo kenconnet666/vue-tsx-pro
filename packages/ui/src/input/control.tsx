@@ -116,6 +116,9 @@ export const inputRecipe = css.recipe({
         color: 'inherit',
         cursor: 'inherit',
         '::placeholder': { color: '_textPlaceholder', opacity: 1 },
+        // type="search" 的原生清除按钮与装饰：清除由 clearable 的按钮给，不然一个框里有两个叉
+        '::-webkit-search-cancel-button': { appearance: 'none' },
+        '::-webkit-search-decoration': { appearance: 'none' },
       },
     ],
     // 前后的图标：次要颜色

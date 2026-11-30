@@ -17,6 +17,7 @@
     "hydration": "node ../../scripts/docs/hydration.mjs",
     "shot": "node ../../scripts/docs/shot.mjs",
     "review": "node ../../scripts/docs/review.mjs",
+    "check:pages": "node ../../scripts/docs/pages.mjs",
     "sheets": "node ../../scripts/docs/contact-sheet.mjs",
     "states": "node ../../scripts/docs/states.mjs",
     "states-audit": "node ../../scripts/docs/states-audit.mjs",

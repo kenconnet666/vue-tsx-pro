@@ -199,7 +199,7 @@ export default _component(() => () => (
           <LinkButton href="/guide/getting-started" iconEnd={ArrowRight}>
             快速开始
           </LinkButton>
-          <LinkButton href="/components/button" variant="soft" icon={Shapes}>
+          <LinkButton href="/components" variant="soft" icon={Shapes}>
             看组件
           </LinkButton>
         </Flex>

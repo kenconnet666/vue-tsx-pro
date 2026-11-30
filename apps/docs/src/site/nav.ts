@@ -66,6 +66,12 @@ const guide: NavSection = {
       component: () => import('../pages/guide/GettingStarted'),
     },
     {
+      path: '/components',
+      title: 'Components 组件总览',
+      description: '按分类列出全部组件，每个一句话说明；按名称、中文名或用途筛选',
+      component: () => import('../pages/Components'),
+    },
+    {
       path: '/guide/choosing',
       title: 'Choosing 选组件',
       description:
