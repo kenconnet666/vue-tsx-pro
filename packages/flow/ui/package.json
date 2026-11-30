@@ -1,6 +1,6 @@
 {
   "name": "@zerodep-dev/flow-ts-ui",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Vue components for flow-ts built on vue-tsx-pro-ui: forms from field manifests, the approval panel, process diagrams and the field access matrix",
   "license": "Apache-2.0",
   "author": "lionheart (https://github.com/kenconnet666)",

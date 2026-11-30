@@ -8,10 +8,12 @@
   再逐族逐个组件打磨，文档页随组件一起改（27.3），每族完成给用户看一次。为了更好可以改行为、样式与 API，改了写进 RELEASE.md。
 - **进度怎么看**：`node scripts/structure/matrix.mjs --report` 生成 `.claude/reports/matrix.md`——每个组件脚本能查的项（单元测试、文档、键盘一节、
   浏览器测试、类型测试、部件）与人看过的项（`scripts/structure/polish.json`：API、状态、变体、性能、文档页），按目录分组列出打磨进度。
-  组件自己算的属性还允许使用方写的地方记在 managed-keys 的基线里（`pnpm -C packages/ui check:managed`，还有 351 处）。
+  1.0 起达标矩阵与 managed-keys 的基线都是空的（285 个公开组件没有缺项、受管属性都不在使用方的类型里），新组件要直接达标；
+  完成标准与对应的检查见 COMPONENTS.md §8。
 - **之前的阶段**：0–26 都已完成（组件补齐、质量与发布、TS 全栈与 SSR、移动端、流程中心……），记录与当时的取舍在
   [docs/history/roadmap-2026-10-11.md](docs/history/roadmap-2026-10-11.md)；没做完的几项列在 ROADMAP 的“遗留待办”（1.0、26.8 收尾、移动端几项）。
-- **包**：`tsx`、`ui`、`mobile`、`mini` 是 0.40.1（npm，标签 `v0.40.1`），`storage` 0.1.0，`kit` 还没发布。发布按 [RELEASE.md](RELEASE.md)：
+- **包**：准备发 1.0.0——`tsx`、`ui`、`mobile`、`mini` 在 npm 上是 0.40.1（标签 `v0.40.1`），`node scripts/release.mjs 1.0.0 --wait`
+  把它们升到 1.0.0 并打标签；流程引擎的四个包与 `storage` 的 package.json 已经是 1.0.0（按独立版本发布），`kit` 是私有包、不发布。发布按 [RELEASE.md](RELEASE.md)：
   打标签后 CI 带 provenance 发布，变更写进 RELEASE.md 的“下一版对使用方的变化”，发版时搬进 CHANGELOG.md。
 - **ui 包**：分基础设施（`utils/`、`config/`）、核心（主入口，按目录：base、layout、display、feedback、overlay、navigation、input、date、form、table）、
   扩展（子路径：patterns、diagram、charts、three、xlsx、theme-customize、docs-kit……）三层，见 COMPONENTS.md §7 与 ROADMAP“分层”。
@@ -314,9 +316,10 @@ tests/consumer 发布产物验证
 
 按 [ROADMAP.md](ROADMAP.md) 阶段 27 往下做（用户的总要求：持续执行、不必问，把组件库做到成熟可用；每族打磨完给用户看一次）：
 
-1. 27.1 整理剩下的：大文件只拆真正独立的内部组件；`.claude/reports` 清过期的。
-2. 27.2 文档站整体：组件总览页、统一页面结构、快速开始与指南理顺。
-3. 27.3 逐族打磨：每个组件对照同类看 API → 在浏览器里看文档页（亮暗、手机、从右到左）→ 状态审计 → 改 → 补测试与示例 →
+1. 发 1.0：用户确认后推送、等 CI 通过，再 `node scripts/release.mjs 1.0.0 --wait`（见 RELEASE.md）。
+2. 27.1 整理剩下的：大文件只拆真正独立的内部组件；`.claude/reports` 清过期的。
+3. 27.2 文档站整体：组件总览页（`/components`）与页面结构检查（`check:pages`）已做；单列与两列的排法、指南的顺序随巡检继续理。
+4. 27.3 逐族打磨：每个组件对照同类看 API → 在浏览器里看文档页（亮暗、手机、从右到左）→ 状态审计 → 改 → 补测试与示例 →
    在 `scripts/structure/polish.json` 记一笔 → 提交。tsx 底层碰到问题当场修。
 
 浏览器用 `browser` MCP（my-chrome-dev-tools）：改完先 `check`（重新加载、收控制台错误、失败的请求、Vite 错误遮罩），

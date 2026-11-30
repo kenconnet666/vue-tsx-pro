@@ -73,7 +73,8 @@
 
 ## 遗留待办（阶段 0–26 没做完的，细节在归档里）
 
-- [ ] 发 1.0.0，之后按语义化版本：破坏性改动只进大版本（归档 §8.5；阶段 27 收口后再定）
+- [ ] 发 1.0.0，之后按语义化版本：破坏性改动只进大版本（归档 §8.5）。用户 2026-11-29 定：全部包都发 1.0；
+      代码、文档、RELEASE.md 已备好，流程引擎与 storage 的版本号已是 1.0.0，等用户确认后推送、`node scripts/release.mjs 1.0.0 --wait`
 - [ ] 26.8 流程中心收尾：服务端部署文档、决定文档改写、两个仓库发版、下游通知
 - [ ] 17.1.3、17.2.2 移动端组件写法的底子、小程序原生组件（移动端一线，阶段 27 不做）
 - [ ] 21.4、21.5 原生应用的签名发布与原生体验（同上）
@@ -122,7 +123,8 @@ Container……）与基础设施（mergeAttrs、部件、工具）。不得不�
 
 ### 27.2 文档站整体
 
-- [ ] 组件总览页（按族、带缩略图），每页统一结构的模板与检查
+- [x] 组件总览页（`/components`：按分类、一句话说明、可筛选；缩略图没做，巡检的截图以后可以接上），每页统一结构的检查
+      （`pnpm -C apps/docs check:pages`，进 CI）
 - [ ] 快速开始、指南、主题定制几页理顺；示例工具、搜索按打磨中发现的问题改
 
 ### 27.3 逐族打磨
@@ -145,12 +147,12 @@ Container……）与基础设施（mergeAttrs、部件、工具）。不得不�
 - [x] 图表
 - [x] 画布
 - [x] 3D 与文档工具
-  各族组件都接入配方与 components（记在 scripts/structure/polish.json）；文档站的全站两列巡检放在最后做
+      各族组件都接入配方与 components（记在 scripts/structure/polish.json）；文档站的全站两列巡检放在最后做
 
 ### 27.4 收口
 
-- [ ] managed-keys 基线清零；达标矩阵的基线清零，或在 COMPONENTS.md 写明是有意的例外
-- [ ] COMPONENTS.md §8 换成 27.0 的标准；HANDOFF 的现状更新
+- [x] managed-keys 基线清零（349 → 0）；达标矩阵的基线清零（内部积木标 `@internal` 不进入口，公开的补上测试）
+- [x] COMPONENTS.md §8 换成 27.0 的标准（加上嵌套按钮的部件、`@internal` 与各项检查）；HANDOFF 的现状更新
 
 ### 27.5 公共样式、基础组件与可定制性（2026-11-29）
 
@@ -161,9 +163,9 @@ Container……）与基础设施（mergeAttrs、部件、工具）。不得不�
 - [x] ComponentConfig 加状态档位（States）：Choice 的形状、勾选、出错进配方；Select 一族、NativeSelect、Textarea、
       OtpField、Cascader 弹出层、ColorField 各有配方
 - [x] useSortable、usePanZoom、useOverflowItems 的容器接受组件实例（以前 ref 落在组件上时指针拖不动）
-- [ ] 组件里内嵌按钮的父级定制：57 处（日历翻页、对话框与 Popconfirm 的取消确定、Tour、DataImport、StepsForm……）
+- [x] 组件里内嵌按钮的父级定制：57 处（实际 52 处，其余 5 处本来就接了部件）（日历翻页、对话框与 Popconfirm 的取消确定、Tour、DataImport、StepsForm……）
       都有 propsXxx，但没进父组件的配方，只能逐个实例或经 components.Button 全局改。给各配方加部件、默认层接 `s.xxx.sx`（用户 2026-11-29 定：全部做）
-- [ ] Quantity 组件；Lightbox 与 ImageCropper 的缩放按钮换成 ZoomControls（用户 2026-11-29 定：都做）
+- [x] Quantity 组件；Lightbox 与 ImageCropper 的缩放按钮换成 ZoomControls（用户 2026-11-29 定：都做）
 - [x] 部件属性的写法：统一用 propsXxx（用户 2026-11-29 定）。核对过，公开组件没有 slotProps、xxxProps 一类的写法；
       hook 返回的 itemProps / handleProps 是给使用方展开的辅助函数，不算部件属性
 

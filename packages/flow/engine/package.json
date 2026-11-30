@@ -1,6 +1,6 @@
 {
   "name": "@zerodep-dev/flow-ts-engine",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Approval workflow engine in TypeScript on PostgreSQL: graph definitions, one command entry point, easy-query persistence, jobs for timers and async actions",
   "license": "Apache-2.0",
   "author": "lionheart (https://github.com/kenconnet666)",

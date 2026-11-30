@@ -1,6 +1,6 @@
 {
   "name": "@zerodep-dev/flow-ts-model",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Process definitions, validation, condition evaluation, routing and form access rules shared by the TypeScript workflow engine and its UI",
   "license": "Apache-2.0",
   "author": "lionheart (https://github.com/kenconnet666)",

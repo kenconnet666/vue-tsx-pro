@@ -1,6 +1,6 @@
 {
   "name": "@zerodep-dev/storage",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Pluggable front-end storage: one async driver interface over IndexedDB, localStorage and memory, with a TTL / stale-while-revalidate cache on top",
   "license": "Apache-2.0",
   "author": "lionheart (https://github.com/kenconnet666)",
