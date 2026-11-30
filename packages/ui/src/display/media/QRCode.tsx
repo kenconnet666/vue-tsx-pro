@@ -25,6 +25,7 @@ import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { encodeQr, type QrErrorCorrection } from './qr-encode';
 import { paperBackground, paperInk, paperStyles } from '../../utils/style/paper';
 import { useComponent } from '../../config/components';
+import { t } from '../../config/theme/tokens';
 
 /** 二维码的状态 */
 export type QRCodeStatus = 'active' | 'loading' | 'expired' | 'scanned';
@@ -131,7 +132,7 @@ export const qrCodeRecipe = css.recipe({
         overlay: {
           pointerEvents: 'auto',
           backgroundColor: `color-mix(in srgb, ${paperBackground} 90%, transparent)`,
-          backdropFilter: 'blur(2px)',
+          backdropFilter: `blur(${t.blurs.xs})`,
         },
       },
       false: {},

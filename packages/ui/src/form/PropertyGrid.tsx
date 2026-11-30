@@ -143,7 +143,7 @@ export const propertyGridRecipe = css.recipe({
     'json',
   ],
   base: {
-    root: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
+    root: { display: 'flex', flexDirection: 'column', gap: '_xxs', minWidth: 0 },
     row: { minHeight: '1.9em' },
     label: { color: '_text', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
     value: { display: 'flex', alignItems: 'center', gap: '_xs', minWidth: 0 },
@@ -152,7 +152,7 @@ export const propertyGridRecipe = css.recipe({
     nested: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '2px',
+      gap: '_xxs',
       paddingInlineStart: '_sm',
       borderInlineStartWidth: '_xs',
       borderInlineStartStyle: 'solid',
@@ -163,7 +163,7 @@ export const propertyGridRecipe = css.recipe({
     vector: {
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit, minmax(3.5em, 1fr))',
-      gap: '2px',
+      gap: '_xxs',
     },
     mixed: { color: '_textMuted', fontStyle: 'italic' },
     json: { width: '_full', fontFamily: '_mono', fontSize: '0.85em' },
@@ -179,7 +179,7 @@ export const propertyGridRecipe = css.recipe({
         },
       },
       // 复合的值：名字一行，内容在下面占满整宽——不然每嵌一层都按比例切一刀，嵌深了输入框就没宽度了
-      stacked: { row: { display: 'flex', flexDirection: 'column', gap: '2px' } },
+      stacked: { row: { display: 'flex', flexDirection: 'column', gap: '_xxs' } },
     },
     // 写了的字段名字是正文色，没写的（用默认值）是次要色：都够对比度，一眼看出哪些写在值里
     status: {

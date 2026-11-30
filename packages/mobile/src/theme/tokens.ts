@@ -321,6 +321,22 @@ export const strokeWidths = css.defineVars('vtm-stroke-widths', {
   lg: '2.5',
 });
 
+/** 层级：固定、粘性元素与弹出层之间的先后；宿主自己的固定元素按这些值取 */
+export const zIndices = css.defineVars('vtm-z-indices', {
+  /** 粘在滚动容器边上的元素（Sticky）`100` */
+  sticky: '100',
+  /** 浮在列表上的索引（IndexBar）`200` */
+  float: '200',
+  /** 固定在顶上、底下的栏（NavBar、TabBar）`1000` */
+  bar: '1000',
+  /** 回到顶部的按钮 `1500` */
+  backTop: '1500',
+  /** 遮罩与弹出层（Overlay、Popup、下拉菜单）`2000` */
+  overlay: '2000',
+  /** 轻提示与顶部通知（Toast、Notify），盖在弹出层之上 `3000` */
+  toast: '3000',
+});
+
 /** 各组 token 的变量引用，用在模板字符串里：`` `max(${t.sizes.control}, ${t.sizes.touchTarget})` `` */
 export const t = css.defineTokens({
   colors,
@@ -338,4 +354,5 @@ export const t = css.defineTokens({
   easings,
   opacities,
   strokeWidths,
+  zIndices,
 });

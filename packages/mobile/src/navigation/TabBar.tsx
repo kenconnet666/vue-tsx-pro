@@ -59,7 +59,7 @@ export const tabBarStyles = css.create({
     backgroundColor: '_surface',
     fontSize: '_md',
   },
-  fixed: { position: 'fixed', insetBlockEnd: 0, insetInline: 0, zIndex: 1000 },
+  fixed: { position: 'fixed', insetBlockEnd: 0, insetInline: 0, zIndex: '_bar' },
   border: {
     borderBlockStartWidth: '_hairline',
     borderBlockStartStyle: 'solid',

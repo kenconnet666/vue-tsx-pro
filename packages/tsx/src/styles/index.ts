@@ -84,6 +84,8 @@ export interface ShadowsTokens {}
 export interface DurationsTokens {}
 /** 缓动 token */
 export interface EasingsTokens {}
+/** 层级 token：zIndex */
+export interface ZIndicesTokens {}
 
 /*
  * 带组名的写法（`width: '_space.md'`、`outlineWidth: '_borderWidths.sm'`）：任何属性都能用，同样由主题库填入。
@@ -119,6 +121,8 @@ export interface QualifiedShadowsTokens {}
 export interface QualifiedDurationsTokens {}
 /** 带组名的缓动 token */
 export interface QualifiedEasingsTokens {}
+/** 带组名的层级 token */
+export interface QualifiedZIndicesTokens {}
 export type { ConditionAliases, StyleValue } from './value';
 
 /** 动态样式：参数在运行时决定，编译为 CSS 变量与行内 style */
@@ -473,6 +477,7 @@ type OuterRadiiTokens = RadiiTokens;
 type OuterShadowsTokens = ShadowsTokens;
 type OuterDurationsTokens = DurationsTokens;
 type OuterEasingsTokens = EasingsTokens;
+type OuterZIndicesTokens = ZIndicesTokens;
 type OuterQualifiedSpaceTokens = QualifiedSpaceTokens;
 type OuterQualifiedColorsTokens = QualifiedColorsTokens;
 type OuterQualifiedFontsTokens = QualifiedFontsTokens;
@@ -488,6 +493,7 @@ type OuterQualifiedRadiiTokens = QualifiedRadiiTokens;
 type OuterQualifiedShadowsTokens = QualifiedShadowsTokens;
 type OuterQualifiedDurationsTokens = QualifiedDurationsTokens;
 type OuterQualifiedEasingsTokens = QualifiedEasingsTokens;
+type OuterQualifiedZIndicesTokens = QualifiedZIndicesTokens;
 
 export declare namespace css {
   /** 同具名导出的 {@link CSSProperties}（`css.CSSProperties` 和它是同一个类型） */
@@ -560,6 +566,8 @@ export declare namespace css {
   export type DurationsTokens = OuterDurationsTokens;
   /** 同具名导出的 {@link EasingsTokens}（`css.EasingsTokens` 和它是同一个类型） */
   export type EasingsTokens = OuterEasingsTokens;
+  /** 同具名导出的 {@link ZIndicesTokens}（`css.ZIndicesTokens` 和它是同一个类型） */
+  export type ZIndicesTokens = OuterZIndicesTokens;
   /** 同具名导出的 {@link QualifiedSpaceTokens}（`css.QualifiedSpaceTokens` 和它是同一个类型） */
   export type QualifiedSpaceTokens = OuterQualifiedSpaceTokens;
   /** 同具名导出的 {@link QualifiedColorsTokens}（`css.QualifiedColorsTokens` 和它是同一个类型） */
@@ -590,4 +598,6 @@ export declare namespace css {
   export type QualifiedDurationsTokens = OuterQualifiedDurationsTokens;
   /** 同具名导出的 {@link QualifiedEasingsTokens}（`css.QualifiedEasingsTokens` 和它是同一个类型） */
   export type QualifiedEasingsTokens = OuterQualifiedEasingsTokens;
+  /** 同具名导出的 {@link QualifiedZIndicesTokens}（`css.QualifiedZIndicesTokens` 和它是同一个类型） */
+  export type QualifiedZIndicesTokens = OuterQualifiedZIndicesTokens;
 }

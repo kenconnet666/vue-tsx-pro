@@ -82,7 +82,7 @@ export const toastStyles = css.create({
     boxSizing: 'border-box',
     position: 'fixed',
     insetInlineStart: '50%',
-    zIndex: 3000,
+    zIndex: '_toast',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -113,7 +113,7 @@ export const toastStyles = css.create({
   top: { insetBlockStart: '20%', transform: 'translateX(-50%)' },
   bottom: { insetBlockEnd: '20%', transform: 'translateX(-50%)' },
   icon: { fontSize: '2.5em' },
-  blocker: { position: 'fixed', inset: 0, zIndex: 3000 },
+  blocker: { position: 'fixed', inset: 0, zIndex: '_toast' },
 });
 
 const ICONS = { success: CircleCheck, fail: CircleX } as const;

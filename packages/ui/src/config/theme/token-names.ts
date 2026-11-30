@@ -1969,6 +1969,104 @@ declare module '@zerodep-dev/vue-tsx-pro-tsx/styles' {
      */
     '_strokeWidths.xl': unknown;
   }
+  /**
+   * 层级：盖在页面上的固定、粘性元素之间的先后。浮层（对话框、弹出框、菜单、提示、消息）渲染在顶层（top layer），
+   * 不在这张表里；组件内部互相盖住的小数字（1、2）也不在。宿主自己的固定头部、客服挂件要和组件排先后时，
+   * 覆盖这一组或按这些值取自己的
+   */
+  interface ZIndicesTokens {
+    /**
+     * `5`：正文里粘在滚动容器边上的元素（Affix）
+     *
+     * `zIndices.sticky`
+     */
+    _sticky: unknown;
+    /**
+     * `10`：应用的顶栏（AppShell），盖住滚动的正文与粘性侧栏
+     *
+     * `zIndices.header`
+     */
+    _header: unknown;
+    /**
+     * `20`：浮在页面上的按钮与整页滚动条（FloatButton、ScrollArea 的 fixed）
+     *
+     * `zIndices.float`
+     */
+    _float: unknown;
+    /**
+     * `50`：拖动中跟着指针的影子（KanbanBoard 的卡片）
+     *
+     * `zIndices.drag`
+     */
+    _drag: unknown;
+    /**
+     * `100`：键盘的跳转链接（SkipLink），获得焦点时盖住顶栏
+     *
+     * `zIndices.skipLink`
+     */
+    _skipLink: unknown;
+    /**
+     * `1000`：整页水印（Watermark fullscreen）
+     *
+     * `zIndices.watermark`
+     */
+    _watermark: unknown;
+    /**
+     * `2000`：页面顶上的加载条（LoadingBar）
+     *
+     * `zIndices.loadingBar`
+     */
+    _loadingBar: unknown;
+  }
+  /**
+   * 层级：盖在页面上的固定、粘性元素之间的先后。浮层（对话框、弹出框、菜单、提示、消息）渲染在顶层（top layer），
+   * 不在这张表里；组件内部互相盖住的小数字（1、2）也不在。宿主自己的固定头部、客服挂件要和组件排先后时，
+   * 覆盖这一组或按这些值取自己的
+   */
+  interface QualifiedZIndicesTokens {
+    /**
+     * `5`：正文里粘在滚动容器边上的元素（Affix）
+     *
+     * `zIndices.sticky`
+     */
+    '_zIndices.sticky': unknown;
+    /**
+     * `10`：应用的顶栏（AppShell），盖住滚动的正文与粘性侧栏
+     *
+     * `zIndices.header`
+     */
+    '_zIndices.header': unknown;
+    /**
+     * `20`：浮在页面上的按钮与整页滚动条（FloatButton、ScrollArea 的 fixed）
+     *
+     * `zIndices.float`
+     */
+    '_zIndices.float': unknown;
+    /**
+     * `50`：拖动中跟着指针的影子（KanbanBoard 的卡片）
+     *
+     * `zIndices.drag`
+     */
+    '_zIndices.drag': unknown;
+    /**
+     * `100`：键盘的跳转链接（SkipLink），获得焦点时盖住顶栏
+     *
+     * `zIndices.skipLink`
+     */
+    '_zIndices.skipLink': unknown;
+    /**
+     * `1000`：整页水印（Watermark fullscreen）
+     *
+     * `zIndices.watermark`
+     */
+    '_zIndices.watermark': unknown;
+    /**
+     * `2000`：页面顶上的加载条（LoadingBar）
+     *
+     * `zIndices.loadingBar`
+     */
+    '_zIndices.loadingBar': unknown;
+  }
 }
 
 export {};

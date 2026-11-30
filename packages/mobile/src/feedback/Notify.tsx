@@ -48,7 +48,7 @@ export const notifyStyles = css.create({
     position: 'fixed',
     insetBlockStart: 0,
     insetInline: 0,
-    zIndex: 3000,
+    zIndex: '_toast',
     paddingBlock: '0.6em',
     paddingInline: '_lg',
     // 刘海屏顶部的安全区

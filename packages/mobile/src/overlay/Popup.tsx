@@ -81,7 +81,7 @@ export const popupStyles = css.create({
   panel: {
     boxSizing: 'border-box',
     position: 'fixed',
-    zIndex: 2000,
+    zIndex: '_overlay',
     maxHeight: '100%',
     overflowY: 'auto',
     backgroundColor: '_surface',

@@ -502,6 +502,38 @@ export const strokeWidths = css.defineVars('vtp-stroke-widths', {
   xl: '3',
 });
 
+/**
+ * 层级：盖在页面上的固定、粘性元素之间的先后。浮层（对话框、弹出框、菜单、提示、消息）渲染在顶层（top layer），
+ * 不在这张表里；组件内部互相盖住的小数字（1、2）也不在。宿主自己的固定头部、客服挂件要和组件排先后时，
+ * 覆盖这一组或按这些值取自己的
+ */
+export const zIndices = css.defineVars('vtp-z-indices', {
+  /** `5`：正文里粘在滚动容器边上的元素（Affix） */
+  sticky: '5',
+  /** `10`：应用的顶栏（AppShell），盖住滚动的正文与粘性侧栏 */
+  header: '10',
+  /** `20`：浮在页面上的按钮与整页滚动条（FloatButton、ScrollArea 的 fixed） */
+  float: '20',
+  /** `50`：拖动中跟着指针的影子（KanbanBoard 的卡片） */
+  drag: '50',
+  /** `100`：键盘的跳转链接（SkipLink），获得焦点时盖住顶栏 */
+  skipLink: '100',
+  /** `1000`：整页水印（Watermark fullscreen） */
+  watermark: '1000',
+  /** `2000`：页面顶上的加载条（LoadingBar） */
+  loadingBar: '2000',
+});
+
+/** 毛玻璃的模糊半径（px，不随字号缩放），写成 `blur(${t.blurs.sm})` */
+export const blurs = css.defineVars('vtp-blurs', {
+  /** `2px`：盖在内容上的状态层（加载、过期），还能看出下面是什么 */
+  xs: '2px',
+  /** `4px`：压在图片上的小控件（轮播的箭头） */
+  sm: '4px',
+  /** `12px`：半透明的顶栏、面板 */
+  md: '12px',
+});
+
 /** 主题 tokens 的各组：组名 → 变量（`var(--vtp-space-md)`），用法见文件说明 */
 export const t = css.defineTokens({
   /** 颜色：背景与表面、填充、文字、边框、品牌色与状态色、图表色 */
@@ -534,4 +566,8 @@ export const t = css.defineTokens({
   durations,
   /** 缓动曲线 */
   easings,
+  /** 层级：固定、粘性元素之间的先后 */
+  zIndices,
+  /** 毛玻璃的模糊半径 */
+  blurs,
 });

@@ -207,7 +207,7 @@ export const kanbanBoardRecipe = css.recipe({
     ghost: {
       ...cardBase,
       position: 'fixed',
-      zIndex: 50,
+      zIndex: '_drag',
       pointerEvents: 'none',
       cursor: 'grabbing',
       boxShadow: '_lg',

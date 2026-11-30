@@ -161,7 +161,7 @@ const scrollAreaBarStyles = css.create({
   // 整页的滚动条：隐藏时仍接收指针，指针移到窗口边缘就显示出来
   hiddenReveal: { opacity: 0 },
   // 整页的滚动条固定在视口一侧，盖在粘性顶栏之上
-  fixed: { position: 'fixed', zIndex: 20 },
+  fixed: { position: 'fixed', zIndex: '_float' },
   // 两个方向都有时让出右下角，两条滚动条不重叠
   yCorner: { bottom: BAR },
   xCorner: { insetInlineEnd: BAR },

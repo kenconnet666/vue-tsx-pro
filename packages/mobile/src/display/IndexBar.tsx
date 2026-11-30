@@ -52,7 +52,7 @@ export const indexBarStyles = css.create({
     position: 'fixed',
     insetInlineEnd: 0,
     insetBlockStart: '50%',
-    zIndex: 200,
+    zIndex: '_float',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',

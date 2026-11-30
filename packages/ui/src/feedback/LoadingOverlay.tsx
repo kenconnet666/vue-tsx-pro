@@ -72,7 +72,7 @@ export const loadingOverlayRecipe = css.recipe({
     spinner: { fontSize: '_xl', color: '_accent' },
   },
   variants: {
-    blur: { true: { overlay: { backdropFilter: 'blur(2px)' } }, false: {} },
+    blur: { true: { overlay: { backdropFilter: `blur(${t.blurs.xs})` } }, false: {} },
   },
 });
 

@@ -20,6 +20,7 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { H1, H2, type HeadingProps } from '../base/Heading';
 import { useComponent } from '../config/components';
+import { t } from '../config/theme/tokens';
 import { Paragraph, type TextProps } from '../base/Text';
 import { Columns, useColumnsBoundary, useColumnsItem, type ColumnsProps } from '../layout/Columns';
 import { createFlex, Flex, type FlexProps } from '../layout/Flex';
@@ -58,8 +59,13 @@ export const docArticleRecipe = css.recipe({
   name: 'DocArticle',
   parts: ['article', 'description', 'body', 'row', 'section'],
   base: {
-    // 长文阅读：比界面文字（14px）大一号、行距宽松
-    article: { gap: BLOCK_GAP, minWidth: 0, fontSize: '15px', lineHeight: '_relaxed' },
+    // 长文阅读：比界面文字（md，14px）大一点（15px）、行距宽松；跟着主题的字号缩放
+    article: {
+      gap: BLOCK_GAP,
+      minWidth: 0,
+      fontSize: `calc(${t.fontSizes.md} * 15 / 14)`,
+      lineHeight: '_relaxed',
+    },
     // 简介保持适合阅读的行宽，宽版面时也不拉满
     description: { maxWidth: '48rem', lineHeight: '_relaxed' },
     body: { gap: BLOCK_GAP, minWidth: 0 },

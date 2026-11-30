@@ -916,4 +916,67 @@ export const tokenCatalog: readonly TokenGroupEntry[] = [
       },
     ],
   },
+  {
+    name: 'zIndices',
+    description:
+      '层级：盖在页面上的固定、粘性元素之间的先后。浮层（对话框、弹出框、菜单、提示、消息）渲染在顶层（top layer），不在这张表里；组件内部互相盖住的小数字（1、2）也不在。宿主自己的固定头部、客服挂件要和组件排先后时，覆盖这一组或按这些值取自己的',
+    tokens: [
+      {
+        name: 'sticky',
+        value: '5',
+        description: '`5`：正文里粘在滚动容器边上的元素（Affix）',
+      },
+      {
+        name: 'header',
+        value: '10',
+        description: '`10`：应用的顶栏（AppShell），盖住滚动的正文与粘性侧栏',
+      },
+      {
+        name: 'float',
+        value: '20',
+        description: '`20`：浮在页面上的按钮与整页滚动条（FloatButton、ScrollArea 的 fixed）',
+      },
+      {
+        name: 'drag',
+        value: '50',
+        description: '`50`：拖动中跟着指针的影子（KanbanBoard 的卡片）',
+      },
+      {
+        name: 'skipLink',
+        value: '100',
+        description: '`100`：键盘的跳转链接（SkipLink），获得焦点时盖住顶栏',
+      },
+      {
+        name: 'watermark',
+        value: '1000',
+        description: '`1000`：整页水印（Watermark fullscreen）',
+      },
+      {
+        name: 'loadingBar',
+        value: '2000',
+        description: '`2000`：页面顶上的加载条（LoadingBar）',
+      },
+    ],
+  },
+  {
+    name: 'blurs',
+    description: '毛玻璃的模糊半径（px，不随字号缩放），写成 `blur(${t.blurs.sm})`',
+    tokens: [
+      {
+        name: 'xs',
+        value: '2px',
+        description: '`2px`：盖在内容上的状态层（加载、过期），还能看出下面是什么',
+      },
+      {
+        name: 'sm',
+        value: '4px',
+        description: '`4px`：压在图片上的小控件（轮播的箭头）',
+      },
+      {
+        name: 'md',
+        value: '12px',
+        description: '`12px`：半透明的顶栏、面板',
+      },
+    ],
+  },
 ];

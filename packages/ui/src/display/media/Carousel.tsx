@@ -127,7 +127,7 @@ export const carouselRecipe = css.recipe({
       paddingInline: '_xs',
       borderRadius: '_full',
       backgroundColor: `color-mix(in srgb, ${t.colors.surface} 75%, transparent)`,
-      backdropFilter: 'blur(4px)',
+      backdropFilter: `blur(${t.blurs.sm})`,
     },
     pause: {},
     // 点击区域够大（24px），看得见的点是 ::after

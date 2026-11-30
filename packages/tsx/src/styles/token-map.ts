@@ -100,6 +100,7 @@ const groups = {
   shadows: ['boxShadow'],
   durations: ['transitionDuration', 'transitionDelay', 'animationDuration', 'animationDelay'],
   easings: ['transitionTimingFunction', 'animationTimingFunction'],
+  zIndices: ['zIndex'],
 };
 
 /** 有短写的 token 组 */

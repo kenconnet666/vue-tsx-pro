@@ -35,7 +35,7 @@ const corner = {
   position: 'fixed',
   insetInlineEnd: `calc(${t.space.lg} + env(safe-area-inset-right, 0px))`,
   insetBlockEnd: `calc(${t.space.lg} + env(safe-area-inset-bottom, 0px))`,
-  zIndex: 20,
+  zIndex: '_float',
 } as const;
 
 /**

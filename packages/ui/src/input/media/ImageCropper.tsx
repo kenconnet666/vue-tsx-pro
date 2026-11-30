@@ -22,6 +22,7 @@ import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import { focusRingStyles } from '../../utils/style/styles';
 import { Slider } from '../choice/Slider';
 import { useComponent } from '../../config/components';
+import { t } from '../../config/theme/tokens';
 
 /** 输出的选项：像素大小（只写一边时按宽高比算另一边；都不写时按图片原本的像素） */
 export interface ImageCropOutput {
@@ -128,10 +129,10 @@ export const imageCropperRecipe = css.recipe({
     // 裁剪框：四周用很大的阴影压暗，框本身留一条细边
     frame: {
       position: 'absolute',
-      boxShadow: '0 0 0 9999px rgb(0 0 0 / 0.5)',
+      boxShadow: `0 0 0 9999px ${t.colors.scrim}`,
       outlineWidth: '_xs',
       outlineStyle: 'solid',
-      outlineColor: 'rgb(255 255 255 / 0.8)',
+      outlineColor: '_onScrim',
       pointerEvents: 'none',
     },
     toolbar: { display: 'flex', alignItems: 'center', gap: '_xs' },

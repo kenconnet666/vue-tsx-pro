@@ -53,6 +53,7 @@ export const TOKEN_DOMAINS = {
   fontWeights: 'weight',
   lineHeights: 'lineHeight',
   opacities: 'opacity',
+  zIndices: 'zIndex',
 };
 
 /** WebkitBoxOrient → -webkit-box-orient */

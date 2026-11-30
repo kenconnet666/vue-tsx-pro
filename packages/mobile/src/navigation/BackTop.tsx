@@ -41,7 +41,7 @@ export interface BackTopProps extends PartProps<'button', 'type'> {
 export const backTopStyles = css.create({
   root: {
     position: 'fixed',
-    zIndex: 1500,
+    zIndex: '_backTop',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',

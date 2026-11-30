@@ -87,14 +87,15 @@ export const dropdownStyles = css.create({
     position: 'fixed',
     insetInline: 0,
     insetBlockEnd: 0,
-    zIndex: 2000,
+    zIndex: '_overlay',
     backgroundColor: '_overlay',
     opacity: { default: 0, '[data-state="open"]': 1 },
     transitionProperty: 'opacity',
     transitionDuration: '_md',
   },
   // 面板外面一层裁掉面板滑出来之前的部分
-  clip: { position: 'fixed', insetInline: 0, zIndex: 2001, overflow: 'hidden' },
+  // 和遮罩同一层：在 DOM 里排在遮罩后面，盖在它上面
+  clip: { position: 'fixed', insetInline: 0, zIndex: '_overlay', overflow: 'hidden' },
   panel: {
     maxHeight: '60vh',
     overflowY: 'auto',

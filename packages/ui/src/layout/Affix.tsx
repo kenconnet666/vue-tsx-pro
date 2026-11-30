@@ -54,7 +54,7 @@ export const affixRecipe = css.recipe({
   base: {
     root: {
       position: 'sticky',
-      zIndex: 5,
+      zIndex: '_sticky',
       transition: `box-shadow ${t.durations.sm} ${t.easings.standard}`,
     },
     // 哨兵：贴住的位置上一个零高度的元素，滚过它就是贴住了

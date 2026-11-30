@@ -1387,6 +1387,84 @@ declare module '@zerodep-dev/vue-tsx-pro-tsx/styles' {
      */
     '_strokeWidths.lg': unknown;
   }
+  /** 层级：固定、粘性元素与弹出层之间的先后；宿主自己的固定元素按这些值取 */
+  interface ZIndicesTokens {
+    /**
+     * 粘在滚动容器边上的元素（Sticky）`100`
+     *
+     * `zIndices.sticky`
+     */
+    _sticky: unknown;
+    /**
+     * 浮在列表上的索引（IndexBar）`200`
+     *
+     * `zIndices.float`
+     */
+    _float: unknown;
+    /**
+     * 固定在顶上、底下的栏（NavBar、TabBar）`1000`
+     *
+     * `zIndices.bar`
+     */
+    _bar: unknown;
+    /**
+     * 回到顶部的按钮 `1500`
+     *
+     * `zIndices.backTop`
+     */
+    _backTop: unknown;
+    /**
+     * 遮罩与弹出层（Overlay、Popup、下拉菜单）`2000`
+     *
+     * `zIndices.overlay`
+     */
+    _overlay: unknown;
+    /**
+     * 轻提示与顶部通知（Toast、Notify），盖在弹出层之上 `3000`
+     *
+     * `zIndices.toast`
+     */
+    _toast: unknown;
+  }
+  /** 层级：固定、粘性元素与弹出层之间的先后；宿主自己的固定元素按这些值取 */
+  interface QualifiedZIndicesTokens {
+    /**
+     * 粘在滚动容器边上的元素（Sticky）`100`
+     *
+     * `zIndices.sticky`
+     */
+    '_zIndices.sticky': unknown;
+    /**
+     * 浮在列表上的索引（IndexBar）`200`
+     *
+     * `zIndices.float`
+     */
+    '_zIndices.float': unknown;
+    /**
+     * 固定在顶上、底下的栏（NavBar、TabBar）`1000`
+     *
+     * `zIndices.bar`
+     */
+    '_zIndices.bar': unknown;
+    /**
+     * 回到顶部的按钮 `1500`
+     *
+     * `zIndices.backTop`
+     */
+    '_zIndices.backTop': unknown;
+    /**
+     * 遮罩与弹出层（Overlay、Popup、下拉菜单）`2000`
+     *
+     * `zIndices.overlay`
+     */
+    '_zIndices.overlay': unknown;
+    /**
+     * 轻提示与顶部通知（Toast、Notify），盖在弹出层之上 `3000`
+     *
+     * `zIndices.toast`
+     */
+    '_zIndices.toast': unknown;
+  }
 }
 
 export {};

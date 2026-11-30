@@ -50,7 +50,7 @@ import { useMediaQuery } from '../utils/dom/media-query';
 import { useEventListener } from '../utils/dom/event-listener';
 import { useRouterLink } from '../utils/dom/link';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
-import { breakpoints } from '../config/theme/tokens';
+import { breakpoints, t } from '../config/theme/tokens';
 import { focusRingStyles } from '../utils/style/styles';
 import { layoutVars } from '../utils/style/vars';
 import { useComponent } from '../config/components';
@@ -219,7 +219,7 @@ export const appShellRecipe = css.recipe({
       position: 'sticky',
       top: 0,
       // 盖住滚动的正文与粘性侧栏；低于浮层（顶层渲染）与 SkipLink
-      zIndex: 10,
+      zIndex: '_header',
       boxSizing: 'border-box',
       display: 'flex',
       alignItems: 'center',
@@ -231,7 +231,7 @@ export const appShellRecipe = css.recipe({
       borderBlockEndStyle: 'solid',
       borderBlockEndColor: '_border',
       backgroundColor: '_surfaceTranslucent',
-      backdropFilter: 'blur(12px) saturate(1.5)',
+      backdropFilter: `blur(${t.blurs.md}) saturate(1.5)`,
     },
     menuButton: { display: { default: 'inline-flex', [breakpoints.lg]: 'none' }, flexShrink: 0 },
     brand: { display: 'flex', alignItems: 'center', gap: '_sm', flexShrink: 0, minWidth: 0 },
@@ -250,7 +250,7 @@ export const appShellRecipe = css.recipe({
       position: 'fixed',
       top: '_sm',
       insetInlineEnd: '_lg',
-      zIndex: 10,
+      zIndex: '_header',
       backgroundColor: '_surfaceTranslucent',
       opacity: { default: 0.6, _hover: 1, _focusVisible: 1 },
     },

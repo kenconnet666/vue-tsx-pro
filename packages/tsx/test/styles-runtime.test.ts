@@ -174,7 +174,8 @@ describe('变量组、主题、token 与关键帧', () => {
     const styles = create({
       box: { padding: '_md', outlineColor: '_colors.fg', width: '_space.md' },
       bad: { padding: '_nope' },
-      noGroup: { zIndex: '_md' },
+      // gridArea 没有短写对应的 token 组
+      noGroup: { gridArea: '_md' },
     });
     const rules = rulesOf(attrs(styles.box).class);
     expect(rules).toContain('padding: var(--test-space-md)');

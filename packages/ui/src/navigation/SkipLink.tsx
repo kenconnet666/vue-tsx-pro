@@ -36,7 +36,7 @@ export const skipLinkRecipe = css.recipe({
       insetBlockStart: '_sm',
       insetInlineStart: '_sm',
       // 盖在粘性顶栏之上
-      zIndex: 100,
+      zIndex: '_skipLink',
       paddingBlock: '_sm',
       paddingInline: '_md',
       borderRadius: '_md',

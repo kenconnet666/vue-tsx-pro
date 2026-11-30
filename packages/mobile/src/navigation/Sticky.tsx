@@ -23,7 +23,7 @@ export interface StickyProps extends PartProps<'div'> {
 
 /** Sticky 的样式：root */
 export const stickyStyles = css.create({
-  root: { position: 'sticky', zIndex: 100 },
+  root: { position: 'sticky', zIndex: '_sticky' },
 });
 
 /** 吸顶（div） */

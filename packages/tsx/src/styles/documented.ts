@@ -29,11 +29,13 @@ import type {
   QualifiedSizesTokens,
   QualifiedSpaceTokens,
   QualifiedStrokeWidthsTokens,
+  QualifiedZIndicesTokens,
   RadiiTokens,
   ShadowsTokens,
   SizesTokens,
   SpaceTokens,
   StrokeWidthsTokens,
+  ZIndicesTokens,
 } from './index';
 
 /** 样式对象：每个属性带中文说明，值类型引用 CSS 类型表（css-properties.ts） */
@@ -8319,7 +8321,11 @@ export interface DocumentedStyles {
    * 数字值不加单位；初始值 `auto`；不继承；Baseline：2018 年起广泛可用。
    * @see https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/z-index
    */
-  zIndex?: StyleValue<KeywordValue<ZIndexValues, CSSProperties['zIndex']>>;
+  zIndex?: StyleValue<
+    | KeywordValue<ZIndexValues, CSSProperties['zIndex']>
+    | keyof ZIndicesTokens
+    | keyof QualifiedZIndicesTokens
+  >;
   /**
    * 设置元素及其布局的缩放比例，与 transform:scale 的布局行为不同。（zoom）
    *

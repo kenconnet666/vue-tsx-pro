@@ -183,8 +183,8 @@ export interface WorkbenchProps extends PartProps<'div'>, WorkbenchParts {
   children?: VNodeChild;
 }
 
-/** 竖条上的一组按钮、窗口标题栏的按钮之间的间隔：紧挑着 */
-const tight = '2px';
+/** 竖条上的一组按钮、窗口标题栏的按钮之间的间隔：紧挑着（间距里最小的一档） */
+const tight = '_xxs';
 /** 铺满所在的那一层（分栏里套的分栏、工具窗口：栏是滚动区域，内容层按内容定高，height: 100% 撑不住） */
 const fill = { position: 'absolute', inset: 0 } as const;
 
@@ -246,7 +246,7 @@ export const workbenchRecipe = css.recipe({
       minHeight: '1.875rem',
       flexShrink: 0,
       paddingInlineStart: '_sm',
-      paddingInlineEnd: '2px',
+      paddingInlineEnd: '_xxs',
       borderBlockEndWidth: 1,
       borderBlockEndStyle: 'solid',
       borderBlockEndColor: '_borderMuted',

@@ -287,7 +287,7 @@ export const mapChartRecipe = css.recipe({
     swatch: { width: '0.875rem', height: '0.625rem', borderRadius: '2px' },
     ramp: { flexGrow: 1, maxWidth: '16rem', height: '0.5rem', borderRadius: '_full' },
     // 缩放按钮：在标题行的结束边（导出菜单前面）
-    zoom: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginInlineStart: 'auto' },
+    zoom: { display: 'inline-flex', alignItems: 'center', gap: '_xxs', marginInlineStart: 'auto' },
     wheelHint: { marginInlineEnd: '_sm', color: '_textMuted', fontSize: '_xs' },
     skeleton: { display: 'block', width: '100%', height: '100%' },
   },

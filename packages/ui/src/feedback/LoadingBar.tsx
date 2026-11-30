@@ -125,7 +125,7 @@ export const loadingBarRecipe = css.recipe({
       position: 'fixed',
       insetInline: 0,
       insetBlockStart: 0,
-      zIndex: 2000,
+      zIndex: '_loadingBar',
       height: '_borderWidths.md',
       pointerEvents: 'none',
       opacity: 0,

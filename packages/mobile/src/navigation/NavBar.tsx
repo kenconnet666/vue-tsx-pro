@@ -50,7 +50,7 @@ export const navBarStyles = css.create({
     position: 'fixed',
     insetBlockStart: 0,
     insetInline: 0,
-    zIndex: 1000,
+    zIndex: '_bar',
     paddingBlockStart: 'env(safe-area-inset-top)',
   },
   border: {

@@ -144,7 +144,8 @@ export const slideCaptchaRecipe = css.recipe({
       top: 0,
       height: '_full',
       pointerEvents: 'none',
-      filter: 'drop-shadow(0 2px 6px rgb(0 0 0 / 0.45))',
+      // 拼图块压在任意的背景图上：用遮罩色做投影，主题里调深浅跟着变
+      filter: `drop-shadow(0 2px 6px ${t.colors.scrim})`,
     },
     // 贴着图的角，图为圆角裁掉了溢出：焦点环画在里面
     refresh: [focusRingStyles.inset, { position: 'absolute', top: '_xs', insetInlineEnd: '_xs' }],
