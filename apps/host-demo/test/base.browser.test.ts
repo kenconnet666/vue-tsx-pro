@@ -379,11 +379,14 @@ describe('虚拟列表：VirtualList', () => {
 });
 
 describe('开关：Switch', () => {
-  it('轨道里有文字时随文字加宽，打开时滑块贴着结束边', () => {
+  it('轨道里放图标时和普通开关一样大（图标装得进标准轨道），打开时滑块贴着结束边', () => {
     const input = $<HTMLInputElement>('.switch-loading-demo');
     const plain = input.closest('li')!.querySelector<HTMLInputElement>('input[role="switch"]')!;
     const track = input.getBoundingClientRect();
-    expect(track.width).toBeGreaterThan(plain.getBoundingClientRect().width);
+    // 内容两侧只让出滑块的位置，一个图标不撑宽轨道；各平台字体排版差零点几像素，留 2px
+    const plainWidth = plain.getBoundingClientRect().width;
+    expect(track.width).toBeGreaterThanOrEqual(plainWidth - 0.5);
+    expect(track.width).toBeLessThanOrEqual(plainWidth + 2);
     const thumb = input.parentElement!.lastElementChild!.getBoundingClientRect();
     expect(input.checked).toBe(true);
     expect(track.right - thumb.right).toBeLessThan(track.height / 2);
