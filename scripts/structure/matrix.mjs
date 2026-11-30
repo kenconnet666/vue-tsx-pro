@@ -34,9 +34,11 @@ const files = (pattern) =>
 // @internal 的组件不进入口，但它的类型可能还从同一个模块转出）
 const exported = new Set(
   files('packages/ui/src/{index.ts,*/index.ts}').flatMap((path) =>
-    [...read(path).replace(/from\s+'[^']*'/g, '').matchAll(/\b([A-Z]\w*)\b/g)].map(
-      (match) => match[1],
-    ),
+    [
+      ...read(path)
+        .replace(/from\s+'[^']*'/g, '')
+        .matchAll(/\b([A-Z]\w*)\b/g),
+    ].map((match) => match[1]),
   ),
 );
 

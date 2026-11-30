@@ -51,12 +51,19 @@ export interface SunburstNode {
 
 /** 画出来的一块：节点、从第一层到它的路径、层级（第一层是 1）、数值、角度与颜色 */
 export interface SunburstArc {
+  /** 这一块的节点 */
   node: SunburstNode;
+  /** 从第一层到它的名字 */
   path: readonly string[];
+  /** 层级：第一层是 1 */
   depth: number;
+  /** 数值：叶子是自己的值，有子节点时是子节点之和 */
   value: number;
+  /** 起始角（弧度，从正上方顺时针） */
   start: number;
+  /** 结束角（弧度） */
   end: number;
+  /** 颜色：第一层按色板取，里层跟着它的第一层 */
   color: string;
 }
 

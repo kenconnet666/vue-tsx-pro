@@ -27,7 +27,9 @@ export function sequentialColor(base: string, ratio: number, bins?: number): str
 
 /** 色带图例用到的部件层：外层、色带（各图表的配方里各自给） @internal */
 export interface ChartColorScaleParts {
+  /** 色带图例的外层（两端的数值与色带） */
   scale: PartLayer;
+  /** 色带本身 */
   scaleRamp: PartLayer;
 }
 

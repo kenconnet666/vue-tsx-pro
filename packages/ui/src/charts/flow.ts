@@ -35,6 +35,7 @@ export interface ResolvedFlowNode extends FlowNode {
 
 /** 布局用的一条流向：原来的流向加上转成 number 的流量（部件属性按项给时也是它） */
 export interface FlowLayoutLink extends FlowLink {
+  /** 流量：value 转成的 number（bigint、Decimal 先换算） */
   amount: number;
 }
 

@@ -13,7 +13,10 @@ it('挂载期间隐藏原生滚动条，卸载后恢复；轨道、滑块接部�
   let shown = _state(true);
   const root = mount(() =>
     shown ? (
-      <PageScrollbar propsScrollbar={{ class: 'page-track' }} propsThumb={{ class: 'page-thumb' }} />
+      <PageScrollbar
+        propsScrollbar={{ class: 'page-track' }}
+        propsThumb={{ class: 'page-thumb' }}
+      />
     ) : null,
   );
   await nextTick();

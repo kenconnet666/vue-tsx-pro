@@ -42,9 +42,13 @@ import { resolveColor, seriesValue, type ChartColor, type NumericKey } from './s
 
 /** 一天：日期（ISO）、数值与颜色；row 是这一天对应的那一行数据（没有数据的日子没有） */
 export interface CalendarHeatmapDay<T> {
+  /** 这一天对应的那一行数据；没有数据的日子没有 */
   row: T | undefined;
+  /** 日期（ISO，'2026-10-20'） */
   date: string;
+  /** 数值；没有数据时没有 */
   value: NumericValue | undefined;
+  /** 按数值取的颜色 */
   color: string;
 }
 

@@ -128,7 +128,9 @@ export interface MapProjections {
 
 /** 地图上的一块区域：要素的 id，和 areas 里对应的数据（没给数据的区域没有） */
 export interface MapChartFeature {
+  /** 要素的 id（地图数据里的编码） */
   id: string;
+  /** areas 里对应的数据；没给数据的区域没有 */
   area?: MapArea;
 }
 

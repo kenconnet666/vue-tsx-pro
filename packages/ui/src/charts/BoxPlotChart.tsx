@@ -59,9 +59,13 @@ export interface BoxPlotStats {
 
 /** 一个类目：那一行数据、名字与它的统计 */
 export interface BoxPlotItem<T> {
+  /** 那一行数据 */
   row: T;
+  /** 这一行在 data 里的位置 */
   index: number;
+  /** 类目的名字 */
   name: string;
+  /** 五数概括与离群值；没有数值时 null */
   stats: BoxPlotStats | null;
 }
 
@@ -115,6 +119,7 @@ export type NumericListKey<T> = {
 }[keyof T] &
   string;
 
+/** 箱线图的属性；未声明的属性落到外层 div 上 */
 export interface BoxPlotChartProps<T extends object>
   extends
     PartProps<'div', 'role' | 'aria-busy' | 'color'>,

@@ -37,16 +37,21 @@ import { useComponent } from '../config/components';
 
 /** 一个维度（一根轴）：那一行数据、它的位置和名字 */
 export interface RadarAxis<T> {
+  /** 那一行数据 */
   row: T;
   /** 在 data 里的位置 */
   index: number;
+  /** 维度的名字 */
   label: string;
 }
 
 /** 一个系列在一个维度上的点 */
 export interface RadarPoint<T> {
+  /** 哪个系列 */
   series: ResolvedSeries<T>;
+  /** 哪个维度 */
   axis: RadarAxis<T>;
+  /** 数值；没有数值时没有 */
   value: NumericValue | undefined;
 }
 

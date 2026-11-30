@@ -97,7 +97,10 @@ export const modelViewerRecipe = css.recipe({
     // 内容层不定位：提示按外层（整块）铺满、居中
     content: { position: 'static' },
     // 加载中、出错的提示：盖在画布中间
-    overlay: [layerStyles.overlay, { display: 'flex', alignItems: 'center', justifyContent: 'center' }],
+    overlay: [
+      layerStyles.overlay,
+      { display: 'flex', alignItems: 'center', justifyContent: 'center' },
+    ],
   },
   variants: {
     interactive: { true: { root: { cursor: 'grab', touchAction: 'pan-y' } }, false: {} },

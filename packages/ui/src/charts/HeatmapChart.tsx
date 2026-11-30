@@ -38,10 +38,15 @@ import { resolveColor, seriesValue, type ChartColor, type NumericKey } from './s
 
 /** 一格：行、列的名字，数值与颜色；row 是这一格对应的那一行数据（没有数据的格子没有） */
 export interface HeatmapCell<T> {
+  /** 这一格对应的那一行数据；没有数据的格子没有 */
   row: T | undefined;
+  /** 列的名字 */
   x: string;
+  /** 行的名字 */
   y: string;
+  /** 数值；没有数据时没有 */
   value: NumericValue | undefined;
+  /** 按数值取的颜色 */
   color: string;
 }
 

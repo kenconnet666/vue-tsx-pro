@@ -426,8 +426,11 @@ export type XYChartLayers = Readonly<Record<XYChartPart, PartLayer>>;
 
 /** 取部件层时可以给的档位 */
 export interface XYChartLayerState {
+  /** 标注的种类（数值、合计……）：取 label 部件对应档位的样式 */
   labelKind?: XYChartLabelKind;
+  /** 点是实心还是空心 */
   dot?: 'filled' | 'hollow';
+  /** 横向（条形图）：坐标轴与标注换方向 */
   horizontal?: boolean;
 }
 

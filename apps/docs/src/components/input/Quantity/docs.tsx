@@ -20,13 +20,15 @@ export default _component(() => () => (
     <Examples>
       <ExampleColumn>
         <Example id="cart" title="购物车" demo={Cart}>
-          默认从 1 起、步长 1（只能是整数），<Code>max</Code> 写库存：到了上下限对应的按钮不可用，直接输入超出的数失焦时夹回范围。宽度紧凑，放在列表、表格的一格里不被压窄。
+          默认从 1 起、步长 1（只能是整数），<Code>max</Code>{' '}
+          写库存：到了上下限对应的按钮不可用，直接输入超出的数失焦时夹回范围。宽度紧凑，放在列表、表格的一格里不被压窄。
         </Example>
       </ExampleColumn>
       <ExampleColumn>
         <Example id="states" title="尺寸与状态" demo={States}>
           建在 NumberField 上（<Code>stepperPlacement="sides"</Code>）：外观（<Code>size</Code>、
-          <Code>variant</Code>、<Code>radius</Code>）、单位（<Code>suffix</Code>）、步长、表单提交都和它一样。要小数、按钮靠在一边时用 NumberField。
+          <Code>variant</Code>、<Code>radius</Code>）、单位（<Code>suffix</Code>
+          ）、步长、表单提交都和它一样。要小数、按钮靠在一边时用 NumberField。
         </Example>
       </ExampleColumn>
     </Examples>

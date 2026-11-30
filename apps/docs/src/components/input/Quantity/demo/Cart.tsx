@@ -20,8 +20,7 @@ export default _component(() => {
   const format = useFormat();
   let counts = _state<Record<string, number | null>>({ cable: 20, relay: 2, fuse: 1 });
   const money = (value: number) => format.number(value, { style: 'currency', currency: 'CNY' });
-  const total = () =>
-    products.reduce((sum, item) => sum + item.price * (counts[item.id] ?? 0), 0);
+  const total = () => products.reduce((sum, item) => sum + item.price * (counts[item.id] ?? 0), 0);
 
   return () => (
     <Flex direction="column" gap="md">

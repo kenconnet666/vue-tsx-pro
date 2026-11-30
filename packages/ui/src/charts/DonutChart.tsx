@@ -36,11 +36,15 @@ import { resolveColor, seriesValue, type ChartColor, type NumericKey } from './s
 
 /** 一个扇区：一行数据加上它的名字与颜色 */
 export interface DonutChartSlice<T> {
+  /** 那一行数据 */
   row: T;
   /** 这一行在 data 里的位置 */
   index: number;
+  /** 扇区的名字 */
   name: string;
+  /** 扇区的颜色 */
   color: string;
+  /** 数值；没有数值时没有 */
   value: NumericValue | undefined;
 }
 

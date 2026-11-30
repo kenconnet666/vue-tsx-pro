@@ -161,7 +161,9 @@ export function pointerIn(event: { clientX: number; clientY: number }, element: 
 
 /** 事件落在的数据元素：最近的带 `data-<kind>`（值是序号）的祖先；几种都有时按 kinds 的先后 */
 export interface ChartHit<K extends string> {
+  /** 哪一种元素（`data-<kind>` 的 kind） */
   kind: K;
+  /** 它的序号（`data-<kind>` 的值） */
   index: number;
 }
 

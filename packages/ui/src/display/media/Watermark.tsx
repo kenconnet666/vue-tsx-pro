@@ -209,7 +209,11 @@ export const Watermark = _component(
               ...s.layer,
               sx: [
                 s.layer.sx,
-                tile && watermarkTileStyles[kind === 'image' ? 'image' : 'mask'](`url(${tile.url})`, size!),
+                tile &&
+                  watermarkTileStyles[kind === 'image' ? 'image' : 'mask'](
+                    `url(${tile.url})`,
+                    size!,
+                  ),
                 kind === 'text' && !!options.color && watermarkTileStyles.color(options.color),
               ],
             },

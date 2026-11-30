@@ -24,6 +24,7 @@ export interface QuantityProps extends Omit<NumberFieldProps, 'stepper' | 'stepp
 
 /** Quantity 的状态档位：有前缀或后缀（单位）时外壳加宽 */
 export interface QuantityStates {
+  /** 有前缀或后缀：外壳加宽，放得下单位 */
   affix?: boolean;
 }
 
