@@ -33,7 +33,7 @@ export interface PagerProps extends PartProps<'nav'> {
   /** 下一篇；最后一篇没有 */
   next?: PagerLink;
   /** 两个链接（a）的部件属性 */
-  propsLink?: PartProps<'a'>;
+  propsLink?: PartProps<'a', 'href' | 'rel'>;
 }
 
 /**

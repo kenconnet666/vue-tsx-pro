@@ -125,23 +125,23 @@ export interface CommentComposerProps extends PartProps<'div'> {
   /** 输入框的提示，默认取文案 */
   placeholder?: string;
   /** 输入框（Mentions）的部件属性；它的 aria-label 是输入框的名称 */
-  propsMentions?: Partial<MentionsProps>;
+  propsMentions?: Omit<Partial<MentionsProps>, 'items'>;
   /** 头像的部件属性 */
   propsAvatar?: Partial<AvatarProps>;
   /** 头像右边那一列（输入框、附件、按钮）的部件属性 */
   propsMain?: PartProps<'div'>;
   /** 附件上传（Upload）的部件属性 */
-  propsUpload?: Partial<UploadProps>;
+  propsUpload?: Omit<Partial<UploadProps>, 'upload'>;
   /** 发送失败的提示的部件属性 */
-  propsError?: PartProps<'div'>;
+  propsError?: PartProps<'div', 'role'>;
   /** 底部那一行（附件按钮、提示、取消、发送）的部件属性 */
   propsFooter?: PartProps<'div'>;
   /** 附件按钮的部件属性 */
-  propsAttach?: Partial<ButtonProps>;
+  propsAttach?: Omit<Partial<ButtonProps>, 'aria-pressed'>;
   /** 取消按钮的部件属性 */
   propsCancel?: Partial<ButtonProps>;
   /** 发送按钮的部件属性 */
-  propsSend?: Partial<ButtonProps>;
+  propsSend?: Omit<Partial<ButtonProps>, 'disabled' | 'loading'>;
 }
 
 /** 留言旁的小字：时间、“已编辑”、附件大小 */
@@ -464,7 +464,7 @@ export interface CommentThreadProps extends PartProps<'div'> {
   /** “现在”的时间戳：相对时间按它算，默认是当前时间（文档与测试里固定它） */
   now?: number;
   /** 列表（ul）的部件属性 */
-  propsList?: PartProps<'ul'>;
+  propsList?: PartProps<'ul', 'aria-label'>;
   /** 每条留言（li）的部件属性，可以按条计算 */
   propsItem?: PartProps<'li'> | ((comment: CommentItem) => PartProps<'li'>);
   /** 头像的部件属性 */
@@ -474,7 +474,7 @@ export interface CommentThreadProps extends PartProps<'div'> {
   /** “回复”按钮的部件属性 */
   propsReply?: Partial<ButtonProps>;
   /** 头像右边的内容（article）的部件属性 */
-  propsBody?: PartProps<'article'>;
+  propsBody?: PartProps<'article', 'aria-label'>;
   /** 作者、身份、时间那一行的部件属性 */
   propsHeader?: PartProps<'div'>;
   /** 作者名的部件属性 */
@@ -482,15 +482,15 @@ export interface CommentThreadProps extends PartProps<'div'> {
   /** 留言内容（MentionText）的部件属性 */
   propsContent?: Partial<MentionTextProps>;
   /** 附件列表（ul）的部件属性 */
-  propsAttachments?: PartProps<'ul'>;
+  propsAttachments?: PartProps<'ul', 'aria-label'>;
   /** 回复按钮与 actions 那一行的部件属性 */
   propsActions?: PartProps<'div'>;
   /** 回复列表（ul）的部件属性 */
-  propsReplies?: PartProps<'ul'>;
+  propsReplies?: PartProps<'ul', 'aria-label'>;
   /** 没有留言时的 Empty 的部件属性 */
   propsEmpty?: Partial<EmptyProps>;
   /** 输入框（CommentComposer）的部件属性 */
-  propsComposer?: Partial<Omit<CommentComposerProps, 'onSend'>>;
+  propsComposer?: Omit<Partial<Omit<CommentComposerProps, 'onSend'>>, 'autofocus' | 'initialText'>;
 }
 
 /** 一串留言与回复，下面是输入框 */

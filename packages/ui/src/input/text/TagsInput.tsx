@@ -106,7 +106,7 @@ export interface TagsInputBaseProps<T>
   /** 自定义建议的内容 */
   children?: (item: T, state: OptionRenderState) => VNodeChild;
   /** 外壳的部件属性 */
-  propsRoot?: PartProps<'div'>;
+  propsRoot?: PartProps<'div', 'aria-disabled'>;
   /** 每个标签的部件属性，可以按值计算 */
   propsTag?: Partial<TagProps> | ((value: string) => Partial<TagProps>);
   /** 清空按钮的部件属性 */

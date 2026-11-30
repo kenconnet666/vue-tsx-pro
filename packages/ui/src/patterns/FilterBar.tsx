@@ -94,23 +94,23 @@ export interface FilterBarProps extends PartProps<'form', FilterBarManaged>, Fil
   /** 按钮区的部件属性 */
   propsActions?: PartProps<'div'>;
   /** 查询按钮的部件属性 */
-  propsSearch?: Partial<ButtonProps>;
+  propsSearch?: Omit<Partial<ButtonProps>, 'type'>;
   /** 重置按钮的部件属性 */
-  propsReset?: Partial<ButtonProps>;
+  propsReset?: Omit<Partial<ButtonProps>, 'type'>;
   /** 展开收起按钮的部件属性 */
-  propsToggle?: Partial<ButtonProps>;
+  propsToggle?: Omit<Partial<ButtonProps>, 'aria-controls' | 'aria-expanded' | 'type'>;
   /** 展开的条件的栅格的部件属性 */
-  propsMore?: PartProps<'div'>;
+  propsMore?: PartProps<'div', 'id'>;
   /** 高级筛选的字段：给了时按钮区多一个“高级筛选” */
   conditionFields?: readonly ConditionField[];
   /** 高级筛选的条件：父级写 _condition={condition}；没有时是 null，“重置”时清成 null */
   _condition?: Condition | null;
   /** 高级筛选按钮的部件属性 */
-  propsAdvancedToggle?: Partial<ButtonProps>;
+  propsAdvancedToggle?: Omit<Partial<ButtonProps>, 'aria-controls' | 'aria-expanded' | 'type'>;
   /** 高级筛选那一行（条件构造器）的部件属性 */
-  propsAdvanced?: Partial<ConditionBuilderProps>;
+  propsAdvanced?: Omit<Partial<ConditionBuilderProps>, 'id'>;
   /** 收起高级筛选后“清除”条件的按钮的部件属性 */
-  propsClearAdvanced?: Partial<ButtonProps>;
+  propsClearAdvanced?: Omit<Partial<ButtonProps>, 'type'>;
   /** 常用的条件：Field */
   children?: VNodeChild;
 }

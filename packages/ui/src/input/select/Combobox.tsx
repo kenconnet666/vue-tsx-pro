@@ -119,7 +119,10 @@ export interface ComboboxBaseProps<T>
   /** 清空按钮的部件属性 */
   propsClear?: Partial<PresetIconButtonProps>;
   /** 切换按钮（下拉箭头）的部件属性 */
-  propsChevron?: Partial<IconButtonProps>;
+  propsChevron?: Omit<
+    Partial<IconButtonProps>,
+    'aria-controls' | 'aria-expanded' | 'disabled' | 'tabindex'
+  >;
   /** 弹出层的部件属性 */
   propsPopover?: PartProps<'div', 'id' | 'popover'>;
   /** 列表的部件属性 */

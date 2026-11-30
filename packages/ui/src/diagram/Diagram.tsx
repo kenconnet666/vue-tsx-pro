@@ -262,7 +262,9 @@ export interface DiagramViewOptions {
 
 /** 未声明的属性落到视口（Root）上：aria-label 写画布画的是什么 */
 export interface DiagramProps<N extends DiagramNodeItem, E extends DiagramEdgeItem>
-  extends PartProps<'div', 'role' | 'tabindex' | 'draggable'>, DiagramViewOptions {
+  extends
+    PartProps<'div', 'role' | 'tabindex' | 'draggable' | 'aria-roledescription'>,
+    DiagramViewOptions {
   /** 节点：位置与大小由使用方给（排布的结果或用户摆的位置） */
   nodes: readonly N[];
   /** 连线 */
@@ -333,7 +335,7 @@ export interface DiagramProps<N extends DiagramNodeItem, E extends DiagramEdgeIt
   /** 框选框的部件属性 */
   propsMarquee?: PartProps<'div'>;
   /** 对齐线的部件属性 */
-  propsGuide?: PartProps<'line'>;
+  propsGuide?: PartProps<'line', 'x1' | 'x2' | 'y1' | 'y2'>;
   /** 连线加粗的透明命中区域的部件属性 */
   propsEdgeHit?: PartProps<'path', 'd'>;
   /** 连线的线（也用在拉线时的预览上）的部件属性 */

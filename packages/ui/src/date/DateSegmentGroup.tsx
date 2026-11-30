@@ -46,7 +46,10 @@ export type DateSegmentManaged =
   | 'aria-disabled';
 
 /** 未声明的属性落到这一组（role="group"）上 */
-export interface DateSegmentGroupProps extends PartProps<'div', DateSegmentGroupManaged> {
+export interface DateSegmentGroupProps extends PartProps<
+  'div',
+  DateSegmentGroupManaged | 'aria-disabled'
+> {
   /** 分段状态（useDateSegments） */
   segments: DateSegmentsState;
   /** 不可用：段不能聚焦 */

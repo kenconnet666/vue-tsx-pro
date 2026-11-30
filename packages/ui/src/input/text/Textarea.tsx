@@ -51,7 +51,7 @@ export interface TextareaProps extends PartProps<'textarea', TextareaManaged>, C
   /** 外壳的部件属性 */
   propsRoot?: PartProps<'div'>;
   /** 字数计数的部件属性 */
-  propsCount?: Partial<CharacterCountProps>;
+  propsCount?: Omit<Partial<CharacterCountProps>, 'id'>;
   /** 清空与计数都有时，叠成的那一列的部件属性 */
   propsTrailing?: PartProps<'span'>;
 }

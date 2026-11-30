@@ -34,7 +34,8 @@ describe('Timeline', () => {
           { title: '已发货' },
         ]}
         propsRail={{ class: 'rail' }}
-        propsLine={{ class: 'line', 'aria-hidden': false }}
+        // aria-hidden 由组件管理：类型里没有它，硬写上去也不生效
+        propsLine={{ class: 'line', 'aria-hidden': false } as never}
         propsTitle={{ class: 'title' }}
         propsTime={{ class: 'time', title: '下单时间' }}
         propsDescription={{ class: 'description' }}

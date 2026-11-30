@@ -69,7 +69,7 @@ export interface QRCodeProps extends PartProps<'div', 'role'>, QRCodeOptions {
   /** 已过期时点“刷新” */
   onRefresh?: () => void;
   /** svg 的部件属性 */
-  propsCode?: PartProps<'svg', 'role' | 'viewBox'>;
+  propsCode?: PartProps<'svg', 'role' | 'viewBox' | 'aria-label'>;
   /** logo 底板的部件属性 */
   propsLogo?: PartProps<'div'>;
   /** 状态层的部件属性 */

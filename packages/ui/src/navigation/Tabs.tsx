@@ -265,13 +265,13 @@ export interface TabListProps extends PartProps<'div', TabListManaged> {
   /** 标签栏右边“全部标签页”的菜单（标签多、放不下时一眼找到并切过去） */
   showAllMenu?: boolean;
   /** line 样式的下划线指示条的部件属性 */
-  propsIndicator?: PartProps<'span'>;
+  propsIndicator?: PartProps<'span', 'aria-hidden'>;
   /** 横排时包着标签列表与右边按钮的那一层的部件属性 */
   propsBar?: PartProps<'div'>;
   /** “新建标签页”按钮的部件属性 */
   propsAdd?: Partial<IconButtonProps>;
   /** 标签放不下时两头的滚动按钮的部件属性 */
-  propsScrollButton?: Partial<IconButtonProps>;
+  propsScrollButton?: Omit<Partial<IconButtonProps>, 'disabled' | 'tabindex'>;
   children?: VNodeChild;
 }
 
@@ -634,7 +634,7 @@ export interface TabProps extends PartProps<'button', TabManaged> {
    */
   onClose?: () => void;
   /** 关闭按钮的部件属性 */
-  propsClose?: Partial<IconButtonProps>;
+  propsClose?: Omit<Partial<IconButtonProps>, 'aria-hidden' | 'disabled' | 'tabindex'>;
   children?: VNodeChild;
 }
 

@@ -73,7 +73,11 @@ import { SearchField, type SearchFieldProps } from '../text/SearchField';
 
 /** 未声明的属性落到触发按钮（主元素）上，外壳用 propsRoot */
 export interface TreeSelectProps<T>
-  extends PartProps<'button', SelectManaged>, ControlOptions, ControlIconOptions, OpenChangeProps {
+  extends
+    PartProps<'button', SelectManaged | 'aria-readonly'>,
+    ControlOptions,
+    ControlIconOptions,
+    OpenChangeProps {
   /** 顶层节点；有 load 时是第一次加载之前的树（编辑页放上已选节点的那一枝） */
   items?: readonly T[];
   /** 节点的 key，整棵树里唯一：也是选中后写回的值 */
@@ -142,7 +146,7 @@ export interface TreeSelectProps<T>
   /** 搜索框的部件属性（searchable 时） */
   propsSearch?: Partial<SearchFieldProps>;
   /** 树的部件属性 */
-  propsTree?: Partial<TreeProps<T>>;
+  propsTree?: Omit<Partial<TreeProps<T>>, 'id'>;
   /** 没有选中时的占位文字的部件属性 */
   propsPlaceholder?: PartProps<'span'>;
 }

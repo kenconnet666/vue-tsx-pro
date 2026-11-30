@@ -93,7 +93,7 @@ export interface ToggleGroupBaseProps
   /** 按下时的波纹；不写时沿用全局配置 */
   ripple?: boolean;
   /** 单选时选中项下面的滑块（切换时滑过去）的部件属性 */
-  propsIndicator?: PartProps<'span'>;
+  propsIndicator?: PartProps<'span', 'aria-hidden'>;
   children?: VNodeChild;
 }
 

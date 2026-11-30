@@ -92,7 +92,7 @@ export interface ImageCropperProps extends PartProps<'div'>, ImageCropperOptions
   /** 拿到导出的方法 */
   handle?: (cropper: ImageCropperHandle) => void;
   /** 区域的部件属性 */
-  propsViewport?: PartProps<'div', 'role' | 'tabindex'>;
+  propsViewport?: PartProps<'div', 'role' | 'tabindex' | 'aria-label'>;
   /** 图片的部件属性；默认带 crossorigin="anonymous"（别的域名的图不按跨域取的话，canvas 导不出来） */
   propsImage?: PartProps<'img', 'src' | 'alt' | 'draggable'>;
   /** 工具条的部件属性 */

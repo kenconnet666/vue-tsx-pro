@@ -63,7 +63,7 @@ export interface CodePreviewProps extends PartProps<'div'>, CodePreviewOptions {
   /** 外框（Card）的部件属性 */
   propsCard?: Partial<CardProps>;
   /** 效果区的部件属性（外层，背景、最小高度写在这里） */
-  propsPreview?: PartProps<'div'>;
+  propsPreview?: PartProps<'div', 'aria-label' | 'role'>;
   /** 效果区里横向滚动的 ScrollArea 的部件属性 */
   propsPreviewScroll?: Partial<ScrollAreaProps>;
   /** 效果的排布格（div，带内边距的网格）的部件属性 */
@@ -71,11 +71,11 @@ export interface CodePreviewProps extends PartProps<'div'>, CodePreviewOptions {
   /** 工具栏的部件属性 */
   propsToolbar?: PartProps<'div'>;
   /** “显示代码”按钮的部件属性 */
-  propsToggle?: Partial<ButtonProps>;
+  propsToggle?: Omit<Partial<ButtonProps>, 'aria-controls' | 'aria-expanded'>;
   /** 复制按钮的部件属性 */
   propsCopy?: Partial<CopyButtonProps>;
   /** 源码收起展开的部件属性 */
-  propsCollapse?: Partial<CollapseProps>;
+  propsCollapse?: Omit<Partial<CollapseProps>, 'id'>;
   /** 源码（CodeBlock）的部件属性 */
   propsCode?: Partial<CodeBlockProps>;
 }

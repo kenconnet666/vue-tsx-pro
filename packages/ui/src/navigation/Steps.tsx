@@ -89,9 +89,9 @@ export interface StepsProps extends PartProps<'ol'>, StepsOptions {
   /** 每个步骤（li）的部件属性，可以按项计算 */
   propsItem?: PartProps<'li'> | ((item: StepItem, index: number) => PartProps<'li'>);
   /** 序号圆圈的部件属性 */
-  propsIndicator?: PartProps<'span'>;
+  propsIndicator?: PartProps<'span', 'aria-hidden'>;
   /** 可点回的步骤外层（按钮，或有 href 时的链接）的部件属性 */
-  propsTrigger?: Partial<ButtonBaseProps> & PartProps<'a'>;
+  propsTrigger?: Omit<Partial<ButtonBaseProps> & PartProps<'a'>, 'href'>;
   /** 文字区（标题与说明的容器）的部件属性 */
   propsText?: PartProps<'span'>;
   /** 标题的部件属性 */
@@ -99,7 +99,7 @@ export interface StepsProps extends PartProps<'ol'>, StepsOptions {
   /** 说明的部件属性 */
   propsDescription?: PartProps<'span'>;
   /** 步骤之间连接线的部件属性 */
-  propsConnector?: PartProps<'span'>;
+  propsConnector?: PartProps<'span', 'aria-hidden'>;
 }
 
 /**

@@ -30,11 +30,11 @@ export interface TableOfContentsProps extends PartProps<'nav', 'aria-labelledby'
   /** 页面在哪个容器里滚动；不写时是窗口 */
   scrollRoot?: HTMLElement | null;
   /** 标题的部件属性 */
-  propsTitle?: Partial<TextProps>;
+  propsTitle?: Omit<Partial<TextProps>, 'id'>;
   /** 列表（ul）的部件属性 */
   propsList?: Partial<FlexProps<'ul'>>;
   /** 链接的部件属性 */
-  propsLink?: PartProps<'a'>;
+  propsLink?: PartProps<'a', 'aria-current' | 'href'>;
 }
 
 /**

@@ -74,7 +74,7 @@ export interface KanbanBoardOptions {
 }
 
 /** 未声明的属性落到外层 div 上；aria-label 是看板的名称 */
-export interface KanbanBoardProps<T> extends PartProps<'div'>, KanbanBoardOptions {
+export interface KanbanBoardProps<T> extends PartProps<'div', 'role'>, KanbanBoardOptions {
   /** 拖动时标出放在哪里的占位的部件属性 */
   propsIndicator?: PartProps<'li'>;
   /** 列标题文字的部件属性 */

@@ -106,7 +106,7 @@ export interface QueryTableProps<T, Filters extends object> extends PartProps<'d
   /** 批量操作栏里的按钮：拿到已选的 key */
   batchActions?: (keys: readonly string[]) => VNodeChild;
   /** 查询栏（FilterBar）的部件属性 */
-  propsFilterBar?: Partial<FilterBarProps>;
+  propsFilterBar?: Omit<Partial<FilterBarProps>, 'end' | 'more' | 'start'>;
   /** 工具栏与表格所在区域的部件属性（全屏的就是它） */
   propsPanel?: PartProps<'div'>;
   /** 工具栏的部件属性 */
@@ -119,7 +119,7 @@ export interface QueryTableProps<T, Filters extends object> extends PartProps<'d
   /** 列设置（ColumnSettings）的部件属性：弹出层、列表、勾选框、重置按钮 */
   propsColumnSettings?: Partial<Omit<ColumnSettingsProps<T>, 'columns' | '_hidden' | '_order'>>;
   /** 批量操作栏的部件属性 */
-  propsSelectionBar?: Partial<SelectionBarProps>;
+  propsSelectionBar?: Omit<Partial<SelectionBarProps>, 'count'>;
   /** 分页栏的部件属性 */
   propsPagination?: Partial<PaginationBarProps>;
   /** 加载失败时表格上方的提示条（Alert）的部件属性 */

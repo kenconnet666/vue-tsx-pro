@@ -222,7 +222,7 @@ export interface JsonViewerProps extends PartProps<'div'>, JsonViewerOptions {
   /** 搜索框的部件属性 */
   propsSearch?: Partial<SearchFieldProps>;
   /** 树的部件属性 */
-  propsTree?: Partial<TreeProps<JsonViewerNode>>;
+  propsTree?: Omit<Partial<TreeProps<JsonViewerNode>>, 'filter'>;
   /** 路径栏的部件属性 */
   propsPathBar?: PartProps<'div'>;
   /** “全部展开”按钮的部件属性 */

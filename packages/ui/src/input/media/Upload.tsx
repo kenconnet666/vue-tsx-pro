@@ -174,13 +174,13 @@ export interface UploadProps extends PartProps<'div'>, UploadOptions {
    * 每一项失败后的重试按钮的部件属性。名称（重新上传 文件名）每项不同，由组件按语言包生成，
    * 改文案请改语言包的 uploadRetry；点击由组件管理
    */
-  propsRetry?: Omit<Partial<IconButtonProps>, 'aria-label' | 'onClick'>;
+  propsRetry?: Omit<Partial<IconButtonProps>, 'aria-label' | 'onClick' | 'disabled'>;
   /** 每一项的移除按钮的部件属性；名称（语言包的 uploadRemove）、点击与不可用由组件管理 */
   propsRemove?: Omit<Partial<IconButtonProps>, 'aria-label' | 'onClick' | 'disabled'>;
   /** 文件名是链接时（有 url）链接的部件属性 */
   propsLink?: Partial<LinkProps>;
   /** 图片墙里拖动排序的把手的部件属性 */
-  propsHandle?: Partial<DragHandleProps>;
+  propsHandle?: Omit<Partial<DragHandleProps>, 'disabled'>;
 }
 
 // 图片墙上的小按钮：半透明表面色底，文字跟着主题，深浅主题里都读得清（白底配主题文字色在深色主题里只有约 1.2:1）

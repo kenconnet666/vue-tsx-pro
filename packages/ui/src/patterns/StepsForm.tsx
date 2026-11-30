@@ -59,17 +59,17 @@ export interface StepsFormProps extends Omit<FormProps, 'controller' | 'children
   /** 提交按钮的文字，默认取文案（提交） */
   submitText?: VNodeChild;
   /** 步骤条（Steps）的部件属性 */
-  propsSteps?: Partial<StepsProps>;
+  propsSteps?: Omit<Partial<StepsProps>, 'items' | 'navigable'>;
   /** 这一步内容外层的部件属性 */
-  propsPanel?: PartProps<'div'>;
+  propsPanel?: PartProps<'div', 'aria-label' | 'id' | 'role' | 'tabindex'>;
   /** 按钮行的部件属性 */
   propsActions?: Partial<FlexProps>;
   /** 上一步按钮的部件属性 */
   propsPrevious?: Partial<ButtonProps>;
   /** 下一步按钮的部件属性；它是表单的提交按钮（type 固定是 submit，回车也走它） */
-  propsNext?: Partial<Omit<ButtonProps, 'type'>>;
+  propsNext?: Omit<Partial<Omit<ButtonProps, 'type'>>, 'loading'>;
   /** 提交按钮的部件属性 */
-  propsSubmit?: Partial<ButtonProps>;
+  propsSubmit?: Omit<Partial<ButtonProps>, 'loading' | 'type'>;
 }
 
 /** 分步表单的配方：部件 root（表单里的一层）、panel（这一步的内容）、actions（按钮行） */

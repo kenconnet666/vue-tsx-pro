@@ -38,7 +38,8 @@ export interface DiagramMinimapOptions {
 }
 
 /** 未声明的属性落到外层 div 上 */
-export interface DiagramMinimapProps extends PartProps<'div'>, DiagramMinimapOptions {
+export interface DiagramMinimapProps
+  extends PartProps<'div', 'aria-hidden'>, DiagramMinimapOptions {
   /** 画缩略图的 svg 的部件属性 */
   propsSvg?: PartProps<'svg'>;
   /** 宽（px），默认 168 */
@@ -46,9 +47,9 @@ export interface DiagramMinimapProps extends PartProps<'div'>, DiagramMinimapOpt
   /** 高（px），默认 112 */
   height?: number;
   /** 节点方块的部件属性 */
-  propsNode?: PartProps<'rect'>;
+  propsNode?: PartProps<'rect', 'height' | 'rx' | 'width' | 'x' | 'y'>;
   /** 视口框的部件属性 */
-  propsViewport?: PartProps<'rect'>;
+  propsViewport?: PartProps<'rect', 'height' | 'vector-effect' | 'width' | 'x' | 'y'>;
 }
 
 /** 小地图的配方：部件 root、svg、node（节点的方块）、viewport（视口的框）；档位 placement（放在哪个角） */

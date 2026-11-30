@@ -74,17 +74,17 @@ export interface ModalProps
   /** 确认按钮的色调，默认 accent；删除、驳回这类破坏性操作用 danger */
   tone?: StatusTone;
   /** 确认按钮的部件属性（表单的 type="submit" 与 form 写在这里） */
-  propsConfirm?: Partial<ButtonProps>;
+  propsConfirm?: Omit<Partial<ButtonProps>, 'loading'>;
   /** 取消按钮的部件属性 */
-  propsCancel?: Partial<ButtonProps>;
+  propsCancel?: Omit<Partial<ButtonProps>, 'disabled'>;
   /** 标题行的部件属性 */
   propsHeader?: Partial<FlexProps>;
   /** 标题的部件属性 */
-  propsTitle?: Partial<HeadingProps>;
+  propsTitle?: Omit<Partial<HeadingProps>, 'id'>;
   /** 说明的部件属性 */
-  propsDescription?: Partial<TextProps>;
+  propsDescription?: Omit<Partial<TextProps>, 'id'>;
   /** 关闭按钮的部件属性 */
-  propsClose?: Partial<PresetIconButtonProps>;
+  propsClose?: Omit<Partial<PresetIconButtonProps>, 'disabled'>;
   /** 正文（滚动区域）的部件属性 */
   propsBody?: Partial<ScrollAreaProps>;
   /** 页脚的部件属性 */

@@ -37,7 +37,7 @@ export type SwitchManaged =
   | 'aria-busy';
 
 /** 未声明的属性落到 input 上；外层 label 用 propsRoot */
-export interface SwitchProps extends PartProps<'input', SwitchManaged> {
+export interface SwitchProps extends PartProps<'input', SwitchManaged | 'aria-readonly'> {
   /** 是否打开：父级写 _checked={x} */
   _checked?: boolean;
   /** 不可用 */
@@ -65,7 +65,7 @@ export interface SwitchProps extends PartProps<'input', SwitchManaged> {
   /** 滑块的部件属性 */
   propsThumb?: PartProps<'span'>;
   /** 轨道里文字（开、关两份）的部件属性 */
-  propsContent?: PartProps<'span'>;
+  propsContent?: PartProps<'span', 'aria-hidden'>;
   /** 轨道里文字的内层（定字号、字重）的部件属性；改字号写这里，外层的内边距才仍按开关的字号算 */
   propsContentText?: PartProps<'span'>;
   /** 加载指示的部件属性 */

@@ -83,11 +83,11 @@ export interface TextFieldProps
   /** 后缀文字的部件属性（指向输入框的 label） */
   propsSuffix?: PartProps<'label'>;
   /** 字数计数的部件属性 */
-  propsCount?: Partial<CharacterCountProps>;
+  propsCount?: Omit<Partial<CharacterCountProps>, 'id'>;
   /** 清空按钮的部件属性 */
   propsClear?: Partial<PresetIconButtonProps>;
   /** 显示 / 隐藏密码按钮的部件属性 */
-  propsReveal?: Partial<IconButtonProps>;
+  propsReveal?: Omit<Partial<IconButtonProps>, 'aria-pressed' | 'disabled'>;
 }
 
 /** 单行文本框：未声明的属性落到 input 上 */

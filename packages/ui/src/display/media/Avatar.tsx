@@ -64,7 +64,7 @@ export interface AvatarProps extends PartProps<'span', AvatarManaged>, AvatarOpt
   /** 图片的部件属性 */
   propsImage?: PartProps<'img', 'src' | 'alt'>;
   /** 后备内容的部件属性 */
-  propsFallback?: PartProps<'span'>;
+  propsFallback?: PartProps<'span', 'aria-hidden'>;
 }
 
 /** 在 AvatarGroup 里：Avatar 据此叠放（AvatarGroup 提供） */

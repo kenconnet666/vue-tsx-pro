@@ -39,7 +39,7 @@ export interface SeparatorLabelAligns {
 }
 
 /** 未声明的属性落到 div 上 */
-export interface SeparatorProps extends PartProps<'div', SeparatorManaged> {
+export interface SeparatorProps extends PartProps<'div', SeparatorManaged | 'aria-labelledby'> {
   /** 方向，默认 horizontal */
   orientation?: keyof SeparatorOrientations;
   /** 是否只是视觉装饰，默认 true：对读屏隐藏（带文字时文字仍给读屏） */
@@ -47,7 +47,7 @@ export interface SeparatorProps extends PartProps<'div', SeparatorManaged> {
   /** 带文字时文字的位置，默认 center */
   labelAlign?: keyof SeparatorLabelAligns;
   /** 文字的部件属性 */
-  propsLabel?: PartProps<'span'>;
+  propsLabel?: PartProps<'span', 'id'>;
   /** 两段线的部件属性 */
   propsLine?: PartProps<'span', 'aria-hidden'>;
   /** 线上的文字（只用于横线） */

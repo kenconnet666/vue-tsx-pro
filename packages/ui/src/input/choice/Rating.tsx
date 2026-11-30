@@ -154,6 +154,9 @@ export const Rating = _component(
     id,
     propsStar,
     propsClip,
+    // 使用方的名称不原样落到元素上：只读时后面接上分数，没写时用 Field 的标签
+    'aria-label': ownLabel,
+    'aria-labelledby': ownLabelledBy,
     ...rest
   }: RatingProps) => {
     const lang = useLang();
@@ -191,11 +194,11 @@ export const Rating = _component(
         ),
       ];
 
+      const own = { 'aria-label': ownLabel, 'aria-labelledby': ownLabelledBy };
       if (state.readonly) {
         // 只读时是一张图，名称里要有分数：使用方的名称（aria-label，或 Field 的标签、aria-labelledby）后面接上“4.5 星，满分 5 星”
         const summary = lang.ratingSummary(value, options.count);
-        const ownLabel = rest['aria-label'];
-        const labelledBy = defaultLabelledBy(rest, state.labelledBy);
+        const labelledBy = defaultLabelledBy(own, state.labelledBy);
         return (
           <div
             {...mergeAttrs<'div'>(s.root, rest, {
@@ -242,7 +245,11 @@ export const Rating = _component(
       return (
         <div
           {...mergeAttrs<'div'>(
-            { ...s.root, 'aria-labelledby': defaultLabelledBy(rest, state.labelledBy) },
+            {
+              ...s.root,
+              'aria-label': ownLabel,
+              'aria-labelledby': defaultLabelledBy(own, state.labelledBy),
+            },
             rest,
             {
               id: state.id,

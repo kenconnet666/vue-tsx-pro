@@ -119,7 +119,7 @@ export interface ListboxViewProps<T> extends PartProps<'div', 'role'> {
   /** 选项的部件属性 */
   propsOption?: OptionProps<T>;
   /** 分组标题的部件属性 */
-  propsGroupLabel?: Partial<TextProps>;
+  propsGroupLabel?: Omit<Partial<TextProps>, 'aria-hidden' | 'id'>;
   /** 已选标记的部件属性 */
   propsCheck?: Partial<IconProps>;
   /** 空状态的部件属性 */

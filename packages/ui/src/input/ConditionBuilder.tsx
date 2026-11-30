@@ -83,13 +83,13 @@ export interface ConditionBuilderProps extends PartProps<'div', 'role'> {
   /** 每条比较的部件属性 */
   propsRule?: PartProps<'div', 'role' | 'aria-label'>;
   /** “加一条”按钮的部件属性 */
-  propsAddRule?: Partial<ButtonProps>;
+  propsAddRule?: Omit<Partial<ButtonProps>, 'disabled'>;
   /** “加一组”按钮的部件属性 */
-  propsAddGroup?: Partial<ButtonProps>;
+  propsAddGroup?: Omit<Partial<ButtonProps>, 'disabled'>;
   /** 每条比较“删除”按钮的部件属性 */
-  propsRemoveRule?: Partial<IconButtonProps>;
+  propsRemoveRule?: Omit<Partial<IconButtonProps>, 'disabled'>;
   /** 嵌套组“删除整组”按钮的部件属性 */
-  propsRemoveGroup?: Partial<IconButtonProps>;
+  propsRemoveGroup?: Omit<Partial<IconButtonProps>, 'disabled'>;
   /** 组的标题行（“满足全部 / 任一”）的部件属性 */
   propsHeader?: PartProps<'div'>;
   /** 组里各条的列表的部件属性 */

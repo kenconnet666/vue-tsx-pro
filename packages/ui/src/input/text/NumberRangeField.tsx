@@ -34,7 +34,7 @@ export type NumberRangeFieldManaged = 'role' | 'placeholder' | 'prefix';
 
 /** 未声明的属性落到外层 div 上 */
 export interface NumberRangeFieldProps
-  extends PartProps<'div', NumberRangeFieldManaged>, ControlOptions {
+  extends PartProps<'div', NumberRangeFieldManaged | 'aria-labelledby'>, ControlOptions {
   /** [起, 止]：父级写 _value={range}；任一端可以为 null */
   _value?: NumberRange;
   /** 两端共同的最小值 */
@@ -66,9 +66,9 @@ export interface NumberRangeFieldProps
   /** 校验未通过 */
   invalid?: boolean;
   /** 起的那个框的部件属性 */
-  propsStart?: Partial<NumberFieldProps>;
+  propsStart?: Omit<Partial<NumberFieldProps>, 'id' | 'name' | 'required'>;
   /** 止的那个框的部件属性 */
-  propsEnd?: Partial<NumberFieldProps>;
+  propsEnd?: Omit<Partial<NumberFieldProps>, 'id' | 'name'>;
   /** 中间分隔的部件属性 */
   propsSeparator?: PartProps<'span', 'aria-hidden'>;
 }

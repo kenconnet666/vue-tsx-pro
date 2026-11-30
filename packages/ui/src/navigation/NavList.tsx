@@ -223,7 +223,7 @@ export interface NavItemProps extends PartProps<'a', NavItemManaged> {
   /** 图标的部件属性 */
   propsIcon?: Partial<IconProps>;
   /** 计数角标（展开时的 Badge）的部件属性；数目与色调由 badge、badgeTone 给 */
-  propsBadge?: Partial<BadgeProps>;
+  propsBadge?: Omit<Partial<BadgeProps>, 'tone'>;
   /** 文字的部件属性 */
   propsLabel?: PartProps<'span'>;
   children?: VNodeChild;

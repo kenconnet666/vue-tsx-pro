@@ -76,7 +76,7 @@ export interface DatePickerProps<V extends DateInput = string>
   /** 每个快捷选项按钮的部件属性；按下与点击由组件管理 */
   propsPreset?: Partial<ButtonProps>;
   /** “今天”按钮的部件属性 */
-  propsToday?: Partial<ButtonProps>;
+  propsToday?: Omit<Partial<ButtonProps>, 'disabled'>;
   /** 日历的部件属性（值、范围、粒度由选择器给出） */
   propsCalendar?: Omit<
     Partial<CalendarBaseProps<V>>,

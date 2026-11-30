@@ -97,7 +97,7 @@ export interface CodeBlockProps extends PartProps<'pre', 'title'>, CodeBlockOpti
   /** 横向滚动区域（ScrollArea）的部件属性 */
   propsScroll?: Partial<ScrollAreaProps>;
   /** 展开、收起长代码的按钮的部件属性 */
-  propsExpand?: Partial<ButtonBaseProps>;
+  propsExpand?: Omit<Partial<ButtonBaseProps>, 'aria-expanded'>;
   /** 展开按钮里箭头图标的部件属性；展开后的翻转由组件管理 */
   propsExpandIcon?: Partial<IconProps>;
 }

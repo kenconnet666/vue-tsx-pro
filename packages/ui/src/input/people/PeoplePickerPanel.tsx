@@ -86,9 +86,9 @@ export interface PeoplePickerPanelProps extends PartProps<'div'>, PeoplePickerPa
   /** 行首的头像（人员是头像，部门、角色是图标）的部件属性 */
   propsAvatar?: Partial<AvatarProps>;
   /** 每一行的勾选框的部件属性 */
-  propsCheckbox?: Partial<CheckboxProps>;
+  propsCheckbox?: Omit<Partial<CheckboxProps>, 'disabled'>;
   /** “全选”勾选框的部件属性 */
-  propsSelectAll?: Partial<CheckboxProps>;
+  propsSelectAll?: Omit<Partial<CheckboxProps>, 'indeterminate'>;
   /** 部门行“下级”按钮的部件属性 */
   propsDrill?: Partial<ButtonProps>;
   /** 已选一侧“清空”按钮的部件属性 */

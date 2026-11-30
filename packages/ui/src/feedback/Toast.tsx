@@ -366,7 +366,7 @@ export interface ToasterProps extends PartProps<'section', 'popover' | 'tabindex
   /** 每条通知（Alert）的部件属性 */
   propsToast?: Partial<AlertProps> | ((toast: ToastRecord) => Partial<AlertProps>);
   /** 剩余时间条的部件属性 */
-  propsProgress?: PartProps<'span'>;
+  propsProgress?: PartProps<'span', 'aria-hidden'>;
   /** 每一项里收起高度的 Collapse 的部件属性（离场时它收起，下面的通知补上来） */
   propsCollapse?: Partial<CollapseProps>;
 }

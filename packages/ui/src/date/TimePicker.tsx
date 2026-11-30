@@ -35,9 +35,9 @@ export interface TimePickerProps<V extends TimeInput = string>
   /** 列表里相邻两项相隔几分钟，默认 30 */
   step?: number;
   /** 时间列表的部件属性 */
-  propsList?: Omit<Partial<ListboxProps>, 'items' | '_value' | 'onPick'>;
+  propsList?: Omit<Partial<ListboxProps>, 'items' | '_value' | 'onPick' | 'id' | 'required'>;
   /** “此刻”按钮的部件属性 */
-  propsNow?: Omit<Partial<ButtonProps>, 'onClick'>;
+  propsNow?: Omit<Partial<ButtonProps>, 'onClick' | 'disabled'>;
 }
 
 const minutesOf = (time: Time) => time.hour * 60 + time.minute;

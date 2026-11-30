@@ -108,7 +108,8 @@ export interface ChecklistOptions {
 }
 
 /** 未声明的属性落到外层元素上（list 是 div，inline 是 ul，icons 是 span） */
-export interface ChecklistProps extends PartProps<'div'>, ChecklistOptions {
+export interface ChecklistProps
+  extends PartProps<'div', 'aria-label' | 'role' | 'title'>, ChecklistOptions {
   /** 各项 */
   items: readonly ChecklistItem[];
   /** 可以勾选：状态图标变成复选按钮，点了报告新的完成状态（不适用、受阻的不能勾） */
@@ -118,7 +119,7 @@ export interface ChecklistProps extends PartProps<'div'>, ChecklistOptions {
   /** 汇总行（“已完成 2 / 3”与进度条）的部件属性 */
   propsSummary?: PartProps<'div'>;
   /** 汇总行里进度条的部件属性 */
-  propsProgress?: Partial<ProgressProps>;
+  propsProgress?: Omit<Partial<ProgressProps>, 'aria-label' | 'max' | 'value'>;
   /** 列表（ul）的部件属性 */
   propsList?: PartProps<'ul'>;
   /** 状态（图标，可勾选时包着按钮）的部件属性 */
@@ -128,7 +129,7 @@ export interface ChecklistProps extends PartProps<'div'>, ChecklistOptions {
   /** 名称与说明那一列的部件属性 */
   propsBody?: PartProps<'div'>;
   /** 名称的部件属性 */
-  propsLabel?: PartProps<'span'>;
+  propsLabel?: PartProps<'span', 'id'>;
   /** 说明的部件属性 */
   propsDescription?: PartProps<'span'>;
   /** 负责人、日期、证据那一行的部件属性 */

@@ -357,7 +357,7 @@ export interface MenuItemContentProps {
   /** 文字层的部件属性 */
   propsLabel?: PartProps<'span'>;
   /** 快捷键提示的部件属性 */
-  propsShortcut?: Partial<TextProps>;
+  propsShortcut?: Omit<Partial<TextProps>, 'aria-hidden'>;
   /** 文字下方的说明（第二行，弱化）：读屏把它当作这一项的描述（aria-describedby），不算进名称 */
   description?: VNodeChild;
   /** 说明的部件属性 */

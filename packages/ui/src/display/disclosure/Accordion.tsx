@@ -195,11 +195,14 @@ export interface AccordionItemProps extends PartProps<'div', 'title'> {
   /** 标题（h2–h6）的部件属性 */
   propsHeading?: PartProps<'h3'>;
   /** 标题按钮的部件属性 */
-  propsTrigger?: Omit<Partial<ButtonBaseProps>, 'aria-expanded' | 'aria-controls'>;
+  propsTrigger?: Omit<
+    Partial<ButtonBaseProps>,
+    'aria-expanded' | 'aria-controls' | 'disabled' | 'id'
+  >;
   /** 展开箭头的部件属性 */
   propsChevron?: Partial<IconProps>;
   /** 内容区（Collapse，role="region"）的部件属性 */
-  propsContent?: Partial<CollapseProps>;
+  propsContent?: Omit<Partial<CollapseProps>, 'aria-labelledby' | 'id' | 'role'>;
   /** 内容 */
   children?: VNodeChild;
 }

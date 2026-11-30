@@ -98,9 +98,9 @@ export interface ProgressProps extends PartProps<'div', ProgressManaged>, Progre
   /** 标签行（标签与数值文字）的部件属性 */
   propsHeader?: PartProps<'div'>;
   /** 标签的部件属性 */
-  propsLabel?: Partial<TextProps>;
+  propsLabel?: Omit<Partial<TextProps>, 'id'>;
   /** 数值文字的部件属性 */
-  propsValueLabel?: Partial<TextProps>;
+  propsValueLabel?: Omit<Partial<TextProps>, 'aria-hidden'>;
 }
 
 const slide = css.keyframes({

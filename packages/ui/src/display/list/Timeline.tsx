@@ -93,9 +93,9 @@ export interface TimelineProps extends PartProps<'ol'>, TimelineOptions {
   /** 节点与连接线所在的列的部件属性 */
   propsRail?: PartProps<'div'>;
   /** 节点的部件属性 */
-  propsMarker?: PartProps<'span'>;
+  propsMarker?: PartProps<'span', 'aria-hidden'>;
   /** 连接线的部件属性 */
-  propsLine?: PartProps<'span'>;
+  propsLine?: PartProps<'span', 'aria-hidden'>;
   /** 内容（标题、时间、说明）的部件属性 */
   propsContent?: PartProps<'div'>;
   /** 标题的部件属性 */
@@ -109,7 +109,7 @@ export interface TimelineProps extends PartProps<'ol'>, TimelineOptions {
   /** 详情（Collapsible）的部件属性 */
   propsDetails?: Partial<CollapsibleProps>;
   /** 展开其余各项的按钮的部件属性 */
-  propsToggle?: Partial<ButtonProps>;
+  propsToggle?: Omit<Partial<ButtonProps>, 'aria-expanded'>;
   /** 操作人头像（Avatar）的部件属性 */
   propsAvatar?: Partial<AvatarProps>;
   /** 进行中那一项的加载指示（Spinner）的部件属性 */

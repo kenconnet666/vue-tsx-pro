@@ -88,17 +88,17 @@ export interface FormSectionProps
   /** 标题（h2–h6）的部件属性 */
   propsHeading?: PartProps<'h3'>;
   /** 展开收起按钮的部件属性 */
-  propsTrigger?: Omit<Partial<ButtonBaseProps>, 'aria-expanded' | 'aria-controls'>;
+  propsTrigger?: Omit<Partial<ButtonBaseProps>, 'aria-expanded' | 'aria-controls' | 'id'>;
   /** 展开箭头的部件属性 */
   propsChevron?: Partial<IconProps>;
   /** 说明的部件属性 */
-  propsDescription?: Partial<TextProps>;
+  propsDescription?: Omit<Partial<TextProps>, 'id'>;
   /** 标题栏结束边内容的部件属性 */
   propsExtra?: PartProps<'div'>;
   /** 字段栅格的部件属性 */
   propsBody?: PartProps<'div'>;
   /** 展开收起层的部件属性（collapsible 时） */
-  propsCollapse?: Partial<CollapseProps>;
+  propsCollapse?: Omit<Partial<CollapseProps>, 'id'>;
   /** 字段 */
   children?: VNodeChild;
 }

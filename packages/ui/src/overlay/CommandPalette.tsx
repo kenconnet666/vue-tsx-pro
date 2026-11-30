@@ -101,7 +101,7 @@ export interface CommandPaletteBaseProps<T> extends Omit<
     | 'aria-activedescendant'
   >;
   /** 列表的部件属性 */
-  propsListbox?: Partial<ListboxViewProps<T>>;
+  propsListbox?: Omit<Partial<ListboxViewProps<T>>, 'aria-label' | 'id'>;
   /** 触发器里快捷键提示的部件属性 */
   propsHotkey?: Partial<KbdProps>;
 }

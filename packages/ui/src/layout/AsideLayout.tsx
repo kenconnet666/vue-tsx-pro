@@ -49,7 +49,7 @@ export interface AsideLayoutProps extends PartProps<'div'>, AsideLayoutOptions {
   /** 主栏（div）的部件属性 */
   propsMain?: PartProps<'div'>;
   /** 侧栏（aside）的部件属性 */
-  propsAside?: PartProps<'aside'>;
+  propsAside?: PartProps<'aside', 'aria-label'>;
   /** 主栏的内容 */
   children?: VNodeChild;
 }

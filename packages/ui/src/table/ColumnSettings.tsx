@@ -42,9 +42,9 @@ export interface ColumnSettingsProps<T> {
   /** 列表（Sortable）的部件属性 */
   propsList?: Partial<SortableProps<DataTableColumn<T>>>;
   /** 每一列的勾选框（显示 / 隐藏）的部件属性；勾选与不可用由组件管理 */
-  propsCheckbox?: Partial<CheckboxProps>;
+  propsCheckbox?: Omit<Partial<CheckboxProps>, 'disabled'>;
   /** “重置”按钮的部件属性 */
-  propsReset?: Partial<ButtonProps>;
+  propsReset?: Omit<Partial<ButtonProps>, 'disabled'>;
   /** 面板顶上标题和“重置”那一行的部件属性 */
   propsHeader?: PartProps<'div'>;
   /** 面板标题的部件属性 */

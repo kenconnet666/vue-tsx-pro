@@ -296,13 +296,13 @@ export interface FieldProps extends PartProps<'div'>, FieldOptions {
    */
   labelHidden?: boolean;
   /** 标签的部件属性 */
-  propsLabel?: Partial<LabelProps>;
+  propsLabel?: Omit<Partial<LabelProps>, 'for' | 'id'>;
   /** 控件列（标签在起始边时包住控件、说明与错误的 div）的部件属性 */
   propsControl?: PartProps<'div'>;
   /** 说明的部件属性 */
-  propsDescription?: Partial<TextProps>;
+  propsDescription?: Omit<Partial<TextProps>, 'id'>;
   /** 错误信息的部件属性 */
-  propsError?: Partial<TextProps>;
+  propsError?: Omit<Partial<TextProps>, 'id'>;
   /** 控件 */
   children?: VNodeChild;
 }

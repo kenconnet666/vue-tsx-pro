@@ -95,7 +95,10 @@ export interface SignaturePadProps
   /** 拿到导出与撤销、清空的方法 */
   handle?: (pad: SignaturePadHandle) => void;
   /** 画布的部件属性 */
-  propsCanvas?: PartProps<'canvas', 'role' | 'width' | 'height'>;
+  propsCanvas?: PartProps<
+    'canvas',
+    'role' | 'width' | 'height' | 'aria-label' | 'aria-labelledby' | 'id'
+  >;
   /** 撤销按钮的部件属性 */
   propsUndo?: Partial<IconButtonProps>;
   /** 清空按钮的部件属性 */

@@ -109,7 +109,13 @@ export interface TreeOptions {
 }
 
 /** 未声明的属性落到 div（role="tree"）上；aria-label 或 aria-labelledby 是树的名称 */
-export interface TreeProps<T> extends PartProps<'div', 'role'>, TreeOptions {
+export interface TreeProps<T>
+  extends
+    PartProps<
+      'div',
+      'role' | 'aria-activedescendant' | 'aria-busy' | 'aria-multiselectable' | 'tabindex'
+    >,
+    TreeOptions {
   /** 拖放时标出放在哪里的那条线的部件属性 */
   propsDropLine?: PartProps<'span'>;
   /** 虚拟滚动撑开总高度的那一层的部件属性 */

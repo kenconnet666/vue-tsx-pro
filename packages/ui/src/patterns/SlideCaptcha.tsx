@@ -77,7 +77,7 @@ export interface SlideCaptchaProps extends PartProps<'div'> {
   /** 点了“换一张” */
   onRefresh?: () => void;
   /** “换一张”按钮的部件属性 */
-  propsRefresh?: Partial<IconButtonProps>;
+  propsRefresh?: Omit<Partial<IconButtonProps>, 'disabled'>;
 }
 
 /** 键盘每次移动的距离（px） */

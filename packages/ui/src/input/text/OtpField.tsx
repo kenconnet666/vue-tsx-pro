@@ -36,7 +36,9 @@ export type OtpFieldManaged =
 
 /** 未声明的属性落到 input（主元素）上；格子的容器用 propsRoot */
 export interface OtpFieldProps
-  extends PartProps<'input', OtpFieldManaged>, Pick<ControlOptions, 'variant' | 'radius'> {
+  extends
+    PartProps<'input', OtpFieldManaged | 'aria-invalid'>,
+    Pick<ControlOptions, 'variant' | 'radius'> {
   /** 输入的字符：父级写 _value={code} */
   _value?: string;
   /** 几位，默认 6 */

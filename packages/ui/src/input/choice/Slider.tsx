@@ -76,7 +76,7 @@ export interface SliderOptions {
 
 /** 未声明的属性落到滑块（role="slider" 的主元素，范围时两个都有）上，名称写 aria-label；外层用 propsRoot */
 export interface SliderProps<V extends SliderValue = number>
-  extends PartProps<'div', SliderManaged>, SliderOptions {
+  extends PartProps<'div', SliderManaged | 'aria-invalid' | 'aria-readonly'>, SliderOptions {
   /** 当前值：父级写 _value={x} 双向绑定，拖动中实时写回；数组 [低, 高] 时是范围选择 */
   _value?: V;
   /** 最小值，默认 0 */
@@ -254,6 +254,9 @@ export const Slider = _component(
     propsMark,
     propsMarkLabel,
     id,
+    // 使用方的名称不原样落到滑块上：范围时后面接“最小值 / 最大值”，没写时用 Field 的标签
+    'aria-label': ownLabel,
+    'aria-labelledby': ownLabelledBy,
     ...rest
   }: SliderProps<V>) => {
     const lang = useLang();
@@ -379,9 +382,11 @@ export const Slider = _component(
       const renderThumb = (number: number, index: number) => {
         const [lower, upper] = bounds(index);
         const part = range ? (index === 0 ? lang.sliderMin : lang.sliderMax) : undefined;
-        const ownLabel = rest['aria-label'];
         // 范围时每个滑块的名称后面加“最小值 / 最大值”：有 aria-label 时拼在一起，用 Field 的标签时连上隐藏的文字
-        const labelledBy = defaultLabelledBy(rest, field.labelledBy);
+        const labelledBy = defaultLabelledBy(
+          { 'aria-label': ownLabel, 'aria-labelledby': ownLabelledBy },
+          field.labelledBy,
+        );
         return (
           <div
             key={index}

@@ -72,9 +72,9 @@ export interface PaginationProps extends PartProps<'nav'>, PaginationOptions {
     | Partial<ButtonProps & LinkButtonProps>
     | ((page: number) => Partial<ButtonProps & LinkButtonProps>);
   /** 上一页、下一页按钮的部件属性（有 href 时是图标链接按钮） */
-  propsStep?: Partial<IconButtonProps & IconLinkButtonProps>;
+  propsStep?: Omit<Partial<IconButtonProps & IconLinkButtonProps>, 'disabled' | 'rel'>;
   /** 省略号的部件属性 */
-  propsEllipsis?: PartProps<'span'>;
+  propsEllipsis?: PartProps<'span', 'aria-hidden'>;
   /** 总条数文字的部件属性 */
   propsTotal?: PartProps<'span'>;
 }

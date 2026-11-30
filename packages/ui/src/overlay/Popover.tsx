@@ -68,7 +68,7 @@ export interface PopoverProps
   /** 触发器：`(props) => <Button {...props}>更多</Button>` */
   trigger: (props: PopoverTriggerProps) => VNodeChild;
   /** 箭头的部件属性 */
-  propsArrow?: PartProps<'span'>;
+  propsArrow?: PartProps<'span', 'aria-hidden'>;
   children?: VNodeChild;
 }
 

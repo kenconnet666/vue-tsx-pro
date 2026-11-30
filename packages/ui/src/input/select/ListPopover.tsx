@@ -46,7 +46,10 @@ export interface ListPopoverProps<T> {
   /** 列表上方、不随列表滚动的内容（Select 的搜索框） */
   header?: VNodeChild;
   /** 使用方给列表的部件属性 */
-  propsListbox?: Partial<ListboxViewProps<T>>;
+  propsListbox?: Omit<
+    Partial<ListboxViewProps<T>>,
+    'aria-label' | 'aria-labelledby' | 'id' | 'loading' | 'scroller'
+  >;
   /** 使用方给弹层面板的部件属性 */
   propsPopover?: PartProps<'div', ListPopoverManaged>;
   /** 使用方给列表上方那一栏的部件属性 */

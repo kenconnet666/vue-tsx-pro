@@ -61,7 +61,7 @@ export interface TransferBaseProps extends PartProps<'div', 'role'>, TransferOpt
   /** 搜索框的部件属性 */
   propsSearch?: Partial<SearchFieldProps>;
   /** 中间两个按钮的部件属性 */
-  propsAction?: Partial<IconButtonProps>;
+  propsAction?: Omit<Partial<IconButtonProps>, 'disabled'>;
   /** 每一边“全选”勾选框的部件属性 */
   propsCheckAll?: Partial<CheckboxProps>;
 }
@@ -88,7 +88,7 @@ export interface TreeTransferProps<T> extends TransferBaseProps {
   /** 子节点 */
   getChildren: (node: T) => readonly T[] | undefined;
   /** 左边的树的部件属性 */
-  propsTree?: Partial<TreeProps<T>>;
+  propsTree?: Omit<Partial<TreeProps<T>>, 'aria-labelledby'>;
   /** 右边列表的部件属性 */
   propsList?: Partial<TransferListProps<ListboxOption>>;
 }

@@ -135,9 +135,9 @@ export interface NumberFieldProps
   /** 后缀（单位）的部件属性（指向输入框的 label） */
   propsSuffix?: PartProps<'label'>;
   /** 减少按钮的部件属性 */
-  propsDecrement?: Partial<IconButtonProps>;
+  propsDecrement?: Omit<Partial<IconButtonProps>, 'disabled' | 'tabindex'>;
   /** 增加按钮的部件属性 */
-  propsIncrement?: Partial<IconButtonProps>;
+  propsIncrement?: Omit<Partial<IconButtonProps>, 'disabled' | 'tabindex'>;
   /** 清空按钮的部件属性 */
   propsClear?: Partial<PresetIconButtonProps>;
 }
@@ -400,30 +400,36 @@ export const NumberField = _component(
           {controlAffix(s, prefix, inputId, propsPrefix)}
           <input
             {...mergeAttrs<'input'>(
-              { ...s.input, sx: [s.input.sx, sides && numberFieldStyles.centered] },
+              {
+                ...s.input,
+                sx: [s.input.sx, sides && numberFieldStyles.centered],
+                // 浏览器记下的历史值对数字框没用，还会盖住加减按钮；使用方可以改
+                autocomplete: 'off',
+              },
               rest,
               {
-              ref: _toRef(input),
-              id: inputId,
-              type: 'text',
-              role: 'spinbutton',
-              inputmode:
-                integer && lowest != null && compareNumeric(lowest, 0) >= 0 ? 'numeric' : 'decimal',
-              autocomplete: rest.autocomplete ?? 'off',
-              value: shown,
-              disabled: state.disabled,
-              readonly: state.readonly,
-              required: state.required,
-              'aria-valuenow': approximate(value),
-              'aria-valuemin': approximate(lowest),
-              'aria-valuemax': approximate(highest),
-              'aria-valuetext': value == null ? undefined : formatter.number(value, format),
-              'aria-invalid': state.invalid || undefined,
-              'aria-describedby': state.describedBy,
-              onFocus: () => (draft = plain(value)),
-              onInput: (event: Event) => (draft = (event.target as HTMLInputElement).value),
-              onBlur: commit,
-              onKeydown,
+                ref: _toRef(input),
+                id: inputId,
+                type: 'text',
+                role: 'spinbutton',
+                inputmode:
+                  integer && lowest != null && compareNumeric(lowest, 0) >= 0
+                    ? 'numeric'
+                    : 'decimal',
+                value: shown,
+                disabled: state.disabled,
+                readonly: state.readonly,
+                required: state.required,
+                'aria-valuenow': approximate(value),
+                'aria-valuemin': approximate(lowest),
+                'aria-valuemax': approximate(highest),
+                'aria-valuetext': value == null ? undefined : formatter.number(value, format),
+                'aria-invalid': state.invalid || undefined,
+                'aria-describedby': state.describedBy,
+                onFocus: () => (draft = plain(value)),
+                onInput: (event: Event) => (draft = (event.target as HTMLInputElement).value),
+                onBlur: commit,
+                onKeydown,
               },
             )}
           />

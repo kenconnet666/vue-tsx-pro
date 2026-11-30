@@ -27,7 +27,7 @@ export interface ContextMenuProps extends PartProps<'div'>, OpenChangeProps {
   /** 不弹出（浏览器自己的右键菜单照常出现） */
   disabled?: boolean;
   /** 菜单（Menu）的部件属性 */
-  propsMenu?: Partial<MenuProps>;
+  propsMenu?: Omit<Partial<MenuProps>, 'point'>;
   /** 区域里的内容 */
   children?: VNodeChild;
 }

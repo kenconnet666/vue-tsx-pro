@@ -61,7 +61,11 @@ import { SearchField, type SearchFieldProps } from '../text/SearchField';
 
 /** 未声明的属性落到触发按钮（主元素）上，外壳用 propsRoot */
 export interface CascaderProps<T>
-  extends PartProps<'button', SelectManaged>, ControlOptions, ControlIconOptions, OpenChangeProps {
+  extends
+    PartProps<'button', SelectManaged | 'aria-readonly'>,
+    ControlOptions,
+    ControlIconOptions,
+    OpenChangeProps {
   /** 第一级的节点 */
   items?: readonly T[];
   /** 节点的 key，同级里唯一；index 是它在同级里的位置 */
@@ -121,7 +125,10 @@ export interface CascaderProps<T>
   /** 搜索框的部件属性（searchable 时） */
   propsSearch?: Partial<SearchFieldProps>;
   /** 每一列的部件属性 */
-  propsColumn?: PartProps<'div', 'role' | 'id' | 'tabindex'>;
+  propsColumn?: PartProps<
+    'div',
+    'role' | 'id' | 'tabindex' | 'aria-activedescendant' | 'aria-busy' | 'aria-label'
+  >;
   /** 每个选项的部件属性，可以按选项计算（搜索结果里是路径末端的节点） */
   propsOption?: CascaderOptionPart | ((node: T) => CascaderOptionPart);
   /** 选项里名称的部件属性 */

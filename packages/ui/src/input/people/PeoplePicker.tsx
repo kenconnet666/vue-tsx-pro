@@ -31,7 +31,8 @@ import { useRecipe } from '../../config/styles';
 import { SelectedTags, type SelectedTagsProps } from '../select/SelectedTags';
 
 /** 未声明的属性落到触发按钮（主元素）上，外壳用 propsRoot */
-export interface PeoplePickerProps extends PartProps<'button', SelectManaged>, ControlOptions {
+export interface PeoplePickerProps
+  extends PartProps<'button', SelectManaged | 'aria-readonly'>, ControlOptions {
   /** 没有选中时的占位文字的部件属性 */
   propsPlaceholder?: PartProps<'span'>;
   /** 触发按钮里显示选中内容的那一块的部件属性 */

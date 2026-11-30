@@ -98,7 +98,7 @@ export interface SchemaFieldsProps<Values extends object> {
    */
   columns?: number;
   /** 每一组（FormSection）的部件属性 */
-  propsSection?: Partial<FormSectionProps>;
+  propsSection?: Omit<Partial<FormSectionProps>, 'description' | 'extra' | 'title'>;
   /** 数组字段“加一行”按钮的部件属性 */
   propsAddRow?: Partial<ButtonProps>;
   /** 数组字段每一行“删除”按钮的部件属性 */
@@ -130,9 +130,9 @@ export interface SchemaFormProps<Values extends object> extends SchemaFieldsProp
   /** 按钮那一行的部件属性 */
   propsActions?: PartProps<'div'>;
   /** 提交按钮的部件属性 */
-  propsSubmit?: Partial<ButtonProps>;
+  propsSubmit?: Omit<Partial<ButtonProps>, 'loading' | 'type'>;
   /** 重置按钮的部件属性 */
-  propsReset?: Partial<ButtonProps>;
+  propsReset?: Omit<Partial<ButtonProps>, 'type'>;
   /** 按钮那一行起始边的内容：提交结果、说明 */
   children?: VNodeChild;
 }

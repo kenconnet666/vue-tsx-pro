@@ -11,15 +11,7 @@
  *
  * 部件：Root（dialog）、Toolbar（div）、Counter（span）、Viewport（div）、Image（img）、Previous、Next（IconButton）、Caption（div）。
  */
-import {
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  RotateCcw,
-  RotateCw,
-  Undo2,
-  X,
-} from '@lucide/icons';
+import { ChevronLeft, ChevronRight, Download, RotateCcw, RotateCw, Undo2, X } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { nextTick, onBeforeUnmount, type VNodeChild } from 'vue';
@@ -63,7 +55,7 @@ export interface LightboxProps
   /** 工具栏按钮的部件属性 */
   propsButton?: Partial<IconButtonProps>;
   /** 图片区（视口）的部件属性 */
-  propsViewport?: PartProps<'div'>;
+  propsViewport?: PartProps<'div', 'aria-label' | 'role' | 'tabindex'>;
   /** 说明文字的部件属性 */
   propsCaption?: PartProps<'div'>;
   /** 顶部工具栏的部件属性 */

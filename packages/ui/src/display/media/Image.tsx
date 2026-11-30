@@ -98,7 +98,7 @@ export interface ImageProps
   /** 外层（span，可以预览时是 button）的部件属性 */
   propsRoot?: PartProps<'span'>;
   /** 加载失败的占位的部件属性 */
-  propsFallback?: PartProps<'span'>;
+  propsFallback?: PartProps<'span', 'aria-label' | 'role'>;
 }
 
 /** Image 的 object-fit：cover、contain、fill、none、scale-down */

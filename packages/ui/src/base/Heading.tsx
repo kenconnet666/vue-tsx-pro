@@ -59,7 +59,7 @@ export interface HeadingProps extends PartProps<HeadingTag> {
   /** 有 id 时在末尾放一个指向本节的锚点链接（#），悬停或聚焦时显示：文档里方便复制本节的链接 */
   anchor?: boolean;
   /** 锚点链接的部件属性 */
-  propsAnchor?: PartProps<'a'>;
+  propsAnchor?: PartProps<'a', 'aria-label' | 'href'>;
   children?: VNodeChild;
 }
 

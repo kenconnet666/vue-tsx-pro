@@ -87,9 +87,9 @@ export interface TourProps
   /** 点了最后一步的“完成” */
   onFinish?: () => void;
   /** 镂空的部件属性 */
-  propsSpotlight?: PartProps<'div'>;
+  propsSpotlight?: PartProps<'div', 'aria-hidden'>;
   /** 卡片的部件属性 */
-  propsPanel?: PartProps<'div'>;
+  propsPanel?: PartProps<'div', 'tabindex'>;
   /** 封面的部件属性 */
   propsCover?: PartProps<'div'>;
   /** 标题（dialog 的名称）的部件属性 */

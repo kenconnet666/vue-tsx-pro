@@ -95,7 +95,7 @@ export interface DataImportProps<Row> extends PartProps<'div'> {
   /** 下载模板：写了就在上传区旁边放“下载模板” */
   onTemplate?: () => void;
   /** 步骤条的部件属性 */
-  propsSteps?: Partial<StepsProps>;
+  propsSteps?: Omit<Partial<StepsProps>, 'items'>;
   /** 选文件区域的部件属性 */
   propsDrop?: Partial<FileDropProps>;
   /** 预览表（DataTable）的部件属性 */
@@ -103,13 +103,13 @@ export interface DataImportProps<Row> extends PartProps<'div'> {
   /** 按钮行的部件属性 */
   propsActions?: Partial<FlexProps>;
   /** 导入按钮的部件属性 */
-  propsSubmit?: Partial<ButtonProps>;
+  propsSubmit?: Omit<Partial<ButtonProps>, 'disabled' | 'loading'>;
   /** “下载模板”按钮的部件属性 */
   propsTemplate?: Partial<ButtonProps>;
   /** “上一步”按钮的部件属性 */
   propsPrevious?: Partial<ButtonProps>;
   /** “下一步”（对好列、去预览）按钮的部件属性 */
-  propsNext?: Partial<ButtonProps>;
+  propsNext?: Omit<Partial<ButtonProps>, 'disabled'>;
   /** 导入完成后“再导入一次”按钮的部件属性 */
   propsAgain?: Partial<ButtonProps>;
   /** 预览里“只看有错的行”开关的部件属性 */

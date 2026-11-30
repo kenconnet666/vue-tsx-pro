@@ -148,9 +148,9 @@ export interface FloatButtonGroupProps extends PartProps<'div'> {
   /** 速拨是否展开：父级写 _open={x} */
   _open?: boolean;
   /** 速拨展开的那一列的部件属性 */
-  propsActions?: PartProps<'div'>;
+  propsActions?: PartProps<'div', 'id'>;
   /** 速拨主按钮的部件属性 */
-  propsTrigger?: Partial<FloatButtonProps>;
+  propsTrigger?: Omit<Partial<FloatButtonProps>, 'aria-controls' | 'aria-expanded'>;
   /** FloatButton、BackTop */
   children?: VNodeChild;
 }

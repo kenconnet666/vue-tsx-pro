@@ -81,7 +81,7 @@ export interface ResultProps extends PartProps<'div', 'title'>, ResultOptions {
   /** 图标的部件属性 */
   propsIcon?: Partial<IconProps>;
   /** 状态码的部件属性 */
-  propsCode?: Partial<TextProps>;
+  propsCode?: Omit<Partial<TextProps>, 'aria-hidden'>;
   /** 标题的部件属性 */
   propsTitle?: Partial<TextProps>;
   /** 说明的部件属性 */

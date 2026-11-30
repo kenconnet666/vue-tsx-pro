@@ -29,7 +29,7 @@ import { t } from '../config/theme/tokens';
 import { stateLayerStyles } from '../utils/style/styles';
 
 /** 未声明的属性落到 span 上 */
-export interface TagProps extends PartProps<'span'>, BadgeOptions {
+export interface TagProps extends PartProps<'span', 'aria-pressed'>, BadgeOptions {
   /** 文字前的图标 */
   icon?: IconData;
   /** 可选中：父级写 _selected={x}，标签是按钮（aria-pressed），点一下切换；选中时实底色、前面一个对勾 */

@@ -63,9 +63,9 @@ export interface BreadcrumbsProps extends PartProps<'nav'>, BreadcrumbsOptions {
   /** 每一项文字（图标加文字）的部件属性 */
   propsLabel?: PartProps<'span'>;
   /** 当前页（最后一项）的部件属性 */
-  propsCurrent?: PartProps<'span'>;
+  propsCurrent?: PartProps<'span', 'aria-current'>;
   /** 分隔符的部件属性 */
-  propsSeparator?: PartProps<'span'>;
+  propsSeparator?: PartProps<'span', 'aria-hidden'>;
   /** 折叠按钮（菜单的触发器）的部件属性 */
   propsExpand?: Partial<IconButtonProps>;
   /** 被折叠各级的菜单的部件属性 */
@@ -85,7 +85,17 @@ const item = { display: 'inline-flex', alignItems: 'center', gap: '_xs', minWidt
  */
 export const breadcrumbsRecipe = css.recipe({
   name: 'Breadcrumbs',
-  parts: ['root', 'list', 'item', 'collapsedItem', 'label', 'button', 'current', 'separator', 'expand'],
+  parts: [
+    'root',
+    'list',
+    'item',
+    'collapsedItem',
+    'label',
+    'button',
+    'current',
+    'separator',
+    'expand',
+  ],
   base: {
     root: {},
     // 横排、换行、间距由 FlexOrderedList 给
@@ -232,9 +242,13 @@ export const Breadcrumbs = _component(
                     </Link>
                   ) : onNavigate ? (
                     <Button
-                      {...mergePartProps<ButtonProps>({ ...s.button, variant: 'link' }, propsButton, {
-                        onClick: () => onNavigate(entry, index),
-                      })}
+                      {...mergePartProps<ButtonProps>(
+                        { ...s.button, variant: 'link' },
+                        propsButton,
+                        {
+                          onClick: () => onNavigate(entry, index),
+                        },
+                      )}
                     >
                       {label}
                     </Button>

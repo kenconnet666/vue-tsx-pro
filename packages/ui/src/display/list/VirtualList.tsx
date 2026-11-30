@@ -64,7 +64,7 @@ export interface VirtualListOptions {
 
 /** 未声明的属性落到外层元素（滚动容器）上；aria-label 写在这里就是列表的名称 */
 export interface VirtualListProps<T>
-  extends PartProps<'div', VirtualListManaged>, VirtualListOptions {
+  extends PartProps<'div', VirtualListManaged | 'aria-busy'>, VirtualListOptions {
   /** 加载时每一行骨架的部件属性 */
   propsSkeletonRow?: PartProps<'div'>;
   /** 数据 */

@@ -37,7 +37,8 @@ export type ColorFieldManaged =
   | 'aria-describedby';
 
 /** 未声明的属性落到文字输入框（input）上 */
-export interface ColorFieldProps extends PartProps<'input', ColorFieldManaged>, ControlOptions {
+export interface ColorFieldProps
+  extends PartProps<'input', ColorFieldManaged | 'autocomplete' | 'spellcheck'>, ControlOptions {
   /** 色块按钮里显示当前颜色的那一块的部件属性 */
   propsFill?: PartProps<'span'>;
   /** 颜色值（#rrggbb 或 #rrggbbaa）：父级写 _value={x} 双向绑定 */
@@ -57,11 +58,11 @@ export interface ColorFieldProps extends PartProps<'input', ColorFieldManaged>, 
   /** 外壳（边框、焦点环）的部件属性 */
   propsRoot?: PartProps<'div'>;
   /** 色块（打开取色器的按钮）的部件属性 */
-  propsSwatch?: Partial<ButtonBaseProps>;
+  propsSwatch?: Omit<Partial<ButtonBaseProps>, 'disabled'>;
   /** 取色器（ColorPicker）的部件属性 */
   propsPicker?: Partial<ColorPickerProps>;
   /** 弹出层（Popover）的部件属性 */
-  propsPopover?: Partial<PopoverProps>;
+  propsPopover?: Omit<Partial<PopoverProps>, 'trigger'>;
 }
 
 /**

@@ -60,7 +60,7 @@ export interface GaugeProps extends PartProps<'div', GaugeManaged> {
   /** 字号档位：仪表盘的大小随之缩放；不写时继承 */
   size?: TextSize;
   /** 中间数值的部件属性 */
-  propsValue?: PartProps<'span'>;
+  propsValue?: PartProps<'span', 'aria-hidden'>;
   /** 名称的部件属性 */
   propsLabel?: PartProps<'span'>;
   /** 表盘（svg 与中间的数值）那一格的部件属性 */

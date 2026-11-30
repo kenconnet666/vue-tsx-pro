@@ -67,15 +67,15 @@ export interface PopconfirmProps
   /** 图标的部件属性 */
   propsIcon?: Partial<IconProps>;
   /** 标题的部件属性 */
-  propsTitle?: PartProps<'div'>;
+  propsTitle?: PartProps<'div', 'id'>;
   /** 说明的部件属性 */
-  propsDescription?: PartProps<'div'>;
+  propsDescription?: PartProps<'div', 'id'>;
   /** 按钮行的部件属性 */
   propsFooter?: Partial<FlexProps>;
   /** 确认按钮的部件属性 */
-  propsConfirm?: Partial<ButtonProps>;
+  propsConfirm?: Omit<Partial<ButtonProps>, 'loading'>;
   /** 取消按钮的部件属性 */
-  propsCancel?: Partial<ButtonProps>;
+  propsCancel?: Omit<Partial<ButtonProps>, 'autofocus' | 'disabled'>;
 }
 
 /**

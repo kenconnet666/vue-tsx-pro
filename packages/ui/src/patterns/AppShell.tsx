@@ -137,7 +137,7 @@ export interface AppShellProps extends PartProps<'div'>, AppShellOptions {
   /** 左侧栏里的滚动区域的部件属性 */
   propsSidebarScroll?: Partial<ScrollAreaProps>;
   /** 正文（main）的部件属性 */
-  propsMain?: PartProps<'main'>;
+  propsMain?: PartProps<'main', 'id' | 'tabindex'>;
   /** 顶栏里导航那一格的部件属性 */
   propsNav?: PartProps<'div'>;
   /** 页脚（footer）的部件属性 */
@@ -149,7 +149,7 @@ export interface AppShellProps extends PartProps<'div'>, AppShellOptions {
   /** 右侧栏里的滚动区域的部件属性 */
   propsAsideScroll?: Partial<ScrollAreaProps>;
   /** 窄屏时打开侧栏的按钮的部件属性 */
-  propsMenuButton?: Partial<IconButtonProps>;
+  propsMenuButton?: Omit<Partial<IconButtonProps>, 'aria-expanded'>;
   /** 全屏按钮的部件属性 */
   propsFullscreenButton?: Partial<IconButtonProps>;
   /** 全屏时右上角退出按钮的部件属性 */

@@ -76,19 +76,28 @@ export interface ColorPickerProps extends PartProps<'div'>, ColorPickerOptions {
   /** 饱和度 / 明度色板的部件属性 */
   propsArea?: PartProps<'div'>;
   /** 色板上的把手（role="slider"）的部件属性 */
-  propsThumb?: PartProps<'div', 'role' | 'tabindex'>;
+  propsThumb?: PartProps<
+    'div',
+    | 'role'
+    | 'tabindex'
+    | 'aria-disabled'
+    | 'aria-valuemax'
+    | 'aria-valuemin'
+    | 'aria-valuenow'
+    | 'aria-valuetext'
+  >;
   /** 吸管按钮的部件属性 */
-  propsEyeDropper?: Partial<IconButtonProps>;
+  propsEyeDropper?: Omit<Partial<IconButtonProps>, 'disabled'>;
   /** 色相滑块的部件属性 */
-  propsHue?: Partial<SliderProps>;
+  propsHue?: Omit<Partial<SliderProps>, 'disabled' | 'max' | 'min' | 'step'>;
   /** 不透明度滑块的部件属性 */
-  propsAlpha?: Partial<SliderProps>;
+  propsAlpha?: Omit<Partial<SliderProps>, 'disabled' | 'max' | 'min' | 'step'>;
   /** 当前颜色的预览块的部件属性 */
-  propsPreview?: PartProps<'span'>;
+  propsPreview?: PartProps<'span', 'aria-hidden'>;
   /** 写法切换（HEX / RGB / HSL）的部件属性 */
-  propsFormat?: Partial<ToggleGroupBaseProps>;
+  propsFormat?: Omit<Partial<ToggleGroupBaseProps>, 'required'>;
   /** 颜色输入框的部件属性 */
-  propsInput?: Partial<TextFieldProps>;
+  propsInput?: Omit<Partial<TextFieldProps>, 'disabled'>;
   /** 一排颜色（预设、最近使用）的部件属性 */
   propsSwatches?: PartProps<'div'>;
   /** 每一格颜色的部件属性 */

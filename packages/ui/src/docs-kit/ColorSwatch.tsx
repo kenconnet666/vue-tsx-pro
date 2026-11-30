@@ -25,7 +25,7 @@ export interface ColorSwatchProps extends PartProps<'div'> {
   /** 显示的取值；不写时：普通颜色显示它本身，token 显示当前主题下的值；false 不显示 */
   value?: VNodeChild | false;
   /** 色块的部件属性 */
-  propsSwatch?: PartProps<'div'>;
+  propsSwatch?: PartProps<'div', 'aria-hidden'>;
 }
 
 /** 色块的配方：部件 root、swatch（棋盘格垫底的色块）、fill（颜色那一层）、label（名称）、value（取值） */

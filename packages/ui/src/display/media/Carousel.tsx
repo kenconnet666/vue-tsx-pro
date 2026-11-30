@@ -61,7 +61,8 @@ export interface CarouselOptions {
 }
 
 /** 未声明的属性落到根元素（section）上；aria-label 是轮播的名称 */
-export interface CarouselProps<T> extends PartProps<'section', 'role'>, CarouselOptions {
+export interface CarouselProps<T>
+  extends PartProps<'section', 'role' | 'aria-roledescription'>, CarouselOptions {
   /** 每一张的数据 */
   items: readonly T[];
   /** 渲染一张：`{(item, index) => …}` */
@@ -83,7 +84,7 @@ export interface CarouselProps<T> extends PartProps<'section', 'role'>, Carousel
   /** 自动播放时“暂停 / 播放”按钮的部件属性 */
   propsPause?: Partial<IconButtonProps>;
   /** 每个页点的部件属性 */
-  propsDot?: Partial<ButtonBaseProps>;
+  propsDot?: Omit<Partial<ButtonBaseProps>, 'aria-current'>;
 }
 
 /** 上一张 / 下一张按钮共用的位置与阴影 */

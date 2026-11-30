@@ -105,7 +105,7 @@ export interface CheckboxProps extends PartProps<'input', CheckboxManaged> {
   /** 文字下方的说明（aria-describedby） */
   description?: VNodeChild;
   /** 说明的部件属性 */
-  propsDescription?: PartProps<'span'>;
+  propsDescription?: PartProps<'span', 'id'>;
   /** 文字 */
   children?: VNodeChild;
 }

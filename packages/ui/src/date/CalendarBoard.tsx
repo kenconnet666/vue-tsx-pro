@@ -108,15 +108,15 @@ export interface CalendarBoardProps<T = unknown>
   /** 标题（年月）的部件属性 */
   propsTitle?: PartProps<'span', 'id'>;
   /** 上个月按钮的部件属性 */
-  propsPrevious?: Partial<IconButtonProps>;
+  propsPrevious?: Omit<Partial<IconButtonProps>, 'disabled'>;
   /** 下个月按钮的部件属性 */
-  propsNext?: Partial<IconButtonProps>;
+  propsNext?: Omit<Partial<IconButtonProps>, 'disabled'>;
   /** 月历表格（table）的部件属性 */
-  propsGrid?: PartProps<'table', 'role'>;
+  propsGrid?: PartProps<'table', 'role' | 'aria-labelledby'>;
   /** 星期几的表头格（th）的部件属性 */
-  propsWeekday?: PartProps<'th'>;
+  propsWeekday?: PartProps<'th', 'scope'>;
   /** 日期数字（按钮）的部件属性 */
-  propsDayButton?: PartProps<'button', 'type' | 'tabindex'>;
+  propsDayButton?: PartProps<'button', 'type' | 'tabindex' | 'aria-disabled' | 'aria-label'>;
   /** 日期旁的小字的部件属性 */
   propsNote?: PartProps<'span'>;
   /** 一天的日程列表（ul）的部件属性 */

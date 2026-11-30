@@ -27,7 +27,8 @@ describe('ColumnSettings', () => {
         _hidden={hidden}
         _order={order}
         propsPanel={{ lazy: false }}
-        propsCheckbox={{ class: 'column-box', disabled: true }}
+        // disabled 由组件管理：类型里没有它，硬写上去也不生效
+        propsCheckbox={{ class: 'column-box', disabled: true } as never}
       />
     ));
     // 弹出层的面板在挂载后的下一拍才渲染

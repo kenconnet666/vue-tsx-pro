@@ -102,7 +102,10 @@ type RowPartProps<T> = PartProps<'tr'> | ((row: T, index: number) => PartProps<'
 type CellPartProps<T> = PartProps<'td'> | ((row: T, column: DataTableColumn<T>) => PartProps<'td'>);
 
 /** DataTableView 的属性；未声明的属性落到 table 上（aria-label 或 aria-labelledby 是表格的名称） */
-export interface DataTableViewProps<T> extends PartProps<'table', 'role'>, DataTableOptions {
+export interface DataTableViewProps<T>
+  extends
+    PartProps<'table', 'role' | 'aria-busy' | 'aria-colcount' | 'aria-rowcount'>,
+    DataTableOptions {
   /** 要渲染的行（已排序、已按展开状态展开） */
   rows: readonly DataTableRowModel<T>[];
   /** 列 */
@@ -235,7 +238,7 @@ export interface DataTableViewProps<T> extends PartProps<'table', 'role'>, DataT
   /** 表头的行（tr）的部件属性；分组表头的两行都用它 */
   propsHeadRow?: PartProps<'tr', 'aria-rowindex'>;
   /** 表头勾选列（th，多选时里面是全选框）的部件属性 */
-  propsSelectHeaderCell?: PartProps<'th', 'scope'>;
+  propsSelectHeaderCell?: PartProps<'th', 'scope' | 'rowspan'>;
   /** 每行勾选列（td）的部件属性 */
   propsSelectCell?: PartProps<'td'>;
   /** 表头的全选框（多选时）的部件属性；勾选状态、不可用与切换由组件管理 */
@@ -251,7 +254,7 @@ export interface DataTableViewProps<T> extends PartProps<'table', 'role'>, DataT
   /** 空状态所在的单元格（td，跨全部列）的部件属性 */
   propsEmptyCell?: PartProps<'td', 'colspan'>;
   /** 详情列的列标题（th，文字只给读屏）的部件属性 */
-  propsDetailHeaderCell?: PartProps<'th', 'scope'>;
+  propsDetailHeaderCell?: PartProps<'th', 'scope' | 'rowspan'>;
   /** 每行展开按钮所在单元格（td）的部件属性 */
   propsDetailToggleCell?: PartProps<'td'>;
   /** 展开按钮的部件属性；展开状态、关联的详情与点击由组件管理 */

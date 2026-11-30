@@ -86,7 +86,7 @@ export interface DateRangeCustomPreset<V extends DateInput = string> {
 /** 未声明的属性落到外壳（role="group"）上 */
 export interface DateRangePickerProps<V extends DateInput = string>
   extends
-    PartProps<'div', 'role'>,
+    PartProps<'div', 'role' | 'aria-disabled'>,
     ControlOptions,
     ControlIconOptions,
     DateLimitProps,

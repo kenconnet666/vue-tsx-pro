@@ -97,7 +97,7 @@ export interface NotificationListProps extends PartProps<'div', 'title'>, Notifi
   /** 标题行的部件属性 */
   propsHead?: PartProps<'div'>;
   /** “全部标为已读”按钮的部件属性 */
-  propsMarkAll?: Partial<ButtonProps>;
+  propsMarkAll?: Omit<Partial<ButtonProps>, 'disabled'>;
   /** 筛选行的部件属性 */
   propsFilters?: PartProps<'div'>;
   /** 类型筛选按钮组的部件属性 */
@@ -373,7 +373,10 @@ export interface NotificationCenterProps
   /** 铃铛按钮的部件属性 */
   propsTrigger?: Partial<IconButtonProps>;
   /** 面板里的通知列表的部件属性 */
-  propsNotificationList?: Partial<NotificationListProps>;
+  propsNotificationList?: Omit<
+    Partial<NotificationListProps>,
+    'empty' | 'footer' | 'now' | 'types'
+  >;
 }
 
 /**
