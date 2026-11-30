@@ -152,6 +152,21 @@ Container……）与基础设施（mergeAttrs、部件、工具）。不得不�
 - [ ] managed-keys 基线清零；达标矩阵的基线清零，或在 COMPONENTS.md 写明是有意的例外
 - [ ] COMPONENTS.md §8 换成 27.0 的标准；HANDOFF 的现状更新
 
+### 27.5 公共样式、基础组件与可定制性（2026-11-29）
+
+- [x] 共用样式预设（说明文字、附注、数值、面板外观、铺满的一层）；token 补上 zIndices、blurs、图表字号并用起来
+- [x] 抽出基础组件 DragHandle、ZoomControls；Empty / Result 共用状态块样式；PageHeader 标题字号跟标题级别
+- [x] 新组件：HeatmapChart、CalendarHeatmap、SunburstChart、HistogramChart、BoxPlotChart、InlineEdit
+- [x] 没接入 components 的组件补齐；图表几何与交互参数开放；默认值文档比对进检查（`check:defaults`）
+- [x] ComponentConfig 加状态档位（States）：Choice 的形状、勾选、出错进配方；Select 一族、NativeSelect、Textarea、
+      OtpField、Cascader 弹出层、ColorField 各有配方
+- [x] useSortable、usePanZoom、useOverflowItems 的容器接受组件实例（以前 ref 落在组件上时指针拖不动）
+- [ ] 组件里内嵌按钮的父级定制：57 处（日历翻页、对话框与 Popconfirm 的取消确定、Tour、DataImport、StepsForm……）
+      都有 propsXxx，但没进父组件的配方，只能逐个实例或经 components.Button 全局改。给各配方加部件、默认层接 `s.xxx.sx`（用户 2026-11-29 定：全部做）
+- [ ] Quantity 组件；Lightbox 与 ImageCropper 的缩放按钮换成 ZoomControls（用户 2026-11-29 定：都做）
+- [x] 部件属性的写法：统一用 propsXxx（用户 2026-11-29 定）。核对过，公开组件没有 slotProps、xxxProps 一类的写法；
+      hook 返回的 itemProps / handleProps 是给使用方展开的辅助函数，不算部件属性
+
 ## 已知局限（有意的取舍，写在文档里）
 
 - VirtualList 不支持从右到左时的横向滚动（scrollLeft 为负）
