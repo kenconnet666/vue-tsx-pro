@@ -8,6 +8,8 @@
  *
  * 开关与定位由父组件的 useAnchoredPopover 管（它要拿到面板元素）；这里只负责渲染。
  * 弹层渲染在顶层、不是输入框外壳的后代，不继承外壳的字号：按同一个 size 设置。
+ * 部件见 listPopoverRecipe（createUi / Provider 的 components.ListPopover 按它定制：Select、Combobox、TagsInput、
+ * Cascader、TreeSelect、Mentions 的弹层面板一起变）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
@@ -18,7 +20,7 @@ import { toElement } from '../../utils/dom/element';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
 import type { TextSize } from '../../utils/style/typography';
 import { ListboxView, type ListboxViewProps } from './Listbox';
-import { partAttrs } from '../../config/styles';
+import { useComponent } from '../../config/components';
 
 /** 弹层的属性由组件管理 */
 export type ListPopoverManaged = 'popover';
@@ -51,20 +53,28 @@ export interface ListPopoverProps<T> {
   propsHeader?: PartProps<'div'>;
 }
 
-/** 部件的标记（data-scope="list-popover"） */
-const listPopoverPart = (part: string) => partAttrs({ name: 'ListPopover' }, part);
-
-/** ListPopover 的样式：panel、header（组件之间共用，不进入口） @internal */
-export const listPopoverStyles = css.create({
-  panel: { maxWidth: 'calc(100vw - 2em)' },
-  header: {
-    flexShrink: 0,
-    padding: '_xs',
-    borderBlockEndWidth: '_xs',
-    borderBlockEndStyle: 'solid',
-    borderBlockEndColor: '_borderMuted',
+/**
+ * 选项弹层的配方：部件 panel（弹层面板）、header（列表上方不滚动的一栏）、scrollArea（滚动区域）。
+ * Cascader、TreeSelect 的弹层也取它的 panel、header（只取样式，标记是它们自己的）
+ */
+export const listPopoverRecipe = css.recipe({
+  name: 'ListPopover',
+  parts: ['panel', 'header', 'scrollArea'],
+  base: {
+    panel: [floatingStyles.scrollPanel, { maxWidth: 'calc(100vw - 2em)' }],
+    header: {
+      flexShrink: 0,
+      padding: '_xs',
+      borderBlockEndWidth: '_xs',
+      borderBlockEndStyle: 'solid',
+      borderBlockEndColor: '_borderMuted',
+    },
+    scrollArea: [floatingStyles.scrollArea],
   },
 });
+
+/** 选项弹层的部件（createUi / Provider 的 components.ListPopover.styles 按它定制） */
+export type ListPopoverPart = (typeof listPopoverRecipe.parts)[number];
 
 /** 选项弹出层：锚定的面板、浮层滚动条与选项列表 */
 export const ListPopover = _component(
@@ -83,45 +93,40 @@ export const ListPopover = _component(
     propsHeader,
   }: ListPopoverProps<T>) => {
     let scroller = _state.raw<HTMLElement | null>(null);
-    return () => (
-      <div
-        {...mergeAttrs<'div'>(
-          {
-            sx: [anchoredPanelSx(size), floatingStyles.scrollPanel, listPopoverStyles.panel],
-          },
-          propsPopover,
-          { ref: panelRef, popover: 'auto', onToggle },
-        )}
-      >
-        {/* 使用方常写 cond && <…/>：false 同 undefined，不渲染带分隔线的空头部 */}
-        {hasContent(header) && (
-          <div
-            {...mergeAttrs<'div'>(
-              { sx: listPopoverStyles.header, ...listPopoverPart('header') },
-              propsHeader,
-            )}
-          >
-            {header}
-          </div>
-        )}
-        <ScrollArea
-          focusable={false}
-          sx={floatingStyles.scrollArea}
-          propsViewport={{ ref: (element: unknown) => (scroller = toElement(element)) }}
+    const ui = useComponent(listPopoverRecipe, () => ({}));
+    return () => {
+      const s = ui().parts;
+      return (
+        <div
+          {...mergeAttrs<'div'>(
+            // 字号与最小宽度跟着输入框（anchoredPanelSx），排在配方前面：定制盖得住
+            { ...s.panel, sx: [anchoredPanelSx(size), s.panel.sx] },
+            propsPopover,
+            { ref: panelRef, popover: 'auto', onToggle },
+          )}
         >
-          <ListboxView
-            {...mergePartProps<ListboxViewProps<T>>(listbox, propsListbox, {
-              id: listbox.id,
-              // 这里的 ScrollArea 视口是滚动容器：选项虚拟滚动
-              scroller,
-              loading,
-              'aria-labelledby': labelledBy,
-              'aria-label': labelledBy ? undefined : label,
-              onPick,
-            })}
-          />
-        </ScrollArea>
-      </div>
-    );
+          {/* 使用方常写 cond && <…/>：false 同 undefined，不渲染带分隔线的空头部 */}
+          {hasContent(header) && <div {...mergeAttrs<'div'>(s.header, propsHeader)}>{header}</div>}
+          {/* 滚动区域是 ScrollArea（有自己的标记）：只给样式 */}
+          <ScrollArea
+            focusable={false}
+            sx={s.scrollArea.sx}
+            propsViewport={{ ref: (element: unknown) => (scroller = toElement(element)) }}
+          >
+            <ListboxView
+              {...mergePartProps<ListboxViewProps<T>>(listbox, propsListbox, {
+                id: listbox.id,
+                // 这里的 ScrollArea 视口是滚动容器：选项虚拟滚动
+                scroller,
+                loading,
+                'aria-labelledby': labelledBy,
+                'aria-label': labelledBy ? undefined : label,
+                onPick,
+              })}
+            />
+          </ScrollArea>
+        </div>
+      );
+    };
   },
 );

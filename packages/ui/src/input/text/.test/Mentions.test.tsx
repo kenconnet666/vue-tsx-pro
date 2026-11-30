@@ -2,14 +2,8 @@
 // mentionSegments 取最长的匹配；MentionText 高亮提及
 import { describe, expect, it } from 'vitest';
 import { nextTick, reactive } from 'vue';
-import { hasStyles, mount } from '../../../utils/.test/mount';
-import {
-  mentionedValues,
-  Mentions,
-  mentionSegments,
-  mentionStyles,
-  MentionText,
-} from '../Mentions';
+import { mount } from '../../../utils/.test/mount';
+import { mentionedValues, Mentions, mentionSegments, MentionText } from '../Mentions';
 
 const flush = async () => {
   for (let i = 0; i < 4; i++) await nextTick();
@@ -108,10 +102,11 @@ describe('MentionText', () => {
         propsMention={(mention) => ({ title: mention.value })}
       />
     ));
-    const mention = root.querySelector('[title]')!;
+    const mention = root.querySelector<HTMLElement>('[title]')!;
     expect(mention.textContent).toBe('@陆川');
     expect(mention.getAttribute('title')).toBe('U03');
-    expect(hasStyles(mention, mentionStyles.mention)).toBe(true);
+    expect(mention.dataset.scope).toBe('mentions');
+    expect(mention.dataset.part).toBe('mention');
     expect(root.textContent).toBe('@陆川 收到');
   });
 });

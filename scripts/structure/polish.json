@@ -1,25 +1,49 @@
 {
-  "Abbr": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Blockquote": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Kbd": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Abbr": {
+    "date": "2026-11-30",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Abbr（abbrRecipe，部件 root，焦点环在配方里）"
+  },
+  "Blockquote": {
+    "date": "2026-11-30",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Blockquote（blockquoteRecipe：root、source、cite；新增 propsCite）"
+  },
+  "Kbd": {
+    "date": "2026-11-30",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Kbd（kbdRecipe，部件 root）"
+  },
   "List": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "OrderedList": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "ListItem": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Mark": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Mark": {
+    "date": "2026-11-30",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Mark（markRecipe，部件 root）"
+  },
   "Link": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "LinkUnderlineScope": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
   },
   "Button": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "ButtonGroup": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "ButtonGroup": {
+    "date": "2026-11-30",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.ButtonGroup（档位 orientation，可在 defaults 统一设置）；组里按钮的外观跟着 components.Button"
+  },
   "IconButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "LinkButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "IconLinkButton": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"]
   },
-  "CopyButton": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "CopyButton": {
+    "date": "2026-11-30",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "外观跟着 components.Button（buttonPart、useButtonAppearance），对勾弹出是内部动画"
+  },
   "Icon": {
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
@@ -56,9 +80,9 @@
     "notes": "文档页在 Avatar 页，随 display/media 族验收"
   },
   "Spinner": {
-    "date": "2026-11-29",
+    "date": "2026-11-30",
     "checked": ["api", "states", "variants", "perf"],
-    "notes": "文档页在 Progress 页，随 feedback 族验收"
+    "notes": "接入 components.Spinner（spinnerRecipe：root、icon；按钮、提示、遮罩里转的也是它）"
   },
   "Can": {
     "date": "2026-11-29",
@@ -73,13 +97,15 @@
   "SearchField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Textarea": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "CharacterCount": {
-    "date": "2026-11-29",
-    "checked": ["api", "states", "variants", "perf", "docs"]
+    "date": "2026-11-30",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.CharacterCount（root、value；over 档位）"
   },
   "NumberField": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "NumberRangeField": {
-    "date": "2026-11-29",
-    "checked": ["api", "states", "variants", "perf", "docs"]
+    "date": "2026-11-30",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.NumberRangeField（root、field、separator；size 档位）；两个框跟着 components.Input"
   },
   "OtpField": {
     "date": "2026-11-29",
@@ -87,7 +113,11 @@
     "notes": "格子用输入框配方，跟着 components.Input"
   },
   "TagsInput": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
-  "Mentions": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
+  "Mentions": {
+    "date": "2026-11-30",
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "notes": "接入 components.Mentions（Mentions、MentionText 共用：text、mention、panel）"
+  },
   "MentionText": { "date": "2026-11-29", "checked": ["api", "states", "variants", "perf", "docs"] },
   "Checkbox": {
     "date": "2026-11-29",
@@ -325,9 +355,9 @@
     "notes": "接入 components.Avatar"
   },
   "AvatarGroup": {
-    "date": "2026-11-29",
+    "date": "2026-11-30",
     "checked": ["api", "states", "variants", "perf", "docs"],
-    "notes": "接入 components.AvatarGroup"
+    "notes": "接入 components.AvatarGroup（root、more、moreText；size 档位；max 可在 defaults 统一设置）；+N 的圆另取 components.Avatar 的组内样式"
   },
   "ValueChange": {
     "date": "2026-11-29",
@@ -480,14 +510,14 @@
     "notes": "接入 components.TreeDataTable"
   },
   "ColumnTable": {
-    "date": "2026-11-29",
+    "date": "2026-11-30",
     "checked": ["api", "states", "variants", "perf", "docs"],
-    "notes": "接入 components.ColumnTable"
+    "notes": "接入 components.ColumnTable（部件 cell、empty；merged 档位）；外观同 components.Table"
   },
   "PivotTable": {
-    "date": "2026-11-29",
+    "date": "2026-11-30",
     "checked": ["api", "states", "variants", "perf", "docs"],
-    "notes": "接入 components.PivotTable"
+    "notes": "接入 components.PivotTable（部件 total、heat；aggregate、totals、heatmap 可在 defaults 统一设置）；表格本身同 ColumnTable"
   },
   "SelectionBar": {
     "date": "2026-11-29",
@@ -1068,5 +1098,15 @@
     "date": "2026-11-29",
     "checked": ["api", "states", "variants", "perf", "docs"],
     "notes": "WaveGrid 外层是 EffectSurface（components.EffectSurface），自己只搭场景、没有自己的样式；文档已核"
+  },
+  "SelectedTags": {
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "date": "2026-11-30",
+    "notes": "接入 components.SelectedTags（root；responsive 档位）；标签本身跟着 components.Badge"
+  },
+  "ListPopover": {
+    "checked": ["api", "states", "variants", "perf", "docs"],
+    "date": "2026-11-30",
+    "notes": "接入 components.ListPopover（panel、header、scrollArea）：Select、Combobox、TagsInput、Cascader、TreeSelect、Mentions 的弹层一起变"
   }
 }

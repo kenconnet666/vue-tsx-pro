@@ -4,14 +4,14 @@
  *
  *   <CharacterCount id={countId} count={bio.length} max={200} />
  *
- * 部件：Root（span）、Value（看得见的字数，对读屏隐藏）、Label（给读屏的句子）。
+ * 部件见 characterCountRecipe（createUi / Provider 的 components.CharacterCount 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { VisuallyHidden, type VisuallyHiddenProps } from '../../base/VisuallyHidden';
 import { useLang } from '../../config/context';
-import { dataAttrs, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
-import { partAttrs } from '../../config/styles';
+import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
+import { useComponent } from '../../config/components';
 
 /** 未声明的属性落到 span 上；id 给输入框的 aria-describedby 关联 */
 export interface CharacterCountProps extends PartProps<'span'> {
@@ -25,43 +25,37 @@ export interface CharacterCountProps extends PartProps<'span'> {
   propsLabel?: Partial<VisuallyHiddenProps>;
 }
 
-/** 部件的标记（data-scope="character-count"） */
-const characterCountPart = (part: string) => partAttrs({ name: 'CharacterCount' }, part);
-
-/** CharacterCount 的样式：root、over */
-const characterCountStyles = css.create({
-  root: {
-    flexShrink: 0,
-    fontSize: '_sm',
-    color: '_textMuted',
-    fontVariantNumeric: 'tabular-nums',
-    whiteSpace: 'nowrap',
+/** 字数计数的配方：部件 root（span）、value（看得见的字数）；档位 over（超出上限） */
+export const characterCountRecipe = css.recipe({
+  name: 'CharacterCount',
+  parts: ['root', 'value'],
+  base: {
+    root: {
+      flexShrink: 0,
+      fontSize: '_sm',
+      color: '_textMuted',
+      fontVariantNumeric: 'tabular-nums',
+      whiteSpace: 'nowrap',
+    },
+    value: {},
   },
-  over: { color: '_dangerText' },
+  variants: { over: { true: { root: { color: '_dangerText' } }, false: {} } },
 });
+
+/** 字数计数的部件（createUi / Provider 的 components.CharacterCount.styles 按它定制） */
+export type CharacterCountPart = (typeof characterCountRecipe.parts)[number];
 
 /** 字数计数：超出上限时用危险色 */
 export const CharacterCount = _component(
   ({ count, max, propsValue, propsLabel, ...rest }: CharacterCountProps) => {
     const lang = useLang();
+    const ui = useComponent(characterCountRecipe, () => ({}));
     return () => {
       const over = max != null && count > max;
+      const s = ui({ over }).parts;
       return (
-        <span
-          {...mergeAttrs<'span'>(
-            {
-              sx: [characterCountStyles.root, over && characterCountStyles.over],
-              ...characterCountPart('root'),
-            },
-            rest,
-          )}
-          data-over={over || undefined}
-        >
-          <span
-            {...mergeAttrs<'span'>(dataAttrs(characterCountPart('value')), propsValue, {
-              'aria-hidden': true,
-            })}
-          >
+        <span {...mergeAttrs<'span'>(s.root, rest)} data-over={over || undefined}>
+          <span {...mergeAttrs<'span'>(s.value, propsValue, { 'aria-hidden': true })}>
             {max == null ? count : `${count} / ${max}`}
           </span>
           <VisuallyHidden {...mergePartProps<VisuallyHiddenProps>({}, propsLabel)}>

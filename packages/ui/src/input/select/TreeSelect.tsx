@@ -47,7 +47,6 @@ import {
 } from '../../utils/data/tree';
 import {
   anchoredPanelSx,
-  floatingStyles,
   useAnchoredPopover,
   type FloatingPlacement,
 } from '../../utils/dom/floating';
@@ -65,7 +64,8 @@ import {
   type ControlIconOptions,
   type ControlOptions,
 } from '../control';
-import { listPopoverStyles } from './ListPopover';
+import { listPopoverRecipe } from './ListPopover';
+import { useComponent } from '../../config/components';
 import { useRemoteItems } from './remote-items';
 import { selectPart, selectStyles, type SelectManaged } from './Select';
 import { SelectedTags, type SelectedTagsProps } from './SelectedTags';
@@ -204,6 +204,8 @@ export const TreeSelect = _component(
     const lang = useLang();
     const treeId = useId();
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    // 弹层面板与搜索栏取 ListPopover 的配方（只取样式）：和其他下拉的弹层一起定制
+    const popoverUi = useComponent(listPopoverRecipe, () => ({}));
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
     const multiple = () => selectionMode === 'multiple';
     const remote = useRemoteItems({
@@ -508,8 +510,7 @@ export const TreeSelect = _component(
               {
                 sx: [
                   anchoredPanelSx(appearance().size),
-                  floatingStyles.scrollPanel,
-                  listPopoverStyles.panel,
+                  popoverUi().parts.panel.sx,
                   treeSelectStyles.panel,
                 ],
               },
@@ -518,7 +519,7 @@ export const TreeSelect = _component(
             )}
           >
             {searchable && (
-              <div {...css.attrs(listPopoverStyles.header)}>
+              <div {...css.attrs(popoverUi().parts.header.sx)}>
                 <SearchField
                   {...mergePartProps<SearchFieldProps>(
                     { variant: 'soft', propsRoot: { sx: selectStyles.search } },

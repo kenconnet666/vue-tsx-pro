@@ -137,6 +137,20 @@ import { dialogRecipe } from '../../overlay/Dialog';
 import { drawerRecipe } from '../../overlay/Drawer';
 import { emptyRecipe } from '../../feedback/Empty';
 import { codeRecipe } from '../../base/Code';
+import { abbrRecipe } from '../../base/Abbr';
+import { blockquoteRecipe } from '../../base/Blockquote';
+import { buttonGroupRecipe } from '../../base/ButtonGroup';
+import { kbdRecipe } from '../../base/Kbd';
+import { markRecipe } from '../../base/Mark';
+import { spinnerRecipe } from '../../base/Spinner';
+import { avatarGroupRecipe } from '../../display/media/AvatarGroup';
+import { listPopoverRecipe } from '../../input/select/ListPopover';
+import { selectedTagsRecipe } from '../../input/select/SelectedTags';
+import { characterCountRecipe } from '../../input/text/CharacterCount';
+import { mentionsRecipe } from '../../input/text/Mentions';
+import { numberRangeFieldRecipe } from '../../input/text/NumberRangeField';
+import { columnTableRecipe } from '../../table/ColumnTable';
+import { pivotTableRecipe } from '../../table/PivotTable';
 import { iconRecipe } from '../../base/Icon';
 import { statusDotRecipe } from '../../base/StatusDot';
 import { indicatorRecipe } from '../../base/Indicator';
@@ -180,6 +194,20 @@ describe('components', () => {
       Link: linkRecipe,
       Icon: iconRecipe,
       Code: codeRecipe,
+      Abbr: abbrRecipe,
+      Blockquote: blockquoteRecipe,
+      ButtonGroup: buttonGroupRecipe,
+      Kbd: kbdRecipe,
+      Mark: markRecipe,
+      Spinner: spinnerRecipe,
+      AvatarGroup: avatarGroupRecipe,
+      ListPopover: listPopoverRecipe,
+      SelectedTags: selectedTagsRecipe,
+      CharacterCount: characterCountRecipe,
+      Mentions: mentionsRecipe,
+      NumberRangeField: numberRangeFieldRecipe,
+      ColumnTable: columnTableRecipe,
+      PivotTable: pivotTableRecipe,
       StatusDot: statusDotRecipe,
       Indicator: indicatorRecipe,
       Avatar: avatarRecipe,

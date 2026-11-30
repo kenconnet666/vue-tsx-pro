@@ -6,11 +6,12 @@
  * 标签不能放进触发按钮里（按钮里不能有按钮），所以排在它前面。这排标签只给指针用：aria-hidden、移除按钮不进 Tab 顺序、
  * 按下时不抢焦点；读屏从触发按钮里念全部已选（lang.selectSummary），键盘在列表里取消勾选，或在触发按钮上按 Backspace。
  * maxTagCount 是数字时只显示前几个，'responsive' 时排成一行按宽度放（useOverflowItems），其余收进“+N”。
- * 未声明的属性落到这一排的 span 上。
+ * 未声明的属性落到这一排的 span 上。部件见 selectedTagsRecipe（createUi / Provider 的 components.SelectedTags 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { Tag, type TagProps } from '../../base/Tag';
+import { useComponent } from '../../config/components';
 import { useLang } from '../../config/context';
 import { useOverflowItems } from '../../utils/dom/overflow';
 import { mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
@@ -37,22 +38,41 @@ export interface SelectedTagsProps extends PartProps<'span', 'aria-hidden'> {
   propsMore?: Partial<TagProps>;
 }
 
-/** SelectedTags 的样式：root、line */
-const selectedTagsStyles = css.create({
-  // 占触发框里剩下的宽度；触发按钮里只剩读屏用的文字
-  root: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: '_xs',
-    flexGrow: 1,
-    minWidth: 0,
-    paddingBlock: '_xs',
+/** 已选标签的配方：部件 root；档位 responsive（排成一行、按宽度放） */
+export const selectedTagsRecipe = css.recipe({
+  name: 'SelectedTags',
+  parts: ['root'],
+  base: {
+    // 占触发框里剩下的宽度；触发按钮里只剩读屏用的文字
+    root: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: '_xs',
+      flexGrow: 1,
+      minWidth: 0,
+      paddingBlock: '_xs',
+    },
   },
-  // responsive：一行，放不下的移出排版（useOverflowItems 要求容器 position: relative）；
-  // contain: inline-size 让这一行不按内容撑宽外壳（不然按内容宽度排版的祖先会被整行标签撑开，永远“放得下”）
-  line: { flexWrap: 'nowrap', position: 'relative', overflow: 'hidden', contain: 'inline-size' },
+  variants: {
+    // 一行，放不下的移出排版（useOverflowItems 要求容器 position: relative）；
+    // contain: inline-size 让这一行不按内容撑宽外壳（不然按内容宽度排版的祖先会被整行标签撑开，永远“放得下”）
+    responsive: {
+      true: {
+        root: {
+          flexWrap: 'nowrap',
+          position: 'relative',
+          overflow: 'hidden',
+          contain: 'inline-size',
+        },
+      },
+      false: {},
+    },
+  },
 });
+
+/** 已选标签的部件（createUi / Provider 的 components.SelectedTags.styles 按它定制） */
+export type SelectedTagsPart = (typeof selectedTagsRecipe.parts)[number];
 
 /** 移除按钮按下时不抢焦点：焦点留在触发按钮上 */
 const keepFocus = (event: PointerEvent) => event.preventDefault();
@@ -61,6 +81,7 @@ const keepFocus = (event: PointerEvent) => event.preventDefault();
 export const SelectedTags = _component(
   ({ tags, maxTagCount, onRemove, propsTag, propsMore, ...rest }: SelectedTagsProps) => {
     const lang = useLang();
+    const ui = useComponent(selectedTagsRecipe, () => ({}));
     let row = _state.raw<HTMLElement | null>(null);
     const overflow = useOverflowItems({
       container: () => (maxTagCount === 'responsive' ? row : null),
@@ -74,11 +95,10 @@ export const SelectedTags = _component(
       const hiddenCount = responsive ? overflow.hidden : tags.length - shown.length;
       return (
         <span
-          {...mergeAttrs<'span'>(
-            { sx: [selectedTagsStyles.root, responsive && selectedTagsStyles.line] },
-            rest,
-            { ref: _toRef(row), 'aria-hidden': 'true' },
-          )}
+          {...mergeAttrs<'span'>(ui({ responsive }).parts.root, rest, {
+            ref: _toRef(row),
+            'aria-hidden': 'true',
+          })}
         >
           {shown.map((tag, index) => (
             <Tag

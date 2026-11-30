@@ -10,16 +10,18 @@
  * 在 Field 里时：标签点了聚焦第一个框，组以标签为名称、关联说明与错误；两个框各自念“最小值”“最大值”。
  * 写了 name（[起的名字, 止的名字]）时两端各用一个隐藏的 input 随表单提交。
  *
- * 部件：Root（div）、Start、End（NumberField）、Separator（span）。
+ * 部件见 numberRangeFieldRecipe（createUi / Provider 的 components.NumberRangeField 按它定制）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
+import { useComponent } from '../../config/components';
 import { useLang } from '../../config/context';
 import type { NumericFormat } from '../../config/lang/format';
 import { useFieldControl } from '../../form/Field';
 import { compareNumeric, type NumericKind, type NumericValue } from '../../utils/data/numeric';
 import { defaultLabelledBy, mergeAttrs, mergePartProps, type PartProps } from '../../utils/props';
+import { variantOf } from '../../utils/style/styles';
 import { fontSizeStyles } from '../../utils/style/typography';
 import type { ControlOptions } from '../control';
 import { NumberField, type NumberFieldProps } from './NumberField';
@@ -71,12 +73,23 @@ export interface NumberRangeFieldProps
   propsSeparator?: PartProps<'span', 'aria-hidden'>;
 }
 
-/** NumberRangeField 的样式：root、field、separator */
-const numberRangeFieldStyles = css.create({
-  root: { display: 'flex', alignItems: 'center', gap: '_sm', minWidth: 0 },
-  field: { flexGrow: 1, flexBasis: 0, minWidth: 0 },
-  separator: { flexShrink: 0, color: '_textMuted' },
+/**
+ * 数值区间的配方：部件 root（div）、field（两个数字框的外壳，平分宽度）、separator（中间的分隔）；
+ * 档位 size（分隔符跟两个框一样大）
+ */
+export const numberRangeFieldRecipe = css.recipe({
+  name: 'NumberRangeField',
+  parts: ['root', 'field', 'separator'],
+  base: {
+    root: { display: 'flex', alignItems: 'center', gap: '_sm', minWidth: 0 },
+    field: { flexGrow: 1, flexBasis: 0, minWidth: 0 },
+    separator: { flexShrink: 0, color: '_textMuted' },
+  },
+  variants: { size: variantOf(fontSizeStyles, 'root') },
 });
+
+/** 数值区间的部件（createUi / Provider 的 components.NumberRangeField.styles 按它定制） */
+export type NumberRangeFieldPart = (typeof numberRangeFieldRecipe.parts)[number];
 
 /** 数值区间：两个数字框，起比止大时自动对调 */
 export const NumberRangeField = _component(
@@ -107,6 +120,7 @@ export const NumberRangeField = _component(
   }: NumberRangeFieldProps) => {
     const lang = useLang();
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
+    const ui = useComponent(numberRangeFieldRecipe, () => ({}));
 
     /** 改一端：两端都有值且起比止大时对调 */
     function set(index: 0 | 1, next: NumericValue | null) {
@@ -118,6 +132,7 @@ export const NumberRangeField = _component(
 
     return () => {
       const state = control();
+      const s = ui({ size }).parts;
       const shared = {
         min,
         max,
@@ -133,20 +148,16 @@ export const NumberRangeField = _component(
         readonly: state.readonly,
         invalid: state.invalid,
         stepper: false,
-        propsRoot: { sx: numberRangeFieldStyles.field },
+        // 数字框自己有标记（NumberField）：只给样式
+        propsRoot: { sx: s.field.sx },
       };
       return (
         <div
-          {...mergeAttrs<'div'>(
-            // 分隔符跟两个框一样大
-            { sx: [numberRangeFieldStyles.root, size && fontSizeStyles[size]] },
-            rest,
-            {
-              role: 'group',
-              'aria-labelledby': defaultLabelledBy(rest, state.labelledBy),
-              'aria-describedby': state.describedBy,
-            },
-          )}
+          {...mergeAttrs<'div'>(s.root, rest, {
+            role: 'group',
+            'aria-labelledby': defaultLabelledBy(rest, state.labelledBy),
+            'aria-describedby': state.describedBy,
+          })}
           data-disabled={state.disabled || undefined}
           data-invalid={state.invalid || undefined}
         >
@@ -169,7 +180,7 @@ export const NumberRangeField = _component(
             onUpdate:_value={(next: NumericValue | null) => set(0, next)}
           />
           <span
-            {...mergeAttrs<'span'>({ sx: numberRangeFieldStyles.separator }, propsSeparator, {
+            {...mergeAttrs<'span'>(s.separator, propsSeparator, {
               'aria-hidden': true,
             })}
           >

@@ -17,6 +17,7 @@
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { nextTick, useId, watch, type VNodeChild } from 'vue';
+import { useComponent } from '../../config/components';
 import { useLang, useTextMatcher } from '../../config/context';
 import { caretAnchor } from '../../utils/dom/caret';
 import { useAnchoredPopover } from '../../utils/dom/floating';
@@ -127,20 +128,30 @@ export function mentionedValues(
   return [...new Set(values)];
 }
 
-/** MentionText 与 Mentions 的样式：mention、text、panel（测试要用，不进入口） @internal */
-export const mentionStyles = css.create({
-  // 提及：强调色的文字，浅底
-  mention: {
-    color: '_accentText',
-    backgroundColor: '_accentSoft',
-    borderRadius: '_sm',
-    paddingInline: '0.125em',
-    fontWeight: '_medium',
+/**
+ * 提及的配方（MentionText 与 Mentions 共用）：部件 text（MentionText 的 span）、mention（一个“@名字”）、
+ * panel（Mentions 跟着光标弹出的列表，只给样式：弹层是 ListPopover）
+ */
+export const mentionsRecipe = css.recipe({
+  name: 'Mentions',
+  parts: ['text', 'mention', 'panel'],
+  base: {
+    text: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+    // 提及：强调色的文字，浅底
+    mention: {
+      color: '_accentText',
+      backgroundColor: '_accentSoft',
+      borderRadius: '_sm',
+      paddingInline: '0.125em',
+      fontWeight: '_medium',
+    },
+    // 弹层贴着光标、不跟文本框同宽：给个合适的宽度
+    panel: { width: '16em' },
   },
-  text: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
-  // 弹层贴着光标、不跟文本框同宽：给个合适的宽度
-  panel: { width: '16em' },
 });
+
+/** 提及的部件（createUi / Provider 的 components.Mentions.styles 按它定制） */
+export type MentionsPart = (typeof mentionsRecipe.parts)[number];
 
 /** 未声明的属性落到 span 上 */
 export interface MentionTextProps extends PartProps<'span'> {
@@ -158,20 +169,23 @@ export interface MentionTextProps extends PartProps<'span'> {
 
 /** 带提及的文字：“@名字”高亮，换行照常（pre-wrap） */
 export const MentionText = _component(
-  ({ text, options, prefix = '@', propsMention, renderMention, ...rest }: MentionTextProps) =>
-    () => (
-      <span {...mergeAttrs<'span'>({ sx: mentionStyles.text }, rest)}>
-        {mentionSegments(text, options, prefix).map((segment) => {
-          if (!segment.mention) return segment.text;
-          if (renderMention) return renderMention(segment.mention, segment.text);
-          const own =
-            typeof propsMention === 'function' ? propsMention(segment.mention) : propsMention;
-          return (
-            <span {...mergeAttrs<'span'>({ sx: mentionStyles.mention }, own)}>{segment.text}</span>
-          );
-        })}
-      </span>
-    ),
+  ({ text, options, prefix = '@', propsMention, renderMention, ...rest }: MentionTextProps) => {
+    const ui = useComponent(mentionsRecipe, () => ({}));
+    return () => {
+      const s = ui().parts;
+      return (
+        <span {...mergeAttrs<'span'>(s.text, rest)}>
+          {mentionSegments(text, options, prefix).map((segment) => {
+            if (!segment.mention) return segment.text;
+            if (renderMention) return renderMention(segment.mention, segment.text);
+            const own =
+              typeof propsMention === 'function' ? propsMention(segment.mention) : propsMention;
+            return <span {...mergeAttrs<'span'>(s.mention, own)}>{segment.text}</span>;
+          })}
+        </span>
+      );
+    };
+  },
 );
 
 /** 提及输入框：多行文本框 + 跟着 @ 弹出的人员列表 */
@@ -195,6 +209,7 @@ export const Mentions = _component(
     ...rest
   }: MentionsProps<T>) => {
     const lang = useLang();
+    const ui = useComponent(mentionsRecipe, () => ({}));
     const textMatcher = useTextMatcher();
     const listId = useId();
     let shell = _state.raw<HTMLElement | null>(null);
@@ -392,7 +407,7 @@ export const Mentions = _component(
           }}
           propsListbox={propsListbox}
           propsPopover={mergePartProps<PartProps<'div', 'id' | 'popover'>>(
-            { sx: mentionStyles.panel },
+            { sx: ui().parts.panel.sx },
             propsPopover,
           )}
         />

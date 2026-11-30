@@ -13,10 +13,12 @@
  *
  * 数值的格式同表格的列（type、format）；aggregate 是 sum（默认）、count、avg、min、max。
  * 热力图的颜色是强调色按比例混进底色（最深不超过 45%，文字照常够对比），读屏照常读数字。
+ * 部件见 pivotTableRecipe（createUi / Provider 的 components.PivotTable 按它定制）；表格本身同 ColumnTable。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
+import { useComponent } from '../config/components';
 import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
 import { t } from '../config/theme/tokens';
@@ -63,11 +65,30 @@ export interface PivotRow {
   dimensions: string[];
 }
 
+/** PivotTable 的选项：可以在 createUi / Provider 的 components.PivotTable.defaults 里统一设置 */
+export interface PivotTableOptions {
+  /**
+   * 聚合方式
+   * @default 'sum'
+   */
+  aggregate?: keyof PivotAggregates;
+  /**
+   * 合计行与合计列
+   * @default true
+   */
+  totals?: boolean;
+  /**
+   * 按数值给格子着色（热力图）；合计不着色
+   * @default false
+   */
+  heatmap?: boolean;
+}
+
 /** 未声明的属性落到 table 上；外观（density、variant、striped）同 Table */
-export interface PivotTableProps<T> extends Omit<
-  ColumnTableProps<PivotRow>,
-  'rows' | 'columns' | 'getKey' | 'mergeRepeated'
-> {
+export interface PivotTableProps<T>
+  extends
+    Omit<ColumnTableProps<PivotRow>, 'rows' | 'columns' | 'getKey' | 'mergeRepeated'>,
+    PivotTableOptions {
   /** 明细 */
   data: readonly T[];
   /** 行维度，可以多级（相同的上级合并成一格） */
@@ -76,22 +97,25 @@ export interface PivotTableProps<T> extends Omit<
   columns?: PivotDimension<T>;
   /** 聚合的数值；count 时可以不写 */
   value?: PivotValue<T>;
-  /** 聚合方式，默认 sum */
-  aggregate?: keyof PivotAggregates;
-  /** 合计行与合计列，默认 true */
-  totals?: boolean;
-  /** 按数值给格子着色（热力图）；合计不着色 */
-  heatmap?: boolean;
   /** 没有明细的格子显示的内容，默认 — */
   empty?: VNodeChild;
 }
 
-/** PivotTable 的样式：heat（按比例的底色） */
-const pivotTableStyles = css.create({
+/** 透视表的配方：部件 total（合计列的格子）、heat（热力图着色的格子，颜色按数值另加）；都是 TableCell，只给样式 */
+export const pivotTableRecipe = css.recipe({
+  name: 'PivotTable',
+  parts: ['total', 'heat'],
+  base: { total: { fontWeight: '_semibold' }, heat: {} },
+});
+
+/** 透视表的部件（createUi / Provider 的 components.PivotTable.styles 按它定制） */
+export type PivotTablePart = (typeof pivotTableRecipe.parts)[number];
+
+/** 热力图的底色：强调色按比例混进去 */
+const pivotTableDynamicStyles = css.create({
   heat: (percent: number) => ({
     backgroundColor: `color-mix(in srgb, ${t.colors.accent} ${percent}%, transparent)`,
   }),
-  total: { fontWeight: '_semibold' },
 });
 
 const fieldOf =
@@ -111,15 +135,21 @@ export const PivotTable = _component(
     rows,
     columns,
     value,
-    aggregate = 'sum',
-    totals = true,
-    heatmap = false,
+    aggregate: aggregateProp,
+    totals: totalsProp,
+    heatmap: heatmapProp,
     empty,
     propsCell,
     ...rest
   }: PivotTableProps<T>) => {
     const lang = useLang();
     const format = useFormat();
+    const ui = useComponent(
+      pivotTableRecipe,
+      () => ({ aggregate: aggregateProp, totals: totalsProp, heatmap: heatmapProp }),
+      { aggregate: 'sum', totals: true, heatmap: false },
+    );
+    const aggregate = _derived(ui().options.aggregate);
     const result = _derived(
       pivot(data, {
         rows: rows.map(fieldOf),
@@ -140,6 +170,8 @@ export const PivotTable = _component(
         : formatCell(number, type(), format, aggregate === 'count' ? undefined : value?.format);
 
     return () => {
+      const { options, parts: s } = ui();
+      const { totals, heatmap } = options;
       const { rowKeys, columnKeys, cell, rowTotal, columnTotal, grandTotal, extent } = result;
       const tableRows: PivotRow[] = rowKeys.map((dimensions) => ({
         key: dimensions.join('\u0000'),
@@ -149,7 +181,7 @@ export const PivotTable = _component(
         if (!heatmap || number == null || !extent) return undefined;
         const [low, high] = extent;
         const ratio = high === low ? 1 : (toNumber(number) - low) / (high - low);
-        return pivotTableStyles.heat(Math.round(6 + ratio * (MAX_HEAT - 6)));
+        return [s.heat.sx, pivotTableDynamicStyles.heat(Math.round(6 + ratio * (MAX_HEAT - 6)))];
       };
       const tableColumns: DataTableColumn<PivotRow>[] = [
         ...rows.map((dimension, level): DataTableColumn<PivotRow> => ({
@@ -202,7 +234,7 @@ export const PivotTable = _component(
               columnKey !== undefined
                 ? heat(cell(row.dimensions, columnKey))
                 : column.key === 'total'
-                  ? pivotTableStyles.total
+                  ? s.total.sx
                   : undefined;
             return { ...own, sx: [sx, own?.sx] } as PartProps<
               'td',

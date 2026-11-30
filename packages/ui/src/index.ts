@@ -1,12 +1,24 @@
 // 由 pnpm -C packages/ui exports（scripts/exports/generate.mjs）生成，不要手改：模块里加了导出后重新生成
 
 // 基础：文字、图标、链接、按钮家族、标记、代码、加载
-export { Abbr, type AbbrProps } from './base/Abbr';
+export { Abbr, abbrRecipe, type AbbrPart, type AbbrProps } from './base/Abbr';
 export { Badge, StatusBadge, type BadgeProps, type StatusBadgeProps } from './base/Badge';
-export { Blockquote, type BlockquoteProps } from './base/Blockquote';
+export {
+  Blockquote,
+  blockquoteRecipe,
+  type BlockquotePart,
+  type BlockquoteProps,
+} from './base/Blockquote';
 export { Button, type ButtonManaged, type ButtonProps } from './base/Button';
 export { ButtonBase, type ButtonBaseManaged, type ButtonBaseProps } from './base/ButtonBase';
-export { ButtonGroup, type ButtonGroupManaged, type ButtonGroupProps } from './base/ButtonGroup';
+export {
+  ButtonGroup,
+  buttonGroupRecipe,
+  type ButtonGroupManaged,
+  type ButtonGroupOptions,
+  type ButtonGroupPart,
+  type ButtonGroupProps,
+} from './base/ButtonGroup';
 export { Can, type CanProps } from './base/Can';
 export { ClientOnly, type ClientOnlyProps } from './base/ClientOnly';
 export {
@@ -65,7 +77,7 @@ export {
   type IndicatorPlacements,
   type IndicatorProps,
 } from './base/Indicator';
-export { Kbd, type KbdProps } from './base/Kbd';
+export { Kbd, kbdRecipe, type KbdPart, type KbdProps } from './base/Kbd';
 export {
   Link,
   linkRecipe,
@@ -87,8 +99,8 @@ export {
   type ListProps,
   type OrderedListProps,
 } from './base/List';
-export { Mark, type MarkProps } from './base/Mark';
-export { Spinner, type SpinnerProps } from './base/Spinner';
+export { Mark, markRecipe, type MarkPart, type MarkProps } from './base/Mark';
+export { Spinner, spinnerRecipe, type SpinnerPart, type SpinnerProps } from './base/Spinner';
 export {
   StatusDot,
   statusDotRecipe,
@@ -373,7 +385,10 @@ export {
 } from './display/media/Avatar';
 export {
   AvatarGroup,
+  avatarGroupRecipe,
   type AvatarGroupManaged,
+  type AvatarGroupOptions,
+  type AvatarGroupPart,
   type AvatarGroupProps,
 } from './display/media/AvatarGroup';
 export {
@@ -989,15 +1004,22 @@ export {
 } from './input/control';
 
 // 输入：文字与数字
-export { CharacterCount, type CharacterCountProps } from './input/text/CharacterCount';
+export {
+  CharacterCount,
+  characterCountRecipe,
+  type CharacterCountPart,
+  type CharacterCountProps,
+} from './input/text/CharacterCount';
 export {
   mentionedValues,
   Mentions,
   mentionSegments,
+  mentionsRecipe,
   MentionText,
   type MentionsBaseProps,
   type MentionSegment,
   type MentionsManaged,
+  type MentionsPart,
   type MentionsProps,
   type MentionTextProps,
 } from './input/text/Mentions';
@@ -1008,8 +1030,10 @@ export {
 } from './input/text/NumberField';
 export {
   NumberRangeField,
+  numberRangeFieldRecipe,
   type NumberRange,
   type NumberRangeFieldManaged,
+  type NumberRangeFieldPart,
   type NumberRangeFieldProps,
 } from './input/text/NumberRangeField';
 export {
@@ -1122,7 +1146,9 @@ export {
 } from './input/select/Combobox';
 export {
   ListPopover,
+  listPopoverRecipe,
   type ListPopoverManaged,
+  type ListPopoverPart,
   type ListPopoverProps,
 } from './input/select/ListPopover';
 export {
@@ -1150,7 +1176,9 @@ export {
 } from './input/select/Select';
 export {
   SelectedTags,
+  selectedTagsRecipe,
   type SelectedTag,
+  type SelectedTagsPart,
   type SelectedTagsProps,
 } from './input/select/SelectedTags';
 export {
@@ -1574,8 +1602,10 @@ export {
 } from './table/ColumnSettings';
 export {
   ColumnTable,
+  columnTableRecipe,
   repeatedRowSpans,
   type CellSpan,
+  type ColumnTablePart,
   type ColumnTableProps,
 } from './table/ColumnTable';
 export { DataTable, type DataTableProps } from './table/DataTable';
@@ -1594,8 +1624,11 @@ export {
 } from './table/DataTableView';
 export {
   PivotTable,
+  pivotTableRecipe,
   type PivotDimension,
   type PivotRow,
+  type PivotTableOptions,
+  type PivotTablePart,
   type PivotTableProps,
   type PivotValue,
 } from './table/PivotTable';
@@ -1876,12 +1909,14 @@ export {
   columnGapStyles,
   focusRingStyles,
   gapStyles,
+  layerStyles,
   listRole,
   listStyles,
   paddingInlineStyles,
   radiusStyles,
   rowGapStyles,
   stateLayerStyles,
+  surfaceStyles,
   touchInputStyles,
   variantOf,
   type LayoutTag,
@@ -1918,6 +1953,7 @@ export {
   relativeFontSizes,
   relativeFontSizeStyles,
   textAlignStyles,
+  textPresetStyles,
   textStyles,
   textWrapStyles,
   toneStyles,

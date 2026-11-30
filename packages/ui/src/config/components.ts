@@ -156,6 +156,20 @@ import type { DialogOptions, DialogPart } from '../overlay/Dialog';
 import type { DrawerOptions, DrawerPart } from '../overlay/Drawer';
 import type { EmptyOptions, EmptyPart } from '../feedback/Empty';
 import type { CodePart } from '../base/Code';
+import type { AbbrPart } from '../base/Abbr';
+import type { BlockquotePart } from '../base/Blockquote';
+import type { ButtonGroupOptions, ButtonGroupPart } from '../base/ButtonGroup';
+import type { KbdPart } from '../base/Kbd';
+import type { MarkPart } from '../base/Mark';
+import type { SpinnerPart } from '../base/Spinner';
+import type { AvatarGroupOptions, AvatarGroupPart } from '../display/media/AvatarGroup';
+import type { ListPopoverPart } from '../input/select/ListPopover';
+import type { SelectedTagsPart } from '../input/select/SelectedTags';
+import type { CharacterCountPart } from '../input/text/CharacterCount';
+import type { MentionsPart } from '../input/text/Mentions';
+import type { NumberRangeFieldPart } from '../input/text/NumberRangeField';
+import type { ColumnTablePart } from '../table/ColumnTable';
+import type { PivotTableOptions, PivotTablePart } from '../table/PivotTable';
 import type { IconOptions, IconPart } from '../base/Icon';
 import type { StatusDotOptions, StatusDotPart } from '../base/StatusDot';
 import type { IndicatorOptions, IndicatorPart } from '../base/Indicator';
@@ -229,10 +243,38 @@ export interface UiComponents {
   StatusDot: ComponentConfig<StatusDotPart, StatusDotOptions>;
   /** Indicator */
   Indicator: ComponentConfig<IndicatorPart, IndicatorOptions>;
-  /** Avatar（AvatarGroup 的“+N”也取它的外层样式） */
+  /** Avatar（头像组的“+N”也取它的外层样式） */
   Avatar: ComponentConfig<AvatarPart, AvatarOptions>;
+  /** AvatarGroup */
+  AvatarGroup: ComponentConfig<AvatarGroupPart, AvatarGroupOptions>;
   /** Code（行内代码；CodeText 里的也是它）：没有外观选项，只改样式 */
   Code: ComponentConfig<CodePart, Record<never, never>>;
+  /** Kbd */
+  Kbd: ComponentConfig<KbdPart, Record<never, never>>;
+  /** Mark */
+  Mark: ComponentConfig<MarkPart, Record<never, never>>;
+  /** Abbr */
+  Abbr: ComponentConfig<AbbrPart, Record<never, never>>;
+  /** Blockquote */
+  Blockquote: ComponentConfig<BlockquotePart, Record<never, never>>;
+  /** Spinner（按钮、提示、加载遮罩里转的也是它） */
+  Spinner: ComponentConfig<SpinnerPart, Record<never, never>>;
+  /** ButtonGroup（组里按钮的外观跟着按钮的定制） */
+  ButtonGroup: ComponentConfig<ButtonGroupPart, ButtonGroupOptions>;
+  /** ListPopover（各种下拉、级联、树选择、提及的弹层面板都取它的样式） */
+  ListPopover: ComponentConfig<ListPopoverPart, Record<never, never>>;
+  /** SelectedTags（多选下拉前面那一排已选标签） */
+  SelectedTags: ComponentConfig<SelectedTagsPart, Record<never, never>>;
+  /** CharacterCount（输入框的字数计数也是它） */
+  CharacterCount: ComponentConfig<CharacterCountPart, Record<never, never>>;
+  /** Mentions、MentionText 共用 */
+  Mentions: ComponentConfig<MentionsPart, Record<never, never>>;
+  /** NumberRangeField */
+  NumberRangeField: ComponentConfig<NumberRangeFieldPart, Record<never, never>>;
+  /** ColumnTable（透视表渲染出来的也是它） */
+  ColumnTable: ComponentConfig<ColumnTablePart, Record<never, never>>;
+  /** PivotTable */
+  PivotTable: ComponentConfig<PivotTablePart, PivotTableOptions>;
   /** CodeBlock（CodeGroup、示例的源码也是它） */
   CodeBlock: ComponentConfig<CodeBlockPart, CodeBlockOptions>;
   /** Calendar（CalendarView：Calendar、RangeCalendar、日期选择器的弹层；QuarterCalendar 也取它的样式） */

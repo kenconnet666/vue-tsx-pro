@@ -8,11 +8,13 @@
  * 合并单元格：mergeRepeated 写列的 key，这几列里上下相邻、值相同的格合成一格（后一列只在前一列的同一格里合并，层层分组）；
  * 更灵活的用 cellSpan，返回 { rowSpan, colSpan }，被合并掉的格返回 0（同 Ant Design 的 onCell）。合并的格垂直居中。
  *
- * 部件：Root（Table）、HeaderCell（th）、Row（tr）、Cell（td）、SummaryCell（表尾的 td）。
+ * 部件：Root（Table）、HeaderCell（th）、Row（tr）、Cell（td）、SummaryCell（表尾的 td）。外观同 Table（components.Table）；
+ * 合并的格、没有行时的占位见 columnTableRecipe（components.ColumnTable 按它定制，PivotTable 也是它）。
  */
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
+import { useComponent } from '../config/components';
 import { useLang } from '../config/context';
 import { mergeProps, type PartProps } from '../utils/props';
 import { useColumnDisplay } from './column-display';
@@ -68,12 +70,22 @@ export interface ColumnTableProps<T> extends Omit<TableProps, 'children'> {
   propsSummaryCell?: CellParts | ((column: DataTableColumn<T>) => CellParts);
 }
 
-/** ColumnTable 的样式：merged */
-const columnTableStyles = css.create({
-  // 合并的格跨了几行：内容垂直居中，下边线照常
-  merged: { verticalAlign: 'middle' },
-  empty: { textAlign: 'center', color: '_textMuted' },
+/**
+ * 按列渲染的表格的配方：部件 cell（每个单元格）、empty（没有行时占满一行的那一格）；档位 merged（跨行合并的格）。
+ * 单元格是 TableCell（有自己的标记）：只给样式
+ */
+export const columnTableRecipe = css.recipe({
+  name: 'ColumnTable',
+  parts: ['cell', 'empty'],
+  base: { cell: {}, empty: { textAlign: 'center', color: '_textMuted' } },
+  variants: {
+    // 合并的格跨了几行：内容垂直居中，下边线照常
+    merged: { true: { cell: { verticalAlign: 'middle' } }, false: {} },
+  },
 });
+
+/** 按列渲染的表格的部件（createUi / Provider 的 components.ColumnTable.styles 按它定制） */
+export type ColumnTablePart = (typeof columnTableRecipe.parts)[number];
 
 /**
  * mergeRepeated 的跨行数：每列一个数组，第 i 行是这一格往下合并几行，被合并掉的是 0。
@@ -129,6 +141,7 @@ export const ColumnTable = _component(
     ...rest
   }: ColumnTableProps<T>) => {
     const lang = useLang();
+    const ui = useComponent(columnTableRecipe, () => ({}));
     const display = useColumnDisplay<T>();
     const types = _derived(columns.map((column) => columnType(column, rows)));
     const shown = _derived(display.columns(columns, types));
@@ -177,7 +190,7 @@ export const ColumnTable = _component(
         <TableBody>
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colspan={shown.length} sx={columnTableStyles.empty}>
+              <TableCell colspan={shown.length} sx={ui().parts.empty.sx}>
                 {empty ?? lang.tableEmpty}
               </TableCell>
             </TableRow>
@@ -198,7 +211,7 @@ export const ColumnTable = _component(
                   <TableCell
                     key={column.key}
                     {...mergeProps<'td'>(
-                      { sx: span?.rowSpan ? columnTableStyles.merged : undefined },
+                      { sx: ui({ merged: !!span?.rowSpan }).parts.cell.sx },
                       own,
                       { rowspan: span?.rowSpan, colspan: span?.colSpan },
                     )}

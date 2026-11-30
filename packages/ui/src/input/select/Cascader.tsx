@@ -37,7 +37,6 @@ import { isComposingKey } from '../../utils/dom/hotkeys';
 import { createTypeahead } from '../../utils/dom/typeahead';
 import {
   anchoredPanelSx,
-  floatingStyles,
   useAnchoredPopover,
   type FloatingPlacement,
 } from '../../utils/dom/floating';
@@ -56,7 +55,8 @@ import {
   type ControlIconOptions,
   type ControlOptions,
 } from '../control';
-import { listPopoverStyles } from './ListPopover';
+import { listPopoverRecipe } from './ListPopover';
+import { useComponent } from '../../config/components';
 import { selectPart, selectStyles, type SelectManaged } from './Select';
 import { SearchField, type SearchFieldProps } from '../text/SearchField';
 
@@ -243,6 +243,8 @@ export const Cascader = _component(
     const typeahead = createTypeahead();
     const baseId = useId();
     const appearance = useControlAppearance(() => ({ variant, size, radius }));
+    // 弹层面板与搜索栏取 ListPopover 的配方（只取样式）：和其他下拉的弹层一起定制
+    const popoverUi = useComponent(listPopoverRecipe, () => ({}));
     const control = useFieldControl(() => ({ id, invalid, required, disabled, readonly }));
     // 有没有下一级（懒加载时还没取回来也算有）；每次调用时读属性，数据换了跟着变
     const expandable = (node: T) => isExpandable(node, { getKey, getChildren, hasChildren });
@@ -803,11 +805,7 @@ export const Cascader = _component(
           <div
             {...mergeAttrs<'div'>(
               {
-                sx: [
-                  anchoredPanelSx(appearance().size),
-                  floatingStyles.scrollPanel,
-                  listPopoverStyles.panel,
-                ],
+                sx: [anchoredPanelSx(appearance().size), popoverUi().parts.panel.sx],
                 ...cascaderPart('popover'),
               },
               propsPopover,
@@ -815,7 +813,7 @@ export const Cascader = _component(
             )}
           >
             {searchable && (
-              <div {...css.attrs(listPopoverStyles.header)}>
+              <div {...css.attrs(popoverUi().parts.header.sx)}>
                 <SearchField
                   {...mergePartProps<SearchFieldProps>(
                     { variant: 'soft', propsRoot: { sx: selectStyles.search } },
