@@ -33,11 +33,9 @@
  * - 状态列：列写 statuses（createStatusMap）时显示成 StatusBadge；rowTone 给整行着色（导入校验的错误行）。
  * - 工具栏（查询条件用 FilterBar、批量操作用 SelectionBar、分页用 PaginationBar）组合在外面，不内置。
  */
-import { GripVertical } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { nextTick, useId, type VNodeChild } from 'vue';
-import { ButtonBase } from '../base/ButtonBase';
-import { Icon } from '../base/Icon';
+import { DragHandle } from '../base/DragHandle';
 import { VisuallyHidden } from '../base/VisuallyHidden';
 import { NumberField } from '../input/text/NumberField';
 import { Select } from '../input/select/Select';
@@ -397,14 +395,11 @@ export const DataTable = _component(
     function renderLeading(row: DataTableRowModel<T>, index: number) {
       return (
         <>
-          <ButtonBase
-            {...s.rowHandle}
-            ripple={false}
-            aria-label={lang.sortableHandle(rowLabel(columns, row))}
+          <DragHandle
+            sx={s.rowHandle.sx}
+            label={lang.sortableHandle(rowLabel(columns, row))}
             {...sortable.handleProps(row.key)}
-          >
-            <Icon icon={GripVertical} />
-          </ButtonBase>
+          />
           {leading?.(row, index)}
         </>
       );

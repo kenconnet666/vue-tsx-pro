@@ -43,7 +43,10 @@ export interface PopoverOptions {
    * @default 'bottom-start'
    */
   placement?: FloatingPlacement;
-  /** 显示指向触发器的箭头 */
+  /**
+   * 显示指向触发器的箭头
+   * @default false
+   */
   arrow?: boolean;
 }
 
@@ -58,7 +61,7 @@ export interface PopoverProps
   /** 是否打开：父级写 _open={x}；Esc 与点击外部会关闭并写回 */
   _open?: boolean;
   /**
-   * 弹出层的角色，默认 dialog；要用户在确认与取消之间选择时（Popconfirm）用 alertdialog
+   * 弹出层的角色；要用户在确认与取消之间选择时（Popconfirm）用 alertdialog
    * @default 'dialog'
    */
   role?: 'dialog' | 'alertdialog';

@@ -36,7 +36,6 @@ import {
   type ChartTooltipParts,
 } from './plot';
 import { resolveColor, seriesValue, type NumericKey } from './series';
-import { estimateTextWidth, truncateText } from './text-size';
 import { useComponent } from '../config/components';
 
 /** 矩形树图自己的部件属性：盖在组件的样式上，几何（位置、尺寸）由组件算；按项给时拿到树上的那个节点 */
@@ -55,11 +54,21 @@ export interface TreemapChartParts<T> {
   propsValue?: ChartItemPart<'text', TreemapNode<T>>;
 }
 
+/** TreemapChart 的选项：可以在 createUi / Provider 的 components.TreemapChart.defaults 里统一设置 */
+export interface TreemapChartOptions {
+  /**
+   * 块与块之间、分组四周的空（px）
+   * @default 3
+   */
+  gap?: number;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上；aria-label 是图表的名称 */
 export interface TreemapChartProps<T extends object>
   extends
     PartProps<'div', 'role' | 'aria-busy'>,
     ChartFrameParts,
+    TreemapChartOptions,
     ChartTooltipParts,
     TreemapChartParts<T> {
   /** 明细 */
@@ -122,8 +131,7 @@ export const treemapChartRecipe = css.recipe({
 /** 矩形树图的部件（createUi / Provider 的 components.TreemapChart.styles 按它定制） */
 export type TreemapChartPart = (typeof treemapChartRecipe.parts)[number];
 
-/** 块与块之间、分组四周的空（px）；写分组名时分组顶边留的空 */
-const PADDING = 3;
+/** 写分组名时分组顶边留的空（px） */
 const GROUP_TITLE = 20;
 /** 块里的文字离边的距离 */
 const INSET = 6;
@@ -345,11 +353,12 @@ export const TreemapChart = _component(
     propsTile,
     propsName,
     propsValue,
+    gap,
     ...rest
   }: TreemapChartProps<T>) => {
     const lang = useLang();
     const format = useFormat();
-    const ui = useComponent(treemapChartRecipe, () => ({}));
+    const ui = useComponent(treemapChartRecipe, () => ({ gap }), { gap: 3 });
     const area = usePlotArea();
     let hovered = _state.raw<TreemapHover | null>(null);
     const numberOf = (row: T) => {
@@ -403,8 +412,8 @@ export const TreemapChart = _component(
       treemapLayout(root, {
         width: area.width,
         height: area.height,
-        padding: PADDING,
-        paddingTop: groupLabels ? GROUP_TITLE : PADDING,
+        padding: ui().options.gap,
+        paddingTop: groupLabels ? GROUP_TITLE : ui().options.gap,
       });
       const branches: TreemapNode<T>[] = [];
       const leaves: TreemapNode<T>[] = [];
@@ -476,7 +485,7 @@ export const TreemapChart = _component(
                         },
                       )}
                     >
-                      {truncateText(node.key, width - INSET * 2)}
+                      {area.truncate(node.key, width - INSET * 2)}
                     </text>
                   )}
                 </g>
@@ -485,12 +494,12 @@ export const TreemapChart = _component(
             {leaves.map((node, index) => {
               const width = node.x1 - node.x0;
               const height = node.y1 - node.y0;
-              const name = truncateText(node.key, width - INSET * 2);
+              const name = area.truncate(node.key, width - INSET * 2);
               const showName =
-                height >= 22 && width >= Math.min(estimateTextWidth(node.key), 36) + INSET * 2;
+                height >= 22 && width >= Math.min(area.measure(node.key), 36) + INSET * 2;
               const amount = valueText(node.value);
               const showValue =
-                showName && height >= 40 && estimateTextWidth(amount) <= width - INSET * 2;
+                showName && height >= 40 && area.measure(amount) <= width - INSET * 2;
               const tile = hovered?.index === index ? ui({ active: true }).parts.tile : s.tile;
               return (
                 <g key={`leaf:${pathOf(node)}:${index}`}>

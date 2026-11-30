@@ -52,34 +52,20 @@
     "propsViewport": ["height", "vector-effect", "width", "x", "y"],
     "rest": ["aria-hidden"]
   },
+  "packages/ui/src/display/data/Gauge.tsx": {
+    "propsValue": ["aria-hidden"]
+  },
+  "packages/ui/src/display/data/JsonViewer.tsx": {
+    "propsTree": ["filter"]
+  },
   "packages/ui/src/display/disclosure/Accordion.tsx": {
     "propsContent": ["aria-labelledby", "id", "role"],
     "propsTrigger": ["disabled", "id"]
-  },
-  "packages/ui/src/display/media/Avatar.tsx": {
-    "propsFallback": ["aria-hidden"]
-  },
-  "packages/ui/src/display/media/Carousel.tsx": {
-    "direction < 0 ? propsPrevious : propsNext": ["disabled"],
-    "propsDot": ["aria-current"],
-    "rest": ["aria-roledescription"]
   },
   "packages/ui/src/display/list/Checklist.tsx": {
     "propsLabel": ["id"],
     "propsProgress": ["aria-label", "max", "value"],
     "rest": ["aria-label", "role", "title"]
-  },
-  "packages/ui/src/display/data/Gauge.tsx": {
-    "propsValue": ["aria-hidden"]
-  },
-  "packages/ui/src/display/media/Image.tsx": {
-    "propsFallback": ["aria-label", "role"]
-  },
-  "packages/ui/src/display/data/JsonViewer.tsx": {
-    "propsTree": ["filter"]
-  },
-  "packages/ui/src/display/media/QRCode.tsx": {
-    "propsCode": ["aria-label"]
   },
   "packages/ui/src/display/list/Timeline.tsx": {
     "propsLine": ["aria-hidden"],
@@ -101,6 +87,20 @@
   },
   "packages/ui/src/display/list/VirtualList.tsx": {
     "rest": ["aria-busy"]
+  },
+  "packages/ui/src/display/media/Avatar.tsx": {
+    "propsFallback": ["aria-hidden"]
+  },
+  "packages/ui/src/display/media/Carousel.tsx": {
+    "direction < 0 ? propsPrevious : propsNext": ["disabled"],
+    "propsDot": ["aria-current"],
+    "rest": ["aria-roledescription"]
+  },
+  "packages/ui/src/display/media/Image.tsx": {
+    "propsFallback": ["aria-label", "role"]
+  },
+  "packages/ui/src/display/media/QRCode.tsx": {
+    "propsCode": ["aria-label"]
   },
   "packages/ui/src/docs-kit/CodePreview.tsx": {
     "propsCollapse": ["id"],
@@ -136,14 +136,36 @@
     "propsSection": ["description", "extra", "title"],
     "propsSubmit": ["loading", "type"]
   },
-  "packages/ui/src/input/select/Cascader.tsx": {
-    "propsColumn": ["aria-activedescendant", "aria-busy", "aria-label"],
-    "rest": ["aria-readonly"]
+  "packages/ui/src/input/ConditionBuilder.tsx": {
+    "propsAddGroup": ["disabled"],
+    "propsAddRule": ["disabled"],
+    "propsRemoveGroup": ["disabled"],
+    "propsRemoveRule": ["disabled"]
   },
   "packages/ui/src/input/choice/Checkbox.tsx": {
     "propsDescription": ["id"],
     "rest": ["aria-labelledby", "aria-readonly", "name"],
     "typeof propsItem === 'function' ? propsItem(item) : propsItem": ["value"]
+  },
+  "packages/ui/src/input/choice/Radio.tsx": {
+    "propsDescription": ["id"],
+    "rest": ["aria-invalid", "aria-labelledby", "aria-readonly", "aria-required"],
+    "typeof propsItem === 'function' ? propsItem(item) : propsItem": ["value"]
+  },
+  "packages/ui/src/input/choice/Rating.tsx": {
+    "rest": ["aria-label", "aria-labelledby"]
+  },
+  "packages/ui/src/input/choice/Slider.tsx": {
+    "own": ["aria-hidden"],
+    "rest": ["aria-invalid", "aria-label", "aria-labelledby", "aria-readonly"]
+  },
+  "packages/ui/src/input/choice/Switch.tsx": {
+    "propsContent": ["aria-hidden"],
+    "rest": ["aria-readonly"]
+  },
+  "packages/ui/src/input/choice/ToggleGroup.tsx": {
+    "propsIndicator": ["aria-hidden"],
+    "rest": ["aria-labelledby"]
   },
   "packages/ui/src/input/color/ColorField.tsx": {
     "propsPopover": ["trigger"],
@@ -166,18 +188,33 @@
       "aria-valuetext"
     ]
   },
-  "packages/ui/src/input/select/Combobox.tsx": {
-    "propsChevron": ["aria-controls", "aria-expanded", "disabled", "tabindex"]
-  },
-  "packages/ui/src/input/ConditionBuilder.tsx": {
-    "propsAddGroup": ["disabled"],
-    "propsAddRule": ["disabled"],
-    "propsRemoveGroup": ["disabled"],
-    "propsRemoveRule": ["disabled"]
+  "packages/ui/src/input/control.tsx": {
+    "props": ["for"]
   },
   "packages/ui/src/input/media/ImageCropper.tsx": {
     "propsButton": ["disabled"],
     "propsViewport": ["aria-label"]
+  },
+  "packages/ui/src/input/media/SignaturePad.tsx": {
+    "propsCanvas": ["aria-label", "aria-labelledby", "id"]
+  },
+  "packages/ui/src/input/media/Upload.tsx": {
+    "propsHandle": ["disabled"],
+    "propsRetry": ["disabled"]
+  },
+  "packages/ui/src/input/people/PeoplePicker.tsx": {
+    "rest": ["aria-readonly"]
+  },
+  "packages/ui/src/input/people/PeoplePickerPanel.tsx": {
+    "propsCheckbox": ["disabled"],
+    "propsSelectAll": ["indeterminate"]
+  },
+  "packages/ui/src/input/select/Cascader.tsx": {
+    "propsColumn": ["aria-activedescendant", "aria-busy", "aria-label"],
+    "rest": ["aria-readonly"]
+  },
+  "packages/ui/src/input/select/Combobox.tsx": {
+    "propsChevron": ["aria-controls", "aria-expanded", "disabled", "tabindex"]
   },
   "packages/ui/src/input/select/ListPopover.tsx": {
     "propsListbox": ["aria-label", "aria-labelledby", "id", "loading", "scroller"]
@@ -195,61 +232,8 @@
       "tabindex"
     ]
   },
-  "packages/ui/src/input/text/NumberField.tsx": {
-    "propsDecrement": ["disabled", "tabindex"],
-    "propsIncrement": ["disabled", "tabindex"],
-    "rest": ["autocomplete"]
-  },
-  "packages/ui/src/input/text/NumberRangeField.tsx": {
-    "propsEnd": ["id", "name"],
-    "propsStart": ["id", "name", "required"],
-    "rest": ["aria-labelledby"]
-  },
-  "packages/ui/src/input/text/OtpField.tsx": {
-    "rest": ["aria-invalid"]
-  },
-  "packages/ui/src/input/people/PeoplePicker.tsx": {
-    "rest": ["aria-readonly"]
-  },
-  "packages/ui/src/input/people/PeoplePickerPanel.tsx": {
-    "propsCheckbox": ["disabled"],
-    "propsSelectAll": ["indeterminate"]
-  },
-  "packages/ui/src/input/choice/Radio.tsx": {
-    "propsDescription": ["id"],
-    "rest": ["aria-invalid", "aria-labelledby", "aria-readonly", "aria-required"],
-    "typeof propsItem === 'function' ? propsItem(item) : propsItem": ["value"]
-  },
-  "packages/ui/src/input/choice/Rating.tsx": {
-    "rest": ["aria-label", "aria-labelledby"]
-  },
   "packages/ui/src/input/select/Select.tsx": {
     "rest": ["aria-readonly"]
-  },
-  "packages/ui/src/input/media/SignaturePad.tsx": {
-    "propsCanvas": ["aria-label", "aria-labelledby", "id"]
-  },
-  "packages/ui/src/input/choice/Slider.tsx": {
-    "own": ["aria-hidden"],
-    "rest": ["aria-invalid", "aria-label", "aria-labelledby", "aria-readonly"]
-  },
-  "packages/ui/src/input/choice/Switch.tsx": {
-    "propsContent": ["aria-hidden"],
-    "rest": ["aria-readonly"]
-  },
-  "packages/ui/src/input/text/TagsInput.tsx": {
-    "propsRoot": ["aria-disabled"]
-  },
-  "packages/ui/src/input/text/TextField.tsx": {
-    "propsCount": ["id"],
-    "propsReveal": ["aria-pressed", "disabled"]
-  },
-  "packages/ui/src/input/text/Textarea.tsx": {
-    "propsCount": ["id"]
-  },
-  "packages/ui/src/input/choice/ToggleGroup.tsx": {
-    "propsIndicator": ["aria-hidden"],
-    "rest": ["aria-labelledby"]
   },
   "packages/ui/src/input/select/Transfer.tsx": {
     "options.propsCheckAll": ["disabled", "indeterminate"],
@@ -263,12 +247,28 @@
     "propsTree": ["id"],
     "rest": ["aria-readonly"]
   },
-  "packages/ui/src/input/media/Upload.tsx": {
-    "propsHandle": ["disabled"],
-    "propsRetry": ["disabled"]
+  "packages/ui/src/input/text/NumberField.tsx": {
+    "propsDecrement": ["disabled", "tabindex"],
+    "propsIncrement": ["disabled", "tabindex"],
+    "rest": ["autocomplete"]
   },
-  "packages/ui/src/input/control.tsx": {
-    "props": ["for"]
+  "packages/ui/src/input/text/NumberRangeField.tsx": {
+    "propsEnd": ["id", "name"],
+    "propsStart": ["id", "name", "required"],
+    "rest": ["aria-labelledby"]
+  },
+  "packages/ui/src/input/text/OtpField.tsx": {
+    "rest": ["aria-invalid"]
+  },
+  "packages/ui/src/input/text/TagsInput.tsx": {
+    "propsRoot": ["aria-disabled"]
+  },
+  "packages/ui/src/input/text/TextField.tsx": {
+    "propsCount": ["id"],
+    "propsReveal": ["aria-pressed", "disabled"]
+  },
+  "packages/ui/src/input/text/Textarea.tsx": {
+    "propsCount": ["id"]
   },
   "packages/ui/src/layout/AsideLayout.tsx": {
     "propsAside": ["aria-label"]
@@ -381,7 +381,6 @@
     "propsToggle": ["aria-controls", "aria-expanded", "type"]
   },
   "packages/ui/src/patterns/KanbanBoard.tsx": {
-    "propsHandle": ["aria-label"],
     "rest": ["role"],
     "typeof propsColumn === 'function' ? propsColumn(column) : propsColumn": ["aria-labelledby"]
   },

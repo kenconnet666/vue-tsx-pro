@@ -24,6 +24,7 @@ export {
   type DiagramRoutings,
   type DiagramSelection,
   type DiagramSelectionModes,
+  type DiagramViewOptions,
 } from './Diagram';
 export {
   DiagramControls,

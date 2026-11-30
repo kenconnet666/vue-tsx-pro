@@ -35,7 +35,10 @@ export interface RatingOptions {
    * @default 5
    */
   count?: number;
-  /** 可以选半颗 */
+  /**
+   * 可以选半颗
+   * @default false
+   */
   allowHalf?: boolean;
   /**
    * 再点一次已选的分数时清空

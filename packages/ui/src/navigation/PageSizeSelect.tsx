@@ -23,7 +23,10 @@ type SingleSelectProps = Extract<SelectProps, SingleSelectionProps>;
 
 /** PageSizeSelect 的选项：可以在 createUi / Provider 的 components.PageSizeSelect.defaults 里统一设置 */
 export interface PageSizeSelectOptions {
-  /** 可选的条数，默认 [10, 20, 50, 100] */
+  /**
+   * 可选的条数
+   * @default [10, 20, 50, 100]
+   */
   options?: readonly number[];
 }
 

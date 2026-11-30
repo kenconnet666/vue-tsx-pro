@@ -19,6 +19,7 @@ import { Paragraph, Text, type TextProps } from '../base/Text';
 import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 import { variantOf } from '../utils/style/styles';
 import { statusIcons } from '../utils/style/tone-styles';
+import { statusBlockStyles } from './Empty';
 import {
   fontSizeStyles,
   relativeFontSizeStyles,
@@ -99,16 +100,7 @@ export const resultRecipe = css.recipe({
   name: 'Result',
   parts: ['root', 'icon', 'code', 'title', 'description', 'action'],
   base: {
-    root: {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      gap: '_sm',
-      paddingBlock: '_xl',
-      paddingInline: '_lg',
-      textAlign: 'center',
-      color: '_text',
-    },
+    root: [statusBlockStyles.root],
     icon: { width: '4em', height: '4em', marginBlockEnd: '_sm', strokeWidth: '_sm' },
     // 状态码：大号（随字号缩放）、次要颜色、等宽数字，压在标题上方
     code: {

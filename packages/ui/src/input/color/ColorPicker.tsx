@@ -58,6 +58,11 @@ export interface ColorPickerOptions {
    * @default 'hex'
    */
   format?: keyof ColorFormats;
+  /**
+   * 最近使用最多记几个（同一个页面里的取色器共用一份）
+   * @default 8
+   */
+  recentLimit?: number;
 }
 
 /** 未声明的属性落到根元素（div）上 */
@@ -100,11 +105,10 @@ export interface ColorPickerProps extends PartProps<'div'>, ColorPickerOptions {
 
 /** 同一个页面里的取色器共用的最近使用（最新的在前） */
 const recentColors = shallowRef<string[]>([]);
-const RECENT_LIMIT = 8;
-function remember(color: string) {
+function remember(color: string, limit: number) {
   recentColors.value = [color, ...recentColors.value.filter((item) => item !== color)].slice(
     0,
-    RECENT_LIMIT,
+    limit,
   );
 }
 
@@ -252,6 +256,7 @@ export const ColorPicker = _component(
     presets,
     recent,
     format: initialFormat,
+    recentLimit,
     disabled,
     propsArea,
     propsThumb,
@@ -271,11 +276,12 @@ export const ColorPicker = _component(
   }: ColorPickerProps) => {
     const lang = useLang();
     const control = useFieldControl(() => ({ disabled }));
-    const ui = useComponent(colorPickerRecipe, () => ({ alpha, recent, format: initialFormat }), {
-      alpha: true,
-      recent: true,
-      format: 'hex',
-    });
+    const ui = useComponent(
+      colorPickerRecipe,
+      () => ({ alpha, recent, format: initialFormat, recentLimit }),
+      { alpha: true, recent: true, format: 'hex', recentLimit: 8 },
+    );
+    const rememberCurrent = () => remember(hex(), ui().options.recentLimit);
     /** 合并后的选项（显式写的 > components.ColorPicker.defaults > 默认） */
     const options = () => ui().options;
     let hsva = _state<Hsva>(toHsva(_untrack(value)) ?? { h: 0, s: 0, v: 0, a: 1 });
@@ -327,7 +333,7 @@ export const ColorPicker = _component(
       (area?.querySelector('[role="slider"]') as HTMLElement | null)?.focus();
       startMove(event, {
         onMove: (point) => pickAt(point.clientX, point.clientY),
-        onEnd: () => remember(hex()),
+        onEnd: rememberCurrent,
       });
     }
     function onThumbKeydown(event: KeyboardEvent) {
@@ -354,7 +360,7 @@ export const ColorPicker = _component(
       const next = parsed && toHsva(parsed);
       if (next) {
         set(next);
-        remember(hex());
+        rememberCurrent();
       }
       draft = formatColor(hex(), format);
     }
@@ -363,7 +369,7 @@ export const ColorPicker = _component(
       const next = toHsva(color);
       if (!next) return;
       set(next);
-      remember(hex());
+      rememberCurrent();
     }
 
     // 吸管：挂载后才看浏览器支不支持（服务端没有 window，先不画，水合时两边一致）
@@ -441,7 +447,7 @@ export const ColorPicker = _component(
                   onKeydown: onThumbKeydown,
                   // 只认改颜色的键：Tab 经过、打开取色器的那次 Enter 松开时不该把没改过的颜色记进最近使用
                   onKeyup: (event: KeyboardEvent) => {
-                    if (/^(Arrow|Page|Home|End)/.test(event.key)) remember(hex());
+                    if (/^(Arrow|Page|Home|End)/.test(event.key)) rememberCurrent();
                   },
                 },
               )}

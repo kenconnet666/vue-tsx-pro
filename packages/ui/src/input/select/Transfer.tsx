@@ -41,7 +41,10 @@ export type TransferListProps<T> = ListboxBaseProps<T> & MultipleSelectionProps 
 
 /** Transfer 的档位（createUi / Provider 的 components.Transfer.defaults；TreeTransfer 同） */
 export interface TransferOptions {
-  /** 两边带搜索框 */
+  /**
+   * 两边带搜索框
+   * @default false
+   */
   searchable?: boolean;
 }
 

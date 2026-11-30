@@ -40,6 +40,13 @@ export {
 export { CodeText, type CodeTextProps } from './base/CodeText';
 export { CopyButton, type CopyButtonManaged, type CopyButtonProps } from './base/CopyButton';
 export {
+  DragHandle,
+  dragHandleRecipe,
+  type DragHandleManaged,
+  type DragHandlePart,
+  type DragHandleProps,
+} from './base/DragHandle';
+export {
   createHeading,
   H1,
   H2,
@@ -921,6 +928,14 @@ export {
   type ToolbarState,
   type ToolbarVariants,
 } from './navigation/Toolbar';
+export {
+  ZoomControls,
+  zoomControlsRecipe,
+  type ZoomControlsLabels,
+  type ZoomControlsOptions,
+  type ZoomControlsPart,
+  type ZoomControlsProps,
+} from './navigation/ZoomControls';
 
 // 输入：控件外壳、组合、条件构造器、曲线、轨道
 export {

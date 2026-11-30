@@ -40,7 +40,10 @@ export interface IndicatorOverlaps {
 
 /** Indicator 的外观选项：可以在 ComponentDefaults 里统一设置 */
 export interface IndicatorOptions {
-  /** 色调，默认 danger */
+  /**
+   * 色调
+   * @default 'danger'
+   */
   tone?: StatusTone;
 }
 

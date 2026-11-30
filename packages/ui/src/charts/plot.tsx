@@ -19,6 +19,8 @@ import { useComponent } from '../config/components';
 import { partAttrs, type PartAttrs } from '../config/styles';
 import { elementProps, mergeAttrs, type PartProps } from '../utils/props';
 import { t } from '../config/theme/tokens';
+import { tokenValue } from '../config/theme/theme';
+import { estimateTextWidth, truncateText } from './text-size';
 import { useEventListener } from '../utils/dom/event-listener';
 import { useIntersectionObserver } from '../utils/dom/intersection';
 import { useResizeObserver } from '../utils/dom/resize';
@@ -90,12 +92,33 @@ export interface PlotArea {
   readonly height: number;
   /** 可以画了：量到了大小，也进入过视口 */
   readonly ready: boolean;
+  /**
+   * 图里文字（刻度、标注，主题的 fontSizes.xs）在绘图区上的实际字号（px）：主题改了字号、整体缩放时跟着变，
+   * 留边距、避让按它算才和画出来的一致；量不到时是 12
+   */
+  readonly textSize: number;
+  /** 估算文字宽度（px），按 textSize 乘上 scale（比 xs 小一点的标注写 11 / 12） */
+  measure(text: string, scale?: number): number;
+  /** 文字超过 maxWidth 时截短并加省略号，字号同 measure */
+  truncate(text: string, maxWidth: number, scale?: number): string;
+}
+
+/** token 在元素上的长度换成 px；px、rem、em 之外或读不到时是 undefined */
+function tokenPx(element: HTMLElement, token: string): number | undefined {
+  const raw = tokenValue(element, token);
+  const number = Number.parseFloat(raw);
+  if (!Number.isFinite(number)) return undefined;
+  if (raw.endsWith('rem'))
+    return number * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  if (raw.endsWith('em')) return number * Number.parseFloat(getComputedStyle(element).fontSize);
+  return raw.endsWith('px') ? number : undefined;
 }
 
 /** 绘图区的元素、大小与可见性（在 setup 里调用）；没有布局的环境（服务端、测试）里大小是 0，不画 */
 export function usePlotArea(): PlotArea {
   const element = shallowRef<HTMLElement | null>(null);
   const size = shallowRef({ width: 0, height: 0 });
+  const textSize = shallowRef(12);
   const seen = usePlotSeen(() => element.value);
   useResizeObserver(
     () => element.value,
@@ -103,6 +126,9 @@ export function usePlotArea(): PlotArea {
       const box = entries.at(-1)!.contentRect;
       if (box.width !== size.value.width || box.height !== size.value.height)
         size.value = { width: box.width, height: box.height };
+      // 字号跟着大小一起重读：换主题、整体缩放时版面会变，绘图区跟着变大小
+      const px = element.value && tokenPx(element.value, String(t.fontSizes.xs));
+      if (px && px !== textSize.value) textSize.value = px;
     },
   );
   return {
@@ -119,6 +145,11 @@ export function usePlotArea(): PlotArea {
     get ready() {
       return seen() && size.value.width > 0 && size.value.height > 0;
     },
+    get textSize() {
+      return textSize.value;
+    },
+    measure: (text, scale = 1) => estimateTextWidth(text, textSize.value * scale),
+    truncate: (text, maxWidth, scale = 1) => truncateText(text, maxWidth, textSize.value * scale),
   };
 }
 
@@ -172,6 +203,7 @@ export const chartRecipe = css.recipe({
     'header',
     'unit',
     'unitEnd',
+    'actions',
     'legend',
     'legendItem',
     'swatch',
@@ -204,6 +236,8 @@ export const chartRecipe = css.recipe({
     },
     unit: [textPresetStyles.meta],
     unitEnd: [textPresetStyles.meta],
+    // 上方一行的操作（缩放按钮）：总在结束边，没有单位、图例时也不跑到起始边
+    actions: { display: 'inline-flex', alignItems: 'center', marginInlineStart: 'auto' },
     legend: {
       display: 'flex',
       flexWrap: 'wrap',
@@ -359,17 +393,9 @@ export function useChartTooltipParts(): () => ProvidedTooltipParts {
 }
 
 /**
- * SVG 文字的几种样子（原样的样式对象）：配方的档位里只能写原样的对象，按种类变的文字（标注）从这里取；
- * chartSvgStyles 里同名的是编译好的 @internal
+ * 图表 SVG 的共用样式（组件之间共用，不进入口）：配方的基础样式与档位里都可以写成数组直接引用
+ * （`label: [chartSvgStyles.labelMuted, chartSvgStyles.halo]`） @internal
  */
-export const chartText = {
-  // 文字描一圈表面色的边：压在图形上也看得清
-  halo: { paintOrder: 'stroke', stroke: '_surface', strokeWidth: 3, strokeLinejoin: 'round' },
-  label: { fill: '_text', fontSize: '_xs' },
-  labelMuted: { fill: '_textMuted', fontSize: '_xs' },
-} as const;
-
-/** 图表 SVG 的共用样式（组件之间共用，不进入口） @internal */
 export const chartSvgStyles = css.create({
   // 坐标是物理方向（时间从左到右）：从右到左的页面里不镜像，不然 text-anchor 的 start / end 左右对调
   svg: {
@@ -394,9 +420,10 @@ export const chartSvgStyles = css.create({
   },
   // 柱状图悬停的类目：整格一层浅底
   hoverBand: { fill: '_fill', pointerEvents: 'none' },
-  halo: chartText.halo,
-  label: chartText.label,
-  labelMuted: chartText.labelMuted,
+  // 文字描一圈表面色的边：压在图形上也看得清
+  halo: { paintOrder: 'stroke', stroke: '_surface', strokeWidth: 3, strokeLinejoin: 'round' },
+  label: { fill: '_text', fontSize: '_xs' },
+  labelMuted: { fill: '_textMuted', fontSize: '_xs' },
   labelStrong: { fill: '_text', fontSize: '_xs', fontWeight: '_medium' },
   noPointer: { pointerEvents: 'none' },
   fadeIn: {

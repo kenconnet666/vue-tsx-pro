@@ -333,13 +333,25 @@ export interface ToastPlacements {
 
 /** Toaster 的档位（createUi / Provider 的 components.Toaster.defaults：全站的通知位置、叠放） */
 export interface ToasterOptions {
-  /** 显示位置，默认 bottom-end */
+  /**
+   * 显示位置
+   * @default 'bottom-end'
+   */
   placement?: keyof ToastPlacements;
-  /** 最多同时显示几条，默认 3；更早的先不显示，前面的关闭后补上 */
+  /**
+   * 最多同时显示几条；更早的先不显示，前面的关闭后补上
+   * @default 3
+   */
   max?: number;
-  /** 叠成一摞（同 Sonner）：只露出最新的一条，更早的缩小叠在后面；悬停或聚焦时展开，展开收起有布局动画。默认 false（平铺） */
+  /**
+   * 叠成一摞（同 Sonner）：只露出最新的一条，更早的缩小叠在后面；悬停或聚焦时展开，展开收起有布局动画。默认 false（平铺）
+   * @default false
+   */
   stack?: boolean;
-  /** 在自动关闭的通知底部显示剩余时间条（暂停计时时一起停），默认 false */
+  /**
+   * 在自动关闭的通知底部显示剩余时间条（暂停计时时一起停）
+   * @default false
+   */
   progress?: boolean;
 }
 

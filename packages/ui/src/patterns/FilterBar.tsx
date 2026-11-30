@@ -56,7 +56,10 @@ export type FilterBarManaged = 'role' | 'onSubmit' | 'onReset';
 
 /** FilterBar 的档位（createUi / Provider 的 components.FilterBar.defaults：全站查询栏的标签位置、条件宽度） */
 export interface FilterBarOptions extends Pick<FieldLayout, 'labelPlacement' | 'labelWidth'> {
-  /** 每个条件的最小宽度（CSS 长度），默认 `'14em'` */
+  /**
+   * 每个条件的最小宽度（CSS 长度）
+   * @default '14em'
+   */
   minFieldWidth?: string;
 }
 

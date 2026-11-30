@@ -56,11 +56,20 @@ export interface CardEffects {
 
 /** 卡片的外观选项；可以用 createUi / Provider 的 components.Card.defaults 统一改默认值 */
 export interface CardOptions {
-  /** 样式，默认 surface */
+  /**
+   * 样式
+   * @default 'surface'
+   */
   variant?: keyof CardVariants;
-  /** 内边距档位，对应主题的 space，默认 lg；none 时正文贴边（表格、列表），页头、页脚仍留 sm / md 的内边距 */
+  /**
+   * 内边距档位，对应主题的 space；none 时正文贴边（表格、列表），页头、页脚仍留 sm / md 的内边距
+   * @default 'lg'
+   */
   padding?: Space;
-  /** 圆角，默认 lg */
+  /**
+   * 圆角
+   * @default 'lg'
+   */
   radius?: Radius;
 }
 

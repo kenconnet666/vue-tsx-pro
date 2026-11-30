@@ -141,6 +141,8 @@ import { abbrRecipe } from '../../base/Abbr';
 import { blockquoteRecipe } from '../../base/Blockquote';
 import { buttonGroupRecipe } from '../../base/ButtonGroup';
 import { kbdRecipe } from '../../base/Kbd';
+import { zoomControlsRecipe } from '../../navigation/ZoomControls';
+import { dragHandleRecipe } from '../../base/DragHandle';
 import { markRecipe } from '../../base/Mark';
 import { spinnerRecipe } from '../../base/Spinner';
 import { avatarGroupRecipe } from '../../display/media/AvatarGroup';
@@ -198,6 +200,8 @@ describe('components', () => {
       Blockquote: blockquoteRecipe,
       ButtonGroup: buttonGroupRecipe,
       Kbd: kbdRecipe,
+      ZoomControls: zoomControlsRecipe,
+      DragHandle: dragHandleRecipe,
       Mark: markRecipe,
       Spinner: spinnerRecipe,
       AvatarGroup: avatarGroupRecipe,

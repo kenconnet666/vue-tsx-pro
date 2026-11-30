@@ -58,11 +58,21 @@ export interface DonutChartParts<T> {
   propsCenterTitle?: PartProps<'text'>;
 }
 
+/** DonutChart 的选项：可以在 createUi / Provider 的 components.DonutChart.defaults 里统一设置 */
+export interface DonutChartOptions {
+  /**
+   * 环的粗细（px）；0 是饼图
+   * @default 28
+   */
+  arcWidth?: number;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface DonutChartProps<T extends object>
   extends
     PartProps<'div', 'role' | 'aria-busy'>,
     ChartFrameParts,
+    DonutChartOptions,
     ChartTooltipParts,
     DonutChartParts<T> {
   /** 数据：每一行一个扇区 */
@@ -82,11 +92,6 @@ export interface DonutChartProps<T extends object>
    * @default 240
    */
   height?: number | string;
-  /**
-   * 环的粗细（px）；0 是饼图
-   * @default 28
-   */
-  arcWidth?: number;
   /** 中间的大字；默认是显示中各项的合计，false 时不写 */
   centerLabel?: string | false;
   /** 中间大字下面的小字；默认是“合计” */
@@ -166,7 +171,7 @@ export const DonutChart = _component(
     valueFormat,
     unit,
     height = 240,
-    arcWidth = 28,
+    arcWidth: arcWidthProp,
     centerLabel,
     centerSubLabel,
     legend = true,
@@ -184,7 +189,10 @@ export const DonutChart = _component(
   }: DonutChartProps<T>) => {
     const lang = useLang();
     const format = useFormat();
-    const ui = useComponent(donutChartRecipe, () => ({}));
+    const ui = useComponent(donutChartRecipe, () => ({ arcWidth: arcWidthProp }), {
+      arcWidth: 28,
+    });
+    const arcWidth = _derived(ui().options.arcWidth);
 
     // 颜色按原来的顺序定：隐藏一项时其余扇区不换色
     const slices = _derived.by((): DonutChartSlice<T>[] => {

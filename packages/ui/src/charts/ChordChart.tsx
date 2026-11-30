@@ -38,7 +38,6 @@ import {
   type ChartTooltipParts,
 } from './plot';
 import { arcPath, polarPoint, ribbonPath } from './shape';
-import { estimateTextWidth } from './text-size';
 import { useComponent } from '../config/components';
 
 /** 弦图自己的部件属性：盖在组件的样式上，几何（路径、坐标）由组件算 */
@@ -53,11 +52,26 @@ export interface ChordChartParts {
   propsLabel?: ChartItemPart<'text', ResolvedFlowNode>;
 }
 
+/** ChordChart 的选项：可以在 createUi / Provider 的 components.ChordChart.defaults 里统一设置 */
+export interface ChordChartOptions {
+  /**
+   * 外圈弧的粗细（px）
+   * @default 14
+   */
+  arcWidth?: number;
+  /**
+   * 弧与弦之间的空（px）
+   * @default 3
+   */
+  arcGap?: number;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface ChordChartProps
   extends
     PartProps<'div', 'role' | 'aria-busy'>,
     ChartFrameParts,
+    ChordChartOptions,
     ChartTooltipParts,
     ChordChartParts {
   /** 节点 */
@@ -130,9 +144,7 @@ export const chordChartRecipe = css.recipe({
 /** 弦图的部件（createUi / Provider 的 components.ChordChart.styles 按它定制） */
 export type ChordChartPart = (typeof chordChartRecipe.parts)[number];
 
-/** 弧的粗细、弧与弦之间的空、弧之间的空隙（弧度） */
-const ARC_WIDTH = 14;
-const ARC_GAP = 3;
+/** 弧之间的空隙（弧度） */
 const PAD_ANGLE = 0.04;
 
 /** 悬停的是弧还是弦 */
@@ -243,11 +255,16 @@ export const ChordChart = _component(
     propsLink,
     propsNode,
     propsLabel,
+    arcWidth,
+    arcGap,
     ...rest
   }: ChordChartProps) => {
     const lang = useLang();
     const format = useFormat();
-    const ui = useComponent(chordChartRecipe, () => ({}));
+    const ui = useComponent(chordChartRecipe, () => ({ arcWidth, arcGap }), {
+      arcWidth: 14,
+      arcGap: 3,
+    });
     const resolved = _derived(resolveFlowNodes(nodes));
     const visible = _derived(new Map([...resolved].filter(([id]) => !hiddenNodes.includes(id))));
     const valueText = useChartValueText(() => ({ valueFormat, unit }));
@@ -298,12 +315,12 @@ export const ChordChart = _component(
       // 没有图例时名字写在弧外：留出最长的名字
       const labelRoom = legend
         ? 4
-        : Math.max(0, ...layout.nodes.map((node) => estimateTextWidth(node.label))) + 12;
+        : Math.max(0, ...layout.nodes.map((node) => area.measure(node.label))) + 12;
       const outer = Math.max(
         0,
         Math.min(width / 2 - labelRoom, plotHeight / 2 - (legend ? 4 : 20)),
       );
-      const inner = Math.max(0, outer - ARC_WIDTH);
+      const inner = Math.max(0, outer - ui().options.arcWidth);
       const current = hovered;
       return (
         <svg
@@ -333,7 +350,11 @@ export const ChordChart = _component(
                       itemPart(propsLink, flow),
                       {
                         'data-link': chord.index,
-                        d: ribbonPath(Math.max(0, inner - ARC_GAP), chord.source, chord.target),
+                        d: ribbonPath(
+                          Math.max(0, inner - ui().options.arcGap),
+                          chord.source,
+                          chord.target,
+                        ),
                       },
                     )}
                   />

@@ -208,11 +208,61 @@ export interface DiagramRoutings {
   bezier: unknown;
 }
 
+/**
+ * 画布的选项：可以在 createUi / Provider 的 components.Diagram.defaults 里统一设置（全站的画布都用点状网格、
+ * 正交折线这类）。视口的缩放、滚轮是控制器（useDiagram）的选项
+ */
+export interface DiagramViewOptions {
+  /**
+   * 框选时怎样算选中
+   * @default 'full'
+   */
+  selectionMode?: keyof DiagramSelectionModes;
+  /**
+   * 背景的网格
+   * @default 'none'
+   */
+  grid?: keyof DiagramGrids;
+  /**
+   * 网格的间距（画布坐标）；snapToGrid 也按它吸附
+   * @default 20
+   */
+  gridSize?: number;
+  /**
+   * 没给折线的连线怎样画；拖动时相连的线也按它重画
+   * @default 'straight'
+   */
+  routing?: keyof DiagramRoutings;
+  /**
+   * 折线拐角的圆角半径；0 为直角
+   * @default 6
+   */
+  edgeRadius?: number;
+  /**
+   * 拖动、方向键挪动时吸附到网格（gridSize）
+   * @default false
+   */
+  snapToGrid?: boolean;
+  /**
+   * 拖动时与别的节点的边、中线对齐就吸过去并画对齐线
+   * @default true
+   */
+  guides?: boolean;
+  /**
+   * 对齐线吸附的距离（屏幕 px，不随缩放变）
+   * @default 6
+   */
+  guideTolerance?: number;
+  /**
+   * 没吸附网格时方向键一次挪多少（画布坐标）；按着 Shift 是五倍
+   * @default 8
+   */
+  nudgeStep?: number;
+}
+
 /** 未声明的属性落到视口（Root）上：aria-label 写画布画的是什么 */
-export interface DiagramProps<
-  N extends DiagramNodeItem,
-  E extends DiagramEdgeItem,
-> extends PartProps<'div', 'role' | 'tabindex' | 'draggable'> {
+export interface DiagramProps<N extends DiagramNodeItem, E extends DiagramEdgeItem>
+  extends PartProps<'div', 'role' | 'tabindex' | 'draggable'>, DiagramViewOptions {
   /** 节点：位置与大小由使用方给（排布的结果或用户摆的位置） */
   nodes: readonly N[];
   /** 连线 */
@@ -243,26 +293,12 @@ export interface DiagramProps<
    * 拖动空白处框选（select）时滚轮平移。传了 controller 时以 useDiagram 的 wheel 为准
    */
   wheel?: DiagramOptions['wheel'];
-  /** 框选时怎样算选中，默认 full */
-  selectionMode?: keyof DiagramSelectionModes;
-  /** 背景的网格，默认 none */
-  grid?: keyof DiagramGrids;
-  /** 网格的间距（画布坐标），默认 20；snapToGrid 也按它吸附 */
-  gridSize?: number;
   /** 第一次有尺寸时把全部内容放进视口（不超过原大）；用户动过视口之前，尺寸变了也重新适应。默认 false：从原点、原大开始 */
   fitView?: boolean;
   /** 内容的范围（画布坐标）：适应画布按它算。默认包住全部节点与连线；backdrop 比节点占得大时（泳道）写上它 */
   extent?: DiagramRect;
-  /** 没给折线的连线怎样画，默认 straight；拖动时相连的线也按它重画 */
-  routing?: keyof DiagramRoutings;
-  /** 折线拐角的圆角半径，默认 6；0 为直角 */
-  edgeRadius?: number;
   /** 节点可以拖动（可以按节点判断）；松开后 onNodesMove 给出新位置 */
   draggable?: boolean | ((node: N) => boolean);
-  /** 拖动、方向键挪动时吸附到网格（gridSize） */
-  snapToGrid?: boolean;
-  /** 拖动时与别的节点的边、中线对齐就吸过去并画对齐线，默认 true */
-  guides?: boolean;
   /** 拖动或方向键挪动后节点的新位置：使用方写回自己的数据（顺带记一步撤销） */
   onNodesMove?: (moves: DiagramNodeMove[]) => void;
   /** 能从节点的端口拖出连线；选中的连线两端可以拖去改接 */
@@ -321,12 +357,8 @@ export const DiagramContext = createContext<DiagramController>('Diagram');
 const ARROW = 9;
 /** 网格的间距在屏幕上小于这么多 px 时放大四倍，缩得很小时不糊成一片 */
 const MIN_GRID = 8;
-/** 对齐线吸附的距离（屏幕 px） */
-const GUIDE_TOLERANCE = 6;
 /** 拖到离视口边多近开始自动平移（px） */
 const EDGE_PAN = 32;
-/** 没吸附网格时方向键一次挪多少（画布坐标） */
-const NUDGE = 8;
 const NO_SELECTION: DiagramSelection = { nodes: [], edges: [] };
 const SIDES: readonly DiagramSide[] = ['top', 'right', 'bottom', 'left'];
 
@@ -925,16 +957,18 @@ export const Diagram = _component(
     _selected: selected = _bindable<DiagramSelection>(NO_SELECTION),
     dragMode = 'pan',
     wheel,
-    selectionMode = 'full',
-    grid = 'none',
-    gridSize = 20,
+    selectionMode: selectionModeProp,
+    grid: gridProp,
+    gridSize: gridSizeProp,
     fitView = false,
     extent,
-    routing = 'straight',
-    edgeRadius = 6,
+    routing: routingProp,
+    edgeRadius: edgeRadiusProp,
     draggable = false,
-    snapToGrid = false,
-    guides = true,
+    snapToGrid: snapToGridProp,
+    guides: guidesProp,
+    guideTolerance: guideToleranceProp,
+    nudgeStep: nudgeStepProp,
     onNodesMove,
     connectable = false,
     canConnect,
@@ -959,7 +993,39 @@ export const Diagram = _component(
     ...rest
   }: DiagramProps<N, E>) => {
     const messages = useMessages('diagram', diagramMessages);
-    const ui = useComponent(diagramRecipe, () => ({}));
+    const ui = useComponent(
+      diagramRecipe,
+      () => ({
+        selectionMode: selectionModeProp,
+        grid: gridProp,
+        gridSize: gridSizeProp,
+        routing: routingProp,
+        edgeRadius: edgeRadiusProp,
+        snapToGrid: snapToGridProp,
+        guides: guidesProp,
+        guideTolerance: guideToleranceProp,
+        nudgeStep: nudgeStepProp,
+      }),
+      {
+        selectionMode: 'full',
+        grid: 'none',
+        gridSize: 20,
+        routing: 'straight',
+        edgeRadius: 6,
+        snapToGrid: false,
+        guides: true,
+        guideTolerance: 6,
+        nudgeStep: 8,
+      },
+    );
+    // 下面按原来的名字读：prop > Provider / createUi 的 defaults > 组件自己的默认值
+    const selectionMode = _derived(ui().options.selectionMode);
+    const grid = _derived(ui().options.grid);
+    const gridSize = _derived(ui().options.gridSize);
+    const routing = _derived(ui().options.routing);
+    const edgeRadius = _derived(ui().options.edgeRadius);
+    const snapToGrid = _derived(ui().options.snapToGrid);
+    const guides = _derived(ui().options.guides);
     const layers: DiagramLayers = (state) => ui(state).parts;
     // 控制器只在创建时取：换控制器要换一个画布
     // 能用小手拖动平移时滚轮只缩放；拖动空白处是框选时平移交给滚轮
@@ -1270,7 +1336,11 @@ export const Diagram = _component(
         }
         let lines: DiagramGuide[] = [];
         if (guides) {
-          const aligned = alignToGuides({ ...node, x, y }, others, GUIDE_TOLERANCE / diagram.scale);
+          const aligned = alignToGuides(
+            { ...node, x, y },
+            others,
+            ui().options.guideTolerance / diagram.scale,
+          );
           ({ x, y } = aligned);
           lines = aligned.guides;
         }
@@ -1467,7 +1537,7 @@ export const Diagram = _component(
       const arrow = ARROWS[event.key];
       if (!arrow || !onNodesMove || !draggableOf(node)) return;
       event.preventDefault();
-      const step = (snapToGrid ? gridSize : NUDGE) * (event.shiftKey ? 5 : 1);
+      const step = (snapToGrid ? gridSize : ui().options.nudgeStep) * (event.shiftKey ? 5 : 1);
       const ids = selectedNodes.has(node.id) ? selected.nodes : [node.id];
       onNodesMove(
         ids.flatMap((id) => {

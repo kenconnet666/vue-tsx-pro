@@ -27,12 +27,12 @@
  * zoomable 时可以拖动、按住 Ctrl 滚轮缩放，右上角有放大、缩小、复位的按钮；缩放时区域放大，地点与文字保持原来的大小。
  * 悬停看名称与数值；读屏的数据表列出各区域、地点与流向。
  */
-import { Maximize, Minus, Plus } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { layerStyles } from '../utils/style/styles';
 import { shallowRef, type VNodeChild } from 'vue';
-import { IconButton, type IconButtonProps } from '../base/IconButton';
+import type { IconButtonProps } from '../base/IconButton';
+import { ZoomControls } from '../navigation/ZoomControls';
 import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
 import { colors, t } from '../config/theme/tokens';
@@ -41,7 +41,7 @@ import { svgNumber } from '../utils/data/number';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
 import { useReducedMotion } from '../utils/dom/media-query';
 import { usePanZoom } from '../utils/dom/pan-zoom';
-import { elementProps, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
+import { elementProps, mergeAttrs, type PartProps } from '../utils/props';
 import { chartTooltip, ChartFrame, useChartValueText, type ChartFrameParts } from './frame';
 import {
   createProjection,
@@ -66,7 +66,6 @@ import {
   type ChartTooltipParts,
 } from './plot';
 import { resolveColor, type ChartColor } from './series';
-import { estimateTextWidth } from './text-size';
 
 /** 一个区域的数据 */
 export interface MapArea {
@@ -153,7 +152,7 @@ export interface MapChartParts {
   /** 地点名挤开时连回标记的引线 */
   propsLeader?: ChartItemPart<'line', MapPoint>;
   /** 颜色的图例（分档的色块，或者连续的色带）；系列的图例是外框的 propsLegend */
-  propsColorLegend?: PartProps<'div'>;
+  propsColorLegend?: PartProps<'div', 'aria-hidden'>;
 }
 
 /** 未声明的属性落到外层 div（role="figure"）上；aria-label 是图表的名称 */
@@ -268,10 +267,16 @@ export const mapChartRecipe = css.recipe({
     points: {},
     point: { stroke: '_surface', strokeWidth: 1.5 },
     areaLabels: [chartSvgStyles.noPointer],
-    areaLabel: [chartSvgStyles.halo, { fill: '_text', fontSize: '10px' }],
+    areaLabel: [
+      chartSvgStyles.halo,
+      { fill: '_text', fontSize: `calc(${t.fontSizes.xs} * 10 / 12)` },
+    ],
     pointLabels: [chartSvgStyles.noPointer],
     // 地点的名字：描一圈表面色的边，压在区域、连线上也看得清
-    pointLabel: [chartSvgStyles.halo, { fill: '_text', fontSize: '11px', fontWeight: '_semibold' }],
+    pointLabel: [
+      chartSvgStyles.halo,
+      { fill: '_text', fontSize: `calc(${t.fontSizes.xs} * 11 / 12)`, fontWeight: '_semibold' },
+    ],
     leader: { stroke: '_textMuted', strokeWidth: 1 },
     // 图例：连续是色带，分档是一排色块
     legend: {
@@ -315,9 +320,9 @@ const mapChartDynamicStyles = css.create({
   swatchColor: (color: string) => ({ backgroundColor: color }),
 });
 
-/** 地点名字的字号、区域名的字号（px） */
-const POINT_FONT = 11;
-const AREA_FONT = 10;
+/** 地点名字、区域名的字号：主题 xs 的几分之几（默认主题下 11px、10px），样式与避让用同一个比例 */
+const POINT_SCALE = 11 / 12;
+const AREA_SCALE = 10 / 12;
 /** 地点的名字四周留的空（px） */
 const LABEL_PADDING = 3;
 /** 地图与绘图区边缘的距离（px） */
@@ -700,19 +705,21 @@ export const MapChart = _component(
 
     /** 地点的名字：placeLabels 挪到放得下的方位（挤时画引线）；压住名字、地点的区域名藏起来 */
     const labels = _derived.by(() => {
+      const pointFont = area.textSize * POINT_SCALE;
+      const areaFont = area.textSize * AREA_SCALE;
       const anchors = placedPoints.map((item) => ({
         x: item.x,
         y: item.y,
         radius: item.r,
-        width: estimateTextWidth(item.point.label, POINT_FONT) + LABEL_PADDING * 2,
-        height: POINT_FONT * 1.25 + LABEL_PADDING * 2,
+        width: area.measure(item.point.label, POINT_SCALE) + LABEL_PADDING * 2,
+        height: pointFont * 1.25 + LABEL_PADDING * 2,
         priority: item.point.value === undefined ? 0 : toNumber(item.point.value),
       }));
       const areaBoxes = areaLabels
         ? geometry.shapes.flatMap((shape) => {
             const info = areaById.get(shape.id);
             if (!info || !shape.box) return [];
-            const width = estimateTextWidth(info.label, AREA_FONT);
+            const width = area.measure(info.label, AREA_SCALE);
             const box = {
               x: shape.box.x * view.scale + view.x,
               y: shape.box.y * view.scale + view.y,
@@ -720,12 +727,12 @@ export const MapChart = _component(
               height: shape.box.height * view.scale,
             };
             // 区域放不下名字时不写
-            if (box.width < width + 4 || box.height < AREA_FONT + 4) return [];
+            if (box.width < width + 4 || box.height < areaFont + 4) return [];
             const rect = {
               x: box.x + box.width / 2 - width / 2,
-              y: box.y + box.height / 2 - AREA_FONT / 2,
+              y: box.y + box.height / 2 - areaFont / 2,
               width,
-              height: AREA_FONT,
+              height: areaFont,
             };
             return [{ label: info.label, rect }];
           })
@@ -1074,22 +1081,14 @@ export const MapChart = _component(
             {lang.chartZoomWheelHint}
           </span>
         )}
-        {(
-          [
-            [Plus, lang.zoomIn, () => view.zoomIn()],
-            [Minus, lang.zoomOut, () => view.zoomOut()],
-            [Maximize, lang.chartZoomFit, () => view.reset()],
-          ] as const
-        ).map(([icon, label, action]) => (
-          <IconButton
-            key={label}
-            {...mergePartProps<IconButtonProps>(
-              { icon, size: 'sm', variant: 'ghost', tone: 'neutral', 'aria-label': label },
-              propsControl,
-              { onClick: action },
-            )}
-          />
-        ))}
+        <ZoomControls
+          scale={view.scale}
+          showLevel={false}
+          onZoomIn={() => view.zoomIn()}
+          onZoomOut={() => view.zoomOut()}
+          onFit={() => view.reset()}
+          propsButton={propsControl}
+        />
       </span>
     );
 

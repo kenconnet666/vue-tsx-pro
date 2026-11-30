@@ -18,6 +18,7 @@ import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { useLang } from '../config/context';
 import { useFormat, type NumericFormat } from '../config/lang/format';
+import { t } from '../config/theme/tokens';
 import { Skeleton } from '../feedback/Skeleton';
 import { elementProps, type PartProps } from '../utils/props';
 import { niceStep } from './scale';
@@ -118,14 +119,15 @@ export const radarChartRecipe = css.recipe({
     svg: { display: 'block', width: '100%', height: '100%', overflow: 'visible', direction: 'ltr' },
     grid: { fill: 'none', stroke: '_borderMuted', strokeWidth: 1 },
     spoke: { stroke: '_borderMuted', strokeWidth: 1 },
-    label: { fill: '_text', fontSize: '11px' },
-    tick: { fill: '_textMuted', fontSize: '9px' },
+    // 画布按 viewBox 缩放（默认高度下是 1:1）：字号取主题 xs 的比例，跟着主题的字号变
+    label: { fill: '_text', fontSize: `calc(${t.fontSizes.xs} * 11 / 12)` },
+    tick: { fill: '_textMuted', fontSize: `calc(${t.fontSizes.xs} * 0.75)` },
     // 几个系列叠在一起：填充很浅，混在一起也不发灰
     area: { fillOpacity: 0.08, strokeWidth: 2, strokeLinejoin: 'round' },
     vertex: { strokeWidth: 0 },
     // 文字描一圈表面色的边：压在多边形上也看得清
     value: {
-      fontSize: '10px',
+      fontSize: `calc(${t.fontSizes.xs} * 10 / 12)`,
       fontWeight: '_semibold',
       paintOrder: 'stroke',
       stroke: '_surface',

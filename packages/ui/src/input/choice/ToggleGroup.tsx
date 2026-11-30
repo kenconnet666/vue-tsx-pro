@@ -74,7 +74,10 @@ export interface ToggleGroupOptions {
   orientation?: keyof ToggleGroupOrientations;
   /** 字号档位，按钮随之缩放 */
   size?: TextSize;
-  /** 一行放不下时折行（类别、标签这类项多的筛选）；默认不折行 */
+  /**
+   * 一行放不下时折行（类别、标签这类项多的筛选）；默认不折行
+   * @default false
+   */
   wrap?: boolean;
 }
 

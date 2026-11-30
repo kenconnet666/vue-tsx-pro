@@ -10,13 +10,11 @@
  * 把手是按钮：名称“移动 项名”，操作说明经 aria-describedby 关联，拿起时 aria-pressed。
  * 部件见 sortableRecipe（createUi / Provider 的 components.Sortable 按它定制）。
  */
-import { GripVertical } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { surfaceStyles } from '../../utils/style/styles';
 import type { VNodeChild } from 'vue';
-import { ButtonBase, type ButtonBaseProps } from '../../base/ButtonBase';
-import { Icon } from '../../base/Icon';
+import { DragHandle, type DragHandleProps } from '../../base/DragHandle';
 import { VisuallyHidden } from '../../base/VisuallyHidden';
 import { useLang } from '../../config/context';
 import { useSortable, type SortableOrientations } from '../../utils/dom/sortable';
@@ -58,7 +56,7 @@ export interface SortableProps<T> extends PartProps<'ul'>, SortableOptions {
   /** 每一项（li）的部件属性，可以按项计算 */
   propsItem?: PartProps<'li'> | ((item: T, state: SortableItemState) => PartProps<'li'>);
   /** 把手的部件属性 */
-  propsHandle?: Omit<Partial<ButtonBaseProps>, 'aria-label' | 'disabled'>;
+  propsHandle?: Omit<Partial<DragHandleProps>, 'label' | 'disabled'>;
   /** 内容的部件属性 */
   propsContent?: PartProps<'div'>;
 }
@@ -87,20 +85,10 @@ export const sortableRecipe = css.recipe({
         color: '_text',
       },
     ],
-    // 去掉按钮默认外观、焦点环由 ButtonBase 给出
+    // 把手是 DragHandle（外观、光标、touch-action 在它的配方里）：这里只给点击区域的大小
     handle: {
-      display: 'grid',
-      placeItems: 'center',
-      flexShrink: 0,
       width: `max(1.75em, ${t.sizes.minTarget})`,
       height: `max(1.75em, ${t.sizes.minTarget})`,
-      borderRadius: '_sm',
-      backgroundColor: { default: 'transparent', _hover: '_fillHover' },
-      color: '_textMuted',
-      cursor: { default: 'grab', _active: 'grabbing', _disabled: 'not-allowed' },
-      opacity: { default: null, _disabled: '_disabled' },
-      // 触摸拖动时不滚动页面
-      touchAction: 'none',
     },
     content: { flexGrow: 1, minWidth: 0 },
   },
@@ -172,20 +160,14 @@ export const Sortable = _component(
                     sortable.itemProps(key),
                   )}
                 >
-                  <ButtonBase
-                    {...mergePartProps<ButtonBaseProps>(
-                      // 拖动的把手不出波纹
-                      { ...s.handle, ripple: false },
+                  <DragHandle
+                    {...mergePartProps<DragHandleProps>(
+                      // DragHandle 有自己的标记：只给样式
+                      { sx: s.handle.sx, label: lang.sortableHandle(getLabel?.(item) ?? key) },
                       propsHandle,
-                      {
-                        disabled,
-                        'aria-label': lang.sortableHandle(getLabel?.(item) ?? key),
-                        ...sortable.handleProps(key),
-                      },
+                      { disabled, ...sortable.handleProps(key) },
                     )}
-                  >
-                    <Icon icon={GripVertical} />
-                  </ButtonBase>
+                  />
                   <div {...mergeAttrs<'div'>(s.content, propsContent)}>
                     {children?.(item, state)}
                   </div>

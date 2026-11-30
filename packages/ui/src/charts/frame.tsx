@@ -32,7 +32,7 @@ import { useFormat, type NumericFormat } from '../config/lang/format';
 import { borderWidths } from '../config/theme/tokens';
 import { Empty } from '../feedback/Empty';
 import type { NumericValue } from '../utils/data/numeric';
-import { mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
+import { hasContent, mergeAttrs, mergePartProps, type PartProps } from '../utils/props';
 
 /** 图例里的一项 */
 export interface ChartLegendItem {
@@ -417,7 +417,9 @@ export const ChartFrame = _component(
                 </div>
               )}
               {unitEnd && <span {...mergeAttrs<'span'>(s.unitEnd, propsUnit)}>{unitEnd}</span>}
-              {!isEmpty && !loading && actions}
+              {!isEmpty && !loading && hasContent(actions) && (
+                <span {...mergeAttrs<'span'>(s.actions)}>{actions}</span>
+              )}
               {exportable && !isEmpty && !loading && exportMenu()}
             </div>
           )}

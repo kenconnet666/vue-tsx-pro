@@ -23,6 +23,8 @@ import { Skeleton } from '../feedback/Skeleton';
 import { svgNumber } from '../utils/data/number';
 import { toNumber, type NumericValue } from '../utils/data/numeric';
 import { usePanZoom } from '../utils/dom/pan-zoom';
+import type { IconButtonProps } from '../base/IconButton';
+import { ZoomControls } from '../navigation/ZoomControls';
 import { elementProps, type PartProps } from '../utils/props';
 import { ChartFrame, chartTooltip, useChartValueText, type ChartFrameParts } from './frame';
 import {
@@ -38,7 +40,6 @@ import {
   type ChartTooltipParts,
 } from './plot';
 import { resolveColor, type ChartColor } from './series';
-import { estimateTextWidth, truncateText } from './text-size';
 import { useComponent } from '../config/components';
 
 /** 节点的形状 */
@@ -137,11 +138,21 @@ export interface GraphChartParts {
   propsNodeSublabel?: ChartItemPart<'text', GraphChartNode>;
 }
 
+/** GraphChart 的选项：可以在 createUi / Provider 的 components.GraphChart.defaults 里统一设置 */
+export interface GraphChartOptions {
+  /**
+   * 节点的默认大小（px），节点自己写了 size 的以它为准
+   * @default 28
+   */
+  nodeSize?: number;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface GraphChartProps
   extends
     PartProps<'div', 'role' | 'aria-busy'>,
     ChartFrameParts,
+    GraphChartOptions,
     ChartTooltipParts,
     GraphChartParts {
   /** 节点 */
@@ -172,10 +183,12 @@ export interface GraphChartProps
    */
   height?: number | string;
   /**
-   * 能拖动画布、按住 Ctrl 滚轮缩放
+   * 能拖动画布、按住 Ctrl 滚轮缩放；标题行的结束边有缩放按钮（放大、缩小、复位，键盘与读屏也能缩放）
    * @default true
    */
   zoom?: boolean;
+  /** 缩放按钮（放大、缩小、复位）的部件属性 */
+  propsControl?: Partial<IconButtonProps>;
   /**
    * 悬停时的提示框
    * @default true
@@ -278,8 +291,7 @@ export const graphChartRecipe = css.recipe({
 /** 网络图的部件（createUi / Provider 的 components.GraphChart.styles 按它定制） */
 export type GraphChartPart = (typeof graphChartRecipe.parts)[number];
 
-/** 节点的默认大小、名字的行高、名字最多几个字宽（px） */
-const NODE_SIZE = 28;
+/** 名字的行高、名字最多几个字宽（px） */
 const LINE = 16;
 const LABEL_MAX = 120;
 /** 分组框四周、顶上（写组名）留的空 */
@@ -689,6 +701,7 @@ export const GraphChart = _component(
     unit,
     height = 360,
     zoom = true,
+    propsControl,
     tooltip = true,
     _selected: selected = _bindable<string | null>(null),
     loading = false,
@@ -705,11 +718,12 @@ export const GraphChart = _component(
     propsNodeShape,
     propsNodeLabel,
     propsNodeSublabel,
+    nodeSize,
     ...rest
   }: GraphChartProps) => {
     const lang = useLang();
     const format = useFormat();
-    const ui = useComponent(graphChartRecipe, () => ({}));
+    const ui = useComponent(graphChartRecipe, () => ({ nodeSize }), { nodeSize: 28 });
     /** 这一次渲染的部件层：能不能平移、点节点对整张图一样 */
     const parts = (state: { dashed?: boolean; selected?: boolean } = {}) =>
       ui({ pannable: !!zoom, clickable: onItemClick != null, ...state }).parts;
@@ -768,11 +782,11 @@ export const GraphChart = _component(
     /** 布局：节点的位置（未缩放，单位 px） */
     const positions = _derived.by(() => {
       const inputs = nodes.map((node) => {
-        const size = node.size ?? NODE_SIZE;
+        const size = node.size ?? ui().options.nodeSize;
         const label = node.label ?? node.id;
         const textWidth = Math.min(
           LABEL_MAX,
-          Math.max(estimateTextWidth(label), estimateTextWidth(node.sublabel ?? '')),
+          Math.max(area.measure(label), area.measure(node.sublabel ?? '')),
         );
         return {
           id: node.id,
@@ -799,7 +813,7 @@ export const GraphChart = _component(
             ? resolveColor(node.color, 0)
             : ((node.group && groupColors.get(node.group)) ?? resolveColor('chart1', 0)),
           index,
-          size: node.size ?? NODE_SIZE,
+          size: node.size ?? ui().options.nodeSize,
           x: position.x,
           y: position.y,
         };
@@ -817,8 +831,8 @@ export const GraphChart = _component(
       // 四周留出节点、名字与分组框
       const room = {
         x: LABEL_MAX / 2 + frame + 8,
-        top: NODE_SIZE / 2 + frame + (frame ? PANEL_TITLE : 0) + 8,
-        bottom: NODE_SIZE / 2 + LINE * 2 + frame + 8,
+        top: ui().options.nodeSize / 2 + frame + (frame ? PANEL_TITLE : 0) + 8,
+        bottom: ui().options.nodeSize / 2 + LINE * 2 + frame + 8,
       };
       const width = area.width - room.x * 2;
       const height = area.height - room.top - room.bottom;
@@ -924,7 +938,7 @@ export const GraphChart = _component(
         const members = placed.filter((node) => node.group === group.id);
         if (!members.length) return null;
         const half = (node: PlacedNode) =>
-          Math.max(node.size / 2, Math.min(LABEL_MAX, estimateTextWidth(node.label)) / 2);
+          Math.max(node.size / 2, Math.min(LABEL_MAX, area.measure(node.label)) / 2);
         const x0 = Math.min(...members.map((node) => node.x - half(node))) - PANEL_PAD;
         const x1 = Math.max(...members.map((node) => node.x + half(node))) + PANEL_PAD;
         const y0 =
@@ -964,7 +978,7 @@ export const GraphChart = _component(
                 },
               )}
             >
-              {truncateText(group.label, x1 - x0 - 20)}
+              {area.truncate(group.label, x1 - x0 - 20)}
             </text>
           </g>
         );
@@ -1033,9 +1047,9 @@ export const GraphChart = _component(
                     s.linkLabelBox.sx,
                     itemPart(propsLinkLabelBox, link),
                     {
-                      x: -estimateTextWidth(link.label) / 2 - 4,
+                      x: -area.measure(link.label) / 2 - 4,
                       y: -9,
-                      width: estimateTextWidth(link.label) + 8,
+                      width: area.measure(link.label) + 8,
                       height: 18,
                       rx: 4,
                     },
@@ -1086,7 +1100,7 @@ export const GraphChart = _component(
                 'dominant-baseline': 'hanging',
               })}
             >
-              {truncateText(node.label, LABEL_MAX)}
+              {area.truncate(node.label, LABEL_MAX)}
             </text>
             {node.sublabel && (
               <text
@@ -1101,7 +1115,7 @@ export const GraphChart = _component(
                   },
                 )}
               >
-                {truncateText(node.sublabel, LABEL_MAX)}
+                {area.truncate(node.sublabel, LABEL_MAX)}
               </text>
             )}
           </g>
@@ -1198,6 +1212,18 @@ export const GraphChart = _component(
         skeleton={<Skeleton shape="fill" sx={ui().parts.skeleton.sx} />}
         isEmpty={nodes.length === 0}
         empty={empty}
+        actions={
+          zoom ? (
+            <ZoomControls
+              scale={view.scale}
+              showLevel={false}
+              onZoomIn={() => view.zoomIn()}
+              onZoomOut={() => view.zoomOut()}
+              onFit={() => view.reset()}
+              propsButton={propsControl}
+            />
+          ) : undefined
+        }
         clickable={onItemClick != null}
         table={{
           columns: [lang.chartLink, unit ? `${lang.chartValue}（${unit}）` : lang.chartValue],

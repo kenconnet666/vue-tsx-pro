@@ -51,9 +51,15 @@ export interface AlertLives {
 
 /** 提示条的外观选项；可以用 createUi / Provider 的 components.Alert.defaults 统一改默认值 */
 export interface AlertOptions {
-  /** 样式，默认 soft */
+  /**
+   * 样式
+   * @default 'soft'
+   */
   variant?: keyof AlertVariants;
-  /** 圆角，默认 md；贴着页面顶部的通栏写 none */
+  /**
+   * 圆角；贴着页面顶部的通栏写 none
+   * @default 'md'
+   */
   radius?: Radius;
 }
 

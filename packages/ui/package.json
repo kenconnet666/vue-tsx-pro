@@ -144,6 +144,7 @@
     "check:parts": "node ../../scripts/structure/part-names.mjs",
     "check:matrix": "node ../../scripts/structure/matrix.mjs",
     "check:managed": "node ../../scripts/structure/managed-keys.mjs",
+    "check:defaults": "node ../../scripts/structure/defaults-docs.mjs",
     "check:doc-comments": "node ../../scripts/doc-comments/check.mjs --package ui",
     "gen:globe-land": "node ../../scripts/globe/land.mjs"
   },

@@ -31,11 +31,20 @@ export interface AvatarVariants {
 export interface AvatarOptions {
   /** 字号档位，头像边长是它的 2.5 倍；不写时继承 */
   size?: TextSize;
-  /** 圆角，默认 full（圆形）；团队、组织、应用的图标常用 md（圆角方形） */
+  /**
+   * 圆角；团队、组织、应用的图标常用 md（圆角方形）
+   * @default 'full'
+   */
   radius?: Radius;
-  /** 后备内容的底色样式，默认 soft */
+  /**
+   * 后备内容的底色样式
+   * @default 'soft'
+   */
   variant?: keyof AvatarVariants;
-  /** 后备内容的色调（与 Button、Badge 等同一套），默认 accent */
+  /**
+   * 后备内容的色调（与 Button、Badge 等同一套）
+   * @default 'accent'
+   */
   tone?: StatusTone;
   /** 只是装饰：名字已经写在旁边（用户按钮、成员列表的一行）时对读屏隐藏，name 仍用来生成首字母 */
   decorative?: boolean;

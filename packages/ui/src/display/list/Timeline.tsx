@@ -67,7 +67,10 @@ export interface TimelineItem {
 
 /** Timeline 的档位：createUi / Provider 的 components.Timeline.defaults 可以给默认值 */
 export interface TimelineOptions {
-  /** 左右交替排布（时间在对侧）；窄的容器里仍是单侧 */
+  /**
+   * 左右交替排布（时间在对侧）；窄的容器里仍是单侧
+   * @default false
+   */
   alternate?: boolean;
   /** 字号档位；不写时继承 */
   size?: TextSize;

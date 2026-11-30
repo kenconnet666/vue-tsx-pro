@@ -55,7 +55,10 @@ export interface CountdownTypes {
 
 /** Countdown 的档位（createUi / Provider 的 components.Countdown.defaults） */
 export interface CountdownOptions {
-  /** 展示形式，默认 text。不叫 variant：variant 只表示外观（solid、outline……），这里变的是结构 */
+  /**
+   * 展示形式，这里变的是结构
+   * @default 'text'
+   */
   type?: keyof CountdownTypes;
 }
 

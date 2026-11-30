@@ -230,21 +230,8 @@ export const dataTableRecipe = css.recipe({
     },
     leading: { display: 'flex', alignItems: 'center', gap: '_xs', minWidth: 0 },
     content: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
-    // 行拖动的把手：在第一个数据列的最前面，按下拖动，或聚焦后用键盘
-    rowHandle: {
-      display: 'grid',
-      placeItems: 'center',
-      flexShrink: 0,
-      width: '1.5em',
-      height: '1.5em',
-      marginBlock: '-0.25em',
-      borderRadius: '_sm',
-      backgroundColor: { default: 'transparent', _hover: '_fillHover' },
-      color: '_textMuted',
-      cursor: { default: 'grab', _active: 'grabbing' },
-      // 触摸拖动时不滚动页面
-      touchAction: 'none',
-    },
+    // 行拖动的把手（DragHandle）：在第一个数据列的最前面，贴着行高不撑高这一行
+    rowHandle: { width: '1.5em', height: '1.5em', marginBlock: '-0.25em' },
     // 编辑器：贴着格子；提交被拒的原因浮在下面（不撑高这一行）
     editor: { position: 'relative', minWidth: 0 },
     editorControl: { width: '_full' },

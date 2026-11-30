@@ -177,7 +177,9 @@ describe('KanbanBoard', () => {
     ));
     expect(root.querySelector('section')!.getAttribute('data-column')).toBe('todo');
     expect(root.querySelector('[data-part="card"]')!.getAttribute('data-card')).toBe('a');
-    expect(root.querySelector('[data-part="handle"]')!.classList.contains('my-handle')).toBe(true);
+    expect(root.querySelector('[data-scope="drag-handle"]')!.classList.contains('my-handle')).toBe(
+      true,
+    );
     const parts = new Set(
       [...root.querySelectorAll('[data-scope="kanban-board"]')].map((node) =>
         node.getAttribute('data-part'),
@@ -193,8 +195,11 @@ describe('KanbanBoard', () => {
       'list',
       'empty',
       'card',
-      'handle',
     ])
       expect(parts.has(part)).toBe(true);
+    // 把手是 DragHandle：标记是它自己的，看板的 handle 部件只给样式
+    expect(root.querySelector('[data-scope="drag-handle"]')!.getAttribute('data-part')).toBe(
+      'root',
+    );
   });
 });

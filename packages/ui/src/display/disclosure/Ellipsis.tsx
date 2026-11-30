@@ -29,7 +29,10 @@ export interface EllipsisOptions {
    * @default 1
    */
   lines?: number;
-  /** 截断时后面放“展开”按钮，展开后显示全部 */
+  /**
+   * 截断时后面放“展开”按钮，展开后显示全部
+   * @default false
+   */
   expandable?: boolean;
 }
 

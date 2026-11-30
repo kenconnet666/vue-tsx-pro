@@ -42,7 +42,6 @@ import {
 } from './plot';
 import { linearScale, timeTicks } from './scale';
 import { resolveColor, type ChartColor } from './series';
-import { estimateTextWidth, truncateText } from './text-size';
 import { xyChartStyles } from './XYChart';
 import { useComponent } from '../config/components';
 
@@ -302,7 +301,7 @@ export const TimelineChart = _component(
       const rowsHeight = rowOrder.length * rowHeight;
       const labelWidth = Math.min(
         LABEL_WIDTH,
-        Math.max(0, ...rowOrder.map((row) => estimateTextWidth(row))) + 16,
+        Math.max(0, ...rowOrder.map((row) => area.measure(row))) + 16,
       );
       const marks = allMarkers().map((marker) => ({ ...marker, time: toTime(marker.at, zone()) }));
       // 读不懂的时间（空字符串、写错的格式）不参与范围：不然最小、最大值是 NaN，整张图都画不出来
@@ -367,7 +366,7 @@ export const TimelineChart = _component(
                 'dominant-baseline': 'central',
               })}
             >
-              {truncateText(row, labelWidth - 12)}
+              {area.truncate(row, labelWidth - 12)}
             </text>
           ))}
           <g {...elementProps(s.content)}>

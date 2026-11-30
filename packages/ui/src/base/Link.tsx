@@ -34,9 +34,15 @@ export interface LinkUnderlines {
 
 /** Link 的外观选项：可以在 ComponentDefaults 里统一设置 */
 export interface LinkOptions {
-  /** 色调，默认 accent（品牌色文字） */
+  /**
+   * 色调
+   * @default 'accent'
+   */
   tone?: TextTone;
-  /** 下划线，默认 always */
+  /**
+   * 下划线
+   * @default 'always'
+   */
   underline?: keyof LinkUnderlines;
 }
 

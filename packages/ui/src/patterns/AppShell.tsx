@@ -82,16 +82,25 @@ function freshCopy(node: VNodeChild): VNodeChild {
 
 /** AppShell 的档位（createUi / Provider 的 components.AppShell.defaults：全站的外壳开关） */
 export interface AppShellOptions {
-  /** 侧栏底部有“收起侧栏”按钮：收起后只剩图标栏（导航变紧凑，分组的子项悬停弹出） */
+  /**
+   * 侧栏底部有“收起侧栏”按钮：收起后只剩图标栏（导航变紧凑，分组的子项悬停弹出）
+   * @default false
+   */
   sidebarCollapsible?: boolean;
   /**
    * 顶栏结束边的全屏按钮：进入后不显示顶栏和左侧栏，右上角留一个退出按钮
    * @default true
    */
   fullscreenable?: boolean;
-  /** 页面最前面的“跳到正文”链接，默认 true */
+  /**
+   * 页面最前面的“跳到正文”链接
+   * @default true
+   */
   skipLink?: boolean;
-  /** 整页用浮层滚动条（PageScrollbar：不占宽度，滚动时出现），默认 true */
+  /**
+   * 整页用浮层滚动条（PageScrollbar：不占宽度，滚动时出现）
+   * @default true
+   */
   pageScrollbar?: boolean;
 }
 

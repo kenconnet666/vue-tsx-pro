@@ -58,9 +58,15 @@ export type CalendarItemProps<P> = P | ((date: string, cell: CalendarCellState) 
 export interface CalendarOptions {
   /** 字号档位，格子随之缩放；不写时继承上下文字号 */
   size?: TextSize;
-  /** 在每行前显示一年里的第几周 */
+  /**
+   * 在每行前显示一年里的第几周
+   * @default false
+   */
   showWeekNumbers?: boolean;
-  /** 总是 6 行（翻页时高度不跳），默认 true */
+  /**
+   * 总是 6 行（翻页时高度不跳）
+   * @default true
+   */
   fixedWeeks?: boolean;
 }
 

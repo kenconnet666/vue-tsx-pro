@@ -39,6 +39,8 @@ export const zhCN: Lang = {
   },
   zoomIn: '放大',
   zoomOut: '缩小',
+  zoomControls: '缩放',
+  zoomLevel: (percent) => `缩放 ${percent}%，点击回到原大`,
   slideCounter: (index, total) => `第 ${index} 张，共 ${total} 张`,
   resetView: '还原',
   cropLabel: '裁剪图片',

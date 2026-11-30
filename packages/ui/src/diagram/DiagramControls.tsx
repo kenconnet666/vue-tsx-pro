@@ -3,18 +3,19 @@
  *
  *   <Diagram overlay={<DiagramControls />} … />
  *
- * 一组按钮是一个工具栏（Toolbar）：整组占一个 Tab 位置，组内用方向键移动。到了缩放上限、下限时对应的按钮不可用。
+ * 按钮是 ZoomControls（一个工具栏：整组占一个 Tab 位置，组内用方向键移动），到了缩放上限、下限时对应的按钮不可用。
+ * 这里只管放在哪个角、浮起来的面板样子；按钮的样子跟着 components.ZoomControls。
  * 部件见 diagramControlsRecipe（createUi / Provider 的 components.DiagramControls 按它定制）。
  */
-import { Scan, ZoomIn, ZoomOut } from '@lucide/icons';
+import { Scan } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { surfaceStyles } from '../utils/style/styles';
-import { Button, type ButtonProps } from '../base/Button';
-import { IconButton, type IconButtonProps } from '../base/IconButton';
+import type { ButtonProps } from '../base/Button';
+import type { IconButtonProps } from '../base/IconButton';
 import { useComponent } from '../config/components';
 import { useMessages } from '../config/lang/messages';
-import { Toolbar, type ToolbarProps } from '../navigation/Toolbar';
+import { ZoomControls, type ZoomControlsProps } from '../navigation/ZoomControls';
 import { mergePartProps } from '../utils/props';
 import { DiagramContext } from './Diagram';
 import { diagramMessages } from './messages';
@@ -40,8 +41,13 @@ export interface DiagramControlsOptions {
   placement?: keyof DiagramControlsPlacements;
 }
 
-/** 未声明的属性落到工具栏（Toolbar）上 */
-export interface DiagramControlsProps extends Partial<ToolbarProps>, DiagramControlsOptions {
+/** 未声明的属性落到缩放按钮（ZoomControls 的工具栏）上 */
+export interface DiagramControlsProps
+  extends
+    Partial<
+      Omit<ZoomControlsProps, 'scale' | 'onZoomIn' | 'onZoomOut' | 'propsButton' | 'propsLevel'>
+    >,
+    DiagramControlsOptions {
   /** 每个图标按钮的部件属性 */
   propsButton?: Partial<IconButtonProps>;
   /** 比例按钮的部件属性 */
@@ -49,8 +55,8 @@ export interface DiagramControlsProps extends Partial<ToolbarProps>, DiagramCont
 }
 
 /**
- * 缩放按钮的配方：部件 root（工具栏）、button（图标按钮）、level（比例按钮）；档位 placement（放在哪个角）。
- * 三个部件各是 Toolbar、IconButton、Button：只给它们样式，部件标记保留它们自己的
+ * 画布缩放按钮的配方：部件 root（浮在画布角上的面板）、button、level（叠在 ZoomControls 的同名部件之后）；
+ * 档位 placement（放在哪个角）。都只给样式，标记是 ZoomControls 里 Toolbar、IconButton、Button 自己的
  */
 export const diagramControlsRecipe = css.recipe({
   name: 'DiagramControls',
@@ -58,11 +64,10 @@ export const diagramControlsRecipe = css.recipe({
   base: {
     root: [
       surfaceStyles.floating,
-      { position: 'absolute', pointerEvents: 'auto', gap: '_xxs', padding: '_xxs' },
+      { position: 'absolute', pointerEvents: 'auto', padding: '_xxs' },
     ],
     button: {},
-    // 比例的数字等宽，缩放时按钮不跟着变宽
-    level: { minWidth: '3.5em', fontVariantNumeric: 'tabular-nums' },
+    level: {},
   },
   variants: {
     placement: {
@@ -85,55 +90,37 @@ export const DiagramControls = _component(
     const ui = useComponent(diagramControlsRecipe, () => ({ placement }), {
       placement: 'bottom-start',
     });
-    const button = (props: IconButtonProps) =>
-      mergePartProps<IconButtonProps>(
-        { variant: 'ghost', size: 'sm', sx: ui().parts.button.sx, ...props },
-        propsButton,
-      );
     return () => {
-      const percent = Math.round(diagram.scale * 100);
       const s = ui().parts;
       return (
-        <Toolbar
-          {...mergePartProps<ToolbarProps>(
-            { 'aria-label': messages.controls, sx: s.root.sx },
+        <ZoomControls
+          {...mergePartProps<Partial<ZoomControlsProps>>(
+            {
+              sx: s.root.sx,
+              fitIcon: Scan,
+              labels: {
+                group: messages.controls,
+                zoomIn: messages.zoomIn,
+                zoomOut: messages.zoomOut,
+                fit: messages.fit,
+                level: messages.zoomLevel,
+              },
+              propsButton: mergePartProps<Partial<IconButtonProps>>(
+                { sx: s.button.sx },
+                propsButton,
+              ),
+              propsLevel: mergePartProps<Partial<ButtonProps>>({ sx: s.level.sx }, propsLevel),
+            },
             rest,
           )}
-        >
-          <IconButton
-            {...button({
-              icon: ZoomOut,
-              'aria-label': messages.zoomOut,
-              disabled: !diagram.canZoomOut,
-              onClick: () => diagram.zoomOut(),
-            })}
-          />
-          <Button
-            {...mergePartProps<ButtonProps>(
-              {
-                variant: 'ghost',
-                size: 'sm',
-                sx: s.level.sx,
-                'aria-label': messages.zoomLevel(percent),
-                onClick: () => diagram.zoomTo(1),
-              },
-              propsLevel,
-            )}
-          >
-            {percent}%
-          </Button>
-          <IconButton
-            {...button({
-              icon: ZoomIn,
-              'aria-label': messages.zoomIn,
-              disabled: !diagram.canZoomIn,
-              onClick: () => diagram.zoomIn(),
-            })}
-          />
-          <IconButton
-            {...button({ icon: Scan, 'aria-label': messages.fit, onClick: () => diagram.fit() })}
-          />
-        </Toolbar>
+          scale={diagram.scale}
+          canZoomIn={diagram.canZoomIn}
+          canZoomOut={diagram.canZoomOut}
+          onZoomIn={() => diagram.zoomIn()}
+          onZoomOut={() => diagram.zoomOut()}
+          onReset={() => diagram.zoomTo(1)}
+          onFit={() => diagram.fit()}
+        />
       );
     };
   },

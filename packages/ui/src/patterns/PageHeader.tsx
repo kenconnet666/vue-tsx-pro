@@ -12,6 +12,7 @@
  *   />
  *
  * - 标题是 h1（headingLevel 可改），标题与说明在 hgroup 里；放不下时操作换到下一行，手机上标题占满一行。
+ * - 页面里一块内容的标题栏（标题、说明、结束边的操作）也用它：headingLevel={2} 或 {3}，标题随级别变小（xxl、xl、lg）。
  * - 返回：给 onBack 是按钮，给 backHref 是链接（能在新标签页打开）；名称取文案（“返回”）。
  * - children 放在最下面：摘要（Descriptions）、标签页（TabList）。
  *
@@ -34,7 +35,7 @@ import { patternsMessages } from './messages';
 /** PageHeader 的选项：可以在 createUi / Provider 的 components.PageHeader.defaults 里统一设置 */
 export interface PageHeaderOptions {
   /**
-   * 标题的级别：整页的页头是 1；嵌在页面里的一块（抽屉、分栏的右侧）用 2、3
+   * 标题的级别：整页的页头是 1；嵌在页面里的一块（区块的标题栏、抽屉、分栏的右侧）用 2、3，标题随之变小
    * @default 1
    */
   headingLevel?: 1 | 2 | 3;
@@ -135,6 +136,8 @@ export const pageHeaderRecipe = css.recipe({
 export type PageHeaderPart = (typeof pageHeaderRecipe.parts)[number];
 
 const HEADINGS = { 1: H1, 2: H2, 3: H3 } as const;
+/** 各级标题的字号：整页的最大，区块的小一两档 */
+const TITLE_SIZES = { 1: 'xxl', 2: 'xl', 3: 'lg' } as const;
 
 /** 页头：面包屑、返回、标题、说明、操作 */
 export const PageHeader = _component(
@@ -202,7 +205,12 @@ export const PageHeader = _component(
             {renderBack()}
             <hgroup {...mergeAttrs<'hgroup'>(s.heading, propsHeading)}>
               <div {...mergeAttrs<'div'>(s.titleRow, propsTitleRow)}>
-                <Title {...mergePartProps<HeadingProps>({ size: 'xxl', ...s.title }, propsTitle)}>
+                <Title
+                  {...mergePartProps<HeadingProps>(
+                    { size: TITLE_SIZES[options.headingLevel], ...s.title },
+                    propsTitle,
+                  )}
+                >
                   {title}
                 </Title>
                 {hasContent(meta) && <div {...mergeAttrs<'div'>(s.meta, propsMeta)}>{meta}</div>}

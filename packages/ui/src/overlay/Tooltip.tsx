@@ -58,7 +58,10 @@ export interface TooltipOptions {
    * @default 500
    */
   delay?: number;
-  /** 显示指向触发器的箭头 */
+  /**
+   * 显示指向触发器的箭头
+   * @default false
+   */
   arrow?: boolean;
 }
 

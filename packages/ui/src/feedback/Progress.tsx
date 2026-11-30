@@ -54,11 +54,17 @@ export interface ProgressBand {
 
 /** Progress 的外观选项：可以在 ComponentDefaults 里统一设置 */
 export interface ProgressOptions {
-  /** 色调（与 Badge、Alert 等同一套），默认 accent */
+  /**
+   * 色调（与 Badge、Alert 等同一套）
+   * @default 'accent'
+   */
   tone?: StatusTone;
   /** 字号档位：进度条的粗细随之缩放；不写时继承上下文字号 */
   size?: TextSize;
-  /** 圆角，默认 full */
+  /**
+   * 圆角
+   * @default 'full'
+   */
   radius?: Radius;
 }
 

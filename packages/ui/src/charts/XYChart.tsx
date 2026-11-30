@@ -39,7 +39,6 @@ import {
   chartAxis,
   chartNode,
   chartSvgStyles,
-  chartText,
   itemPart,
   chartHit,
   pointerIn,
@@ -61,7 +60,6 @@ import {
   type ChartSeries,
   type ResolvedSeries,
 } from './series';
-import { estimateTextWidth, truncateText } from './text-size';
 
 /** 目标线（参考线）：数值轴上的一条虚线 */
 export interface ChartTarget {
@@ -295,8 +293,6 @@ export interface XYChartKind<T extends object> {
   table?: (rows: readonly T[]) => ChartTable;
 }
 
-/** 刻度文字的字号（px）：主题的 xs */
-const TICK_FONT = 12;
 /** 刻度文字与绘图区的距离 */
 const TICK_GAP = 8;
 /** 散点图找最近的点时，离指针多远以内算悬停在点上（px） */
@@ -408,10 +404,10 @@ export const xyChartRecipe = css.recipe({
       false: {},
     },
     labelKind: {
-      band: { label: chartText.labelMuted },
-      target: { label: { ...chartText.labelMuted, ...chartText.halo } },
-      event: { label: { ...chartText.labelMuted, ...chartText.halo } },
-      mark: { label: { ...chartText.label, ...chartText.halo } },
+      band: { label: [chartSvgStyles.labelMuted] },
+      target: { label: [chartSvgStyles.labelMuted, chartSvgStyles.halo] },
+      event: { label: [chartSvgStyles.labelMuted, chartSvgStyles.halo] },
+      mark: { label: [chartSvgStyles.label, chartSvgStyles.halo] },
     },
     // 实心点描一圈表面色；空心点是表面色填充、系列色描边
     dot: {
@@ -735,7 +731,7 @@ export const XYChart = _component(
 
       // 边距：放得下刻度文字
       const widest = (labels: readonly string[]) =>
-        Math.max(0, ...labels.map((label) => estimateTextWidth(label, TICK_FONT)));
+        Math.max(0, ...labels.map((label) => area.measure(label)));
       const categoryLabels = rows.map((row) => categoryText(row));
       const padding = { left: 0, right: 0, top: 0, bottom: 0, ...kind.padding };
       const bottomLabels = horizontal
@@ -748,13 +744,13 @@ export const XYChart = _component(
             left: Math.min(widest(categoryLabels), width * 0.3) + TICK_GAP,
             right: Math.max(8, widest(valueLabels.slice(-1)) / 2),
             top: 4,
-            bottom: TICK_FONT + TICK_GAP + 2,
+            bottom: area.textSize + TICK_GAP + 2,
           }
         : {
             left: widest(valueLabels) + TICK_GAP,
             right: aligned ? widest(secondaryLabels) + TICK_GAP : 8,
             top: 8,
-            bottom: TICK_FONT + TICK_GAP + 2 + (continuous?.title ? TICK_FONT + 8 : 0),
+            bottom: area.textSize + TICK_GAP + 2 + (continuous?.title ? area.textSize + 8 : 0),
           };
       // 横轴两端的文字居中在端点上：别伸出绘图区外
       if (!horizontal && bottomLabels.length && !kind.band) {
@@ -810,7 +806,7 @@ export const XYChart = _component(
         : Math.max(
             1,
             Math.ceil(
-              (horizontal ? TICK_FONT + 4 : widest(categoryLabels) + 12) / Math.max(step, 1),
+              (horizontal ? area.textSize + 4 : widest(categoryLabels) + 12) / Math.max(step, 1),
             ),
           );
       const categoryTicks: AxisTick[] = continuous
@@ -820,7 +816,7 @@ export const XYChart = _component(
             label:
               position % every === 0
                 ? horizontal
-                  ? truncateText(categoryLabels[position]!, width * 0.3, TICK_FONT)
+                  ? area.truncate(categoryLabels[position]!, width * 0.3)
                   : categoryLabels[position]!
                 : '',
           }));
@@ -1089,7 +1085,7 @@ export const XYChart = _component(
         ];
         const color = item.color ? resolveColor(item.color, 0) : series.color;
         // 文字居中在圈的上方；靠近绘图区两端时改成对齐圈的外沿，不伸出去
-        const half = estimateTextWidth(item.label, TICK_FONT) / 2;
+        const half = area.measure(item.label) / 2;
         const { left, width } = layout.plot;
         const anchor = x + half > left + width ? 'end' : x - half < left ? 'start' : 'middle';
         const textX = anchor === 'end' ? x + 8 : anchor === 'start' ? x - 8 : x;

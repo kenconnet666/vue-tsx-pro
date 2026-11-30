@@ -39,7 +39,10 @@ export interface PaginationOptions {
    * @default 1
    */
   boundaries?: number;
-  /** 显示总条数（需要 total） */
+  /**
+   * 显示总条数（需要 total）
+   * @default false
+   */
   showTotal?: boolean;
   /**
    * 字号档位，按钮随之缩放

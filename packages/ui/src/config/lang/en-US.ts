@@ -40,6 +40,8 @@ export const enUS: Lang = {
   },
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
+  zoomControls: 'Zoom',
+  zoomLevel: (percent) => `Zoom ${percent}%, click to reset to 100%`,
   slideCounter: (index, total) => `${index} of ${total}`,
   resetView: 'Reset',
   cropLabel: 'Crop image',

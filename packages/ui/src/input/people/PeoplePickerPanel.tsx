@@ -50,6 +50,11 @@ export interface PeoplePickerPanelOptions {
    * @default '20rem'
    */
   listHeight?: string;
+  /**
+   * “最近”最多记几个
+   * @default 20
+   */
+  recentLimit?: number;
 }
 
 /** 未声明的属性落到外层 div 上 */
@@ -93,9 +98,6 @@ export interface PeoplePickerPanelProps extends PartProps<'div'>, PeoplePickerPa
 }
 
 type Page = 'org' | 'roles' | 'recent';
-
-/** “最近”最多记几个 */
-const RECENT_LIMIT = 20;
 
 /**
  * 人员与组织选择面板的配方：部件 root、grid（左右两栏）、browse（左边浏览）、selected（右边已选）、header（已选那栏顶上）、
@@ -166,6 +168,7 @@ export const PeoplePickerPanel = _component(
     max,
     recentKey,
     listHeight,
+    recentLimit,
     propsBrowse,
     propsSelected,
     propsSearch,
@@ -182,8 +185,9 @@ export const PeoplePickerPanel = _component(
     ...rest
   }: PeoplePickerPanelProps) => {
     const lang = useLang();
-    const ui = useComponent(peoplePickerPanelRecipe, () => ({ listHeight }), {
+    const ui = useComponent(peoplePickerPanelRecipe, () => ({ listHeight, recentLimit }), {
       listHeight: '20rem',
+      recentLimit: 20,
     });
     /** 这次渲染的部件层与列表高度：渲染时算一次，各栏共用 */
     let s = {} as Readonly<Record<PeoplePickerPanelPart, PartLayer>>;
@@ -260,7 +264,7 @@ export const PeoplePickerPanel = _component(
       recent = [
         toPeopleValue(entry),
         ...recent.filter((item) => peopleKey(item) !== peopleKey(entry)),
-      ].slice(0, RECENT_LIMIT);
+      ].slice(0, ui().options.recentLimit);
     }
 
     function toggle(entry: PeopleEntry) {

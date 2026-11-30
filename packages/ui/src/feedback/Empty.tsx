@@ -46,21 +46,28 @@ export interface EmptyProps extends PartProps<'div', 'title'>, EmptyOptions {
   children?: VNodeChild;
 }
 
+/**
+ * 居中的状态块（图标、标题、说明、操作竖着排）的外层：Empty 与 Result 共用（组件之间共用，不进入口） @internal
+ */
+export const statusBlockStyles = css.create({
+  root: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '_sm',
+    paddingBlock: '_xl',
+    paddingInline: '_lg',
+    textAlign: 'center',
+    color: '_text',
+  },
+});
+
 /** 空状态的配方：各部件的布局与颜色；字号档位用共用的 fontSizeStyles 另外叠加 */
 export const emptyRecipe = css.recipe({
   name: 'Empty',
   parts: ['root', 'icon', 'title', 'description', 'action'],
   base: {
-    root: {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      gap: '_sm',
-      paddingBlock: '_xl',
-      paddingInline: '_lg',
-      textAlign: 'center',
-      color: '_text',
-    },
+    root: [statusBlockStyles.root],
     icon: { width: '2.5em', height: '2.5em', color: '_textMuted', strokeWidth: '_sm' },
     title: { fontWeight: '_medium' },
     description: { maxWidth: '32em', color: '_textMuted' },

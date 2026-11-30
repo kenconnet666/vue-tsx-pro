@@ -65,7 +65,10 @@ export interface TourStep {
 
 /** Tour 的档位：createUi / Provider 的 components.Tour.defaults 可以给默认值 */
 export interface TourOptions {
-  /** 镂空比目标大出多少（px），默认 6 */
+  /**
+   * 镂空比目标大出多少（px）
+   * @default 6
+   */
   padding?: number;
 }
 

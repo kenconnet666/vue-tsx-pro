@@ -66,11 +66,26 @@ export interface SankeyChartParts {
   propsValue?: ChartItemPart<'text', ResolvedFlowNode>;
 }
 
+/** SankeyChart 的选项：可以在 createUi / Provider 的 components.SankeyChart.defaults 里统一设置 */
+export interface SankeyChartOptions {
+  /**
+   * 节点柱的宽（px）
+   * @default 12
+   */
+  nodeWidth?: number;
+  /**
+   * 同一列里节点之间的间距（px）
+   * @default 16
+   */
+  nodePadding?: number;
+}
+
 /** 未声明的属性落到外层 div（role="figure"）上，aria-label 是图表的名称 */
 export interface SankeyChartProps
   extends
     PartProps<'div', 'role' | 'aria-busy'>,
     ChartFrameParts,
+    SankeyChartOptions,
     ChartTooltipParts,
     SankeyChartParts {
   /** 节点 */
@@ -144,9 +159,7 @@ export const sankeyChartRecipe = css.recipe({
 /** 桑基图的部件（createUi / Provider 的 components.SankeyChart.styles 按它定制） */
 export type SankeyChartPart = (typeof sankeyChartRecipe.parts)[number];
 
-/** 节点的宽、同一列里节点的间距、上下留的空（px） */
-const NODE_WIDTH = 12;
-const NODE_PADDING = 16;
+/** 上下留的空（px） */
 const MARGIN = 8;
 
 /** 悬停的是节点还是带子 */
@@ -477,11 +490,16 @@ export const SankeyChart = _component(
     propsNode,
     propsName,
     propsValue,
+    nodeWidth,
+    nodePadding,
     ...rest
   }: SankeyChartProps) => {
     const lang = useLang();
     const format = useFormat();
-    const ui = useComponent(sankeyChartRecipe, () => ({}));
+    const ui = useComponent(sankeyChartRecipe, () => ({ nodeWidth, nodePadding }), {
+      nodeWidth: 12,
+      nodePadding: 16,
+    });
     const resolved = _derived(resolveFlowNodes(nodes));
     const valueText = useChartValueText(() => ({ valueFormat, unit }));
     const labelOf = (id: string) => resolved.get(id)?.label ?? id;
@@ -500,8 +518,8 @@ export const SankeyChart = _component(
         {
           width: area.width,
           height: Math.max(0, area.height - MARGIN * 2),
-          nodeWidth: NODE_WIDTH,
-          nodePadding: NODE_PADDING,
+          nodeWidth: ui().options.nodeWidth,
+          nodePadding: ui().options.nodePadding,
           align,
         },
       );
@@ -576,7 +594,7 @@ export const SankeyChart = _component(
                         'data-node': index,
                         x: svgNumber(node.x0),
                         y: svgNumber(node.y0),
-                        width: NODE_WIDTH,
+                        width: ui().options.nodeWidth,
                         height: svgNumber(Math.max(1, node.y1 - node.y0)),
                         rx: 2,
                       },

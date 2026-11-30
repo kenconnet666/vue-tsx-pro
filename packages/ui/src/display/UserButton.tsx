@@ -21,7 +21,10 @@ import { Avatar, type AvatarProps } from './media/Avatar';
 
 /** UserButton 的档位（createUi / Provider 的 components.UserButton.defaults） */
 export interface UserButtonOptions {
-  /** 只显示头像（顶栏空间紧、侧栏收起时） */
+  /**
+   * 只显示头像（顶栏空间紧、侧栏收起时）
+   * @default false
+   */
   compact?: boolean;
 }
 

@@ -86,6 +86,10 @@ export interface Lang {
   readonly zoomIn: string;
   /** 缩小按钮（图片预览、地图、裁剪图片共用），默认“缩小” */
   readonly zoomOut: string;
+  /** 一组缩放按钮（ZoomControls）的名称，默认“缩放” */
+  readonly zoomControls: string;
+  /** 当前比例的按钮（百分数），点击回到原大：`(150)` → “缩放 150%，点击回到原大” */
+  readonly zoomLevel: (percent: number) => string;
   /** 第几张（图片预览的计数、轮播每一张与页点的名称）：`(2, 5)` → “第 2 张，共 5 张” */
   readonly slideCounter: (index: number, total: number) => string;
   /** 回到初始的大小、位置与方向（图片预览、裁剪图片共用），默认“还原” */

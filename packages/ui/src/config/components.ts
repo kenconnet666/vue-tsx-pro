@@ -19,14 +19,14 @@ import type { PartStyles, Recipe, RecipeExtension } from '@zerodep-dev/vue-tsx-p
 import type { AlertOptions, AlertPart } from '../feedback/Alert';
 import type { AvatarOptions, AvatarPart } from '../display/media/Avatar';
 import type { ChartPart } from '../charts/plot';
-import type { DonutChartPart } from '../charts/DonutChart';
+import type { DonutChartOptions, DonutChartPart } from '../charts/DonutChart';
 import type { RadarChartPart } from '../charts/RadarChart';
-import type { ChordChartPart } from '../charts/ChordChart';
-import type { SankeyChartPart } from '../charts/SankeyChart';
-import type { TreemapChartPart } from '../charts/TreemapChart';
+import type { ChordChartOptions, ChordChartPart } from '../charts/ChordChart';
+import type { SankeyChartOptions, SankeyChartPart } from '../charts/SankeyChart';
+import type { TreemapChartOptions, TreemapChartPart } from '../charts/TreemapChart';
 import type { FunnelChartPart } from '../charts/FunnelChart';
 import type { TimelineChartPart } from '../charts/TimelineChart';
-import type { GraphChartPart } from '../charts/GraphChart';
+import type { GraphChartOptions, GraphChartPart } from '../charts/GraphChart';
 import type { MapChartPart } from '../charts/MapChart';
 import type { XYChartPart } from '../charts/XYChart';
 import type { ScatterChartPart } from '../charts/ScatterChart';
@@ -36,7 +36,7 @@ import type { DiagramLanesPart } from '../diagram/DiagramLanes';
 import type { DiagramMinimapOptions, DiagramMinimapPart } from '../diagram/DiagramMinimap';
 import type { DiagramNodeOptions, DiagramNodePart } from '../diagram/DiagramNode';
 import type { DiagramPortNodeOptions, DiagramPortNodePart } from '../diagram/DiagramPortNode';
-import type { DiagramPart } from '../diagram/Diagram';
+import type { DiagramPart, DiagramViewOptions } from '../diagram/Diagram';
 import type { ThreeCanvasOptions, ThreeCanvasPart } from '../three/core/ThreeCanvas';
 import type { EffectSurfacePart } from '../three/core/EffectSurface';
 import type { ConfettiPart } from '../three/effects/Confetti';
@@ -160,6 +160,8 @@ import type { AbbrPart } from '../base/Abbr';
 import type { BlockquotePart } from '../base/Blockquote';
 import type { ButtonGroupOptions, ButtonGroupPart } from '../base/ButtonGroup';
 import type { KbdPart } from '../base/Kbd';
+import type { ZoomControlsOptions, ZoomControlsPart } from '../navigation/ZoomControls';
+import type { DragHandlePart } from '../base/DragHandle';
 import type { MarkPart } from '../base/Mark';
 import type { SpinnerPart } from '../base/Spinner';
 import type { AvatarGroupOptions, AvatarGroupPart } from '../display/media/AvatarGroup';
@@ -251,6 +253,10 @@ export interface UiComponents {
   Code: ComponentConfig<CodePart, Record<never, never>>;
   /** Kbd */
   Kbd: ComponentConfig<KbdPart, Record<never, never>>;
+  /** ZoomControls（画布、地图、网络图的缩放按钮也是它） */
+  ZoomControls: ComponentConfig<ZoomControlsPart, ZoomControlsOptions>;
+  /** DragHandle（可排序列表、看板、表格行、图片墙的把手也是它） */
+  DragHandle: ComponentConfig<DragHandlePart, Record<never, never>>;
   /** Mark */
   Mark: ComponentConfig<MarkPart, Record<never, never>>;
   /** Abbr */
@@ -472,21 +478,21 @@ export interface UiComponents {
   /** 各种图表共用的外层、图例、绘图区、提示框（charts） */
   Chart: ComponentConfig<ChartPart, Record<never, never>>;
   /** DonutChart */
-  DonutChart: ComponentConfig<DonutChartPart, Record<never, never>>;
+  DonutChart: ComponentConfig<DonutChartPart, DonutChartOptions>;
   /** RadarChart */
   RadarChart: ComponentConfig<RadarChartPart, Record<never, never>>;
   /** ChordChart */
-  ChordChart: ComponentConfig<ChordChartPart, Record<never, never>>;
+  ChordChart: ComponentConfig<ChordChartPart, ChordChartOptions>;
   /** SankeyChart */
-  SankeyChart: ComponentConfig<SankeyChartPart, Record<never, never>>;
+  SankeyChart: ComponentConfig<SankeyChartPart, SankeyChartOptions>;
   /** TreemapChart */
-  TreemapChart: ComponentConfig<TreemapChartPart, Record<never, never>>;
+  TreemapChart: ComponentConfig<TreemapChartPart, TreemapChartOptions>;
   /** FunnelChart */
   FunnelChart: ComponentConfig<FunnelChartPart, Record<never, never>>;
   /** TimelineChart */
   TimelineChart: ComponentConfig<TimelineChartPart, Record<never, never>>;
   /** GraphChart */
-  GraphChart: ComponentConfig<GraphChartPart, Record<never, never>>;
+  GraphChart: ComponentConfig<GraphChartPart, GraphChartOptions>;
   /** MapChart */
   MapChart: ComponentConfig<MapChartPart, Record<never, never>>;
   /** BarChart、LineChart、AreaChart、ComboChart、ScatterChart、WaterfallChart */
@@ -506,7 +512,7 @@ export interface UiComponents {
   /** DiagramPortNode */
   DiagramPortNode: ComponentConfig<DiagramPortNodePart, DiagramPortNodeOptions>;
   /** Diagram */
-  Diagram: ComponentConfig<DiagramPart, Record<never, never>>;
+  Diagram: ComponentConfig<DiagramPart, DiagramViewOptions>;
   /** ThreeCanvas */
   ThreeCanvas: ComponentConfig<ThreeCanvasPart, ThreeCanvasOptions>;
   /** ShaderBackground、MeshGradient、AuroraBackground、ParticleField、WaveGrid、Confetti、Globe、ModelViewer 的外层 */

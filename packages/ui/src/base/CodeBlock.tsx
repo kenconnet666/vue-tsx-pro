@@ -34,15 +34,27 @@ export type LineSpec = string | readonly number[];
 
 /** CodeBlock 的档位：createUi / Provider 的 components.CodeBlock.defaults 可以给默认值（如全站显示行号） */
 export interface CodeBlockOptions {
-  /** 长行自动换行，而不是横向滚动 */
+  /**
+   * 长行自动换行，而不是横向滚动
+   * @default false
+   */
   wrap?: boolean;
-  /** 显示复制按钮，默认 true */
+  /**
+   * 显示复制按钮
+   * @default true
+   */
   copyable?: boolean;
-  /** 显示行号 */
+  /**
+   * 显示行号
+   * @default false
+   */
   lineNumbers?: boolean;
   /** 超过这么多行时折叠，底部的按钮展开；不写时不折叠 */
   maxLines?: number;
-  /** 嵌在卡片、标签页这类已经有外框的容器里：去掉自己的边框、圆角和底色 */
+  /**
+   * 嵌在卡片、标签页这类已经有外框的容器里：去掉自己的边框、圆角和底色
+   * @default false
+   */
   flush?: boolean;
 }
 

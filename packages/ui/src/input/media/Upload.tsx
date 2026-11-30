@@ -28,19 +28,11 @@
  * 部件：Root（div）、Drop（FileDrop）、List（ul）、Item（li）、Icon（文件图标）、Body（文件名与下一行）、Name、Meta（大小或错误）、
  * Progress、Retry（重试按钮）、Remove（移除按钮）。
  */
-import {
-  CircleAlert,
-  CircleCheck,
-  File as FileIcon,
-  GripVertical,
-  ImagePlus,
-  RotateCw,
-  X,
-} from '@lucide/icons';
+import { CircleAlert, CircleCheck, File as FileIcon, ImagePlus, RotateCw, X } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import { onBeforeUnmount, watch } from 'vue';
-import { ButtonBase, type ButtonBaseProps } from '../../base/ButtonBase';
+import { DragHandle, type DragHandleProps } from '../../base/DragHandle';
 import { Image, ImageGroup } from '../../display/media/Image';
 import { useSortable } from '../../utils/dom/sortable';
 import { Icon, type IconProps } from '../../base/Icon';
@@ -103,13 +95,25 @@ export interface UploadListTypes {
 
 /** Upload 的档位（createUi / Provider 的 components.Upload.defaults） */
 export interface UploadOptions {
-  /** 列表的样子：text 一行一个文件（默认），picture 是图片墙 */
+  /**
+   * 列表的样子：text 一行一个文件（默认），picture 是图片墙
+   * @default 'text'
+   */
   listType?: keyof UploadListTypes;
-  /** 图片墙里缩略图的边长（px），默认 104 */
+  /**
+   * 图片墙里缩略图的边长（px）
+   * @default 104
+   */
   thumbnailSize?: number;
-  /** 拖动把手（或聚焦后用键盘）调整文件的顺序（图片墙） */
+  /**
+   * 拖动把手（或聚焦后用键盘）调整文件的顺序（图片墙）
+   * @default false
+   */
   sortable?: boolean;
-  /** 焦点在组件里时 Ctrl + V 把剪贴板里的图片、文件加进来 */
+  /**
+   * 焦点在组件里时 Ctrl + V 把剪贴板里的图片、文件加进来
+   * @default false
+   */
   pasteable?: boolean;
 }
 
@@ -176,7 +180,7 @@ export interface UploadProps extends PartProps<'div'>, UploadOptions {
   /** 文件名是链接时（有 url）链接的部件属性 */
   propsLink?: Partial<LinkProps>;
   /** 图片墙里拖动排序的把手的部件属性 */
-  propsHandle?: Partial<ButtonBaseProps>;
+  propsHandle?: Partial<DragHandleProps>;
 }
 
 // 图片墙上的小按钮：半透明表面色底，文字跟着主题，深浅主题里都读得清（白底配主题文字色在深色主题里只有约 1.2:1）
@@ -291,20 +295,10 @@ export const uploadRecipe = css.recipe({
       display: 'flex',
       gap: '_xxs',
     },
-    // 拖动把手：半透明底，悬停叠状态层
+    // 拖动把手（DragHandle）压在缩略图上：半透明底、正文色，悬停叠状态层
     handle: [
       stateLayerStyles.overlay,
-      {
-        display: 'grid',
-        placeItems: 'center',
-        width: '1.75em',
-        height: '1.75em',
-        borderRadius: '_sm',
-        color: '_text',
-        backgroundColor: translucentSurface,
-        cursor: { default: 'grab', _active: 'grabbing' },
-        touchAction: 'none',
-      },
+      { width: '1.75em', height: '1.75em', color: '_text', backgroundColor: translucentSurface },
     ],
   },
 });
@@ -715,20 +709,15 @@ export const Upload = _component(
           {!state.readonly && (
             <div {...mergeAttrs<'div'>(s.actions)}>
               {canSort && (
-                <ButtonBase
-                  {...mergePartProps<ButtonBaseProps>(
-                    {
-                      ...s.handle,
-                      ripple: false,
-                      'aria-label': lang.sortableHandle(item.name),
-                    },
+                <DragHandle
+                  {...mergePartProps<DragHandleProps>(
+                    // DragHandle 有自己的标记：只给样式
+                    { sx: s.handle.sx, label: lang.sortableHandle(item.name) },
                     propsHandle,
                     { disabled: state.disabled },
                   )}
                   {...sortableWall.handleProps(item.id)}
-                >
-                  <Icon icon={GripVertical} />
-                </ButtonBase>
+                />
               )}
               {failed && uploader() && !item.rejected && !state.readonly && (
                 <IconButton

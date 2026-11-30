@@ -27,15 +27,13 @@
  *
  * 部件见 kanbanBoardRecipe（createUi / Provider 的 components.KanbanBoard 按它定制）。
  */
-import { GripVertical } from '@lucide/icons';
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
 import type { VNodeChild } from 'vue';
 import { Badge, type BadgeProps } from '../base/Badge';
 import { useMessages } from '../config/lang/messages';
 import { patternsMessages } from './messages';
-import { ButtonBase, type ButtonBaseProps } from '../base/ButtonBase';
-import { Icon } from '../base/Icon';
+import { DragHandle, type DragHandleProps } from '../base/DragHandle';
 import { VisuallyHidden } from '../base/VisuallyHidden';
 import { useLang } from '../config/context';
 import { useComponent } from '../config/components';
@@ -121,8 +119,8 @@ export interface KanbanBoardProps<T> extends PartProps<'div'>, KanbanBoardOption
   propsEmpty?: PartProps<'li'>;
   /** 每张卡片（li）的部件属性，可以按卡片计算 */
   propsCard?: PartProps<'li'> | ((item: T, state: KanbanCardState) => PartProps<'li'>);
-  /** 卡片的拖动把手（ButtonBase）的部件属性 */
-  propsHandle?: Partial<ButtonBaseProps>;
+  /** 卡片的拖动把手（DragHandle）的部件属性 */
+  propsHandle?: Partial<DragHandleProps>;
 }
 
 /** 一张卡片：列里的与拖动时跟着指针走的影子卡一样 */
@@ -214,16 +212,8 @@ export const kanbanBoardRecipe = css.recipe({
       transition: 'none',
       rotate: '1.5deg',
     },
-    // 拖动把手：悬停同幽灵按钮（底色、文字色加深）
-    handle: {
-      color: { default: '_textMuted', _hover: '_text' },
-      backgroundColor: { default: 'transparent', _hover: '_fillHover' },
-      borderRadius: '_sm',
-      padding: '_xxs',
-      cursor: 'grab',
-      // 触屏从把手拖：按住把手时不滚动（卡片的其余部分照常滚）
-      touchAction: 'none',
-    },
+    // 把手是 DragHandle（悬停底色、光标、touch-action 在它的配方里）：这里只给紧凑的内边距
+    handle: { padding: '_xxs' },
     empty: { color: '_textMuted', fontSize: '_xs', paddingBlock: '_sm', textAlign: 'center' },
     // 拖到别的列时的落点：卡片之间的一条线
     indicator: {
@@ -419,15 +409,15 @@ export const KanbanBoard = _component(
                               data-state={active ? 'dragging' : undefined}
                             >
                               <div>{children(item, state)}</div>
-                              <ButtonBase
-                                {...mergePartProps<ButtonBaseProps>(s.handle, propsHandle, {
-                                  ...handle,
-                                  'aria-label': lang.sortableHandle(labelOf(item)),
-                                })}
+                              <DragHandle
+                                {...mergePartProps<DragHandleProps>(
+                                  // DragHandle 有自己的标记：只给样式
+                                  { sx: s.handle.sx, label: lang.sortableHandle(labelOf(item)) },
+                                  propsHandle,
+                                  handle,
+                                )}
                                 data-handle=""
-                              >
-                                <Icon icon={GripVertical} />
-                              </ButtonBase>
+                              />
                             </li>
                           );
                           return over && drop.index === index ? [indicator, card] : [card];

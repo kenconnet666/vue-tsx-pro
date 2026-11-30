@@ -82,6 +82,16 @@ export interface VideoOptions {
    * @default [0.5, 0.75, 1, 1.25, 1.5, 2]
    */
   speeds?: readonly number[];
+  /**
+   * 方向键一次快进、快退多少秒（controls="custom"）
+   * @default 5
+   */
+  seekStep?: number;
+  /**
+   * 播放中多久不动就收起控制条（毫秒，controls="custom"）
+   * @default 2500
+   */
+  idleDelay?: number;
 }
 
 /** 未声明的属性落到 video 上；外层用 propsRoot */
@@ -111,10 +121,6 @@ export interface VideoProps
   propsVolume?: Partial<Omit<SliderProps, 'min' | 'max'>>;
 }
 
-/** 方向键一次快进、快退多少秒 */
-const SEEK_STEP = 5;
-/** 播放中多久不动就收起控制条（ms） */
-const IDLE = 2500;
 const DEFAULT_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 
 /** 按钮：深色画面上的白色图标，悬停是一层浅白（同 Lightbox 的工具栏） */
@@ -246,6 +252,8 @@ export const Video = _component(
     controls,
     autoplay = false,
     speeds,
+    seekStep,
+    idleDelay,
     propsRoot,
     propsControls,
     propsButton,
@@ -256,10 +264,12 @@ export const Video = _component(
   }: VideoProps) => {
     const lang = useLang();
     const reducedMotion = useReducedMotion();
-    const ui = useComponent(videoRecipe, () => ({ ratio, controls, speeds }), {
+    const ui = useComponent(videoRecipe, () => ({ ratio, controls, speeds, seekStep, idleDelay }), {
       ratio: 16 / 9,
       controls: true,
       speeds: DEFAULT_SPEEDS,
+      seekStep: 5,
+      idleDelay: 2500,
     });
     let video = _state.raw<HTMLVideoElement | null>(null);
     let frame = _state.raw<HTMLElement | null>(null);
@@ -289,7 +299,8 @@ export const Video = _component(
     function wake() {
       shown = true;
       clearTimeout(idleTimer);
-      if (playing) idleTimer = setTimeout(() => (busy() ? wake() : (shown = false)), IDLE);
+      if (playing)
+        idleTimer = setTimeout(() => (busy() ? wake() : (shown = false)), ui().options.idleDelay);
     }
     /** 鼠标离开画面：不用等，直接收起 */
     function leave() {
@@ -350,8 +361,8 @@ export const Video = _component(
         ' ': onButton ? undefined : toggle,
         m: () => video && (video.muted = !video.muted),
         f: () => void fullscreen.toggle(),
-        arrowleft: inControl ? undefined : () => seekTo(current - SEEK_STEP),
-        arrowright: inControl ? undefined : () => seekTo(current + SEEK_STEP),
+        arrowleft: inControl ? undefined : () => seekTo(current - ui().options.seekStep),
+        arrowright: inControl ? undefined : () => seekTo(current + ui().options.seekStep),
         arrowup: inControl ? undefined : () => setVolume(volume + 0.1),
         arrowdown: inControl ? undefined : () => setVolume(volume - 0.1),
       };

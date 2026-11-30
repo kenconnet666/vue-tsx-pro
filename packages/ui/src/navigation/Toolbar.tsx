@@ -55,7 +55,10 @@ export interface ToolbarDocks {
 
 /** Toolbar 的外观选项：可以在 ComponentDefaults 里统一设置 */
 export interface ToolbarOptions {
-  /** 外观，默认 plain */
+  /**
+   * 外观
+   * @default 'plain'
+   */
   variant?: keyof ToolbarVariants;
   /** 停在所在区域的哪条边上；不写时是普通的一组按钮（不画分隔线、没有内边距） */
   docked?: keyof ToolbarDocks;

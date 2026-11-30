@@ -63,7 +63,10 @@ export interface HoverCardOptions {
    * @default 300
    */
   closeDelay?: number;
-  /** 显示指向触发器的箭头 */
+  /**
+   * 显示指向触发器的箭头
+   * @default false
+   */
   arrow?: boolean;
 }
 

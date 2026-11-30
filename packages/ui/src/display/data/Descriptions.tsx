@@ -81,7 +81,10 @@ export interface DescriptionsOptions {
    * @default 'horizontal'
    */
   layout?: keyof DescriptionsLayouts;
-  /** 带边框（表格样式）：标签有底色，各项之间有分隔线 */
+  /**
+   * 带边框（表格样式）：标签有底色，各项之间有分隔线
+   * @default false
+   */
   bordered?: boolean;
   /** 字号档位；不写时继承 */
   size?: TextSize;

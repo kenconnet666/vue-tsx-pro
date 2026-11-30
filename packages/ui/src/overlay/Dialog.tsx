@@ -35,7 +35,10 @@ export interface DialogSizes extends ContainerSizes {
 
 /** 对话框的外观选项；可以用 createUi / Provider 的 components.Dialog.defaults 统一改默认值（AlertDialog 也用它） */
 export interface DialogOptions {
-  /** 宽度档位，默认 xs（30rem）；窄屏时不超出视口 */
+  /**
+   * 宽度档位；窄屏时不超出视口
+   * @default 'xs'
+   */
   size?: keyof DialogSizes;
 }
 
