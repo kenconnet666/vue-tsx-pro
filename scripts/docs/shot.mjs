@@ -4,6 +4,8 @@
 //   pnpm -C apps/docs shot /components/menu                       全部示例，亮、暗两套主题
 //   pnpm -C apps/docs shot /components/menu basic,groups --themes=dark
 //   pnpm -C apps/docs shot /components/menu page                  整页；keyboard 是键盘小节
+//   pnpm -C apps/docs shot /components/menu viewport --width=1280 --height=900 --scale=1 --file=out.png
+//                                                          只截视口（页面顶上那一屏，粘性页头照常显示）：和 zig-world 的 `zw ui diff` 同尺寸逐像素比
 //   pnpm -C apps/docs shot /components/select basic --click=basic:城市    截图前点开一个按钮或下拉框（按名称找）
 //   pnpm -C apps/docs shot /components/select --variant=rtl        从右到左；forced 是强制颜色（Windows 高对比），mobile 是手机（390 宽、触屏），
 //                                                          compact 是紧凑密度（主题设置的缩放 0.9）
@@ -17,7 +19,7 @@ const { chromium } = requireFrom('apps/host-demo')('playwright');
 const [path, which = 'all'] = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 if (!path?.startsWith('/')) {
   console.error(
-    '用法：pnpm -C apps/docs shot /components/<页面> [示例 id,…|all|page|keyboard] [--themes=light,dark]',
+    '用法：pnpm -C apps/docs shot /components/<页面> [示例 id,…|all|page|viewport|keyboard] [--themes=light,dark]',
   );
   process.exit(1);
 }
@@ -25,6 +27,11 @@ const option = (name, fallback) =>
   process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const themes = option('themes', 'light,dark').split(',');
 const width = Number(option('width', '1280'));
+const height = Number(option('height', '900'));
+// 设备像素比：1 是 1 倍屏；和桌面端对照 200% 缩放时给 2
+const scale = Number(option('scale', '1'));
+// --file=<路径>：viewport 模式只截一张时直接写到这个文件（只给一个主题时才有意义）
+const file = option('file', '');
 const origin = option('origin', 'http://localhost:5174');
 const clicks = new Map(
   process.argv
@@ -138,8 +145,8 @@ const FIXED_NOW = new Date('2026-10-20T10:00:00+08:00');
 const browser = await chromium.launch();
 for (const theme of themes) {
   const context = await browser.newContext({
-    viewport: { width, height: 900 },
-    deviceScaleFactor: 1,
+    viewport: { width, height },
+    deviceScaleFactor: scale,
     locale: 'zh-CN',
     timezoneId: 'Asia/Shanghai',
     reducedMotion: 'reduce',
@@ -178,6 +185,18 @@ for (const theme of themes) {
   await page.goto(`${origin}${path}`);
   // 开发服务器冷启动时第一次编译要一会儿
   await page.waitForFunction(() => document.querySelector('main h1'), null, { timeout: 120_000 });
+  if (which === 'viewport') {
+    // 视口：不滚动、不藏页头，就是打开页面时看到的那一屏（等首屏的示例卡片和字体就绪）
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(800);
+    const out = file || join(dir, `${name}-viewport-${theme}${suffix}.png`);
+    await page.screenshot({ path: out });
+    console.log(out);
+    if (errors.length)
+      console.log(`${theme}：${errors.length} 个错误：${errors.slice(0, 3).join(' | ')}`);
+    await context.close();
+    continue;
+  }
   // 推迟渲染的示例卡片：滚一遍让它们都渲染出来
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
