@@ -128,6 +128,12 @@ export const virtualListRecipe = css.recipe({
 /** 虚拟列表的部件（createUi / Provider 的 components.VirtualList.styles 按它定制） */
 export type VirtualListPart = (typeof virtualListRecipe.parts)[number];
 
+// 横向滚动时只用视口参与祖先的固有宽度计算，绝对定位的行从内容层取得明确的高度。
+const horizontalContainer = css.create({
+  viewport: { contain: 'inline-size' },
+  content: { display: 'block', width: 'max-content', height: '_full' },
+});
+
 // 总大小与位置是任意值，用动态样式（编译为 CSS 变量）；单独一个 create，见 COMPONENTS.md §4
 /** VirtualList 的样式：height、width、y、x、skeleton */
 const virtualListSizeStyles = css.create({
@@ -236,7 +242,11 @@ export const VirtualList = _component(
         {
           ...(isContainer ? {} : rootMarks),
           // 容器模式下列表是滚动区域的视口，外面一圈会被裁掉：焦点环画在里面
-          sx: [rootSx, isContainer && focusRingStyles.inset],
+          sx: [
+            rootSx,
+            isContainer && focusRingStyles.inset,
+            isContainer && horizontal && horizontalContainer.viewport,
+          ],
         },
         rest,
         {
@@ -299,6 +309,7 @@ export const VirtualList = _component(
           axis={horizontal ? 'x' : 'y'}
           focusable={false}
           propsViewport={props as PartProps<'div'>}
+          propsContent={horizontal ? { sx: horizontalContainer.content } : undefined}
         >
           {content}
         </ScrollArea>
