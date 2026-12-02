@@ -10,7 +10,7 @@
  */
 import { _component, type TsxComponent } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { css } from '@zerodep-dev/vue-tsx-pro-tsx/styles';
-import { inject, provide, type InjectionKey, type VNodeChild } from 'vue';
+import { inject, onScopeDispose, provide, type InjectionKey, type VNodeChild } from 'vue';
 import { childNodes } from '../utils/data/text';
 import { lengthToPx } from '../utils/dom/length';
 import { useResizeObserver } from '../utils/dom/resize';
@@ -141,22 +141,31 @@ export function provideGridColumns(read: () => { columns?: number; minItemWidth?
   let element = _state.raw<HTMLElement | null>(null);
   // 按宽度放得下几列；null 是量不出来（长度单位换算不了，或还没量）
   let fits = _state<number | null>(null);
+  // 改列数也会改网格的高度。合并本轮尺寸通知，下一帧再测量、换列。
+  let frame: number | undefined;
+  function measureColumns() {
+    frame = undefined;
+    const { minItemWidth } = read();
+    if (!element || minItemWidth == null) return;
+    const style = getComputedStyle(element);
+    const gap = parseFloat(style.columnGap) || 0;
+    const width =
+      element.clientWidth -
+      parseFloat(style.paddingInlineStart) -
+      parseFloat(style.paddingInlineEnd);
+    const min = lengthToPx(minItemWidth, element);
+    fits =
+      min == null ? null : Math.max(1, Math.floor((width + gap) / (Math.min(min, width) + gap)));
+  }
   useResizeObserver(
     () => (read().minItemWidth == null ? null : element),
     () => {
-      const { minItemWidth } = read();
-      if (!element || minItemWidth == null) return;
-      const style = getComputedStyle(element);
-      const gap = parseFloat(style.columnGap) || 0;
-      const width =
-        element.clientWidth -
-        parseFloat(style.paddingInlineStart) -
-        parseFloat(style.paddingInlineEnd);
-      const min = lengthToPx(minItemWidth, element);
-      fits =
-        min == null ? null : Math.max(1, Math.floor((width + gap) / (Math.min(min, width) + gap)));
+      frame ??= requestAnimationFrame(measureColumns);
     },
   );
+  onScopeDispose(() => {
+    if (frame !== undefined) cancelAnimationFrame(frame);
+  });
   // 上次渲染时数出的项数：GridItem 读列数时沿用
   let lastItems: number | undefined;
   const columns = (balanceItems?: number) => {
