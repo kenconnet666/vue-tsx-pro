@@ -22,6 +22,7 @@ import {
 import { GithubIcon } from '@zerodep-dev/vue-tsx-pro-ui/docs-kit';
 import { AppShell, AppShellBrand, ThemeSwitcher } from '@zerodep-dev/vue-tsx-pro-ui/patterns';
 import { breakpoints } from '@zerodep-dev/vue-tsx-pro-ui/tokens';
+import { nextTick, watch } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 import { loadingBar } from './site/loading-bar';
 import { allPages, sectionOf, sections } from './site/nav';
@@ -102,6 +103,20 @@ export const App = _component(() => {
     );
   };
   let content = _state.raw<HTMLElement | null>(null);
+  // 页尾的翻页链接会在新文章里复用，换页后把键盘与读屏焦点交给新标题。
+  watch(
+    () => route.path,
+    async () => {
+      const from = document.activeElement;
+      if (route.hash || !from?.closest('[data-scope="pager"][data-part="root"]')) return;
+      await nextTick();
+      if (document.activeElement !== from && document.activeElement !== document.body) return;
+      const heading = content?.querySelector<HTMLElement>('h1');
+      if (!heading) return;
+      if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    },
+  );
   // 示例里的标题（data-demo 里面）是示例内容，不进本页目录
   const headings = useHeadings(
     () => content,
