@@ -1,7 +1,7 @@
 // 平移缩放的一块内容配上缩放按钮：usePanZoom 管拖动、滚轮与手势，ZoomControls 给键盘与读屏一个入口
 import { _component } from '@zerodep-dev/vue-tsx-pro-tsx';
 import { Avatar, Card, Flex, Grid, usePanZoom, ZoomControls } from '@zerodep-dev/vue-tsx-pro-ui';
-import { shallowRef } from 'vue';
+import { mergeProps, shallowRef } from 'vue';
 
 const people = ['林小满', '周明远', '陈思雨', '王建国', '赵一凡', '孙悦', '李想', '吴佳', '郑一鸣'];
 
@@ -11,7 +11,15 @@ export default _component(() => {
   const view = usePanZoom({ viewport: () => viewport.value, min: 0.5, max: 3 });
   return () => (
     <Flex direction="column" gap="sm">
-      <Card ref={viewport} variant="outline" padding="none" style={{ height: '14rem' }}>
+      <Card
+        {...mergeProps(view.viewportProps, { style: { height: '14rem' } })}
+        ref={viewport}
+        role="region"
+        aria-label="头像预览"
+        tabindex={0}
+        variant="outline"
+        padding="none"
+      >
         <Grid
           columns={3}
           gap="md"
