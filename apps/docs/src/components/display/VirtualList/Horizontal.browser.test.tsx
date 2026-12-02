@@ -8,7 +8,9 @@ it('横向相册在另一个滚动区内按视口虚拟化，跳到第五百张�
   const host = mount(
     _component(() => () => (
       <div style={{ width: '400px' }}>
-        <ScrollArea axis="x"><Horizontal /></ScrollArea>
+        <ScrollArea axis="x">
+          <Horizontal />
+        </ScrollArea>
       </div>
     )),
   );
@@ -18,9 +20,13 @@ it('横向相册在另一个滚动区内按视口虚拟化，跳到第五百张�
   await expect.poll(() => items().length).toBeGreaterThan(0);
   expect(items().length).toBeLessThan(12);
   expect(items()[0]!.getBoundingClientRect().height).toBeGreaterThan(100);
-  const jump = [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === '跳过去')!;
+  const jump = [...host.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === '跳过去',
+  )!;
   jump.click();
-  await expect.poll(() => viewport.querySelector('[aria-posinset="500"]')?.getAttribute('aria-setsize')).toBe('1000');
+  await expect
+    .poll(() => viewport.querySelector('[aria-posinset="500"]')?.getAttribute('aria-setsize'))
+    .toBe('1000');
   expect(viewport.scrollLeft).toBeGreaterThan(1000);
   expect(items().length).toBeLessThan(12);
 });
